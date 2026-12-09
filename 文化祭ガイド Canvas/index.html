@@ -8,7 +8,6 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&amp;family=Yusei+Magic&amp;display=swap">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -24,7 +23,7 @@
           <div class="paint d" aria-hidden="true"></div>
           <div class="paint e" aria-hidden="true"></div>
           <p class="school" id="hero-school"></p>
-          <h1 id="home-title"><span id="hero-title"></span><span class="wordmark" id="hero-theme"></span></h1>
+          <h1 id="home-title"><span id="hero-title"></span><span class="wordmark logo-box" id="hero-theme"><span class="vh" id="hero-theme-name"></span><img class="logo" id="hero-logo" src="img/canvas-logo.svg" width="671" height="451" alt="" aria-hidden="true"></span></h1>
           <p class="dates num" id="hero-dates"></p>
         </header>
 
@@ -73,6 +72,7 @@
               <button type="button" data-mode="campus" aria-pressed="false">キャンパス</button>
             </div>
             <button type="button" class="btn" id="legend-btn" aria-expanded="false" aria-controls="legend">凡例</button>
+            <button type="button" class="btn icon" id="fit-btn" data-zoom="fit" aria-label="全体を表示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
           </div>
           <div class="legend" id="legend" hidden></div>
           <div class="chip-row" id="map-chips" role="group" aria-label="施設をさがす"></div>
@@ -80,7 +80,6 @@
         <div class="zoom" id="zoom" role="group" aria-label="拡大縮小">
           <button type="button" data-zoom="in" aria-label="拡大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           <button type="button" data-zoom="out" aria-label="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-          <button type="button" data-zoom="fit" aria-label="全体を表示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         </div>
         <div class="floors" id="floors" role="group" aria-label="階の切り替え"></div>
       </div>

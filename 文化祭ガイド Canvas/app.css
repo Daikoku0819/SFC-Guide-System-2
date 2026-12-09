@@ -35,6 +35,10 @@
   --g-volunteer: var(--p-turquoise); --g-volunteer-t: #d3edf2;
   --g-food: var(--p-orange);       --g-food-t: #fde3c9;
   --g-deco: var(--p-yellow);       --g-deco-t: #fbecc0;
+  /* the code on a marker pin of a solid colour (yellow and orange always take dark ink, see the map rules), and a
+     deeper shade of the two colours on which white text would be too faint (below 4.5 : 1) */
+  --on-pin: #ffffff;
+  --pin-stage: #b9361d;  --pin-volunteer: #0b7285;
 
   /* map */
   --m-bg: #ecece6;
@@ -102,6 +106,8 @@
     --hero-alpha: .5;
     --g-class-t: #23335c;   --g-drama-t: #552341;  --g-bunren-t: #173f35;  --g-stage-t: #5a271c;
     --g-teacher-t: #36295f; --g-volunteer-t: #123f48; --g-food-t: #573213; --g-deco-t: #4d3d0c;
+    --on-pin: #1b2030;
+    --pin-stage: var(--p-vermilion);  --pin-volunteer: var(--p-turquoise);
     --m-bg: #101218;
     --m-ground: #171a21;
     --m-floor: #242833;
@@ -159,6 +165,8 @@
   --hero-alpha: .5;
   --g-class-t: #23335c;   --g-drama-t: #552341;  --g-bunren-t: #173f35;  --g-stage-t: #5a271c;
   --g-teacher-t: #36295f; --g-volunteer-t: #123f48; --g-food-t: #573213; --g-deco-t: #4d3d0c;
+  --on-pin: #1b2030;
+  --pin-stage: var(--p-vermilion);  --pin-volunteer: var(--p-turquoise);
   --m-bg: #101218;
   --m-ground: #171a21;
   --m-floor: #242833;
@@ -211,9 +219,14 @@ h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 h1, h2, h3 { text-wrap: balance; line-height: 1.3; }
 [hidden] { display: none !important; }
-:focus { outline: none; }
+/* The ring is drawn for the keyboard only. A browser that does not know :focus-visible drops both rules and keeps
+   its own ring. */
+:focus:not(:focus-visible) { outline: none; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* a data file did not load: the message keeps the margins of the page */
+.load-fail { max-width: 720px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top)) 16px 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.load-fail p { font-size: 15px; line-height: 1.7; }
 
 /* ------------------------------------------------------------ shell */
 .app {
@@ -233,33 +246,10 @@ h1, h2, h3 { text-wrap: balance; line-height: 1.3; }
   overscroll-behavior: contain;
   padding-top: env(safe-area-inset-top);
 }
+/* its padding-bottom is set again in "tab bar: floating glass" at the end of this file (room for the floating bar) */
 .view-pad { padding: 0 16px 28px; display: flex; flex-direction: column; gap: 22px; }
 
-.tabbar {
-  display: grid; grid-template-columns: repeat(5, 1fr);
-  background: var(--surface);
-  border-top: 1px solid var(--line);
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
-  position: relative; z-index: 30;
-}
-.tab {
-  height: var(--tab-h);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  text-decoration: none; color: var(--ink-3);
-  font-size: 10.5px; font-weight: 700; letter-spacing: .02em;
-  position: relative;
-}
-.tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.tab[aria-current="page"] { color: var(--ink); }
-.tab[aria-current="page"]::before {
-  content: ""; position: absolute; top: 0; left: 50%; width: 34px; height: 5px;
-  transform: translateX(-50%) rotate(-1.5deg);
-  background: var(--accent);
-  border-radius: 1px 4px 6px 3px / 3px 5px 3px 5px;
-}
-.tab:focus-visible { outline-offset: -4px; }
+/* the bar of tabs floats over the views: see "tab bar: floating glass" at the end of this file */
 
 /* ------------------------------------------------------------ shared pieces */
 .sec-title { font-family: var(--font-display); font-weight: 400; font-size: 20px; letter-spacing: .01em; display: flex; align-items: baseline; gap: 10px; }
@@ -340,29 +330,24 @@ h1, h2, h3 { text-wrap: balance; line-height: 1.3; }
   background: none; border: 0; border-radius: 50%; color: var(--ink-3);
 }
 .star svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
-.star[aria-pressed="true"] { color: var(--p-yellow); }
-.star[aria-pressed="true"] svg { fill: currentColor; }
+.star.on { color: var(--p-yellow); }
+.star.on svg { fill: currentColor; }
 
 .empty { padding: 28px 12px; text-align: center; color: var(--ink-2); font-size: 14px; border: 1px dashed var(--line-2); border-radius: var(--r-m); }
 
 /* ------------------------------------------------------------ home */
-.hero { position: relative; margin: 0 -16px; padding: 30px 20px 26px; overflow: hidden; isolation: isolate; --u: min(1vw, 6.4px); }
+.hero { position: relative; margin: 0 -16px; padding: 14px 20px 6px; overflow: hidden; isolation: isolate; }
 .hero .school { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; color: var(--ink-2); }
 .hero h1 { font-family: var(--font-display); font-weight: 400; font-size: 22px; margin-top: 2px; }
 .hero .wordmark {
   font-family: var(--font-display); font-size: clamp(64px, 23vw, 112px); line-height: .95; letter-spacing: -.01em;
   margin: 6px 0 10px -3px; display: block;
 }
-.hero .dates { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; background: var(--canvas); padding: 5px 12px 5px 11px; margin-left: -11px; border-radius: 16px; }
+.hero .dates { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
 .hero .dates span { display: inline-flex; align-items: baseline; gap: 5px; }
 .hero .dates i { font-style: normal; font-size: 11.5px; width: 20px; height: 20px; display: inline-grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--canvas); align-self: center; }
 .paint { position: absolute; z-index: -1; mix-blend-mode: var(--blend); opacity: var(--hero-alpha); pointer-events: none; }
-/* sizes follow the screen width (--u) so the paint stays to the right of the school name and the title on any phone */
-.paint.a { width: calc(50 * var(--u)); height: calc(46 * var(--u)); right: calc(-16 * var(--u)); top: calc(-11 * var(--u)); background: var(--p-yellow); border-radius: 58% 42% 47% 53% / 46% 58% 42% 54%; }
-.paint.b { width: calc(42 * var(--u)); height: calc(40 * var(--u)); right: calc(15 * var(--u)); top: calc(19 * var(--u)); background: var(--p-vermilion); border-radius: 44% 56% 61% 39% / 55% 40% 60% 45%; }
-.paint.c { width: calc(38 * var(--u)); height: calc(44 * var(--u)); right: calc(-8 * var(--u)); top: calc(27 * var(--u)); background: var(--p-cobalt); border-radius: 62% 38% 44% 56% / 41% 55% 45% 59%; }
-.paint.d { width: calc(23 * var(--u)); height: calc(21 * var(--u)); right: calc(43 * var(--u)); top: calc(41 * var(--u)); background: var(--p-viridian); border-radius: 50% 50% 38% 62% / 60% 44% 56% 40%; }
-.paint.e { width: calc(12 * var(--u)); height: calc(11 * var(--u)); right: calc(38 * var(--u)); top: calc(17 * var(--u)); background: var(--p-rose); border-radius: 55% 45% 50% 50% / 48% 55% 45% 52%; }
+/* the washes .paint.a to .paint.e: see "home hero: theme logo and watercolour washes" near the end of this file */
 @media (prefers-reduced-motion: no-preference) {
   .paint { animation: spread .9s cubic-bezier(.2, .8, .2, 1) both; }
   .paint.b { animation-delay: .08s; } .paint.c { animation-delay: .16s; } .paint.d { animation-delay: .24s; } .paint.e { animation-delay: .3s; }
@@ -427,12 +412,20 @@ details > summary::-webkit-details-marker { display: none; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; background: var(--surface-2); border-radius: var(--r-m); gap: 3px; }
 .seg button { min-height: 40px; border: 0; background: none; border-radius: 9px; font-weight: 700; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(20, 24, 36, .16); }
-.tt { position: relative; display: grid; grid-template-columns: 38px repeat(3, minmax(0, 1fr)); column-gap: 5px; }
-.tt-head { position: sticky; top: 0; z-index: 4; background: var(--canvas); padding: 8px 0 6px; font-size: 12.5px; font-weight: 700; text-align: center; line-height: 1.25; border-bottom: 1.5px solid var(--ink); }
+/* --axis: the column of the hour labels, wide enough for 10:00; the line for now starts where it ends, so its dot
+   never covers a label. --bleed: how far the pinned head band reaches out to the sides of the view. */
+.tt { --axis: 42px; --gap: 5px; --bleed: 16px; position: relative; display: grid; grid-template-columns: var(--axis) repeat(3, minmax(0, 1fr)); column-gap: var(--gap); }
+/* the head row stays at the top as one solid band: the line for now and the outlines of running shows pass under it */
+.tt-heads {
+  grid-column: 1 / -1; position: sticky; top: 0; z-index: 4;
+  display: grid; grid-template-columns: var(--axis) repeat(3, minmax(0, 1fr)); column-gap: var(--gap);
+  margin: 0 calc(-1 * var(--bleed)); padding: 0 var(--bleed); background: var(--canvas);
+}
+.tt-head { padding: 8px 0 6px; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; background: none; color: inherit; font: inherit; font-size: 12.5px; font-weight: 700; text-align: center; line-height: 1.25; }
 .tt-head.axis { border-bottom-color: transparent; }
 .tt-col { position: relative; border-left: 1px solid var(--line); }
 .tt-axis { position: relative; }
-.tt-axis span { position: absolute; right: 4px; transform: translateY(-50%); font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.tt-axis span { position: absolute; right: 4px; transform: translateY(-50%); font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tt-line { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--line); }
 .tt-line.half { border-top-style: dashed; opacity: .6; }
 .tt-ev {
@@ -441,27 +434,40 @@ details > summary::-webkit-details-marker { display: none; }
   padding: 4px 5px 4px 6px; text-align: left; display: flex; flex-direction: column; gap: 1px;
   font-size: 11px; line-height: 1.3; color: var(--ink);
 }
-.tt-ev b { font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
-.tt-ev .t { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 10.5px; white-space: nowrap; }
-.tt-ev .ti { overflow-wrap: anywhere; }
+/* a slot that the keyboard focus reaches from below (Shift+Tab) comes to rest under the pinned band of venue names
+   (31 px high) with its focus ring, instead of behind it */
+.tt-ev { scroll-margin-top: 40px; }
+/* a name or title on two lines is split evenly (高等部 / 演劇部), where the browser can */
+.tt-ev b { font-size: 12px; font-weight: 700; overflow-wrap: anywhere; text-wrap: balance; }
+/* the time breaks between start and end when the column is narrow, never inside them; チケット配布なし likewise
+   between チケット and 配布なし (only in a column narrower than the phrase, as on a page zoomed to 150 %) */
+.tt-ev .t { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 10.5px; }
+.tt-ev .t span, .tt-ev .nt span { display: inline-block; white-space: nowrap; }
+.tt-ev .ti { overflow-wrap: anywhere; text-wrap: balance; }
 .tt-ev .nt { font-size: 10px; color: var(--ink-2); }
 .tt-ev.done { opacity: .55; }
-/* a slot too short for all its lines (set by renderStage): the group and the time first, one line each */
+/* a slot too short for all its lines (fitSlots): the group, smaller and wrapping if it must, and the time; the title
+   is left out, and in .tighter also チケット配布なし. They stay in what a screen reader says for the slot. */
 .tt-ev.tight { gap: 0; padding-top: 3px; padding-bottom: 2px; }
-.tt-ev.tight b, .tt-ev.tight .ti { flex: none; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tt-ev.tight .ti { order: 1; }
-.tt-ev.tight .nt { order: 2; white-space: nowrap; }
-@media (max-width: 350px) {
-  .tt { grid-template-columns: 31px repeat(3, minmax(0, 1fr)); column-gap: 3px; }
-  .tt-head { font-size: 11.5px; }
+.tt-ev.tight b { font-size: 11px; }
+.tt-ev.tight .ti, .tt-ev.tighter .nt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tt-ev.live { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tt-now { position: absolute; left: var(--axis); right: 0; height: 0; border-top: 2px solid var(--accent); z-index: 3; pointer-events: none; }
+.tt-now::before { content: ""; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+/* phones up to 380 px: the table takes 8 px more on each side, tighter gaps and padding, smaller time and labels */
+@media (max-width: 380px) {
+  .tt { --axis: 37px; --gap: 3px; --bleed: 8px; margin: 0 -8px; }
   .tt-ev { padding: 4px 3px 4px 4px; border-left-width: 3px; }
   .tt-ev .t { font-size: 10px; letter-spacing: -.03em; }
-  .tt-axis span { font-size: 10px; right: 2px; }
-  .tt-now { left: 27px; }
+  .tt-axis span { font-size: 10px; }
 }
-.tt-ev.live { outline: 2px solid var(--accent); outline-offset: 1px; }
-.tt-now { position: absolute; left: 34px; right: 0; height: 0; border-top: 2px solid var(--accent); z-index: 3; pointer-events: none; }
-.tt-now::before { content: ""; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+/* a page zoomed in (a 390 px phone at 125 % is 312 px wide) */
+@media (max-width: 330px) {
+  .tt { --axis: 35px; --gap: 2px; }
+  .tt-ev { padding: 3px 2px 3px 3px; }
+  .tt-ev .nt { font-size: 9.5px; letter-spacing: -.02em; }
+  .tt-axis span { font-size: 9.5px; }
+}
 .note-list { display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
 .note-list li { padding-left: 14px; position: relative; }
 .note-list li::before { content: ""; position: absolute; left: 2px; top: .72em; width: 5px; height: 5px; border-radius: 2px; background: var(--ink-3); }
@@ -494,10 +500,18 @@ details > summary::-webkit-details-marker { display: none; }
 
 /* ------------------------------------------------------------ map */
 #v-map { overflow: hidden; padding-top: 0; }
+/* the bottom and overflow of .map-wrap and the size of #map are set again in "tab bar: floating glass" at the end of this file */
 .map-wrap { position: absolute; inset: 0; background: var(--m-bg); touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden; }
 #map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 #map:active { cursor: grabbing; }
-.map-top { position: absolute; left: 0; right: 0; top: 0; padding: calc(10px + env(safe-area-inset-top)) 12px 0; display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 6; }
+/* the map fills a box that clips: its ring is drawn inside */
+#map:focus { outline-offset: -3px; border-radius: 0; }
+/* a page opened at #map, where the browser itself gives the map the focus: no ring until a key is used (app.js) */
+.map-wrap.quiet-focus #map:focus { outline: none; }
+/* rooms and other shapes: the ring of markFocus() in app.js instead of an outline that would scale with the map */
+#map .f:focus { outline: none; }
+/* above the zoom and floor buttons (z-index 6): the 凡例 panel opens over them */
+.map-top { position: absolute; left: 0; right: 0; top: 0; padding: calc(10px + env(safe-area-inset-top)) 12px 0; display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 7; }
 .map-top > * { pointer-events: auto; }
 .map-top .seg { box-shadow: var(--shadow); background: var(--surface); }
 .map-top .seg button { min-height: 36px; padding: 0 14px; font-size: 13px; white-space: nowrap; }
@@ -505,25 +519,63 @@ details > summary::-webkit-details-marker { display: none; }
 .map-top .chip-row { margin: -3px -12px 0; padding: 5px 12px 6px; }
 .map-top .chip { box-shadow: 0 1px 4px rgba(20, 24, 36, .18); border-color: transparent; min-height: 34px; font-size: 12.5px; }
 .map-top .chip::after { inset: -6px -1px; }
-.map-row { display: flex; align-items: center; gap: 8px; }
-.map-row .btn { min-height: 42px; padding: 0 14px; font-size: 13px; box-shadow: var(--shadow); border-color: transparent; }
+.map-row { display: flex; align-items: center; gap: 8px; flex: none; }
+.map-row .btn { min-height: 42px; padding: 0 14px; font-size: 13px; box-shadow: var(--shadow); border-color: transparent; white-space: nowrap; }
 .map-row .btn[aria-expanded="true"] { background: var(--ink); color: var(--canvas); }
+/* the button for the whole plan: a sign only */
+.map-row .btn.icon { width: 42px; padding: 0; flex: none; }
+/* less than 350 px for the top row (a very narrow screen, or the part beside a sheet): its buttons move together */
+.map-wrap.tight .map-row { gap: 6px; }
+.map-wrap.tight .map-top .seg button { padding: 0 10px; }
+.map-wrap.tight .map-row .btn { padding: 0 11px; }
+.map-wrap.tight .map-row .btn.icon { padding: 0; width: 40px; }
 .floors { position: absolute; right: 12px; bottom: 14px; display: flex; flex-direction: row; background: var(--surface); border-radius: var(--r-m); box-shadow: var(--shadow); overflow: hidden; z-index: 6; transition: transform .25s; }
-.floors button { position: relative; width: 50px; height: 46px; border: 0; background: none; font-weight: 700; font-size: 14px; color: var(--ink-2); border-left: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.floors button { position: relative; min-width: 50px; height: 46px; padding: 0 8px; border: 0; background: none; font-weight: 700; font-size: 13.5px; color: var(--ink-2); border-left: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .floors button:first-child { border-left: 0; }
 .floors button[aria-pressed="true"] { background: var(--ink); color: var(--canvas); }
-.floors button .badge { position: absolute; top: 4px; right: 4px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-size: 10px; line-height: 15px; }
+/* how many of the facility that is looked for are on a floor. While these counters are shown, the names of the
+   floors stand lower, so that no counter lies on a name. */
+.floors button .badge { position: absolute; top: 3px; right: 3px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-size: 10px; line-height: 15px; text-align: center; }
+.floors.counted button { padding-top: 15px; }
 .zoom { position: absolute; left: 12px; bottom: 14px; display: flex; flex-direction: column; background: var(--surface); border-radius: var(--r-m); box-shadow: var(--shadow); overflow: hidden; z-index: 6; transition: transform .25s; }
 .zoom button { width: 46px; height: 44px; border: 0; background: none; display: grid; place-items: center; border-top: 1px solid var(--line); }
 .zoom button:first-child { border-top: 0; }
 .zoom svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.legend { position: absolute; left: 12px; top: calc(60px + env(safe-area-inset-top)); z-index: 7; background: var(--surface); border-radius: var(--r-m); box-shadow: var(--shadow); padding: 12px 14px; display: grid; grid-template-columns: repeat(2, auto); gap: 7px 16px; font-size: 12px; }
-.legend div { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.legend { position: absolute; left: 12px; top: calc(60px + env(safe-area-inset-top)); z-index: 7; background: var(--surface); border-radius: var(--r-m); box-shadow: var(--shadow); padding: 12px 14px; display: grid; grid-template-columns: repeat(2, auto); gap: 7px 16px; font-size: 12px;
+  /* on a small or short screen: no wider than the map and no lower than the room above a sheet (--map-free-h, set in
+     app.js); what does not fit scrolls, and a long row wraps */
+  max-width: calc(100% - 24px); max-height: calc(var(--map-free-h, 100vh) - 72px - env(safe-area-inset-top)); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.legend div { display: flex; align-items: center; gap: 7px; min-width: 0; line-height: 1.35; }
+.legend .wide, .legend .note { grid-column: 1 / -1; }
+.legend .note { margin: 1px 0 0; color: var(--ink-2); font-size: 11.5px; line-height: 1.45; }
+.legend svg.sym { width: 16px; height: 15px; flex: none; overflow: visible; }
+.legend svg.sym path { stroke: var(--m-wall); stroke-width: 1.2px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.legend svg.sym.star path { fill: var(--p-yellow); }
+.legend svg.sym.drop { height: 17px; }
+.legend svg.sym.drop path { fill: var(--surface); }
+.legend svg.sym.drop circle { fill: var(--m-wall); }
 .legend i { width: 16px; height: 12px; border-radius: 2px; background: var(--ct, var(--m-closed)); border: 1.5px solid var(--c, var(--m-wall-2)); flex: none; }
 .legend i.hatch { background: repeating-linear-gradient(45deg, var(--m-closed) 0 3px, var(--m-closed-line) 3px 4px); }
 .legend i.pin { border-radius: 50%; width: 14px; height: 14px; }
 @media (prefers-reduced-motion: reduce) { .floors, .zoom { transition: none; } }
 .map-wrap.cramped .floors, .map-wrap.cramped .zoom { visibility: hidden; }
+/* Buttons in a box that clips (the floor and zoom buttons, a row of chips that scrolls) have their ring inside,
+   with a band of the surface colour between ring and button, which keeps the ring apart from a dark (pressed) one.
+   The choices of the route sheet look the same. */
+.floors button:focus, .zoom button:focus, .chip-row .chip:focus, .route-opts .chip:focus { outline-offset: -3px; }
+.floors button:focus-visible, .zoom button:focus-visible, .chip-row .chip:focus-visible, .route-opts .chip:focus-visible { box-shadow: inset 0 0 0 5px var(--surface); }
+.map-top .chip-row .chip:focus-visible { box-shadow: inset 0 0 0 5px var(--surface), 0 1px 4px rgba(20, 24, 36, .18); }
+/* The map is low and wide, as on a phone held sideways (the class is set in app.js, measure()). The facility buttons
+   stand in the first row, to the right of the other buttons, and the floors in a column at the right, the top floor
+   on top: the plan has the whole height below the first row, between that column and the zoom buttons.
+   Beside a sheet at the right (--sheet-r is its width) the bar ends where the sheet begins, and the facility
+   buttons, for which no room is left there, are put away. */
+.map-wrap.wide .map-top { flex-direction: row; align-items: center; gap: 0; right: var(--sheet-r, 0px); }
+.map-wrap.wide .map-top .chip-row { flex: 1 1 0; min-width: 0; margin: 0 -12px 0 0; padding: 5px 12px 6px 10px; -webkit-mask-image: linear-gradient(to right, transparent, #000 10px); mask-image: linear-gradient(to right, transparent, #000 10px); }
+.map-wrap.wide.side #map-chips { display: none; }
+.map-wrap.wide .floors { flex-direction: column-reverse; }
+.map-wrap.wide .floors button { width: 58px; min-width: 0; padding-left: 2px; padding-right: 2px; border-left: 0; border-bottom: 1px solid var(--line); }
+.map-wrap.wide .floors button:first-child { border-bottom: 0; }
 .map-hint { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: var(--ink); color: var(--canvas); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 5; pointer-events: none; white-space: nowrap; opacity: .92; }
 .route-bar { position: absolute; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top)); z-index: 8; background: var(--surface); border-radius: var(--r-m); box-shadow: var(--shadow); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
 
@@ -554,6 +606,11 @@ details > summary::-webkit-details-marker { display: none; }
 #map .ghost-fill { fill: var(--m-ground); stroke: none; }
 #map [data-fid] { cursor: pointer; }
 #map .hit { fill: transparent; stroke: none; }
+/* The texts of the map are drawn as plain shapes. Without this the browser makes a font of its own for the size each
+   text has on screen and lays every text out again whenever the scale of the map changes, on each frame of a zoom
+   (the labels keep their size through a counter-scale, which it does not see). Measured on 1F with the CPU slowed
+   down 4 times: 43 to 50 ms of layout per frame without this rule, 11 to 13 ms with it. */
+#map text { text-rendering: geometricPrecision; }
 #map .lbl { font-family: var(--font-body); fill: var(--m-label); text-anchor: middle; pointer-events: none; font-weight: 700; }
 #map .lbl .sub { font-weight: 400; fill: var(--m-label-2); }
 #map .lbl.area { fill: var(--m-label-2); font-weight: 700; letter-spacing: .08em; paint-order: stroke; stroke: var(--m-ground); stroke-width: 3px; stroke-linejoin: round; }
@@ -563,23 +620,35 @@ details > summary::-webkit-details-marker { display: none; }
 #map .pin.k-info circle.bg { fill: var(--focus); stroke: var(--surface); }
 #map .pin.k-info text { fill: var(--surface); font-size: 13px; font-family: Georgia, "Times New Roman", serif; font-style: italic; }
 #map .pin.k-ticket path { fill: var(--p-yellow); stroke: var(--m-wall); stroke-width: 1.2; stroke-linejoin: round; }
-#map .pin.k-marker path.drop { fill: var(--g-deco); stroke: var(--m-wall); stroke-width: 1.2; stroke-linejoin: round; }
-#map .pin.k-marker.g-class path.drop { fill: var(--g-class); }
-#map .pin.k-marker text { font-size: 9.5px; }
+/* A marker has the colour of the kind of its project (the class set in app.js; yellow is decoration). Its code is
+   dark on yellow and orange; on the other colours white, and dark in the dark scheme, where those colours are light. */
+#map .pin.k-marker { --pin-ink: var(--on-pin); }
+#map .pin.k-marker.g-deco, #map .pin.k-marker.g-food { --pin-ink: #1b2030; }
+#map .pin.k-marker.g-stage { --c: var(--pin-stage); }
+#map .pin.k-marker.g-volunteer { --c: var(--pin-volunteer); }
+#map .pin.k-marker path.drop { fill: var(--c, var(--g-deco)); stroke: var(--m-wall); stroke-width: 1.2; stroke-linejoin: round; }
+#map .pin.k-marker text { font-size: 9.5px; fill: var(--pin-ink); }
+#map .pin.k-marker .dot { fill: var(--pin-ink); }
 #map .pin.k-wcp circle.bg, #map .pin.k-evp circle.bg, #map .pin.k-accp circle.bg { fill: var(--m-facility); }
 #map .pin .ico { fill: none; stroke: var(--m-label); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 #map .sel-outline { fill: none; stroke: var(--m-sel); stroke-width: 3.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 #map .sel-halo { fill: none; stroke: var(--accent); stroke-width: 9; stroke-opacity: .35; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 #map .ring { fill: none; stroke: var(--accent); stroke-width: 3; vector-effect: non-scaling-stroke; pointer-events: none; }
 #map .ring-fill { fill: var(--accent); fill-opacity: .18; stroke: none; pointer-events: none; }
+#map .focus-ring { fill: none; stroke: var(--focus); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+#map .focus-halo { fill: none; stroke: var(--surface); stroke-width: 7; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 #map .ring-tag { font-family: var(--font-body); font-size: 11px; font-weight: 700; fill: var(--accent); text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
 #map .route { fill: none; stroke: var(--m-route); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 #map .route-bg { fill: none; stroke: var(--surface); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 #map .dim .f:not(.hl), #map .dim .pin:not(.hl) { opacity: .45; }
 @media (prefers-reduced-motion: no-preference) {
-  #map .ring { animation: ring 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  /* A ring pulses three times and then stands (ringin brings it in at its own size). The dashes of a route move
+     for about five seconds; app.js starts them again for another part of the route. Motion without end would keep
+     the browser drawing every frame. The later animation in a list wins while it runs: ring before ringin. */
+  #map .ring { animation: ringin .4s ease-out 4.8s both, ring 1.6s ease-out 3; transform-box: fill-box; transform-origin: center; }
   @keyframes ring { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
-  #map .route { stroke-dasharray: 2 10; animation: march 1.2s linear infinite; }
+  @keyframes ringin { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  #map .route { stroke-dasharray: 2 10; animation: march 1.2s linear 4; }
   @keyframes march { to { stroke-dashoffset: -24; } }
 }
 /* campus */
@@ -601,6 +670,7 @@ details > summary::-webkit-details-marker { display: none; }
 
 /* ------------------------------------------------------------ sheet */
 .scrim { position: absolute; inset: 0; background: var(--scrim); z-index: 40; }
+/* bottom, max-height, padding-bottom and border-radius of .sheet are set again in "tab bar: floating glass" at the end of this file */
 .sheet {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 41;
   max-height: 86%; display: flex; flex-direction: column;
@@ -608,6 +678,7 @@ details > summary::-webkit-details-marker { display: none; }
   padding-bottom: env(safe-area-inset-bottom);
   touch-action: pan-y;
 }
+/* the max-height of .sheet.peek and of .sheet.peek.route is set again in "tab bar: floating glass" at the end of this file */
 .sheet.peek { max-height: max(190px, min(46%, calc(100% - 300px))); z-index: 20; }
 /* the way to a place: a lower sheet, so that the route above it can be seen as a whole */
 .sheet.peek.route { max-height: max(190px, min(38%, calc(100% - 340px))); }
@@ -626,7 +697,9 @@ details > summary::-webkit-details-marker { display: none; }
 /* the star keeps its place at the end of the first line; the text wraps before it */
 .sheet-head .where.has-star { padding-right: 40px; min-height: 24px; }
 .sheet-head .where > .star { position: absolute; right: -6px; top: -10px; }
-.sheet:focus-visible { outline: none; }
+/* the sheet itself takes the focus when it opens: no ring around the whole panel, in any browser */
+.sheet:focus { outline: none; }
+/* its bottom is set again in "tab bar: floating glass" at the end of this file */
 .notice { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 45; max-width: calc(100% - 32px); background: var(--ink); color: var(--canvas); padding: 9px 14px; border-radius: var(--r-m); font-size: 13px; font-weight: 700; line-height: 1.5; text-align: center; box-shadow: var(--shadow); }
 .sheet-close { width: 44px; height: 44px; margin-top: -8px; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; color: var(--ink-2); }
 .sheet-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
@@ -660,6 +733,9 @@ details > summary::-webkit-details-marker { display: none; }
 #map .rpin circle { fill: var(--m-route); stroke: var(--surface); stroke-width: 2.5; }
 #map .rpin circle.in { fill: var(--surface); stroke: none; }
 #map .rpin.via circle { fill: var(--surface); stroke: var(--m-route); stroke-width: 3; }
+/* where the route comes out of a lift: the sign of the lift in the colour of the route */
+#map .rpin.lift circle { fill: var(--m-route); stroke: var(--surface); stroke-width: 2; }
+#map .rpin.lift text { fill: var(--surface); font-family: var(--font-body); font-weight: 700; font-size: 9px; text-anchor: middle; }
 #map .rpin.end path { fill: var(--accent); stroke: var(--surface); stroke-width: 2; stroke-linejoin: round; }
 #map .rpin.link { pointer-events: auto; cursor: pointer; }
 #map .rpin.link .hit { fill: transparent; }
@@ -670,8 +746,10 @@ details > summary::-webkit-details-marker { display: none; }
 .map-wrap.picking #map { cursor: crosshair; }
 /* while a route is shown the row of facility buttons is put away: the map needs the room */
 .map-wrap.routing #map-chips { display: none; }
-.map-hint.top { top: calc(112px + env(safe-area-inset-top)); bottom: auto; white-space: normal; text-align: center; max-width: calc(100% - 32px); }
-.map-wrap.routing .map-hint.top { top: calc(64px + env(safe-area-inset-top)); }
+/* the hint for picking a start stands under the top bar, in the middle of what a sheet at the right leaves of the map.
+   Its longer text just fits on one line of a screen 320 px wide; where it has to wrap, the lines are made even. */
+.map-hint.top { top: calc(112px + env(safe-area-inset-top)); bottom: auto; left: calc((100% - var(--sheet-r, 0px)) / 2); width: max-content; max-width: calc(100% - var(--sheet-r, 0px) - 16px); white-space: normal; text-wrap: balance; text-align: center; }
+.map-wrap.routing .map-hint.top, .map-wrap.wide .map-hint.top { top: calc(64px + env(safe-area-inset-top)); }
 .floors button.on-route::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--m-route); }
 .floors button.on-route[aria-pressed="true"]::after { background: var(--canvas); }
 .route-from-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; }
@@ -698,3 +776,282 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 #map .k-stall.bin { fill: var(--m-facility); }
 #map .lbl.area.note { font-weight: 400; letter-spacing: 0; fill: var(--m-label); stroke: var(--surface); }
 #map .lbl.area.venue { letter-spacing: 0; fill: var(--m-label); stroke: none; }
+
+/* ------------------------------------------------------------ home hero: theme logo and watercolour washes
+   The theme is shown as the festival's own brush logo, img/canvas-logo.svg: the outline of the paint traced into
+   curves that clip the logo's own colours, so its edges stay sharp at any size. Behind it, soft washes in the
+   logo's pastels; at night, deep washes that let the pastel paint glow. */
+:root {
+  --wash-1: 242, 158, 178; --wash-2: 247, 212, 112; --wash-3: 146, 178, 238; --wash-4: 150, 214, 190; --wash-5: 186, 164, 236;
+  --wash-in: .26; --wash-mid: .30; --wash-rim: .36;
+  --glow: 255, 255, 255; --glow-in: .7; --glow-mid: .42;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --wash-1: 150, 62, 112; --wash-2: 138, 112, 46; --wash-3: 58, 82, 178; --wash-4: 30, 120, 118; --wash-5: 104, 70, 176;
+    --wash-in: .46; --wash-mid: .54; --wash-rim: .66;
+    --glow: 20, 22, 29; --glow-in: .45; --glow-mid: .27;
+  }
+}
+:root[data-theme="dark"] {
+  --wash-1: 150, 62, 112; --wash-2: 138, 112, 46; --wash-3: 58, 82, 178; --wash-4: 30, 120, 118; --wash-5: 104, 70, 176;
+  --wash-in: .46; --wash-mid: .54; --wash-rim: .66;
+  --glow: 20, 22, 29; --glow-in: .45; --glow-mid: .27;
+}
+/* the width and height of the img give its box the logo's shape before the file arrives, so nothing moves.
+   This width is for browsers without subgrid (see below), where the parts stand one below the other: it stops at
+   244 px, so that the hero is never taller than it was with the text wordmark, on wide screens and sideways too */
+.hero { --logo-w: min(calc(32.5vw + 85px), 244px); }
+.hero .wordmark.logo-box { position: relative; width: var(--logo-w); max-width: 100%; margin: 4px auto 0; line-height: 0; }
+.hero .logo { display: block; width: 100%; height: auto; }
+/* the logo is in the HTML and paints at once, but the school name, the title and the days are written by app.js;
+   until then each holds one empty line (the days two where they stand one above the other, see below), so that
+   on a slow connection the logo and the page below it do not jump down when the scripts run */
+.hero .school:empty::before, .hero #hero-title:empty::before, .hero .dates:empty::before { content: "\a0"; }
+/* right behind the logo the washes give way to a pale glow, like the white canvas of the picture but with no edge
+   (a whole disc would not fit the hero and would be a hole at night); at night the glow is a little darker instead */
+.hero .wordmark.logo-box::before {
+  content: ""; position: absolute; inset: -12% -10%; z-index: -1; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--glow), var(--glow-in)), rgba(var(--glow), var(--glow-mid)) 60%, rgba(var(--glow), 0));
+}
+/* the school name and the title on the left, the two days on the right, the logo below across the whole width;
+   without subgrid the parts simply stand one below the other, with a smaller logo. The logo grows with the screen
+   but stops at 280 px, so that up to 600 px the hero is never taller than it was with the text wordmark */
+@supports (grid-template-rows: subgrid) {
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; --logo-w: min(calc(32.5vw + 120px), 280px); }
+  .hero .school { grid-area: 1 / 1; }
+  .hero h1 { grid-area: 2 / 1 / 4 / 3; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; align-items: start; }
+  .hero #hero-title { grid-area: 1 / 1; }
+  .hero #hero-theme { grid-area: 2 / 1 / 3 / 3; justify-self: center; }
+  .hero .dates { grid-area: 1 / 2 / 3 / 3; flex-direction: column; align-items: flex-end; gap: 1px; margin-top: 2px; line-height: 1.5; }
+  .hero .dates:empty::after { content: "\a0"; }
+  /* narrower phones: the school name takes the whole first line, the days stand beside the title */
+  @media (max-width: 379px) {
+    .hero { --logo-w: calc(32.5vw + 93px); }
+    .hero .school { grid-column: 1 / 3; }
+    .hero .dates { grid-area: 2 / 2 / 3 / 3; margin-top: 4px; }
+  }
+  /* wide screens and phones held sideways: the words on the left, the logo on the right. Below 650 px the logo
+     gives way, so that the words keep a column of 220 px and the school name stays on one line */
+  @media (min-width: 600px) {
+    .hero { grid-template-rows: 1fr auto auto auto 1fr; column-gap: 24px; padding: 12px 28px 8px; --logo-w: min(350px, calc(100vw - 300px)); }
+    .hero .school { grid-area: 2 / 1; }
+    .hero h1 { grid-area: 1 / 1 / 6 / 3; }
+    .hero #hero-title { grid-area: 3 / 1; font-size: 26px; }
+    .hero #hero-theme { grid-area: 1 / 2 / 6 / 3; align-self: center; margin: 0; }
+    .hero .dates { grid-area: 4 / 1; align-items: flex-start; margin-top: 10px; }
+  }
+}
+/* wide soft pools of colour that overlap like wet paint, a little stronger toward the rim where the pigment settles */
+.paint.a { --wash: var(--wash-1); width: 78%; height: 96%; left: -30%; top: 2%; }
+.paint.b { --wash: var(--wash-2); width: 62%; height: 58%; left: -6%; bottom: 0; }
+.paint.c { --wash: var(--wash-3); width: 76%; height: 92%; right: -30%; top: 6%; }
+.paint.d { --wash: var(--wash-4); width: 84%; height: 76%; left: 18%; top: -38%; }
+.paint.e { --wash: var(--wash-5); width: 56%; height: 60%; right: -4%; bottom: 0; }
+.paint.a, .paint.b, .paint.c, .paint.d, .paint.e {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--wash), var(--wash-in)), rgba(var(--wash), var(--wash-mid)) 56%, rgba(var(--wash), var(--wash-rim)) 80%, rgba(var(--wash), 0));
+}
+/* the washes fade out before the hero ends, so no edge shows where the page begins */
+.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28px; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--canvas)); }
+
+/* ------------------------------------------------------------ tab bar: floating glass
+   The bar of tabs is a capsule of glass that floats over the views, inset from the edges of the screen. It blurs and
+   tints what scrolls under it, has a fine light rim and a soft shadow, and a lighter pill (the lens) glides to the tab
+   that is open. The views reach to the foot of the screen, so their content scrolls on under the bar.
+   --bar-clear is the strip at the foot of the views that belongs to the bar: its height, the gap under it and a little
+   air above it. Everything that has to stay clear of the bar uses this one property: the end of each view, the map
+   (.map-wrap ends above the bar, so its buttons and the room the map fits itself into do too), the sheets and the notice. */
+:root {
+  /* under the bar: a small gap, or what the home indicator of the phone needs */
+  --bar-bottom: max(10px, env(safe-area-inset-bottom) - 10px);
+  --bar-clear: calc(var(--tab-h) + var(--bar-bottom) + 6px);
+  /* the glass. Its tint is strong enough that the labels keep 4.5:1 over whatever lies under the bar. */
+  --glass-tint: rgba(250, 250, 247, .72);
+  --glass-sheen: rgba(255, 255, 255, .55);
+  --glass-rim: rgba(255, 255, 255, .95);
+  --glass-rim-2: rgba(255, 255, 255, .4);
+  --glass-edge: rgba(20, 24, 36, .10);
+  --glass-shadow: 0 10px 30px -8px rgba(20, 24, 36, .30), 0 2px 8px rgba(20, 24, 36, .10);
+  --glass-blur: blur(14px) saturate(1.8);
+  /* the lens under the open tab: a lighter glass with a rim of its own */
+  --lens: rgba(255, 255, 255, .8);
+  --lens-ring: inset 0 0 0 .5px #ffffff, inset 0 1px 0 #ffffff, 0 1px 2px rgba(20, 24, 36, .12), 0 3px 10px -2px rgba(20, 24, 36, .14);
+  --bar-ink: var(--ink-2);
+  --bar-ink-on: var(--accent-ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --glass-tint: rgba(31, 34, 44, .76);
+    --glass-sheen: rgba(255, 255, 255, .07);
+    --glass-rim: rgba(255, 255, 255, .32);
+    --glass-rim-2: rgba(255, 255, 255, .10);
+    --glass-edge: rgba(0, 0, 0, .5);
+    --glass-shadow: 0 10px 30px -6px rgba(0, 0, 0, .6), 0 2px 8px rgba(0, 0, 0, .35);
+    --lens: rgba(255, 255, 255, .14);
+    --lens-ring: inset 0 0 0 .5px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .22), 0 1px 3px rgba(0, 0, 0, .35);
+    /* the lens is lighter than the bar, and the accent of the dark theme falls short of 4.5:1 on it: the open tab
+       takes a paler tone of the accent */
+    --bar-ink-on: #ffbdad;
+  }
+}
+:root[data-theme="dark"] {
+  --glass-tint: rgba(31, 34, 44, .76);
+  --glass-sheen: rgba(255, 255, 255, .07);
+  --glass-rim: rgba(255, 255, 255, .32);
+  --glass-rim-2: rgba(255, 255, 255, .10);
+  --glass-edge: rgba(0, 0, 0, .5);
+  --glass-shadow: 0 10px 30px -6px rgba(0, 0, 0, .6), 0 2px 8px rgba(0, 0, 0, .35);
+  --lens: rgba(255, 255, 255, .14);
+  --lens-ring: inset 0 0 0 .5px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .22), 0 1px 3px rgba(0, 0, 0, .35);
+  --bar-ink-on: #ffbdad;
+}
+
+.tabbar {
+  position: absolute; z-index: 50;
+  left: calc(12px + env(safe-area-inset-left)); right: calc(12px + env(safe-area-inset-right)); bottom: var(--bar-bottom);
+  max-width: 440px; margin: 0 auto;
+  height: var(--tab-h); padding: 4px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-radius: 999px;
+  background: linear-gradient(var(--glass-sheen), transparent 60%), var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 0 0 .5px var(--glass-rim-2), 0 0 0 .5px var(--glass-edge), var(--glass-shadow);
+}
+/* the rim: light catches the upper edge of the glass, and a little of it the lower edge */
+.tabbar::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  padding: 1px;
+  background: linear-gradient(172deg, var(--glass-rim), var(--glass-rim-2) 32%, transparent 52%, transparent 74%, var(--glass-rim-2));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.tab {
+  position: relative; z-index: 1;
+  min-width: 0; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  border-radius: 999px;
+  text-decoration: none; color: var(--bar-ink);
+  font-size: 10.5px; font-weight: 700; letter-spacing: .02em; line-height: 1.3; white-space: nowrap;
+}
+/* the whole height of the bar takes the tap, its padding included */
+.tab::after { content: ""; position: absolute; inset: -4px 0; }
+.tab svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* the open tab: the lens under it, the upper edge of the lens in the colour of the open tab (more than 5:1 against the
+   lens and the glass, so that the open tab can be told without telling its hue), its colour and a bolder sign. Only
+   the upper edge: a whole rim would come close to a long label where the tabs are narrow. */
+.tab[aria-current="page"] { color: var(--bar-ink-on); }
+.tab[aria-current="page"] svg { stroke-width: 2.1; }
+.tab:focus-visible { outline-offset: -2px; border-radius: 999px; }
+@media (hover: hover) {
+  .tab:hover { color: var(--ink); }
+  .tab[aria-current="page"]:hover { color: var(--bar-ink-on); }
+}
+/* without :has() the lens cannot follow the open tab: the open tab gets a pill of its own that does not move */
+.tab[aria-current="page"] { background: var(--lens); box-shadow: inset 0 2px 0 0 var(--bar-ink-on), var(--lens-ring); }
+@supports selector(:has(a)) {
+  .tab[aria-current="page"] { background: none; box-shadow: none; }
+  .tabbar::before {
+    content: ""; position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 5);
+    border-radius: 999px;
+    background: var(--lens); box-shadow: inset 0 2px 0 0 var(--bar-ink-on), var(--lens-ring);
+    transform: translateX(calc(var(--tab-i, 0) * 100%));
+  }
+  .tabbar:has(> :nth-child(2)[aria-current="page"]) { --tab-i: 1; }
+  .tabbar:has(> :nth-child(3)[aria-current="page"]) { --tab-i: 2; }
+  .tabbar:has(> :nth-child(4)[aria-current="page"]) { --tab-i: 3; }
+  .tabbar:has(> :nth-child(5)[aria-current="page"]) { --tab-i: 4; }
+  .tabbar:not(:has(> [aria-current="page"]))::before { visibility: hidden; }
+  /* The lens glides with a short spring while the bar is touched, pointed at or holds the focus. That is when a tab is
+     chosen on the bar, and also when Back follows such a choice: the tapped tab keeps the focus (or the hover that a
+     touch screen leaves behind) until the next tap elsewhere. A tab opened from a view, a sheet or a typed address,
+     and the first view, show the lens at once. */
+  @media (prefers-reduced-motion: no-preference) {
+    .tabbar:hover::before, .tabbar:active::before, .tabbar:focus-within::before {
+      transition: transform .5s cubic-bezier(.3, 1.25, .5, 1);
+      transition-timing-function: linear(0, .065, .212, .386, .555, .7, .815, .901, .959, .996, 1.017, 1.026, 1.028, 1.026, 1.022, 1.017, 1.012, 1.008, 1.005, 1.003, 1);
+    }
+  }
+}
+/* low screens (a phone held sideways): a slim bar, each sign beside its label */
+@media (max-height: 520px) and (min-width: 560px) {
+  :root { --tab-h: 44px; --bar-bottom: max(6px, env(safe-area-inset-bottom) - 10px); }
+  .tabbar { max-width: 540px; padding: 3px; }
+  .tabbar::before { top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 5); }
+  .tab { flex-direction: row; gap: 6px; font-size: 12px; }
+  .tab::after { inset: -3px 0; }
+  .tab svg { width: 20px; height: 20px; }
+}
+/* narrow windows: page zoom on a phone (a 390 px phone at 150% is 260 px wide, a 360 px phone at 200% is 180). The
+   capsule comes closer to the edges, and a label too long for its tab takes two lines (as on the bar before the
+   glass). Every label keeps 2 px of room on both sides, so that neighbours never run into one another and the label
+   of the open tab stays clear of the edge of the lens. From a zoom of about 200% the labels are a little smaller, so
+   that fewer words are broken: they are still larger on the screen than at the zoom below. */
+@media (max-width: 269px) {
+  .tabbar { left: calc(4px + env(safe-area-inset-left)); right: calc(4px + env(safe-area-inset-right)); padding: 3px; }
+  .tabbar::before { top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 5); }
+  .tab { padding: 0 2px; white-space: normal; line-height: 1.15; letter-spacing: 0; text-align: center; }
+  .tab::after { inset: -3px 0; }
+}
+@media (max-width: 199px) {
+  .tabbar { left: calc(2px + env(safe-area-inset-left)); right: calc(2px + env(safe-area-inset-right)); padding: 2px; }
+  .tabbar::before { top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / 5); }
+  .tab { font-size: 9.5px; }
+  .tab::after { inset: -2px 0; }
+}
+@media (max-width: 139px) {
+  .tab { font-size: 9px; }
+  .tab svg { width: 20px; height: 20px; }
+}
+/* Typing on a short touch screen (the keyboard is up, or the phone is held sideways): the bar steps aside, as the bar
+   of a phone app goes under the keyboard, and leaves the little room there is to the search field and its results.
+   A window worked with a mouse keeps its bar: it has no keyboard on the screen, and a click on a tab must not be
+   spent on leaving the field. */
+@media (max-height: 520px) and (hover: none) and (pointer: coarse) {
+  .app:has(.view input:focus) .tabbar { visibility: hidden; }
+}
+/* An opaque bar with a clear edge where glass cannot be drawn, or where less transparency or more contrast is asked for.
+   The colours of the lens and the labels are set on the bar itself, so that they win over those of the dark theme. */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .tabbar {
+    --lens: var(--surface-2); --lens-ring: inset 0 0 0 1px var(--line-2);
+    background: var(--surface); box-shadow: 0 0 0 1px var(--line-2), var(--shadow);
+  }
+  .tabbar::after { display: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tabbar {
+    --lens: var(--surface-2); --lens-ring: inset 0 0 0 1px var(--line-2);
+    background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px var(--line-2), var(--shadow);
+  }
+  .tabbar::after { display: none; }
+}
+@media (prefers-contrast: more) {
+  .tabbar {
+    --lens: var(--surface-2); --lens-ring: inset 0 0 0 1px var(--line-2); --bar-ink: var(--ink); --bar-ink-on: var(--ink);
+    background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 2px var(--ink), var(--shadow);
+  }
+  .tabbar::after { display: none; }
+}
+@media (forced-colors: active) {
+  .tabbar { border: 1px solid CanvasText; }
+  .tabbar::before, .tabbar::after { display: none; }
+  .tab[aria-current="page"] { border: 2px solid Highlight; }
+}
+
+/* what has to stay clear of the bar. These rules set again properties of rules earlier in this file, which say so.
+   A view whose content is not in a .view-pad needs the same room at its end: padding-bottom: calc(28px + var(--bar-clear)). */
+.view { scroll-padding-bottom: var(--bar-clear); }
+.view-pad { padding-bottom: calc(28px + var(--bar-clear)); }
+#v-map { background: var(--m-bg); }
+/* the map works in the part above the bar, and is drawn on under it */
+.map-wrap { bottom: var(--bar-clear); overflow: visible; }
+#map { bottom: auto; height: calc(100% + var(--bar-clear)); }
+/* a sheet stands above the bar, so the tabs can be reached while it is open */
+.sheet { bottom: var(--bar-clear); max-height: calc((100% - var(--bar-clear)) * .86); padding-bottom: 0; border-radius: var(--r-l); }
+.sheet.peek { max-height: max(190px, min(calc((100% - var(--bar-clear)) * .46), calc(100% - var(--bar-clear) - 300px))); }
+.sheet.peek.route { max-height: max(190px, min(calc((100% - var(--bar-clear)) * .38), calc(100% - var(--bar-clear) - 340px))); }
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 600px) {
+  .sheet.peek, .sheet.peek.route { max-height: none; }
+}
+.notice { bottom: calc(14px + var(--bar-clear)); }

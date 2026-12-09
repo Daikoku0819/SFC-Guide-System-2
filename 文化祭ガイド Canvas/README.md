@@ -24,7 +24,8 @@
 | `index.html` `app.css` `app.js` | 画面と動作 |
 | `data/festival.js` | 企画、場所、タイムテーブル、飲食、案内 |
 | `data/map.js` | 平面図とキャンパスマップの図形、経路案内用のデータ |
-| `guide-single.html` | 上の5つを1つにまとめたファイル |
+| `img/canvas-logo.svg` | ホームに出すテーマのロゴ（配布されたロゴ画像から作成） |
+| `guide-single.html` | 上の6つを1つにまとめたファイル |
 | `build/` | データを作り直すためのスクリプトと、平面図をなぞったデータ |
 
 ## データの直し方
@@ -50,6 +51,14 @@ sh build/build_map.sh          # build/geo/*.json を読み、data/map.js を書
 ```sh
 python3 build/bundle.py        # guide-single.html を書き出す
 ```
+
+ホームのロゴ（`img/canvas-logo.svg`）の作り直し:
+
+```sh
+python3 build/logo/build_logo.py   # build/logo/source_canvas_logo.jpg（配布されたロゴ画像）から img/canvas-logo.svg を書き出す
+```
+
+ロゴの作り直しには、上の `numpy` と `opencv-python` のほかに、`Pillow` と `potracer`（`pip install potracer`）が必要です。
 
 ## 収録していないもの
 

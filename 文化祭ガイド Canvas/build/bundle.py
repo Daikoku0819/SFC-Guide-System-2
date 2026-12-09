@@ -3,7 +3,7 @@
 
 usage: bundle.py [APPDIR] [OUT.html]
 """
-import os, re, sys
+import base64, os, re, sys
 app = sys.argv[1] if len(sys.argv) > 1 else os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(app, 'guide-single.html')
 rd = lambda p: open(os.path.join(app, p), encoding='utf-8').read()
@@ -21,6 +21,9 @@ def sub(pattern, repl):
     new, k = re.subn(pattern, lambda m: repl, html)
     assert k == 1, (pattern, k)
     html = new; n += 1
+# the home logo goes in as a data: address; it is replaced first, while the page is still only index.html
+logo = base64.b64encode(open(os.path.join(app, 'img', 'canvas-logo.svg'), 'rb').read()).decode('ascii')
+sub(r'src="img/canvas-logo\.svg"', 'src="data:image/svg+xml;base64,' + logo + '"')
 sub(r'<link rel="stylesheet" href="app\.css">', '<style>\n' + css + '\n</style>')
 sub(r'<script src="data/festival\.js"></script>', js('data/festival.js'))
 sub(r'<script src="data/map\.js"></script>', js('data/map.js'))

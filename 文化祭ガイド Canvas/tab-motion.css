@@ -1,0 +1,249 @@
+/* ------------------------------------------------------------ tab bar: icon motions
+   A press on a tab of the bar plays a short motion of its icon that says what the tab is: the house hops, the folded
+   map opens out flat and folds back, the four squares of the list spread apart and gather, the clock's long hand goes
+   round once, the i hops inside its ring as the ring swells. tab-motion.js starts a motion by setting the class
+   tm-play on the tab that was pressed (and only on a press on the bar: not when the guide starts, a link elsewhere
+   opens a tab, or the back button is used); this file holds the motions.
+
+   One family: each lasts about 0.6 s, leaves at once with a spring, swings a little past its rest and settles, as
+   the lens under the open tab does. Only the parts inside the icon move, and only by transforms of its vector shapes
+   (no images); the svg element itself is left to the bar's rules (its size, its bolder stroke when open, any
+   transform the bar gives it) and the lens glides as before. Every motion ends exactly where it started, and with no
+   motion running the icons are drawn as before. (While a part moves, Chrome draws it from a picture of itself, its
+   edges a shade softer; it is the sharp vector drawing again as soon as the motion ends. will-change: contents on the
+   svg would have Chrome draw the moving lines anew in every frame, but the motion would then wait for the page's own
+   work: with the processor slowed down, the map's motion then started late and showed only a few of its steps, where
+   now it runs smoothly while the map view is being built. Safari draws these parts anew in every frame anyway.)
+
+   Where a part has to move on its own out of a single path (the panels of the map, the clock's long hand), the
+   original path stays as the drawing at rest (.tm-rest) and the parts (.tm-parts) are drawn in its place only while
+   the motion runs. Separate paths that meet at a joint smooth their edges a little differently from one path, so
+   the drawing at rest is kept exactly the original one. The parts carry visibility="hidden" in the markup, so they
+   stay hidden without this file.
+
+   Origins are in the icon's own units (viewBox 0 0 24 24, the same in the slim bar where icons are 20 px). */
+
+.tab svg { overflow: visible; } /* the map opens and the house hops a little beyond the 24 units of the icon */
+.tm-house, .tm-map-wl, .tm-map-fl, .tm-map-fm, .tm-map-wr, .tm-map-fr, .tm-map-ol, .tm-map-or, .tm-map-up, .tm-map-down,
+.tm-q1, .tm-q2, .tm-q3, .tm-q4, .tm-hand, .tm-ring, .tm-stem, .tm-dot { transform-box: view-box; }
+.tm-house { transform-origin: 12px 20px; }                 /* the middle of its ground line */
+.tm-map-wl, .tm-map-fl, .tm-map-fm { transform-origin: 9px 0; } /* the left fold */
+.tm-map-wr, .tm-map-fr { transform-origin: 15px 0; }       /* the right fold */
+.tm-hand, .tm-ring { transform-origin: 12px 12px; }       /* the middle of the clock, of the ring round the i */
+.tm-stem { transform-origin: 12px 16.5px; }                /* the foot of the i */
+/* the upper and lower edges of the panels end flat: the round caps of the upright edges they meet make the corners */
+.tm-map-fl, .tm-map-fm, .tm-map-fr { stroke-linecap: butt; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* while a motion runs its parts are drawn instead of the drawing at rest (see above). This follows the class, which
+     comes off when the last part has come to rest (rules, not keyframes on visibility: an animation of visibility
+     cannot run on the compositor and would have Chrome work out the styles again for every frame of the motion). */
+  .tm-play .tm-rest { visibility: hidden; }
+  .tm-play .tm-parts { visibility: visible; }
+
+  .tm-play .tm-house { animation: tm-house .6s; }
+
+  /* The map opens out: its outer panels open wider, the left one first and the right one 80 ms later, while the
+     zigzag of its folds flattens; then it folds back, a little past its shape, and settles. An outer panel opens by
+     moving its outer edge out (tm-map-ol, tm-map-or) and stretching its upper and lower edge from the fold (tm-map-wl,
+     tm-map-wr); the flattening moves the upright edges up or down and slants the upper and lower edges to meet them. */
+  .tm-play .tm-map-wl { animation: tm-map-widen .6s; }
+  .tm-play .tm-map-ol { animation: tm-map-out-l .6s; }
+  .tm-play .tm-map-wr { animation: tm-map-widen .6s .08s; }
+  .tm-play .tm-map-or { animation: tm-map-out-r .6s .08s; }
+  .tm-play .tm-map-fl { animation: tm-map-flat-l .6s .04s; }
+  .tm-play .tm-map-fm { animation: tm-map-flat-m .6s .04s; }
+  .tm-play .tm-map-fr { animation: tm-map-flat-r .6s .04s; }
+  .tm-play .tm-map-up { animation: tm-map-up .6s .04s; }
+  .tm-play .tm-map-down { animation: tm-map-down .6s .04s; }
+  /* In a narrow window (page zoom on a phone) the tabs are narrow and the keyboard's focus ring comes close to the
+     icon: the map opens out by half as much there, so that its corners keep off the ring. */
+  @media (max-width: 269px) {
+    .tm-play .tm-map-wl { animation-name: tm-map-widen-half; }
+    .tm-play .tm-map-ol { animation-name: tm-map-out-l-half; }
+    .tm-play .tm-map-wr { animation-name: tm-map-widen-half; }
+    .tm-play .tm-map-or { animation-name: tm-map-out-r-half; }
+  }
+
+  .tm-play .tm-q1 { animation: tm-q1 .56s; }
+  .tm-play .tm-q2 { animation: tm-q2 .56s; }
+  .tm-play .tm-q3 { animation: tm-q3 .56s; }
+  .tm-play .tm-q4 { animation: tm-q4 .56s; }
+
+  .tm-play .tm-hand { animation: tm-hand .64s; }
+
+  .tm-play .tm-ring { animation: tm-ring .6s; }
+  .tm-play .tm-stem { animation: tm-stem .6s; }
+  .tm-play .tm-dot { animation: tm-dot .6s; }
+}
+
+/* The house hops: up at once, stretched, then lands squashed and springs back to its shape. */
+@keyframes tm-house {
+  0%   { transform: translateY(0) scale(1, 1); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  32%  { transform: translateY(-2.4px) scale(.95, 1.06); animation-timing-function: cubic-bezier(.55, 0, .8, .45); }
+  54%  { transform: translateY(0) scale(1.08, .9); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  72%  { transform: translateY(0) scale(.98, 1.03); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  88%  { transform: translateY(0) scale(1.005, .995); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+/* The map. All its keyframes share one course (open, settle open, fold back past the shape, settle) so that the
+   edges stay joined: an outer edge moves out by 2.4 units while the upper and lower edges of its panel stretch from
+   the fold by (6 + 2.4) / 6; the folds flatten by 0.8 units (each upright edge moves 0.8 up or down, and the edges
+   between them slant by atan(0.8 / 3) to meet them). */
+@keyframes tm-map-widen {
+  0%   { transform: scaleX(1); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  30%  { transform: scaleX(1.4); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  48%  { transform: scaleX(1.368); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  74%  { transform: scaleX(.952); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  88%  { transform: scaleX(1.012); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: scaleX(1); }
+}
+@keyframes tm-map-out-l {
+  0%   { transform: translateX(0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  30%  { transform: translateX(-2.4px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  48%  { transform: translateX(-2.208px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  74%  { transform: translateX(.288px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  88%  { transform: translateX(-.072px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: translateX(0); }
+}
+@keyframes tm-map-out-r {
+  0%   { transform: translateX(0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  30%  { transform: translateX(2.4px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  48%  { transform: translateX(2.208px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  74%  { transform: translateX(-.288px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  88%  { transform: translateX(.072px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: translateX(0); }
+}
+/* the same by half: the outer edges move 1.2 units, the upper and lower edges stretch by (6 + 1.2) / 6 */
+@keyframes tm-map-widen-half {
+  0%   { transform: scaleX(1); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  30%  { transform: scaleX(1.2); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  48%  { transform: scaleX(1.184); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  74%  { transform: scaleX(.976); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  88%  { transform: scaleX(1.006); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: scaleX(1); }
+}
+@keyframes tm-map-out-l-half {
+  0%   { transform: translateX(0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  30%  { transform: translateX(-1.2px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  48%  { transform: translateX(-1.104px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  74%  { transform: translateX(.144px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  88%  { transform: translateX(-.036px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: translateX(0); }
+}
+@keyframes tm-map-out-r-half {
+  0%   { transform: translateX(0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  30%  { transform: translateX(1.2px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  48%  { transform: translateX(1.104px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  74%  { transform: translateX(-.144px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  88%  { transform: translateX(.036px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: translateX(0); }
+}
+@keyframes tm-map-flat-l {
+  0%   { transform: translateY(0) skewY(0deg); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  30%  { transform: translateY(.8px) skewY(14.931deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  48%  { transform: translateY(.736px) skewY(13.784deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  74%  { transform: translateY(-.096px) skewY(-1.833deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  88%  { transform: translateY(.024px) skewY(.458deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: translateY(0) skewY(0deg); }
+}
+@keyframes tm-map-flat-m {
+  0%   { transform: translateY(0) skewY(0deg); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  30%  { transform: translateY(.8px) skewY(-14.931deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  48%  { transform: translateY(.736px) skewY(-13.784deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  74%  { transform: translateY(-.096px) skewY(1.833deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  88%  { transform: translateY(.024px) skewY(-.458deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: translateY(0) skewY(0deg); }
+}
+@keyframes tm-map-flat-r {
+  0%   { transform: translateY(0) skewY(0deg); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  30%  { transform: translateY(-.8px) skewY(14.931deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  48%  { transform: translateY(-.736px) skewY(13.784deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  74%  { transform: translateY(.096px) skewY(-1.833deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  88%  { transform: translateY(-.024px) skewY(.458deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: translateY(0) skewY(0deg); }
+}
+@keyframes tm-map-up {
+  0%   { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  30%  { transform: translateY(-.8px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  48%  { transform: translateY(-.736px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  74%  { transform: translateY(.096px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  88%  { transform: translateY(-.024px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: translateY(0); }
+}
+@keyframes tm-map-down {
+  0%   { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  30%  { transform: translateY(.8px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  48%  { transform: translateY(.736px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  74%  { transform: translateY(-.096px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  88%  { transform: translateY(.024px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: translateY(0); }
+}
+
+/* The list: the four squares spread apart on their diagonals and gather again. The swing back inwards is kept small,
+   so the squares do not run into each other. */
+@keyframes tm-q1 {
+  0%   { transform: translate(0, 0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  34%  { transform: translate(-1.3px, -1.3px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  64%  { transform: translate(.1px, .1px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  84%  { transform: translate(-.025px, -.025px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes tm-q2 {
+  0%   { transform: translate(0, 0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  34%  { transform: translate(1.3px, -1.3px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  64%  { transform: translate(-.1px, .1px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  84%  { transform: translate(.025px, -.025px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes tm-q3 {
+  0%   { transform: translate(0, 0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  34%  { transform: translate(-1.3px, 1.3px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  64%  { transform: translate(.1px, -.1px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  84%  { transform: translate(-.025px, .025px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes tm-q4 {
+  0%   { transform: translate(0, 0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  34%  { transform: translate(1.3px, 1.3px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  64%  { transform: translate(-.1px, -.1px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  84%  { transform: translate(.025px, .025px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: translate(0, 0); }
+}
+
+/* The clock: the long hand goes round once, a little past the hour, and back to it. */
+@keyframes tm-hand {
+  0%   { transform: rotate(0deg); animation-timing-function: cubic-bezier(.4, 0, .25, 1); }
+  70%  { transform: rotate(372deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  86%  { transform: rotate(357deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: rotate(360deg); }
+}
+
+/* The i hops inside its ring, and the ring swells with it: up at once, then the stem lands squashed (it shortens from
+   its foot), springs back and settles, while the ring settles a little smaller and back. The dot moves with the top of
+   the stem, by the same steps, so the gap between them never gets narrower than its 0.5 units at rest (stroke 2.1);
+   at its highest the dot stays 0.9 units below the swollen ring. */
+@keyframes tm-ring {
+  0%   { transform: scale(1); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  30%  { transform: scale(1.06); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  54%  { transform: scale(.975); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  76%  { transform: scale(1.008); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: scale(1); }
+}
+@keyframes tm-stem {
+  0%   { transform: translateY(0) scaleY(1); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  30%  { transform: translateY(-1.1px) scaleY(1); animation-timing-function: cubic-bezier(.55, 0, .8, .45); }
+  50%  { transform: translateY(0) scaleY(.84); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  68%  { transform: translateY(0) scaleY(1.03); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  84%  { transform: translateY(0) scaleY(.99); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: translateY(0) scaleY(1); }
+}
+@keyframes tm-dot {
+  0%   { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  30%  { transform: translateY(-1.1px); animation-timing-function: cubic-bezier(.55, 0, .8, .45); }
+  50%  { transform: translateY(.8px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  68%  { transform: translateY(-.3px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  84%  { transform: translateY(.05px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: translateY(0); }
+}

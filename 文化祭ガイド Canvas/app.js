@@ -48,8 +48,10 @@
   function el(tag, attrs, kids) { return append(setAttrs(doc.createElement(tag), attrs || {}), kids); }
   function sv(tag, attrs, kids) { return append(setAttrs(doc.createElementNS(SVGNS, tag), attrs || {}), kids); }
   function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); return node; }
+  // The toilet pictograms are drawn in filled shapes, not in lines: their <svg> has the class pict (see app.css).
+  var FILLED_ICONS = { wc: 1, wcs: 1, wcw: 1 };
   function icon(name, cls) {
-    var s = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', class: cls || null });
+    var s = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', class: (FILLED_ICONS[name] ? 'pict' + (cls ? ' ' + cls : '') : cls) || null });
     var paths = ICONS[name] || [];
     for (var i = 0; i < paths.length; i++) {
       var p = paths[i];
@@ -64,7 +66,13 @@
     grid: [['rect', { x: 4, y: 4, width: 7, height: 7, rx: 1.5 }], ['rect', { x: 13, y: 4, width: 7, height: 7, rx: 1.5 }], ['rect', { x: 4, y: 13, width: 7, height: 7, rx: 1.5 }], ['rect', { x: 13, y: 13, width: 7, height: 7, rx: 1.5 }]],
     clock: [['circle', { cx: 12, cy: 12, r: 8.5 }], 'M12 7v5l3.5 2'],
     food: ['M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 3v18M17 3c-1.7 1.2-2.5 3.4-2.5 6 0 2 .9 3 2.5 3.4V21'],
-    wc: [['circle', { cx: 8, cy: 5.5, r: 1.8 }], ['circle', { cx: 16, cy: 5.5, r: 1.8 }], 'M8 9.5v10M5.5 13h5M16 9.5l-2.8 6h5.6zM16 15.5v4'],
+    // the toilet pictogram, drawn for this guide: a man (head, a torso with round shoulders, two legs) and a woman
+    // (head, a dress that widens, two legs) side by side; wcs is the same in plain shapes for small sizes; wcw is
+    // the woman alone, for a toilet for women
+    wc: [['circle', { cx: 6.8, cy: 4, r: 2.25 }], 'M4.4 8.6a1.6 1.6 0 0 1 1.6-1.6h1.6a1.6 1.6 0 0 1 1.6 1.6v5.8h-.6v7.2H7v-6.4h-.4v6.4H5v-7.2h-.6z',
+      ['circle', { cx: 17.2, cy: 4, r: 2.25 }], 'M16.5 7h1.4a1.3 1.3 0 0 1 1.25.95l1.65 7.25h-7.2l1.65-7.25A1.3 1.3 0 0 1 16.5 7z', 'M15.6 15.2H17v6.4h-1.4zM17.4 15.2h1.4v6.4h-1.4z'],
+    wcs: [['circle', { cx: 6.6, cy: 4.6, r: 2.9 }], ['rect', { x: 3.9, y: 8.8, width: 5.4, height: 12.6, rx: 1.4 }], ['circle', { cx: 17.4, cy: 4.6, r: 2.9 }], 'M17.4 8.8l4.2 12.6h-8.4z'],
+    wcw: [['circle', { cx: 12, cy: 4, r: 2.25 }], 'M11.3 7h1.4a1.3 1.3 0 0 1 1.25.95l1.65 7.25h-7.2l1.65-7.25A1.3 1.3 0 0 1 11.3 7z', 'M10.4 15.2h1.4v6.4h-1.4zM12.2 15.2h1.4v6.4h-1.4z'],
     info: [['circle', { cx: 12, cy: 12, r: 8.5 }], 'M12 11v5.5M12 7.6v.4'],
     ticket: ['M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z', 'M14 6v12'],
     ev: [['rect', { x: 5, y: 3.5, width: 14, height: 17, rx: 1.5 }], 'M9.5 10.5L12 8l2.5 2.5M9.5 13.5L12 16l2.5-2.5'],
@@ -413,9 +421,19 @@
     }, 500);
     try { window.history.go(-n); } catch (e) { /* the timer above takes over */ }
   }
-  $('#sheet-close').addEventListener('click', function () { dismissSheet(); });
+  /* The X, Escape, a drag downwards, the back button and the map's tab pressed again close a sheet over the map and
+     bring back the overview of 全体を表示: the visitor is done with what the sheet showed. A tap on the map closes
+     it too but leaves the view, which the visitor is using at that scale; so do the floor, map and filter buttons,
+     which set a view of their own, and a sheet that gives way to another one or to another tab. */
+  function closeToOverview(restoreFocus) {
+    if (sheet.hidden) return;
+    var onMap = currentTab === 'map';
+    dismissSheet(restoreFocus);
+    if (onMap) map.overview();
+  }
+  $('#sheet-close').addEventListener('click', function () { closeToOverview(); });
   scrim.addEventListener('click', function () { dismissSheet(); });
-  doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) { e.preventDefault(); dismissSheet(); } });
+  doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) { e.preventDefault(); closeToOverview(); } });
   (function sheetDrag() {
     var startY = null, dy = 0, t0 = 0;
     function down(e) {
@@ -432,7 +450,7 @@
       if (startY == null) return;
       var fast = dy > 24 && (dy / Math.max(1, e.timeStamp - t0)) > 0.6;
       startY = null;
-      if (dy > 90 || fast) dismissSheet(); else sheet.style.transform = '';
+      if (dy > 90 || fast) closeToOverview(); else sheet.style.transform = '';
     }
     [$('#sheet-grip'), $('.sheet-head', sheet)].forEach(function (h) {
       h.style.touchAction = 'none';
@@ -590,12 +608,16 @@
   favListeners.push(function () { renderFavs(); if (listState.fav) renderList(); });
 
   function showOnMap(placeId) {
+    // A button inside the open sheet (地図で見る, 雨天時の場所, 校舎マップで見る) goes away with the sheet it is in: the new sheet then
+    // takes the focus, as the one of ここへの行き方 does, so that a keyboard user is not left on the page itself.
+    // From anywhere else the focus stays where it is.
+    var fromSheet = !sheet.hidden && sheet.contains(doc.activeElement);
     // from another tab the sheet's entry in the history becomes the map's; on the map the new sheet takes its place
     if (currentTab !== 'map') go('map', true);
     map.whenReady(function () {
       var ok = map.showPlace(placeId);
       if (!ok) return;
-      openPlace(placeId, null, { keepFocus: true });
+      openPlace(placeId, null, { keepFocus: !fromSheet });
       map.refocusSelection();
     });
   }
@@ -656,14 +678,14 @@
       map.setFacility(null);
       var stepsBox = el('div', { class: 'route-out' });
       var sel = el('select', { class: 'route-from', id: 'route-from' });
-      var pickBtn = el('button', { type: 'button', class: 'chip pick', 'aria-pressed': 'false' }, [icon('target'), el('span', { text: '出発地を地図で選ぶ' })]);
+      var pickBtn = el('button', { type: 'button', class: 'chip pick', 'aria-pressed': 'false' }, [icon('target'), el('span', { text: '現在地を地図で選ぶ' })]);
       var evBtn = el('button', { type: 'button', class: 'chip evfirst', 'aria-pressed': routeEvFirst ? 'true' : 'false' }, [icon('ev'), 'エレベーターを優先']);
-      var hint = el('p', { class: 'map-hint top', role: 'status', hidden: true, text: '出発地点をタップしてください' });
+      var hint = el('p', { class: 'map-hint top', role: 'status', hidden: true, text: '現在地をタップしてください' });
 
       function fillSelect() {
         clear(sel);
         var cur = routeStart || defaultStart();
-        if (cur && !cur.place) sel.appendChild(el('option', { value: '@point', selected: true, text: '選んだ地点（' + (FLOOR_JA[cur.floor] || cur.floor) + '）' }));
+        if (cur && !cur.place) sel.appendChild(el('option', { value: '@point', selected: true, text: '現在地（' + (FLOOR_JA[cur.floor] || cur.floor) + '）' }));
         var groups = [], byName = {};
         F.places.forEach(function (pl) {
           if (!nav.hasPlace(pl.id)) return;
@@ -675,12 +697,14 @@
       }
       function startName(st) {
         if (!st) return '出発地';
-        return st.place ? placeById[st.place].name : '選んだ地点';
+        return st.place ? placeById[st.place].name : '現在地';
       }
       function compute(show) {
         var from = routeStart || defaultStart();
         var rt = from ? nav.route(from, dest, routeEvFirst) : null;
         clear(stepsBox);
+        // with no line to show, the sheet may be taller (.noline in app.css): its message is seen at once
+        sheet.classList.toggle('noline', !rt || !!rt.same);
         map.drawRoute(rt && !rt.same ? rt : null);
         if (destPlace) map.showPlace(dest.place, true); else if (destFeat) map.selectFeature(destFeat);
         if (!rt || rt.same) {
@@ -697,16 +721,17 @@
             : first ? [el('b', { text: startName(from) }), 'を出発']
               : last ? [el('b', { text: destName }), 'に到着'] : ['次の' + (rt.links[i].t === 'ev' ? 'エレベーター' : '階段') + 'まで歩く'];
           var b = el('button', { type: 'button', class: 'route-step' }, [
-            el('span', { class: 'fl', text: FLOOR_JA[sg.floor] || sg.floor }), el('span', { class: 'tx' }, txt), icon('arrow')
+            el('span', { class: 'fl fl-' + sg.floor, text: FLOOR_JA[sg.floor] || sg.floor }), el('span', { class: 'tx' }, txt), icon('arrow')
           ]);
           b.addEventListener('click', function () { map.showRouteSeg(i); });
           ol.appendChild(el('li', null, b));
           if (!last) {
             // a floor that is only passed on the same stairs or lift is named here and has no step of its own
             var lk = rt.links[i];
-            ol.appendChild(el('li', { class: 'route-link' }, [icon(lk.t === 'ev' ? 'ev' : 'stairs'),
-              (lk.t === 'ev' ? 'エレベーター' : '階段') + 'で' + (FLOOR_JA[lk.to] || lk.to) + 'へ' + (lk.up ? '上がる' : '下りる') +
-              (lk.via && lk.via.length ? '（' + lk.via.map(function (k) { return FLOOR_JA[k] || k; }).join('・') + 'は通過）' : '')]));
+            // the floor it goes to has the colour of that floor, as in the steps and on the map (see app.css)
+            ol.appendChild(el('li', { class: 'route-link' }, [icon(lk.t === 'ev' ? 'ev' : 'stairs'), el('span', null, [
+              (lk.t === 'ev' ? 'エレベーター' : '階段') + 'で', el('span', { class: 'fl-tag fl-' + lk.to, text: FLOOR_JA[lk.to] || lk.to }), 'へ' + (lk.up ? '上がる' : '下りる') +
+              (lk.via && lk.via.length ? '（' + lk.via.map(function (k) { return FLOOR_JA[k] || k; }).join('・') + 'は通過）' : '')])]));
           }
         });
         stepsBox.appendChild(ol);
@@ -720,10 +745,10 @@
       }
       function setPicking(on) {
         pickBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-        $('span', pickBtn).textContent = on ? '選ぶのをやめる' : '出発地を地図で選ぶ';
+        $('span', pickBtn).textContent = on ? '選ぶのをやめる' : '現在地を地図で選ぶ';
         hint.hidden = !on;
         if (!on) { map.pick(null); return; }
-        hint.textContent = '出発地点をタップしてください';
+        hint.textContent = '現在地をタップしてください';
         map.pick(function (hit) {
           if (hit.feat && hit.feat.pl && nav.hasPlace(hit.feat.pl)) routeStart = { place: hit.feat.pl };
           else if (nav.walkableNear(hit.floor, hit.x, hit.y)) routeStart = { floor: hit.floor, x: Math.round(hit.x), y: Math.round(hit.y) };
@@ -760,7 +785,7 @@
           stepsBox,
           el('p', { class: 'footnote', text: '経路はパンフレットの平面図から自動で求めた目安です。出入口や階段の位置、通れる場所が実際と異なることがあります。平面図に描かれていない段差は分かりません。会場の掲示と係の案内を優先してください。' })
         ],
-        onClose: function () { map.pick(null); map.drawRoute(null); map.setRouting(false); if (hint.parentNode) hint.parentNode.removeChild(hint); }
+        onClose: function () { map.pick(null); map.drawRoute(null); map.setRouting(false); sheet.classList.remove('noline'); if (hint.parentNode) hint.parentNode.removeChild(hint); }
       }, opts.opener);
       // from here until the sheet closes the facility buttons are away, with or without a line on the map
       map.setRouting(true);
@@ -836,7 +861,7 @@
       if (a.getAttribute('data-tab') !== currentTab) return;
       // the tab that is open already: no second entry for it in the history. Close the sheet, or go to the top.
       e.preventDefault();
-      if (!sheet.hidden) dismissSheet(false);
+      if (!sheet.hidden) closeToOverview(false);
       else if (currentTab !== 'map') { try { $('#v-' + currentTab).scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); } catch (err) { $('#v-' + currentTab).scrollTop = 0; } }
     });
   });
@@ -898,8 +923,11 @@
       map.whenReady(function () { map.openFeature(r.feat); });
       return;
     }
+    // back from a sheet over the map to the map itself: as the X (see closeToOverview)
+    var toOverview = !sheet.hidden && currentTab === 'map' && r.tab === 'map';
     if (!sheet.hidden) closeSheet(false);
     showTab(r.tab);
+    if (toOverview) map.overview();
     if (r.unknown) { setHash(r.tab, true); notice('リンク先の企画や場所が見つかりませんでした。'); }
   }
   window.addEventListener('hashchange', onHashChange);
@@ -972,7 +1000,7 @@
       { label: '企画をさがす', ic: 'grid', c: 'var(--p-viridian)', fn: function () { go('list'); } },
       { label: 'ステージ', ic: 'clock', c: 'var(--p-vermilion)', fn: function () { go('stage'); } },
       { label: '飲食エリア', ic: 'food', c: 'var(--p-orange)', fn: function () { showOnMap('gym1'); } },
-      { label: 'トイレ', ic: 'wc', c: 'var(--p-turquoise)', fn: function () { showFacilityOnMap('wc'); } },
+      { label: 'トイレ', ic: 'wc', c: 'var(--wc)', fn: function () { showFacilityOnMap('wc'); } },
       { label: '案内所・本部', ic: 'info', c: 'var(--p-violet)', fn: function () { showFacilityOnMap('info'); } }
     ].forEach(function (q) {
       var b = el('button', { type: 'button', style: '--c:' + q.c }, [icon(q.ic), el('span', { text: q.label })]);
@@ -1324,19 +1352,41 @@
   /* ---------------------------------------------------------------- info */
   function shopRow(s) {
     return el('div', { class: 'shop' }, [
-      el('span', { class: 'nm', text: s.name + '（' + s.area + '）' }),
+      el('span', { class: 'nm', text: s.area ? s.name + '（' + s.area + '）' : s.name }),
       el('span', { class: 'hrs' + (s.status ? ' closed' : ''), text: s.status || s.hours }),
       (s.what || s.note) ? el('span', { class: 'what', text: [s.what, s.note].filter(Boolean).join('　') }) : null
     ]);
   }
+  // hours of several days: one span when every day has the same, else the span of each day
+  function hoursText(list) {
+    var same = list.every(function (t) { return t.start === list[0].start && t.end === list[0].end; });
+    if (same) return span(list[0]);
+    return list.map(function (t) { var d = dayById(t.day); return d.label + '（' + d.dow + '）' + span(t); }).join('、');
+  }
+  /* The sellers of the food area in 第1体育館 as rows of the kind the 厚生棟 sheet shows: the food projects with what
+     they sell and their hours (their own, else those of the food area), and the last order of the food area. All of it
+     comes from the festival data that the ご案内 tab shows, so nothing is written twice. */
+  function foodRows() {
+    var rows = F.projects.filter(function (p) { return p.group === 'food'; }).map(function (p) {
+      return shopRow({ name: p.title, hours: hoursText(p.hours || F.food.hours), what: p.desc, note: p.note ? '※' + p.note : '' });
+    });
+    var hs = F.food.hours, sameLo = hs.every(function (t) { return t.lo === hs[0].lo; });
+    var last = sameLo ? (hs.length === 2 ? '両日とも' : '') + hs[0].lo
+      : hs.map(function (t) { var d = dayById(t.day); return d.label + '（' + d.dow + '）' + t.lo; }).join('、');
+    return [el('div', { class: 'shop-list' }, rows), el('p', { class: 'small muted', text: 'ラストオーダーは' + last + 'です。' })];
+  }
   function openPoi(f, opener, keep) {
     var body = [].concat(f.d || []).map(function (t) { return el('p', { class: 'pj-desc', text: t }); });
-    if (f.shop) {
+    if (f.shop === 'food') body = body.concat(foodRows());
+    else if (f.shop) {
       var shops = F.campusShops.filter(function (s) { return f.shop === 'kosei' ? s.area.indexOf('厚生棟') === 0 : s.name === 'SUBWAY' });
       if (shops.length) body.push(el('div', { class: 'shop-list' }, shops.map(shopRow)));
     }
     if (f.go === 'building') {
       body.push(el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn primary', on: { click: function () { dismissSheet(false); map.setMode('building'); } } }, [icon('map'), '校舎マップを開く'])));
+    } else if (f.go && map.hasPlace(f.go)) {
+      // a place of the building map (the food area: gym1), shown there with its own sheet, as the ご案内 tab does
+      body.push(el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn primary', on: { click: function () { showOnMap(f.go); } } }, [icon('map'), '校舎マップで見る'])));
     }
     openSheet({ kind: 'poi', id: f.i, title: f.t || '', hash: hashId(f.i) ? 'f-' + f.i : null, reopen: function () { openPoi(f, null); }, where: [el('span', { class: 'tag', text: 'キャンパス' })], body: body, keepFocus: keep !== false }, opener);
   }
@@ -1545,24 +1595,26 @@
     // Can a straight line run between two cells while it keeps clear of everything closer to a wall than `need`?
     // The line is tested with a margin of a third of a cell, so that it cannot clip the corner of a room
     // or the jamb of a door between two samples.
-    function lineClear(g, a, b, need) {
+    // sm (lift-first only): cells of drawn steps that a straightened line keeps off, as the search itself does
+    function lineClear(g, a, b, need, sm) {
       var nx = g.nx, ax = a % nx + 0.5, ay = (a - a % nx) / nx + 0.5, bx = b % nx + 0.5, by = (b - b % nx) / nx + 0.5;
       var dx = bx - ax, dy = by - ay, n = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) * 2.5), M = 0.3, clr = g.clr;
       for (var i = 1; i < n; i++) {
         var x = ax + dx * i / n, y = ay + dy * i / n;
         var c0 = Math.floor(x - M), c1 = Math.floor(x + M), r0 = Math.floor(y - M) * nx, r1 = Math.floor(y + M) * nx;
         if (clr[r0 + c0] < need || clr[r0 + c1] < need || clr[r1 + c0] < need || clr[r1 + c1] < need) return false;
+        if (sm && (sm[r0 + c0] || sm[r0 + c1] || sm[r1 + c0] || sm[r1 + c1])) return false;
       }
       return true;
     }
-    function smooth(g, cells) {
+    function smooth(g, cells, sm) {
       if (cells.length < 3) return cells.slice();
       var out = [cells[0]], i = 0;
       while (i < cells.length - 1) {
         var j = i + 1, need = Math.min(2, g.clr[cells[i]], g.clr[cells[i + 1]]), miss = 0;
         for (var k = i + 2; k < cells.length; k++) {
           need = Math.min(need, g.clr[cells[k]]);
-          if (lineClear(g, cells[i], cells[k], need)) { j = k; miss = 0; } else if (++miss > 14) break;
+          if (lineClear(g, cells[i], cells[k], need, sm)) { j = k; miss = 0; } else if (++miss > 14) break;
         }
         out.push(cells[j]);
         i = j;
@@ -1610,7 +1662,8 @@
         } else q++;
       }
       var out = segs.map(function (sg) {
-        var g = sg.g, cells = smooth(g, sg.cells), pts = [], bb = [Infinity, Infinity, -Infinity, -Infinity];
+        // with the lift first, a line drawn straight over drawn steps would show a way the search kept off
+        var g = sg.g, cells = smooth(g, sg.cells, evFirst ? g.step : null), pts = [], bb = [Infinity, Infinity, -Infinity, -Infinity];
         cells.forEach(function (ci) {
           var c = ci % g.nx, x = g.x0 + (c + 0.5) * CS, y = g.y0 + ((ci - c) / g.nx + 0.5) * CS;
           pts.push(x, y);
@@ -1674,7 +1727,11 @@
     }
 
     var Z = { ground: 0, lawn: 1, walkway: 2, steps: 3, floor: 4, closed: 5, water: 6, room: 6, venue: 6, facility: 6, wc: 7, wc_acc: 7, ev: 7, stairs: 7, zone: 8, stall: 8, bldg: 9, wall: 9, opening: 10 };
-    var CZ = { ground: 0, trees: 1, grass: 2, water: 3, field: 3, court: 4, pave: 5, road: 5, bwall: 6, building: 7, area: 8, route: 9 };
+    // The campus is painted kind by kind from the ground up (czOf). Trees lie above the lawns, the field and the courts,
+    // as the woods stand on them in the print, and below paving, roads, steps and buildings, which cut through the edges
+    // of the woods. A shape whose data names a kind in 'over' (a row of trees that the print draws in front of a road or
+    // of a wall) is painted just above that kind.
+    var CZ = { ground: 0, grass: 1, water: 2, field: 2, court: 3, trees: 4, pave: 5, road: 5, steps: 6, bwall: 7, building: 8, area: 9, route: 10 };
     var TAPPABLE = { room: 1, venue: 1, facility: 1, closed: 1, wc: 1, wc_acc: 1, ev: 1, lawn: 1 };
     // areas without walls: the name of one may stand anywhere on it (see nudge)
     var OPEN_AREA = { lawn: 1 };
@@ -1798,11 +1855,22 @@
       cands.forEach(function (c) { c.em = widest(c.lines); });
       return cands;
     }
+    function iconShapes(name) { return ICONS[name].map(function (p) { return typeof p === 'string' ? sv('path', { d: p }) : sv(p[0], p[1]); }); }
     function makeLabel(f, cls) {
       var cands = labelCandidates(f);
+      /* A toilet shows the toilet pictogram where the plan writes WC: a man and a woman, or a woman alone where it
+         says 女子. Below 13 px the same in plain shapes (layoutLabel picks one); the room's colour says the rest. */
+      if (f.k === 'wc') {
+        var cw = f.c || centerOf(f), bw = bboxOf(f), women = facilityTag(f) === '女子';
+        var full = sv('g', null, iconShapes(women ? 'wcw' : 'wc')), plain = sv('g', null, iconShapes(women ? 'wcw' : 'wcs'));
+        var pg = sv('g', { class: 'lbl-ico pict' }, [full, plain]);
+        // data-lbl names the room, as on a text label, so that the checks of labels inside rooms still find the toilets
+        return { g: sv('g', { 'data-lbl': f.i }, pg), text: pg, icon: true, pict: [full, plain], cands: [], x: cw[0], y: cw[1], w: f.lw || (bw[2] - bw[0]), h: f.lh || (bw[3] - bw[1]), rot: 0, rank: 7 };
+      }
       if (f.ic && ICONS[f.ic]) {
         var c0 = f.c || centerOf(f), b0 = bboxOf(f);
-        var ig = sv('g', { class: 'lbl-ico' }, ICONS[f.ic].map(function (p) { return typeof p === 'string' ? sv('path', { d: p }) : sv(p[0], p[1]); }));
+        // the wheelchair of an accessible toilet stands on the toilet colour
+        var ig = sv('g', { class: 'lbl-ico' + (f.k === 'wc_acc' ? ' on-wc' : '') }, iconShapes(f.ic));
         return { g: sv('g', null, ig), text: ig, icon: true, cands: [], x: c0[0], y: c0[1], w: f.lw || (b0[2] - b0[0]), h: f.lh || (b0[3] - b0[1]), rot: 0, rank: 7 };
       }
       if (!cands.length) return null;
@@ -1852,8 +1920,10 @@
         var hc = $('.hit', g); hc.setAttribute('cx', (bx * 0.7).toFixed(1)); hc.setAttribute('cy', (by * 0.7).toFixed(1));
       } else if (f.k === 'wcp' || f.k === 'evp' || f.k === 'accp') {
         g.appendChild(sv('circle', { class: 'bg', r: 9.5 }));
-        if (f.k === 'accp') g.appendChild(sv('g', { class: 'ico', transform: 'translate(-7.2 -7.4) scale(.6)' }, ICONS.acc.map(function (p) { return typeof p === 'string' ? sv('path', { d: p }) : sv(p[0], p[1]); })));
-        else g.appendChild(sv('text', { y: 3.4, text: f.k === 'evp' ? 'EV' : 'WC', style: 'font-size:8.5px' }));
+        // a toilet: the pictogram on the toilet colour (app.css), 15 px across
+        if (f.k === 'accp') g.appendChild(sv('g', { class: 'ico', transform: 'translate(-7.2 -7.4) scale(.6)' }, iconShapes('acc')));
+        else if (f.k === 'wcp') g.appendChild(sv('g', { class: 'ico pict', transform: 'translate(-7.5 -7.6) scale(.625)' }, iconShapes(facilityTag(f) === '女子' ? 'wcw' : 'wc')));
+        else g.appendChild(sv('text', { y: 3.4, text: 'EV', style: 'font-size:8.5px' }));
       } else {
         g.appendChild(sv('circle', { class: 'bg', r: 5 }));
       }
@@ -1975,7 +2045,8 @@
       var gShape = sv('g'), gSel = sv('g'), gPins = sv('g'), gLabels = sv('g');
       var L = { key: 'campus', g: g, gSel: gSel, labels: [], pins: [], feats: C.features };
       var shapes = C.features.filter(function (f) { return f.p || f.l; });
-      shapes.sort(function (a, b) { return (CZ[a.k] || 0) - (CZ[b.k] || 0); });
+      function czOf(f) { return f.over ? (CZ[f.over] || 0) + 0.5 : CZ[f.k] || 0; }
+      shapes.sort(function (a, b) { return czOf(a) - czOf(b); });
       shapes.forEach(function (f) {
         if (f.k === 'road') {
           var w = f.w || 8;
@@ -1988,6 +2059,8 @@
         if (f.t) { node.setAttribute('data-fid', f.i); node.setAttribute('tabindex', '0'); node.setAttribute('role', 'button'); node.setAttribute('aria-label', f.t); }
         f._node = node;
         gShape.appendChild(node);
+        // outdoor steps: the tread lines, as the stairs of the floors have them
+        var tr = treadLines(f); if (tr) gShape.appendChild(tr);
       });
       C.features.filter(function (f) { return f.a; }).forEach(function (f) {
         if (f.k === 'label') { var al = makeAreaLabel(f); L.labels.push(al); gLabels.appendChild(al.g); return; }
@@ -2296,9 +2369,11 @@
       }
       if (lb.icon) {
         var side = Math.min(18, lb.w * s - 3, lb.h * s - 3);
-        if (side < 9) { lb.g.style.display = 'none'; return; }
+        // the toilet pictogram in plain shapes still reads at 8 px, which shows it on the whole plan of a phone
+        if (side < (lb.pict ? 8 : 9)) { lb.g.style.display = 'none'; return; }
         lb.g.style.display = '';
         lb.side = side;
+        if (lb.pict) { lb.pict[0].style.display = side >= 13 ? '' : 'none'; lb.pict[1].style.display = side >= 13 ? 'none' : ''; }
         lb.g.setAttribute('transform', 'translate(' + lb.x + ' ' + lb.y + ') scale(' + (inv * side / 24) + ') translate(-12 -12)');
         return;
       }
@@ -2433,12 +2508,21 @@
       var k = s / view.s;
       setView({ s: s, x: px - (px - view.x) * k, y: py - (py - view.y) * k }, animate);
     }
-    function fitAll(animate) {
-      setView(fitView(modeBBox(), fitPad()), animate);
+    /* The overview that 全体を表示 shows: the whole plan. On a floor whose own drawing would be small in it (3F is one
+       wing, B1F one building) it is that drawing, by the rule of the floor buttons (see showFloorDrawing). */
+    function overviewView() {
+      var all = fitView(modeBBox(), fitPad());
+      if (mode === 'campus') return all;
+      var b = ownBox(curLayer()), fr = freeRect();
+      if (Math.max(b[2] - b[0], b[3] - b[1]) * all.s >= 0.45 * Math.min(fr.w, fr.h)) return all;
+      return fitView(b, fitPad(), Math.max(1.6, all.s));
     }
-    // is the whole plan on screen, as fitAll() leaves it?
+    function fitAll(animate) {
+      setView(overviewView(), animate);
+    }
+    // is the overview on screen, as fitAll() leaves it?
     function atOverview() {
-      var f = clampView(fitView(modeBBox(), fitPad())), v = anim ? anim.to : view;
+      var f = clampView(overviewView()), v = anim ? anim.to : view;
       return Math.abs(v.s - f.s) < f.s * 0.01 && Math.abs(v.x - f.x) < 2 && Math.abs(v.y - f.y) < 2;
     }
 
@@ -2708,7 +2792,9 @@
       }
     }
     function addRing(L, x, y, cls, r, f) {
-      var g = sv('g', { class: 'ringg ' + cls, 'data-x': x, 'data-y': y, 'data-pin': f && f._pin ? f.i : null, transform: 'translate(' + x + ' ' + y + ') scale(' + (1 / view.s) + ')' }, [
+      // the rings of the toilet filter have the toilet colour
+      var wc = cls === 'facmark' && f && /^(wc|wc_acc|wcp|accp)$/.test(f.k);
+      var g = sv('g', { class: 'ringg ' + cls + (wc ? ' wc' : ''), 'data-x': x, 'data-y': y, 'data-pin': f && f._pin ? f.i : null, transform: 'translate(' + x + ' ' + y + ') scale(' + (1 / view.s) + ')' }, [
         sv('circle', { class: 'ring-fill', r: r || 20 }), sv('circle', { class: 'ring', r: r || 20 })
       ]);
       // the HQ room's caption goes above its ring: below it lies the name of the office wing
@@ -2736,6 +2822,14 @@
         L.gSel.appendChild(sv('path', { class: 'focus-halo focusmark', d: d }));
         L.gSel.appendChild(sv('path', { class: 'focus-ring focusmark', d: d }));
       }
+      keepFocusSeen(t, f);
+    }
+    /* A move under way (the overview after a sheet is closed) is waited for, and so are the zoom and floor buttons
+       that slide back down with it: judged in the middle of it, a room at the edge of the plan lay under a button
+       still on its way and the overview was moved aside. The move is never stopped halfway. */
+    function keepFocusSeen(t, f) {
+      if (doc.activeElement !== t) return;
+      if (anim) { window.setTimeout(function () { keepFocusSeen(t, f); }, 60); return; }
       var bb = f._pin ? pinBox(f._pin) : bboxOf(f);
       if (!boxClear(bb[0] * view.s + view.x, bb[1] * view.s + view.y, bb[2] * view.s + view.x, bb[3] * view.s + view.y)) ensureVisible(f, false, true, true);
     }
@@ -2765,7 +2859,9 @@
       if (layers[f._floor] !== curLayer()) return;
       var bb = glyph && f._pin ? pinBox(f._pin) : bboxOf(f), want, cp = clearPad();
       var pad = { t: cp.t + 4, r: cp.r + (wide ? 6 : 16), b: cp.b + 4, l: cp.l + 4 };
-      var x0 = bb[0] * view.s + view.x, x1 = bb[2] * view.s + view.x, y0 = bb[1] * view.s + view.y, y1 = bb[3] * view.s + view.y;
+      // for the keyboard's focus a move under way counts as made: it is kept, and moved on from where it ends if need be
+      var v = panOnly && anim ? anim.to : view;
+      var x0 = bb[0] * v.s + v.x, x1 = bb[2] * v.s + v.x, y0 = bb[1] * v.s + v.y, y1 = bb[3] * v.s + v.y;
       var wpx = x1 - x0, hpx = y1 - y0;
       var inside = x0 >= pad.l && x1 <= size.w - pad.r && y0 >= pad.t && y1 <= size.h - pad.b;
       if (panOnly) {
@@ -2775,7 +2871,7 @@
         var ax = (pad.l + size.w - pad.r) / 2, ay = (pad.t + size.h - pad.b) / 2;
         var okx = (x0 >= pad.l && x1 <= size.w - pad.r) || (wpx > size.w - pad.l - pad.r && x0 <= ax && x1 >= ax);
         var oky = (y0 >= pad.t && y1 <= size.h - pad.b) || (hpx > size.h - pad.t - pad.b && y0 <= ay && y1 >= ay);
-        if (!okx || !oky) setView({ s: view.s, x: okx ? view.x : ax - (bb[0] + bb[2]) / 2 * view.s, y: oky ? view.y : ay - (bb[1] + bb[3]) / 2 * view.s }, true);
+        if (!okx || !oky) setView({ s: v.s, x: okx ? v.x : ax - (bb[0] + bb[2]) / 2 * v.s, y: oky ? v.y : ay - (bb[1] + bb[3]) / 2 * v.s }, true);
         return;
       } else if (!f.p && !f.l) {
         // a pin: come close enough to see what is around it, never closer
@@ -2813,6 +2909,7 @@
       // The counter on a floor button is for the eye. The name of the button says it in words, and so does the
       // message below. While counters are shown, the names of the floors stand lower (.counted in app.css).
       $('#floors').classList.toggle('counted', !!facility);
+      $('#floors').classList.toggle('wc', facility === 'wc' || facility === 'wc_acc');
       $$('#floors button').forEach(function (b) {
         var k = b.getAttribute('data-floor'), n = counts[k] || 0;
         var badge = $('.badge', b);
@@ -2858,7 +2955,8 @@
     function badgeWidth(toFloor) { return Math.round(emWidth(FLOOR_JA[toFloor] || toFloor) * 11.5) + 30; }
     function floorBadge(toFloor, up, segIndex, type) {
       var name = FLOOR_JA[toFloor] || toFloor, w = badgeWidth(toFloor), h = w / 2, ax = 13 - h;
-      var g = sv('g', { class: 'rpin link', 'data-seg': segIndex, tabindex: '0', role: 'button', 'aria-label': (type === 'ev' ? 'エレベーター' : '階段') + 'で' + name + 'へ。この先の経路を表示' });
+      // it has the colour of the floor it names (app.css)
+      var g = sv('g', { class: 'rpin link fl-' + toFloor, 'data-seg': segIndex, tabindex: '0', role: 'button', 'aria-label': (type === 'ev' ? 'エレベーター' : '階段') + 'で' + name + 'へ。この先の経路を表示' });
       g.appendChild(sv('rect', { class: 'hit', x: -Math.max(30, h + 6), y: -40, width: 2 * Math.max(30, h + 6), height: 46 }));
       g.appendChild(sv('path', { class: 'pill', d: 'M' + (11 - h) + ' -34h' + (w - 22) + 'a11 11 0 0 1 0 22h' + (17 - h) + 'l-6 8-6-8h' + (17 - h) + 'a11 11 0 0 1 0-22z' }));
       g.appendChild(sv('path', { class: 'arw', d: up ? 'M' + (ax - 4) + ' -20.5l4-4.5 4 4.5' : 'M' + (ax - 4) + ' -25l4 4.5 4-4.5' }));
@@ -2917,11 +3015,25 @@
     function routeItems(i) {
       var sg = routeNow.segs[i], bb = sg.bb, p = sg.pts, n = p.length;
       var last = i === routeNow.segs.length - 1, half = last ? 12 : badgeWidth(routeNow.links[i].to) / 2 + 1;
-      return [
+      var items = [
         { p: [bb[0], bb[1]], e: [10, 10, 10, 10] }, { p: [bb[2], bb[3]], e: [10, 10, 10, 10] },
         { p: [p[0], p[1]], e: [13, 13, 13, 13] },
         { p: [p[n - 2], p[n - 1]], e: [half + 3, last ? 35 : 39, half + 3, 6] }
       ];
+      // The last part shows the destination too (the route sheet selects it): the line ends at a door or in the
+      // corridor, and the room or the pin it leads to can lie beyond that end, under the bar or the floor buttons.
+      if (last && selected && selected._floor === sg.floor) items = items.concat(destItems(selected));
+      return items;
+    }
+    // a room whole with its outline; a pin with its symbol and the ring of the selection around its point (both
+    // drawn ox, oy px off where pins were moved apart)
+    function destItems(f) {
+      if (f._pin) {
+        var q = f._pin, e = q.ext, ox = q.ox || 0, oy = q.oy || 0, r = 21;
+        return [{ p: [q.x, q.y], e: [Math.max(r, -e[0]) - ox, Math.max(r, -e[1]) - oy, Math.max(r, e[2]) + ox, Math.max(r, e[3]) + oy] }];
+      }
+      var b = bboxOf(f);
+      return [{ p: [b[0], b[1]], e: [6, 6, 6, 6] }, { p: [b[2], b[3]], e: [6, 6, 6, 6] }];
     }
     // quick: the screen was turned or changed its size, and the part is fitted again without a word
     function showRouteSeg(i, quick) {
@@ -3095,6 +3207,9 @@
       });
       lg.appendChild(el('div', null, [el('i', { class: 'hatch' }), '立入禁止エリア']));
       lg.appendChild(el('div', null, [el('i', { class: 'pin', style: 'background:var(--focus);border-color:var(--surface)' }), '文化祭案内所']));
+      // the toilets as the map draws them: the toilet colour with the pictogram, or with the wheelchair
+      lg.appendChild(el('div', null, [sv('svg', { class: 'sym wc', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, [sv('rect', { width: 24, height: 24, rx: 4 }), sv('g', { class: 'pict', transform: 'translate(3 3) scale(.75)' }, iconShapes('wc'))]), 'トイレ']));
+      lg.appendChild(el('div', null, [sv('svg', { class: 'sym wc', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, [sv('rect', { width: 24, height: 24, rx: 4 }), sv('g', { class: 'acc', transform: 'translate(3 3) scale(.75)' }, iconShapes('acc'))]), 'バリアフリートイレ']));
       // the star and the balloon as the map draws them (pinGlyph); a balloon has the colour of its kind, given above
       lg.appendChild(el('div', null, [sv('svg', { class: 'sym star', viewBox: '-12 -13.5 24 23', 'aria-hidden': 'true' }, [sv('path', { d: STAR_D })]), '当日券配布ブース']));
       lg.appendChild(el('div', { class: 'wide' }, [sv('svg', { class: 'sym drop', viewBox: '-13 -33 26 34', 'aria-hidden': 'true' }, [sv('path', { d: DROP_D }), sv('circle', { cy: -20, r: 4 })]),
@@ -3102,9 +3217,11 @@
       $$('div', lg).forEach(function (d) { d.setAttribute('data-for', 'building'); });
       if (C) {
         [['background:var(--m-school);border-color:var(--accent)', '湘南藤沢中・高等部'], ['background:var(--m-bldg);border-color:var(--m-bldg-line)', '大学の建物'],
-          ['background:var(--m-lawn);border-color:var(--m-lawn-line)', '緑地'], ['background:var(--m-water);border-color:var(--m-water-line)', '池・プール']].forEach(function (r) {
+          ['background:var(--m-lawn);border-color:var(--m-lawn-line)', '緑地'], ['background:var(--m-tree);border-color:var(--m-tree-line)', '樹木'],
+          ['background:var(--m-water);border-color:var(--m-water-line)', '池・プール']].forEach(function (r) {
           lg.appendChild(el('div', { 'data-for': 'campus' }, [el('i', { style: r[0] }), r[1]]));
         });
+        lg.appendChild(el('div', { 'data-for': 'campus' }, [el('i', { class: 'steps' }), '屋外の階段']));
         lg.appendChild(el('div', { 'data-for': 'campus', class: 'wide' }, [el('i', { class: 'dots' }), '学校から厚生棟・SUBWAYへの道順']));
       }
       // for both maps, across the panel
@@ -3175,12 +3292,12 @@
       } else if (old && old.w) {
         var to = anim ? anim.to : view;
         stopAnim();
+        // The sheet may have changed sides, and its height follows the screen: the view is kept within the limits of
+        // the sheet as it is now. With those of its old height the scale could be raised, and nothing brought it back.
+        // A move that syncing starts gives way at once to the view set here from the one before.
+        syncSheetInset(); stopAnim();
         view = clampView({ s: to.s, x: to.x + (size.w - old.w) / 2, y: to.y + (size.h - old.h) / 2 });
         apply();
-        // the sheet may have changed sides
-        syncSheetInset();
-        // where that sends the view it goes at once: what follows starts from there, and no move may run on behind it
-        if (anim) { to = anim.to; stopAnim(); view = to; apply(); }
         // the whole plan was on screen: it is again
         if (over) fitAll(false);
         if (routeNow) {
@@ -3253,6 +3370,8 @@
       },
       state: function () { return { mode: mode, floor: floor, view: view, size: size, wide: wide, facility: facility, selected: selected ? selected.i : null, route: routeNow, routeSeg: routeSeg, picking: !!picker, limits: limits(), free: freeRect() }; },
       _targetAt: function (x, y) { var t = targetAt(x, y); return t.seg != null ? 'seg:' + t.seg : t.feat ? t.feat.i : null; },
+      // the overview of 全体を表示, with its motion (none where the visitor asks for less motion)
+      overview: function () { fitAll(true); },
       _zoomAt: zoomAt, _fitAll: fitAll
     };
   })();

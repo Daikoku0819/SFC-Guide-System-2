@@ -60,7 +60,8 @@
   --m-ghost: #c9ccd4;
   --m-sel: #111522;
   --m-route: #1b4fd8;
-  --m-tree: #c5dfb7;
+  --m-tree: #afd39b;
+  --m-tree-line: #8cbd77;
   --m-road: #ffffff;
   --m-road-line: #c9ccd4;
   --m-bldg: #dedfe6;
@@ -127,7 +128,8 @@
     --m-ghost: #3a3f4c;
     --m-sel: #ffffff;
     --m-route: #9db8ff;
-    --m-tree: #1c3323;
+    --m-tree: #2b4e33;
+    --m-tree-line: #42744e;
     --m-road: #2a2e39;
     --m-road-line: #454b59;
     --m-bldg: #2f3440;
@@ -186,7 +188,8 @@
   --m-ghost: #3a3f4c;
   --m-sel: #ffffff;
   --m-route: #9db8ff;
-  --m-tree: #1c3323;
+  --m-tree: #2b4e33;
+  --m-tree-line: #42744e;
   --m-road: #2a2e39;
   --m-road-line: #454b59;
   --m-bldg: #2f3440;
@@ -653,7 +656,7 @@ details > summary::-webkit-details-marker { display: none; }
 }
 /* campus */
 #map .c-ground { fill: var(--m-ground); }
-#map .c-trees { fill: var(--m-tree); }
+#map .c-trees { fill: var(--m-tree); stroke: var(--m-tree-line); stroke-width: .8; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 #map .c-grass { fill: var(--m-lawn); }
 #map .c-water { fill: var(--m-water); stroke: var(--m-water-line); stroke-width: 1; }
 #map .c-field { fill: var(--m-lawn); stroke: var(--m-lawn-line); stroke-width: 1; }
@@ -664,9 +667,13 @@ details > summary::-webkit-details-marker { display: none; }
 #map .c-bwall.school { fill: var(--m-school-side); stroke: var(--accent); }
 #map .c-pave { fill: var(--m-road); stroke: var(--m-road-line); stroke-width: 1; stroke-linejoin: round; }
 #map .c-court { fill: var(--m-court); stroke: var(--m-lawn-line); stroke-width: 1; }
+/* outdoor steps: paving with tread lines (.tread), as the stairs of the floors */
+#map .c-steps { fill: var(--m-road); stroke: var(--m-road-line); stroke-width: 1; stroke-linejoin: round; }
 #map .c-road-o { fill: none; stroke: var(--m-road-line); stroke-linecap: round; stroke-linejoin: round; }
 #map .c-road { fill: none; stroke: var(--m-road); stroke-linecap: round; stroke-linejoin: round; }
 #map .c-route { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 1 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+/* the name of the school grounds, in the colour of their dashed outline */
+#map .lbl.area.school { fill: var(--accent-ink); }
 
 /* ------------------------------------------------------------ sheet */
 .scrim { position: absolute; inset: 0; background: var(--scrim); z-index: 40; }
@@ -682,8 +689,9 @@ details > summary::-webkit-details-marker { display: none; }
 .sheet.peek { max-height: max(190px, min(46%, calc(100% - 300px))); z-index: 20; }
 /* the way to a place: a lower sheet, so that the route above it can be seen as a whole */
 .sheet.peek.route { max-height: max(190px, min(38%, calc(100% - 340px))); }
-/* a phone held sideways: the map sheet becomes a panel on the right so the map stays in view */
-@media (orientation: landscape) and (max-height: 520px) and (min-width: 600px) {
+/* a phone held sideways: the map sheet becomes a panel on the right so the map stays in view. From 560 px: at 568 x 320
+   a sheet at the bottom left 70 px of map; below 560 px the map's top row would run under the panel. */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
   .sheet.peek { left: auto; top: 0; width: min(380px, 48%); max-height: none; border-radius: var(--r-l) 0 0 var(--r-l); padding-right: env(safe-area-inset-right); }
   .sheet.peek.route { max-height: none; }
   .sheet.peek .sheet-grip { display: none; }
@@ -750,6 +758,10 @@ details > summary::-webkit-details-marker { display: none; }
    Its longer text just fits on one line of a screen 320 px wide; where it has to wrap, the lines are made even. */
 .map-hint.top { top: calc(112px + env(safe-area-inset-top)); bottom: auto; left: calc((100% - var(--sheet-r, 0px)) / 2); width: max-content; max-width: calc(100% - var(--sheet-r, 0px) - 16px); white-space: normal; text-wrap: balance; text-align: center; }
 .map-wrap.routing .map-hint.top, .map-wrap.wide .map-hint.top { top: calc(64px + env(safe-area-inset-top)); }
+/* Low and wide, the floor buttons stand in a column at the right of that part (58 px wide, 12 px from its edge), and on
+   a low screen (568 x 320, 600 x 340) the column reaches up to the hint: the hint keeps to what the column leaves, with
+   8 px on either side. Where the column is put away (.cramped) the hint has the whole width again. */
+.map-wrap.wide:not(.cramped) .map-hint.top { left: calc((100% - var(--sheet-r, 0px) - 70px) / 2); max-width: calc(100% - var(--sheet-r, 0px) - 86px); }
 .floors button.on-route::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--m-route); }
 .floors button.on-route[aria-pressed="true"]::after { background: var(--canvas); }
 .route-from-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; }
@@ -768,6 +780,7 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .route-link svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .legend div[hidden] { display: none; }
 .legend i.dots { width: 18px; height: 0; background: none; border: 0; border-top: 3px dotted var(--accent); border-radius: 0; }
+.legend i.steps { background: repeating-linear-gradient(90deg, var(--m-road) 0 2.5px, var(--m-wall-2) 2.5px 3.5px); border-color: var(--m-road-line); }
 
 /* detail inside the food hall, shown when zoomed in */
 #map .k-zone { fill: var(--surface); fill-opacity: .6; stroke: var(--m-wall-2); stroke-width: 1; stroke-dasharray: 4 3; pointer-events: none; }
@@ -855,6 +868,89 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 /* the washes fade out before the hero ends, so no edge shows where the page begins */
 .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28px; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--canvas)); }
 
+/* ================================================================ Map follow-ups: toilets, floor colours, route sheet
+   Added for four requests of the commissioner and three small defects; everything of that work stands in this block,
+   except the width from which the map sheet is a panel on a phone held sideways (560 px, in its own rule above).
+
+   Toilets have a colour of their own, --wc, and a pictogram (a man and a woman, or the wheelchair of an accessible
+   toilet) in --on-wc on it: 5.2 : 1 in light mode, 9.8 : 1 in dark mode. The toilet colour is also the colour of the
+   toilets in the legend, of the filter chips トイレ and バリアフリートイレ, of the home button トイレ, of the rings of
+   the toilet filter and of its counts on the floor buttons. (Solid teal marks nothing else on the plans: the volunteer
+   turquoise is only a pale room tint there.) */
+:root { --wc: #0b7889; --on-wc: #ffffff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wc: #56d0d0; --on-wc: #14161d; } }
+:root[data-theme="dark"] { --wc: #56d0d0; --on-wc: #14161d; }
+#map .k-wc, #map .k-wc_acc { fill: var(--wc); }
+#map .lbl-ico.pict { fill: var(--on-wc); stroke: none; }
+#map .lbl-ico.on-wc { stroke: var(--on-wc); }
+#map .pin.k-wcp circle.bg, #map .pin.k-accp circle.bg { fill: var(--wc); }
+#map .pin.k-wcp .ico.pict { fill: var(--on-wc); stroke: none; }
+#map .pin.k-accp .ico { stroke: var(--on-wc); }
+#map .ringg.wc .ring { stroke: var(--wc); }
+#map .ringg.wc .ring-fill { fill: var(--wc); }
+#map .ringg.wc .ring-tag { fill: var(--wc); }
+.floors.wc button .badge { background: var(--wc); color: var(--on-wc); }
+/* an icon drawn in filled shapes (icon() gives it the class pict) */
+svg.pict { fill: currentColor; stroke: none; }
+.quick svg.pict { fill: var(--c, currentColor); stroke: none; }
+.chip[data-key="wc"] svg.pict { fill: var(--wc); }
+.chip[data-key="wc_acc"] svg { stroke: var(--wc); }
+.chip[data-key="wc"][aria-pressed="true"], .chip[data-key="wc_acc"][aria-pressed="true"] { background: var(--wc); border-color: var(--wc); color: var(--on-wc); }
+.chip[data-key="wc"][aria-pressed="true"] svg.pict { fill: var(--on-wc); }
+.chip[data-key="wc_acc"][aria-pressed="true"] svg { stroke: var(--on-wc); }
+.legend svg.sym.wc { width: 16px; height: 16px; }
+.legend svg.sym.wc rect { fill: var(--wc); }
+.legend svg.sym.wc .pict path, .legend svg.sym.wc .pict circle { fill: var(--on-wc); stroke: none; }
+.legend svg.sym.wc .acc path, .legend svg.sym.wc .acc circle { fill: none; stroke: var(--on-wc); stroke-width: 1.3px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
+/* Floors have a colour each where a floor is a cue for the way: the floor badges of the steps (.route-step .fl), the
+   floor named between two steps (.fl-tag), the change-of-floor pins on the map (.rpin.link) and a short bar on each
+   floor button. Lightness rises from B1F to 3F and the hues alternate, so that the four stay apart also for red-green
+   and blue-yellow colour blindness (smallest CIEDE2000 between two floors: light 23 normal, 16 protan, 20 deutan,
+   15 tritan; dark 23, 18, 16, 14). Text on them (--fl-*-on): light B1F 11.6, 1F 7.2, 2F 4.8, 3F 5.1 : 1; dark B1F
+   4.8, 1F 5.5, 2F 7.9, 3F 11.3 : 1. Each is at least 3 : 1 against the sheet and the floor buttons. */
+:root {
+  --fl-B1F: #452480; --fl-B1F-on: #ffffff;
+  --fl-1F: #844804;  --fl-1F-on: #ffffff;
+  --fl-2F: #b049a7;  --fl-2F-on: #ffffff;
+  --fl-3F: #53a23e;  --fl-3F-on: #1b2030;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fl-B1F: #895bc3; --fl-B1F-on: #ffffff;
+    --fl-1F: #c67e1f;  --fl-1F-on: #14161d;
+    --fl-2F: #ef85e4;  --fl-2F-on: #14161d;
+    --fl-3F: #90e076;  --fl-3F-on: #14161d;
+  }
+}
+:root[data-theme="dark"] {
+  --fl-B1F: #895bc3; --fl-B1F-on: #ffffff;
+  --fl-1F: #c67e1f;  --fl-1F-on: #14161d;
+  --fl-2F: #ef85e4;  --fl-2F-on: #14161d;
+  --fl-3F: #90e076;  --fl-3F-on: #14161d;
+}
+.fl-B1F, .floors button[data-floor="B1F"] { --flc: var(--fl-B1F); --flo: var(--fl-B1F-on); }
+.fl-1F, .floors button[data-floor="1F"] { --flc: var(--fl-1F); --flo: var(--fl-1F-on); }
+.fl-2F, .floors button[data-floor="2F"] { --flc: var(--fl-2F); --flo: var(--fl-2F-on); }
+.fl-3F, .floors button[data-floor="3F"] { --flc: var(--fl-3F); --flo: var(--fl-3F-on); }
+/* a floor without a colour of its own keeps the colour of the route */
+.route-step .fl { background: var(--flc, var(--m-route)); color: var(--flo, var(--surface)); }
+.route-link .fl-tag { display: inline-block; margin: 0 2px; padding: 1px 6px; border-radius: 5px; background: var(--flc, var(--m-route)); color: var(--flo, var(--surface)); font-weight: 700; font-size: 12px; line-height: 1.45; }
+#map .rpin.link .pill { fill: var(--flc, var(--m-route)); }
+#map .rpin.link .arw { stroke: var(--flo, var(--surface)); }
+#map .rpin.link text { fill: var(--flo, var(--surface)); }
+/* the bar of the floor's colour on its button; on the pressed (dark) button a ring of the button's text colour keeps it apart */
+.floors button::before { content: ""; position: absolute; left: 6px; top: 6px; width: 16px; height: 4px; border-radius: 2px; background: var(--flc, transparent); }
+.floors button[aria-pressed="true"]::before { box-shadow: 0 0 0 1.5px var(--canvas); }
+
+/* No line to show (start and destination are the same place, or no way was found): the route sheet may be taller,
+   up to 60 % of the map, so that its message under the start is seen without scrolling (at 320 x 568 it lay 84 px
+   below the sheet); the map shows the destination in what is left. Not the panel of a phone held sideways.
+   The map is the part above the tab bar, as for the other heights of the sheet in "tab bar: floating glass". */
+@media not all and (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
+  .sheet.peek.route.noline { max-height: max(190px, min(calc((100% - var(--bar-clear)) * .6), calc(100% - var(--bar-clear) - 200px))); }
+}
+
 /* ------------------------------------------------------------ tab bar: floating glass
    The bar of tabs is a capsule of glass that floats over the views, inset from the edges of the screen. It blurs and
    tints what scrolls under it, has a fine light rim and a soft shadow, and a lighter pill (the lens) glides to the tab
@@ -882,7 +978,9 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --glass-tint: rgba(31, 34, 44, .76);
+    /* the toilets' teal (--wc) is the brightest thing on the dark map; with a tint of .76 it showed through enough
+       to bring the open tab's label down to 3.7:1 where a toilet lay under it */
+    --glass-tint: rgba(31, 34, 44, .88);
     --glass-sheen: rgba(255, 255, 255, .07);
     --glass-rim: rgba(255, 255, 255, .32);
     --glass-rim-2: rgba(255, 255, 255, .10);
@@ -896,7 +994,7 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
   }
 }
 :root[data-theme="dark"] {
-  --glass-tint: rgba(31, 34, 44, .76);
+  --glass-tint: rgba(31, 34, 44, .88);
   --glass-sheen: rgba(255, 255, 255, .07);
   --glass-rim: rgba(255, 255, 255, .32);
   --glass-rim-2: rgba(255, 255, 255, .10);
@@ -1051,7 +1149,7 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .sheet { bottom: var(--bar-clear); max-height: calc((100% - var(--bar-clear)) * .86); padding-bottom: 0; border-radius: var(--r-l); }
 .sheet.peek { max-height: max(190px, min(calc((100% - var(--bar-clear)) * .46), calc(100% - var(--bar-clear) - 300px))); }
 .sheet.peek.route { max-height: max(190px, min(calc((100% - var(--bar-clear)) * .38), calc(100% - var(--bar-clear) - 340px))); }
-@media (orientation: landscape) and (max-height: 520px) and (min-width: 600px) {
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
   .sheet.peek, .sheet.peek.route { max-height: none; }
 }
 .notice { bottom: calc(14px + var(--bar-clear)); }

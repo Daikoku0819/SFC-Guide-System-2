@@ -1,0 +1,2978 @@
+{
+ "part": "2F",
+ "image": "maps/p09.png",
+ "features": [
+  {
+   "id": "f2-r206",
+   "kind": "room",
+   "name": "5A",
+   "num": "206",
+   "poly": [
+    [
+     283,
+     755
+    ],
+    [
+     381,
+     755
+    ],
+    [
+     381,
+     838
+    ],
+    [
+     283,
+     838
+    ]
+   ]
+  },
+  {
+   "id": "f2-r205",
+   "kind": "room",
+   "name": "5BE",
+   "num": "205",
+   "poly": [
+    [
+     381,
+     755
+    ],
+    [
+     479,
+     755
+    ],
+    [
+     479,
+     838
+    ],
+    [
+     381,
+     838
+    ]
+   ]
+  },
+  {
+   "id": "f2-r204",
+   "kind": "room",
+   "name": "5C",
+   "num": "204",
+   "poly": [
+    [
+     535,
+     755
+    ],
+    [
+     632,
+     755
+    ],
+    [
+     632,
+     838
+    ],
+    [
+     535,
+     838
+    ]
+   ]
+  },
+  {
+   "id": "f2-r203",
+   "kind": "room",
+   "name": "数学科 理科",
+   "num": "203",
+   "poly": [
+    [
+     632,
+     755
+    ],
+    [
+     728,
+     755
+    ],
+    [
+     728,
+     838
+    ],
+    [
+     632,
+     838
+    ]
+   ]
+  },
+  {
+   "id": "f2-r202",
+   "kind": "room",
+   "name": "社会科 家庭科",
+   "num": "202",
+   "poly": [
+    [
+     785,
+     755
+    ],
+    [
+     882,
+     755
+    ],
+    [
+     882,
+     838
+    ],
+    [
+     785,
+     838
+    ]
+   ]
+  },
+  {
+   "id": "f2-r201",
+   "kind": "room",
+   "name": "英語科",
+   "num": "201",
+   "poly": [
+    [
+     882,
+     755
+    ],
+    [
+     979,
+     755
+    ],
+    [
+     979,
+     838
+    ],
+    [
+     882,
+     838
+    ]
+   ]
+  },
+  {
+   "id": "f2-fl-pool",
+   "kind": "floor",
+   "poly": [
+    [
+     236,
+     838
+    ],
+    [
+     257,
+     838
+    ],
+    [
+     283,
+     838
+    ],
+    [
+     381,
+     838
+    ],
+    [
+     479,
+     838
+    ],
+    [
+     535,
+     838
+    ],
+    [
+     632,
+     838
+    ],
+    [
+     728,
+     838
+    ],
+    [
+     785,
+     838
+    ],
+    [
+     882,
+     838
+    ],
+    [
+     979,
+     838
+    ],
+    [
+     979,
+     871
+    ],
+    [
+     979,
+     878
+    ],
+    [
+     956,
+     878
+    ],
+    [
+     794,
+     878
+    ],
+    [
+     747,
+     878
+    ],
+    [
+     728,
+     878
+    ],
+    [
+     632,
+     878
+    ],
+    [
+     535,
+     878
+    ],
+    [
+     482,
+     878
+    ],
+    [
+     311,
+     878
+    ],
+    [
+     283,
+     878
+    ],
+    [
+     236,
+     878
+    ],
+    [
+     236,
+     861
+    ]
+   ]
+  },
+  {
+   "id": "f2-fl-pool-wp",
+   "kind": "floor",
+   "poly": [
+    [
+     283,
+     878
+    ],
+    [
+     311,
+     878
+    ],
+    [
+     311,
+     903
+    ],
+    [
+     311,
+     927
+    ],
+    [
+     283,
+     927
+    ]
+   ],
+   "note": "pocket in front of the west stairs, open to the corridor"
+  },
+  {
+   "id": "f2-fl-pool-wl",
+   "kind": "floor",
+   "poly": [
+    [
+     311,
+     878
+    ],
+    [
+     482,
+     878
+    ],
+    [
+     482,
+     927
+    ],
+    [
+     418,
+     927
+    ],
+    [
+     418,
+     903
+    ],
+    [
+     311,
+     903
+    ]
+   ],
+   "note": "unhatched part of the west stair box"
+  },
+  {
+   "id": "f2-st-pool-w",
+   "kind": "stairs",
+   "run": "x",
+   "poly": [
+    [
+     311,
+     903
+    ],
+    [
+     418,
+     903
+    ],
+    [
+     418,
+     927
+    ],
+    [
+     311,
+     927
+    ]
+   ]
+  },
+  {
+   "id": "f2-wc-pool-1",
+   "kind": "wc",
+   "poly": [
+    [
+     535,
+     878
+    ],
+    [
+     632,
+     878
+    ],
+    [
+     632,
+     923
+    ],
+    [
+     535,
+     923
+    ]
+   ]
+  },
+  {
+   "id": "f2-wc-pool-2",
+   "kind": "wc",
+   "poly": [
+    [
+     632,
+     878
+    ],
+    [
+     728,
+     878
+    ],
+    [
+     728,
+     923
+    ],
+    [
+     632,
+     923
+    ]
+   ]
+  },
+  {
+   "id": "f2-fl-pool-el",
+   "kind": "floor",
+   "poly": [
+    [
+     794,
+     878
+    ],
+    [
+     956,
+     878
+    ],
+    [
+     956,
+     903
+    ],
+    [
+     846,
+     903
+    ],
+    [
+     846,
+     927
+    ],
+    [
+     794,
+     927
+    ]
+   ],
+   "note": "unhatched part of the east stair box"
+  },
+  {
+   "id": "f2-st-pool-e",
+   "kind": "stairs",
+   "run": "x",
+   "poly": [
+    [
+     846,
+     903
+    ],
+    [
+     956,
+     903
+    ],
+    [
+     956,
+     927
+    ],
+    [
+     846,
+     927
+    ]
+   ]
+  },
+  {
+   "id": "f2-fl-pool-ep",
+   "kind": "floor",
+   "poly": [
+    [
+     956,
+     878
+    ],
+    [
+     979,
+     878
+    ],
+    [
+     979,
+     927
+    ],
+    [
+     956,
+     927
+    ],
+    [
+     956,
+     903
+    ]
+   ],
+   "note": "pocket in front of the east stairs, open to the corridor"
+  },
+  {
+   "id": "f2-fl-tower",
+   "kind": "floor",
+   "poly": [
+    [
+     979,
+     838
+    ],
+    [
+     1077,
+     838
+    ],
+    [
+     1077,
+     871
+    ],
+    [
+     1048,
+     871
+    ],
+    [
+     979,
+     871
+    ]
+   ]
+  },
+  {
+   "id": "f2-st-tower-r",
+   "kind": "stairs",
+   "run": "y",
+   "poly": [
+    [
+     1048,
+     871
+    ],
+    [
+     1077,
+     871
+    ],
+    [
+     1077,
+     920
+    ],
+    [
+     1048,
+     920
+    ],
+    [
+     1048,
+     887
+    ]
+   ]
+  },
+  {
+   "id": "f2-st-tower-l",
+   "kind": "stairs",
+   "run": "y",
+   "poly": [
+    [
+     1018,
+     887
+    ],
+    [
+     1048,
+     887
+    ],
+    [
+     1048,
+     920
+    ],
+    [
+     1018,
+     920
+    ]
+   ],
+   "note": "left flight is cut at y=887; the white strip above it (x 1018-1048, y 871-887) has no line on its west side (open to the outside) and is left uncovered"
+  },
+  {
+   "id": "f2-fl-tower-b",
+   "kind": "floor",
+   "poly": [
+    [
+     1018,
+     920
+    ],
+    [
+     1048,
+     920
+    ],
+    [
+     1077,
+     920
+    ],
+    [
+     1077,
+     941
+    ],
+    [
+     1018,
+     941
+    ]
+   ]
+  },
+  {
+   "id": "f2-x-nw",
+   "kind": "closed",
+   "poly": [
+    [
+     113,
+     767
+    ],
+    [
+     226,
+     767
+    ],
+    [
+     226,
+     815
+    ],
+    [
+     257,
+     838
+    ],
+    [
+     236,
+     838
+    ],
+    [
+     236,
+     861
+    ],
+    [
+     203,
+     836
+    ],
+    [
+     113,
+     836
+    ]
+   ],
+   "diagonal": true,
+   "note": "grey block plus the grey diagonal neck that runs to the corridor corner (two real diagonal edges); the p.21 detail map draws this neck white, p.9 prints it grey and closes it with an L-shaped corner line"
+  },
+  {
+   "id": "f2-r207",
+   "kind": "room",
+   "name": "2A",
+   "num": "207",
+   "poly": [
+    [
+     138,
+     927
+    ],
+    [
+     236,
+     927
+    ],
+    [
+     236,
+     1010
+    ],
+    [
+     138,
+     1010
+    ]
+   ]
+  },
+  {
+   "id": "f2-r208",
+   "kind": "room",
+   "name": "2B",
+   "num": "208",
+   "poly": [
+    [
+     138,
+     1010
+    ],
+    [
+     236,
+     1010
+    ],
+    [
+     236,
+     1093
+    ],
+    [
+     138,
+     1093
+    ]
+   ]
+  },
+  {
+   "id": "f2-r209",
+   "kind": "room",
+   "name": "2C",
+   "num": "209",
+   "poly": [
+    [
+     138,
+     1142
+    ],
+    [
+     236,
+     1142
+    ],
+    [
+     236,
+     1225
+    ],
+    [
+     138,
+     1225
+    ]
+   ]
+  },
+  {
+   "id": "f2-r210",
+   "kind": "room",
+   "name": "2D",
+   "num": "210",
+   "poly": [
+    [
+     138,
+     1225
+    ],
+    [
+     236,
+     1225
+    ],
+    [
+     236,
+     1308
+    ],
+    [
+     138,
+     1308
+    ]
+   ]
+  },
+  {
+   "id": "f2-r211",
+   "kind": "room",
+   "name": "2E",
+   "num": "211",
+   "poly": [
+    [
+     138,
+     1356
+    ],
+    [
+     236,
+     1356
+    ],
+    [
+     236,
+     1439
+    ],
+    [
+     138,
+     1439
+    ]
+   ]
+  },
+  {
+   "id": "f2-r212",
+   "kind": "room",
+   "name": "2F",
+   "num": "212",
+   "poly": [
+    [
+     138,
+     1439
+    ],
+    [
+     236,
+     1439
+    ],
+    [
+     236,
+     1522
+    ],
+    [
+     138,
+     1522
+    ]
+   ]
+  },
+  {
+   "id": "f2-fl-gr",
+   "kind": "floor",
+   "poly": [
+    [
+     236,
+     878
+    ],
+    [
+     283,
+     878
+    ],
+    [
+     283,
+     927
+    ],
+    [
+     283,
+     1142
+    ],
+    [
+     283,
+     1166
+    ],
+    [
+     283,
+     1308
+    ],
+    [
+     283,
+     1356
+    ],
+    [
+     283,
+     1439
+    ],
+    [
+     283,
+     1522
+    ],
+    [
+     283,
+     1690
+    ],
+    [
+     236,
+     1690
+    ],
+    [
+     236,
+     1645
+    ],
+    [
+     236,
+     1563
+    ],
+    [
+     236,
+     1522
+    ],
+    [
+     236,
+     1439
+    ],
+    [
+     236,
+     1356
+    ],
+    [
+     236,
+     1308
+    ],
+    [
+     236,
+     1225
+    ],
+    [
+     236,
+     1142
+    ],
+    [
+     236,
+     1093
+    ],
+    [
+     236,
+     1010
+    ],
+    [
+     236,
+     927
+    ]
+   ]
+  },
+  {
+   "id": "f2-fl-gr-sp",
+   "kind": "floor",
+   "poly": [
+    [
+     283,
+     1142
+    ],
+    [
+     343,
+     1142
+    ],
+    [
+     343,
+     1166
+    ],
+    [
+     313,
+     1166
+    ],
+    [
+     283,
+     1166
+    ]
+   ],
+   "note": "entry to the stairs, open to the corridor"
+  },
+  {
+   "id": "f2-st-gr",
+   "kind": "stairs",
+   "run": "y",
+   "poly": [
+    [
+     313,
+     1166
+    ],
+    [
+     343,
+     1166
+    ],
+    [
+     343,
+     1260
+    ],
+    [
+     313,
+     1260
+    ]
+   ]
+  },
+  {
+   "id": "f2-fl-gr-sl",
+   "kind": "floor",
+   "poly": [
+    [
+     283,
+     1166
+    ],
+    [
+     313,
+     1166
+    ],
+    [
+     313,
+     1260
+    ],
+    [
+     343,
+     1260
+    ],
+    [
+     343,
+     1308
+    ],
+    [
+     283,
+     1308
+    ]
+   ],
+   "note": "unhatched part of the stair box; its bottom line (printed at y=1309.5) is collinear with the bottom of 2D (printed at 1309.3) and uses the same value 1308; the bridge's top line runs 5 px below it as a second line (wall f2-w-gr-3)"
+  },
+  {
+   "id": "f2-fl-gr-br",
+   "kind": "floor",
+   "poly": [
+    [
+     283,
+     1308
+    ],
+    [
+     343,
+     1308
+    ],
+    [
+     343,
+     1312
+    ],
+    [
+     418,
+     1312
+    ],
+    [
+     418,
+     1352
+    ],
+    [
+     335,
+     1352
+    ],
+    [
+     335,
+     1356
+    ],
+    [
+     283,
+     1356
+    ]
+   ],
+   "note": "bridge to 共用棟 (double door at each end); its own top and bottom lines are printed at y=1314 and y=1354. Along the stair box (x 283-343) the plan prints a visible double line: stair-box bottom at 1309.5 (collinear with the bottom of 2D) and bridge top at 1314.4; the polygon reaches up to the stair box (4-px step at x=343) and the bridge line is kept as wall f2-w-gr-3. Along the WC box (x 283-335) the bridge bottom (1354) and the WC top (1357.5, collinear with the top of 2E) are fused into one thick line: the WC keeps its line and the polygon reaches down to it (4-px step at x=335)"
+  },
+  {
+   "id": "f2-wc-gr-1",
+   "kind": "wc",
+   "poly": [
+    [
+     283,
+     1356
+    ],
+    [
+     335,
+     1356
+    ],
+    [
+     335,
+     1439
+    ],
+    [
+     283,
+     1439
+    ]
+   ],
+   "note": "top line collinear with the top of 2E; see f2-fl-gr-br"
+  },
+  {
+   "id": "f2-wc-gr-2",
+   "kind": "wc",
+   "poly": [
+    [
+     283,
+     1439
+    ],
+    [
+     335,
+     1439
+    ],
+    [
+     335,
+     1522
+    ],
+    [
+     283,
+     1522
+    ]
+   ]
+  },
+  {
+   "id": "f2-x-gr-a",
+   "kind": "closed",
+   "poly": [
+    [
+     138,
+     1563
+    ],
+    [
+     236,
+     1563
+    ],
+    [
+     236,
+     1645
+    ],
+    [
+     138,
+     1645
+    ]
+   ]
+  },
+  {
+   "id": "f2-x-gr-b",
+   "kind": "closed",
+   "poly": [
+    [
+     138,
+     1645
+    ],
+    [
+     236,
+     1645
+    ],
+    [
+     236,
+     1690
+    ],
+    [
+     236,
+     1727
+    ],
+    [
+     138,
+     1727
+    ]
+   ]
+  },
+  {
+   "id": "f2-x-gr-c",
+   "kind": "closed",
+   "poly": [
+    [
+     138,
+     1758
+    ],
+    [
+     236,
+     1758
+    ],
+    [
+     236,
+     1840
+    ],
+    [
+     138,
+     1840
+    ]
+   ]
+  },
+  {
+   "id": "f2-x-gr-s",
+   "kind": "closed",
+   "poly": [
+    [
+     236,
+     1729
+    ],
+    [
+     283,
+     1729
+    ],
+    [
+     283,
+     1820
+    ],
+    [
+     304,
+     1820
+    ],
+    [
+     332,
+     1820
+    ],
+    [
+     332,
+     1840
+    ],
+    [
+     236,
+     1840
+    ],
+    [
+     236,
+     1758
+    ]
+   ]
+  },
+  {
+   "id": "f2-x-gr-sb",
+   "kind": "closed",
+   "poly": [
+    [
+     283,
+     1729
+    ],
+    [
+     304,
+     1729
+    ],
+    [
+     304,
+     1820
+    ],
+    [
+     283,
+     1820
+    ]
+   ],
+   "note": "outlined grey box next to the stairs"
+  },
+  {
+   "id": "f2-st-gr-s",
+   "kind": "stairs",
+   "run": "y",
+   "poly": [
+    [
+     304,
+     1729
+    ],
+    [
+     332,
+     1729
+    ],
+    [
+     332,
+     1820
+    ],
+    [
+     304,
+     1820
+    ]
+   ],
+   "grey": true,
+   "note": "hatched stairs drawn on grey fill (inside the closed area)"
+  },
+  {
+   "id": "f2-x-kyoin",
+   "kind": "closed",
+   "name": "教員室",
+   "poly": [
+    [
+     479,
+     1036
+    ],
+    [
+     611,
+     1036
+    ],
+    [
+     637,
+     1036
+    ],
+    [
+     719,
+     1036
+    ],
+    [
+     747,
+     1036
+    ],
+    [
+     747,
+     1258
+    ],
+    [
+     727,
+     1258
+    ],
+    [
+     668,
+     1258
+    ],
+    [
+     564,
+     1258
+    ],
+    [
+     548,
+     1258
+    ],
+    [
+     510,
+     1258
+    ],
+    [
+     479,
+     1258
+    ]
+   ],
+   "uncertain": true,
+   "note": "NW corner (x 479-601, y 1036-1081) is hidden behind the 共用棟 banner; assumed rectangular: the top wall is visible at x 601-611 and the west wall from y=1081 down, both pointing to a plain corner (the blurry p.24 detail map draws a stepped outline)"
+  },
+  {
+   "id": "f2-wk-kyoyo",
+   "kind": "walkway",
+   "poly": [
+    [
+     427,
+     1010
+    ],
+    [
+     611,
+     1010
+    ],
+    [
+     611,
+     1036
+    ],
+    [
+     479,
+     1036
+    ],
+    [
+     479,
+     1258
+    ],
+    [
+     472,
+     1258
+    ],
+    [
+     433,
+     1258
+    ],
+    [
+     427,
+     1258
+    ]
+   ],
+   "uncertain": true,
+   "note": "L-shaped strip along the north-west side of 教員室, outlined with a thin line (same as the strip around 図書室 on 1F); its inner corner is hidden behind the 共用棟 banner, see f2-x-kyoin"
+  },
+  {
+   "id": "f2-fl-ky-land",
+   "kind": "floor",
+   "poly": [
+    [
+     611,
+     985
+    ],
+    [
+     747,
+     985
+    ],
+    [
+     747,
+     1036
+    ],
+    [
+     719,
+     1036
+    ],
+    [
+     719,
+     1010
+    ],
+    [
+     637,
+     1010
+    ],
+    [
+     611,
+     1010
+    ]
+   ],
+   "note": "landing north of 教員室; no line on its east side (open to the corridor)"
+  },
+  {
+   "id": "f2-x-ky-st",
+   "kind": "closed",
+   "poly": [
+    [
+     611,
+     1010
+    ],
+    [
+     637,
+     1010
+    ],
+    [
+     637,
+     1036
+    ],
+    [
+     611,
+     1036
+    ]
+   ],
+   "note": "unhatched grey end of the stair strip"
+  },
+  {
+   "id": "f2-st-ky-n",
+   "kind": "stairs",
+   "run": "x",
+   "poly": [
+    [
+     637,
+     1010
+    ],
+    [
+     719,
+     1010
+    ],
+    [
+     719,
+     1036
+    ],
+    [
+     637,
+     1036
+    ]
+   ],
+   "grey": true,
+   "note": "hatched stairs drawn on grey fill (closed stairs, same strip as on the 3F plan)"
+  },
+  {
+   "id": "f2-x-ky-wl",
+   "kind": "closed",
+   "poly": [
+    [
+     418,
+     1258
+    ],
+    [
+     427,
+     1258
+    ],
+    [
+     433,
+     1258
+    ],
+    [
+     433,
+     1312
+    ],
+    [
+     418,
+     1312
+    ]
+   ]
+  },
+  {
+   "id": "f2-wc-ky-1",
+   "kind": "wc",
+   "poly": [
+    [
+     433,
+     1258
+    ],
+    [
+     472,
+     1258
+    ],
+    [
+     472,
+     1312
+    ],
+    [
+     433,
+     1312
+    ]
+   ]
+  },
+  {
+   "id": "f2-wc-ky-acc",
+   "kind": "wc_acc",
+   "poly": [
+    [
+     472,
+     1258
+    ],
+    [
+     479,
+     1258
+    ],
+    [
+     510,
+     1258
+    ],
+    [
+     510,
+     1312
+    ],
+    [
+     472,
+     1312
+    ]
+   ]
+  },
+  {
+   "id": "f2-wc-ky-2",
+   "kind": "wc",
+   "poly": [
+    [
+     510,
+     1258
+    ],
+    [
+     548,
+     1258
+    ],
+    [
+     548,
+     1312
+    ],
+    [
+     510,
+     1312
+    ]
+   ]
+  },
+  {
+   "id": "f2-x-ky-wr",
+   "kind": "closed",
+   "poly": [
+    [
+     548,
+     1258
+    ],
+    [
+     564,
+     1258
+    ],
+    [
+     564,
+     1312
+    ],
+    [
+     548,
+     1312
+    ]
+   ]
+  },
+  {
+   "id": "f2-fl-ky-corr",
+   "kind": "floor",
+   "poly": [
+    [
+     418,
+     1312
+    ],
+    [
+     433,
+     1312
+    ],
+    [
+     472,
+     1312
+    ],
+    [
+     510,
+     1312
+    ],
+    [
+     548,
+     1312
+    ],
+    [
+     564,
+     1312
+    ],
+    [
+     564,
+     1352
+    ],
+    [
+     521,
+     1352
+    ],
+    [
+     418,
+     1352
+    ]
+   ]
+  },
+  {
+   "id": "f2-fl-ky-hall-w",
+   "kind": "floor",
+   "poly": [
+    [
+     564,
+     1258
+    ],
+    [
+     668,
+     1258
+    ],
+    [
+     668,
+     1302
+    ],
+    [
+     668,
+     1332
+    ],
+    [
+     668,
+     1352
+    ],
+    [
+     618,
+     1352
+    ],
+    [
+     564,
+     1352
+    ],
+    [
+     564,
+     1312
+    ]
+   ],
+   "note": "hall in front of 教員室 (教員室前ロビー); the 情報科 生徒会 体連 balloon sits here"
+  },
+  {
+   "id": "f2-fl-ky-hall-n",
+   "kind": "floor",
+   "poly": [
+    [
+     668,
+     1258
+    ],
+    [
+     727,
+     1258
+    ],
+    [
+     727,
+     1302
+    ],
+    [
+     668,
+     1302
+    ]
+   ]
+  },
+  {
+   "id": "f2-ev",
+   "kind": "ev",
+   "poly": [
+    [
+     668,
+     1302
+    ],
+    [
+     727,
+     1302
+    ],
+    [
+     727,
+     1332
+    ],
+    [
+     668,
+     1332
+    ]
+   ]
+  },
+  {
+   "id": "f2-fl-ky-hall-s",
+   "kind": "floor",
+   "poly": [
+    [
+     668,
+     1332
+    ],
+    [
+     727,
+     1332
+    ],
+    [
+     727,
+     1352
+    ],
+    [
+     697,
+     1352
+    ],
+    [
+     668,
+     1352
+    ]
+   ]
+  },
+  {
+   "id": "f2-fl-ky-hall-e",
+   "kind": "floor",
+   "poly": [
+    [
+     727,
+     1258
+    ],
+    [
+     747,
+     1258
+    ],
+    [
+     747,
+     1312
+    ],
+    [
+     747,
+     1352
+    ],
+    [
+     727,
+     1352
+    ],
+    [
+     727,
+     1332
+    ],
+    [
+     727,
+     1302
+    ]
+   ]
+  },
+  {
+   "id": "f2-st-1b",
+   "kind": "stairs",
+   "run": "x",
+   "poly": [
+    [
+     521,
+     1352
+    ],
+    [
+     564,
+     1352
+    ],
+    [
+     618,
+     1352
+    ],
+    [
+     618,
+     1376
+    ],
+    [
+     521,
+     1376
+    ]
+   ]
+  },
+  {
+   "id": "f2-fl-1b",
+   "kind": "floor",
+   "poly": [
+    [
+     618,
+     1352
+    ],
+    [
+     668,
+     1352
+    ],
+    [
+     668,
+     1376
+    ],
+    [
+     618,
+     1376
+    ]
+   ],
+   "note": "unhatched end of the 1B stair box (double door on its north wall)"
+  },
+  {
+   "id": "f2-st-1ef-l",
+   "kind": "stairs",
+   "run": "y",
+   "poly": [
+    [
+     668,
+     1352
+    ],
+    [
+     697,
+     1352
+    ],
+    [
+     697,
+     1398
+    ],
+    [
+     668,
+     1398
+    ],
+    [
+     668,
+     1376
+    ]
+   ]
+  },
+  {
+   "id": "f2-st-1ef-r",
+   "kind": "stairs",
+   "run": "y",
+   "poly": [
+    [
+     697,
+     1352
+    ],
+    [
+     727,
+     1352
+    ],
+    [
+     727,
+     1398
+    ],
+    [
+     697,
+     1398
+    ]
+   ]
+  },
+  {
+   "id": "f2-fl-1ef",
+   "kind": "floor",
+   "poly": [
+    [
+     668,
+     1398
+    ],
+    [
+     697,
+     1398
+    ],
+    [
+     727,
+     1398
+    ],
+    [
+     727,
+     1408
+    ],
+    [
+     668,
+     1408
+    ]
+   ]
+  },
+  {
+   "id": "f2-fl-c1",
+   "kind": "floor",
+   "poly": [
+    [
+     747,
+     878
+    ],
+    [
+     794,
+     878
+    ],
+    [
+     794,
+     927
+    ],
+    [
+     794,
+     1312
+    ],
+    [
+     747,
+     1312
+    ],
+    [
+     747,
+     1258
+    ],
+    [
+     747,
+     1036
+    ],
+    [
+     747,
+     985
+    ]
+   ],
+   "note": "bridge 教室棟(プール側) -> 共用棟 and corridor east of 教員室"
+  },
+  {
+   "id": "f2-fl-junc",
+   "kind": "floor",
+   "poly": [
+    [
+     747,
+     1312
+    ],
+    [
+     794,
+     1312
+    ],
+    [
+     932,
+     1312
+    ],
+    [
+     932,
+     1352
+    ],
+    [
+     884,
+     1352
+    ],
+    [
+     747,
+     1352
+    ]
+   ]
+  },
+  {
+   "id": "f2-fl-c2",
+   "kind": "floor",
+   "poly": [
+    [
+     884,
+     1352
+    ],
+    [
+     932,
+     1352
+    ],
+    [
+     932,
+     1390
+    ],
+    [
+     932,
+     1551
+    ],
+    [
+     932,
+     1629
+    ],
+    [
+     932,
+     1690
+    ],
+    [
+     884,
+     1690
+    ]
+   ],
+   "note": "corridor running south to 事務室棟"
+  },
+  {
+   "id": "f2-fl-b1",
+   "kind": "floor",
+   "poly": [
+    [
+     932,
+     1629
+    ],
+    [
+     1236,
+     1629
+    ],
+    [
+     1236,
+     1690
+    ],
+    [
+     932,
+     1690
+    ]
+   ],
+   "note": "band along the south side of the east open-air rectangle"
+  },
+  {
+   "id": "f2-fl-box",
+   "kind": "floor",
+   "poly": [
+    [
+     932,
+     1390
+    ],
+    [
+     975,
+     1390
+    ],
+    [
+     975,
+     1551
+    ],
+    [
+     932,
+     1551
+    ]
+   ],
+   "uncertain": true,
+   "note": "white outlined box attached to the east side of the corridor; the p.25 detail map draws the same box grey (closed area)"
+  },
+  {
+   "id": "f2-fl-b2",
+   "kind": "floor",
+   "poly": [
+    [
+     236,
+     1690
+    ],
+    [
+     283,
+     1690
+    ],
+    [
+     884,
+     1690
+    ],
+    [
+     932,
+     1690
+    ],
+    [
+     1236,
+     1690
+    ],
+    [
+     1285,
+     1690
+    ],
+    [
+     1285,
+     1729
+    ],
+    [
+     1236,
+     1729
+    ],
+    [
+     1209,
+     1729
+    ],
+    [
+     1141,
+     1729
+    ],
+    [
+     1081,
+     1729
+    ],
+    [
+     932,
+     1729
+    ],
+    [
+     901,
+     1729
+    ],
+    [
+     852,
+     1729
+    ],
+    [
+     822,
+     1729
+    ],
+    [
+     689,
+     1729
+    ],
+    [
+     523,
+     1729
+    ],
+    [
+     332,
+     1729
+    ],
+    [
+     304,
+     1729
+    ],
+    [
+     283,
+     1729
+    ],
+    [
+     236,
+     1729
+    ],
+    [
+     236,
+     1727
+    ]
+   ],
+   "note": "事務室棟 2F corridor (事務室棟2階廊下); the 書道展示 balloon points here"
+  },
+  {
+   "id": "f2-fl-ne",
+   "kind": "floor",
+   "poly": [
+    [
+     1236,
+     1551
+    ],
+    [
+     1285,
+     1551
+    ],
+    [
+     1285,
+     1629
+    ],
+    [
+     1285,
+     1659
+    ],
+    [
+     1285,
+     1690
+    ],
+    [
+     1236,
+     1690
+    ],
+    [
+     1236,
+     1629
+    ]
+   ]
+  },
+  {
+   "id": "f2-x-of-1",
+   "kind": "closed",
+   "poly": [
+    [
+     332,
+     1729
+    ],
+    [
+     523,
+     1729
+    ],
+    [
+     523,
+     1840
+    ],
+    [
+     332,
+     1840
+    ],
+    [
+     332,
+     1820
+    ]
+   ]
+  },
+  {
+   "id": "f2-r-avc",
+   "kind": "room",
+   "name": "コンピューター部",
+   "sub": "AVC-A",
+   "poly": [
+    [
+     523,
+     1729
+    ],
+    [
+     689,
+     1729
+    ],
+    [
+     689,
+     1840
+    ],
+    [
+     523,
+     1840
+    ]
+   ]
+  },
+  {
+   "id": "f2-x-of-2",
+   "kind": "closed",
+   "poly": [
+    [
+     689,
+     1729
+    ],
+    [
+     822,
+     1729
+    ],
+    [
+     822,
+     1775
+    ],
+    [
+     822,
+     1840
+    ],
+    [
+     689,
+     1840
+    ]
+   ]
+  },
+  {
+   "id": "f2-fl-of-sl",
+   "kind": "floor",
+   "poly": [
+    [
+     822,
+     1729
+    ],
+    [
+     852,
+     1729
+    ],
+    [
+     852,
+     1753
+    ],
+    [
+     852,
+     1775
+    ],
+    [
+     822,
+     1775
+    ]
+   ]
+  },
+  {
+   "id": "f2-st-of-n",
+   "kind": "stairs",
+   "run": "x",
+   "poly": [
+    [
+     852,
+     1729
+    ],
+    [
+     901,
+     1729
+    ],
+    [
+     901,
+     1753
+    ],
+    [
+     852,
+     1753
+    ]
+   ]
+  },
+  {
+   "id": "f2-st-of-s",
+   "kind": "stairs",
+   "run": "x",
+   "poly": [
+    [
+     852,
+     1753
+    ],
+    [
+     901,
+     1753
+    ],
+    [
+     901,
+     1775
+    ],
+    [
+     852,
+     1775
+    ]
+   ]
+  },
+  {
+   "id": "f2-fl-of-sr",
+   "kind": "floor",
+   "poly": [
+    [
+     901,
+     1729
+    ],
+    [
+     932,
+     1729
+    ],
+    [
+     932,
+     1775
+    ],
+    [
+     901,
+     1775
+    ],
+    [
+     901,
+     1753
+    ]
+   ]
+  },
+  {
+   "id": "f2-x-of-3",
+   "kind": "closed",
+   "poly": [
+    [
+     822,
+     1775
+    ],
+    [
+     852,
+     1775
+    ],
+    [
+     901,
+     1775
+    ],
+    [
+     932,
+     1775
+    ],
+    [
+     932,
+     1840
+    ],
+    [
+     822,
+     1840
+    ]
+   ]
+  },
+  {
+   "id": "f2-r-cook",
+   "kind": "room",
+   "name": "クッキング部",
+   "sub": "被服室",
+   "poly": [
+    [
+     932,
+     1729
+    ],
+    [
+     1081,
+     1729
+    ],
+    [
+     1081,
+     1840
+    ],
+    [
+     932,
+     1840
+    ],
+    [
+     932,
+     1775
+    ]
+   ]
+  },
+  {
+   "id": "f2-x-of-4",
+   "kind": "closed",
+   "poly": [
+    [
+     1081,
+     1729
+    ],
+    [
+     1141,
+     1729
+    ],
+    [
+     1141,
+     1840
+    ],
+    [
+     1081,
+     1840
+    ]
+   ]
+  },
+  {
+   "id": "f2-x-se-top",
+   "kind": "closed",
+   "poly": [
+    [
+     1209,
+     1729
+    ],
+    [
+     1236,
+     1729
+    ],
+    [
+     1236,
+     1750
+    ],
+    [
+     1209,
+     1750
+    ]
+   ],
+   "note": "grey head of the stair strip (single door on its north wall)"
+  },
+  {
+   "id": "f2-st-se",
+   "kind": "stairs",
+   "run": "y",
+   "poly": [
+    [
+     1209,
+     1750
+    ],
+    [
+     1236,
+     1750
+    ],
+    [
+     1236,
+     1827
+    ],
+    [
+     1209,
+     1827
+    ]
+   ],
+   "grey": true,
+   "note": "hatched stairs drawn on grey fill (closed stairs)"
+  },
+  {
+   "id": "f2-x-se-bot",
+   "kind": "closed",
+   "poly": [
+    [
+     1209,
+     1827
+    ],
+    [
+     1236,
+     1827
+    ],
+    [
+     1236,
+     1840
+    ],
+    [
+     1209,
+     1840
+    ]
+   ],
+   "note": "grey foot of the stair strip"
+  },
+  {
+   "id": "f2-r-denshi",
+   "kind": "room",
+   "name": "電子工学研究部",
+   "sub": "技術室",
+   "poly": [
+    [
+     1236,
+     1729
+    ],
+    [
+     1285,
+     1729
+    ],
+    [
+     1285,
+     1690
+    ],
+    [
+     1365,
+     1690
+    ],
+    [
+     1365,
+     1840
+    ],
+    [
+     1236,
+     1840
+    ],
+    [
+     1236,
+     1827
+    ],
+    [
+     1236,
+     1750
+    ]
+   ]
+  },
+  {
+   "id": "f2-x-ne",
+   "kind": "closed",
+   "poly": [
+    [
+     1285,
+     1551
+    ],
+    [
+     1365,
+     1551
+    ],
+    [
+     1365,
+     1629
+    ],
+    [
+     1285,
+     1629
+    ]
+   ]
+  },
+  {
+   "id": "f2-wc-ne-1",
+   "kind": "wc",
+   "poly": [
+    [
+     1285,
+     1629
+    ],
+    [
+     1365,
+     1629
+    ],
+    [
+     1365,
+     1659
+    ],
+    [
+     1285,
+     1659
+    ]
+   ]
+  },
+  {
+   "id": "f2-wc-ne-2",
+   "kind": "wc",
+   "poly": [
+    [
+     1285,
+     1659
+    ],
+    [
+     1365,
+     1659
+    ],
+    [
+     1365,
+     1690
+    ],
+    [
+     1285,
+     1690
+    ]
+   ]
+  },
+  {
+   "id": "f2-wall-e",
+   "kind": "wall",
+   "line": [
+    [
+     932,
+     1312
+    ],
+    [
+     1192,
+     1312
+    ],
+    [
+     1192,
+     1629
+    ]
+   ],
+   "note": "north and east sides of the big open-air rectangle east of the corridor (not a polygon edge)"
+  },
+  {
+   "id": "f2-w-pool-w1",
+   "kind": "wall",
+   "line": [
+    [
+     283,
+     927
+    ],
+    [
+     283,
+     878
+    ]
+   ],
+   "note": "printed wall line between two floor polygons (would disappear when the floor pieces are merged)"
+  },
+  {
+   "id": "f2-w-pool-w2",
+   "kind": "wall",
+   "line": [
+    [
+     311,
+     903
+    ],
+    [
+     311,
+     878
+    ],
+    [
+     482,
+     878
+    ]
+   ],
+   "note": "printed wall line between two floor polygons (would disappear when the floor pieces are merged)"
+  },
+  {
+   "id": "f2-w-pool-e1",
+   "kind": "wall",
+   "line": [
+    [
+     747,
+     878
+    ],
+    [
+     956,
+     878
+    ],
+    [
+     956,
+     903
+    ]
+   ],
+   "note": "printed wall line between two floor polygons (would disappear when the floor pieces are merged); carries the double door f2-d-pool-br"
+  },
+  {
+   "id": "f2-w-pool-e2",
+   "kind": "wall",
+   "line": [
+    [
+     794,
+     878
+    ],
+    [
+     794,
+     927
+    ]
+   ],
+   "note": "printed wall line between two floor polygons (would disappear when the floor pieces are merged)"
+  },
+  {
+   "id": "f2-w-tower",
+   "kind": "wall",
+   "line": [
+    [
+     979,
+     838
+    ],
+    [
+     979,
+     871
+    ]
+   ],
+   "note": "printed wall line between two floor polygons (would disappear when the floor pieces are merged); carries the single door f2-d-tower"
+  },
+  {
+   "id": "f2-w-gr-1",
+   "kind": "wall",
+   "line": [
+    [
+     313,
+     1166
+    ],
+    [
+     283,
+     1166
+    ],
+    [
+     283,
+     1356
+    ]
+   ],
+   "note": "printed wall line between two floor polygons (would disappear when the floor pieces are merged); carries the double door f2-d-gr-br-w"
+  },
+  {
+   "id": "f2-w-gr-2",
+   "kind": "wall",
+   "line": [
+    [
+     283,
+     1308
+    ],
+    [
+     343,
+     1308
+    ]
+   ],
+   "note": "bottom line of the stair box (collinear with the bottom of 2D); printed wall line between two floor polygons (would disappear when the floor pieces are merged)"
+  },
+  {
+   "id": "f2-w-gr-3",
+   "kind": "wall",
+   "line": [
+    [
+     283,
+     1312
+    ],
+    [
+     343,
+     1312
+    ]
+   ],
+   "note": "the bridge's own top line where it runs under the stair box (printed at y=1314.4, 5 px below the stair-box bottom line: a visible double line); not a polygon edge, because the bridge polygon reaches up to the stair box there; continues the bridge top edge of x 343-418"
+  },
+  {
+   "id": "f2-w-br-e",
+   "kind": "wall",
+   "line": [
+    [
+     418,
+     1312
+    ],
+    [
+     418,
+     1352
+    ]
+   ],
+   "note": "printed wall line between two floor polygons (would disappear when the floor pieces are merged); carries the double door f2-d-gr-br-e"
+  },
+  {
+   "id": "f2-w-1b",
+   "kind": "wall",
+   "line": [
+    [
+     618,
+     1352
+    ],
+    [
+     668,
+     1352
+    ]
+   ],
+   "note": "printed wall line between two floor polygons (would disappear when the floor pieces are merged); carries the double door f2-d-1b"
+  },
+  {
+   "id": "f2-w-ky-e",
+   "kind": "wall",
+   "line": [
+    [
+     747,
+     1258
+    ],
+    [
+     747,
+     1352
+    ]
+   ],
+   "note": "printed wall line between two floor polygons (would disappear when the floor pieces are merged); carries the double door f2-d-ky-e"
+  },
+  {
+   "id": "f2-w-box",
+   "kind": "wall",
+   "line": [
+    [
+     932,
+     1390
+    ],
+    [
+     932,
+     1551
+    ]
+   ],
+   "note": "printed wall line between two floor polygons (would disappear when the floor pieces are merged)"
+  },
+  {
+   "id": "f2-w-b12",
+   "kind": "wall",
+   "line": [
+    [
+     884,
+     1690
+    ],
+    [
+     1236,
+     1690
+    ]
+   ],
+   "note": "printed wall line between two floor polygons (would disappear when the floor pieces are merged); carries the double doors f2-d-c2-s and f2-d-b1-e"
+  },
+  {
+   "id": "f2-w-ne",
+   "kind": "wall",
+   "line": [
+    [
+     1236,
+     1629
+    ],
+    [
+     1236,
+     1690
+    ]
+   ],
+   "note": "printed wall line between two floor polygons (would disappear when the floor pieces are merged)"
+  },
+  {
+   "id": "f2-w-of-st",
+   "kind": "wall",
+   "line": [
+    [
+     822,
+     1729
+    ],
+    [
+     932,
+     1729
+    ]
+   ],
+   "note": "line along the top of the stair box (corridor edge); printed wall line between two floor polygons (would disappear when the floor pieces are merged)"
+  },
+  {
+   "id": "f2-op-1ef",
+   "kind": "opening",
+   "line": [
+    [
+     668,
+     1352
+    ],
+    [
+     727,
+     1352
+    ]
+   ],
+   "note": "top of the 1EF stairs: no wall line, the stairs start directly from the hall"
+  },
+  {
+   "id": "f2-op-sw",
+   "kind": "opening",
+   "line": [
+    [
+     236,
+     1729
+    ],
+    [
+     283,
+     1729
+    ]
+   ],
+   "note": "white corridor meets the grey (closed) area without a wall line; on p.9 this edge is hidden behind the info symbol, the p.21 detail map shows only the fill change"
+  },
+  {
+   "id": "f2-d-pool-br",
+   "kind": "door",
+   "wall": "h",
+   "leaves": 2,
+   "at": [
+    771,
+    878
+   ]
+  },
+  {
+   "id": "f2-d-tower",
+   "kind": "door",
+   "wall": "v",
+   "leaves": 1,
+   "at": [
+    979,
+    859
+   ]
+  },
+  {
+   "id": "f2-d-gr-br-w",
+   "kind": "door",
+   "wall": "v",
+   "leaves": 2,
+   "at": [
+    283,
+    1333
+   ]
+  },
+  {
+   "id": "f2-d-gr-br-e",
+   "kind": "door",
+   "wall": "v",
+   "leaves": 2,
+   "at": [
+    418,
+    1332
+   ]
+  },
+  {
+   "id": "f2-d-1b",
+   "kind": "door",
+   "wall": "h",
+   "leaves": 2,
+   "at": [
+    643,
+    1352
+   ]
+  },
+  {
+   "id": "f2-d-ky-e",
+   "kind": "door",
+   "wall": "v",
+   "leaves": 2,
+   "at": [
+    747,
+    1331
+   ]
+  },
+  {
+   "id": "f2-d-c2-s",
+   "kind": "door",
+   "wall": "h",
+   "leaves": 2,
+   "at": [
+    907,
+    1690
+   ]
+  },
+  {
+   "id": "f2-d-b1-e",
+   "kind": "door",
+   "wall": "h",
+   "leaves": 2,
+   "at": [
+    1213,
+    1690
+   ]
+  },
+  {
+   "id": "f2-d-se-st",
+   "kind": "door",
+   "wall": "h",
+   "leaves": 1,
+   "at": [
+    1222,
+    1729
+   ]
+  },
+  {
+   "id": "f2-i-nw",
+   "kind": "info",
+   "at": [
+    263,
+    861
+   ]
+  },
+  {
+   "id": "f2-i-sw",
+   "kind": "info",
+   "at": [
+    260,
+    1728
+   ]
+  },
+  {
+   "id": "f2-m-1a",
+   "kind": "marker",
+   "name": "1A",
+   "at": [
+    366,
+    979
+   ],
+   "tip": [
+    367,
+    934
+   ]
+  },
+  {
+   "id": "f2-m-1b",
+   "kind": "marker",
+   "name": "1B",
+   "at": [
+    480,
+    1409
+   ],
+   "tip": [
+    481,
+    1360
+   ]
+  },
+  {
+   "id": "f2-m-1ef",
+   "kind": "marker",
+   "name": "1EF",
+   "at": [
+    694,
+    1462
+   ],
+   "tip": [
+    694,
+    1414
+   ]
+  },
+  {
+   "id": "f2-m-joho",
+   "kind": "marker",
+   "name": "情報科 生徒会 体連",
+   "at": [
+    612,
+    1309
+   ],
+   "tip": [
+    612,
+    1259
+   ]
+  },
+  {
+   "id": "f2-m-shodo",
+   "kind": "marker",
+   "name": "書道展示",
+   "at": [
+    756,
+    1662
+   ],
+   "tip": [
+    756,
+    1725
+   ]
+  },
+  {
+   "id": "f2-lb-pool",
+   "kind": "label",
+   "name": "教室棟(プール側)",
+   "page": "p.18,19",
+   "at": [
+    596,
+    706
+   ]
+  },
+  {
+   "id": "f2-lb-ground",
+   "kind": "label",
+   "name": "教室棟(グラウンド側)",
+   "page": "p.20,21",
+   "at": [
+    56,
+    1039
+   ],
+   "note": "vertical black banner, text reads bottom-to-top (x 20-92, y 773-1305)"
+  },
+  {
+   "id": "f2-lb-kyoyo",
+   "kind": "label",
+   "name": "共用棟",
+   "page": "p.24",
+   "at": [
+    466,
+    1051
+   ]
+  },
+  {
+   "id": "f2-lb-office",
+   "kind": "label",
+   "name": "事務室棟",
+   "page": "p.25",
+   "at": [
+    747,
+    1893
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2680 @@
+/* 文化祭ガイド Canvas: 画面とマップの制御。データは data/festival.js と data/map.js にある。 */
+(function () {
+  'use strict';
+
+  var F = window.FESTIVAL;
+  var M = window.MAPDATA;
+  var doc = document;
+  var $ = function (s, r) { return (r || doc).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); };
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!F || !M) {
+    doc.body.textContent = 'データを読み込めませんでした。data フォルダが index.html と同じ場所にあるか確認してください。';
+    return;
+  }
+
+  /* ---------------------------------------------------------------- DOM helpers */
+  function setAttrs(node, attrs) {
+    for (var k in attrs) {
+      var v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') node.setAttribute('class', v);
+      else if (k === 'text') node.textContent = v;
+      else if (k === 'on') { for (var ev in v) node.addEventListener(ev, v[ev]); }
+      else if (k === 'data') { for (var d in v) if (v[d] != null) node.setAttribute('data-' + d, v[d]); }
+      else node.setAttribute(k, v === true ? '' : v);
+    }
+    return node;
+  }
+  function append(node, kids) {
+    if (kids == null) return node;
+    if (!Array.isArray(kids)) kids = [kids];
+    for (var i = 0; i < kids.length; i++) {
+      var c = kids[i];
+      if (c == null || c === false) continue;
+      if (Array.isArray(c)) append(node, c);
+      else node.appendChild(typeof c === 'string' || typeof c === 'number' ? doc.createTextNode(String(c)) : c);
+    }
+    return node;
+  }
+  function el(tag, attrs, kids) { return append(setAttrs(doc.createElement(tag), attrs || {}), kids); }
+  function sv(tag, attrs, kids) { return append(setAttrs(doc.createElementNS(SVGNS, tag), attrs || {}), kids); }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); return node; }
+  function icon(name, cls) {
+    var s = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', class: cls || null });
+    var paths = ICONS[name] || [];
+    for (var i = 0; i < paths.length; i++) {
+      var p = paths[i];
+      s.appendChild(typeof p === 'string' ? sv('path', { d: p }) : sv(p[0], p[1]));
+    }
+    return s;
+  }
+  var ICONS = {
+    pin: ['M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z', ['circle', { cx: 12, cy: 10.5, r: 2.3 }]],
+    star: ['M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z'],
+    map: ['M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4L15 6.5z', 'M9 4v13.5M15 6.5V20'],
+    grid: [['rect', { x: 4, y: 4, width: 7, height: 7, rx: 1.5 }], ['rect', { x: 13, y: 4, width: 7, height: 7, rx: 1.5 }], ['rect', { x: 4, y: 13, width: 7, height: 7, rx: 1.5 }], ['rect', { x: 13, y: 13, width: 7, height: 7, rx: 1.5 }]],
+    clock: [['circle', { cx: 12, cy: 12, r: 8.5 }], 'M12 7v5l3.5 2'],
+    food: ['M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 3v18M17 3c-1.7 1.2-2.5 3.4-2.5 6 0 2 .9 3 2.5 3.4V21'],
+    wc: [['circle', { cx: 8, cy: 5.5, r: 1.8 }], ['circle', { cx: 16, cy: 5.5, r: 1.8 }], 'M8 9.5v10M5.5 13h5M16 9.5l-2.8 6h5.6zM16 15.5v4'],
+    info: [['circle', { cx: 12, cy: 12, r: 8.5 }], 'M12 11v5.5M12 7.6v.4'],
+    ticket: ['M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z', 'M14 6v12'],
+    ev: [['rect', { x: 5, y: 3.5, width: 14, height: 17, rx: 1.5 }], 'M9.5 10.5L12 8l2.5 2.5M9.5 13.5L12 16l2.5-2.5'],
+    acc: [['circle', { cx: 11, cy: 4.6, r: 1.7 }], 'M11 8v5.5h4.2l2.3 4.5M11 10.5h4', 'M8.6 11.2a5 5 0 1 0 6.6 6.4'],
+    arrow: ['M5 12h14M13 6l6 6-6 6'],
+    route: [['circle', { cx: 6, cy: 18, r: 2.2 }], ['circle', { cx: 18, cy: 6, r: 2.2 }], 'M8 17c6 0 2-10 8-10'],
+    stairs: ['M4 19h4v-4h4v-4h4V7h4'],
+    target: [['circle', { cx: 12, cy: 12, r: 6.5 }], 'M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4'],
+    x: ['M6 6l12 12M18 6L6 18']
+  };
+
+  /* ---------------------------------------------------------------- data indexes */
+  // ids from the address are looked up here, so the tables inherit nothing (no `constructor`, no `toString`)
+  var placeById = Object.create(null), projById = Object.create(null), projsByPlace = Object.create(null), groupById = Object.create(null);
+  function own(o, k) { return o && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined; }
+  F.places.forEach(function (p) { placeById[p.id] = p; });
+  F.groups.forEach(function (g) { groupById[g.id] = g; });
+  F.projects.forEach(function (p, i) {
+    p._i = i;
+    projById[p.id] = p;
+    (projsByPlace[p.place] = projsByPlace[p.place] || []).push(p);
+  });
+  var VENUE_GROUP = { venue: 'g-stage', food: 'g-food' };
+
+  function gclass(p) {
+    if (p.group === 'class') {
+      if (p.type === '劇') return 'g-drama';
+      if (p.type === '装飾') return 'g-deco';
+    }
+    return 'g-' + p.group;
+  }
+  function placeClass(place) {
+    if (!place) return null;
+    if (VENUE_GROUP[place.kind]) return [VENUE_GROUP[place.kind]];
+    var list = projsByPlace[place.id] || [], seen = [];
+    list.forEach(function (p) { var c = gclass(p); if (seen.indexOf(c) < 0) seen.push(c); });
+    return seen.length ? seen : null;
+  }
+  function where(place) {
+    if (!place) return '';
+    if (place.area && place.area !== place.name && place.name.indexOf(place.area) !== 0) return place.area + ' ' + place.name;
+    return place.name;
+  }
+  var FLOOR_JA = { B1F: '地下1階', '1F': '1階', '2F': '2階', '3F': '3階' };
+  function dayById(id) { for (var i = 0; i < F.meta.days.length; i++) if (F.meta.days[i].id === id) return F.meta.days[i]; return null; }
+  function toMin(t) { var a = String(t).split(':'); return (+a[0]) * 60 + (+a[1]); }
+  function span(t) { return t.start + '〜' + t.end; }
+  function nowJST() {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return { date: d.toISOString().slice(0, 10), min: d.getUTCHours() * 60 + d.getUTCMinutes() };
+  }
+  function festivalToday() {
+    var n = nowJST();
+    for (var i = 0; i < F.meta.days.length; i++) if (F.meta.days[i].date === n.date) return { day: F.meta.days[i], min: n.min };
+    return null;
+  }
+  function slotStatus(t, nowMin) {
+    var s = toMin(t.start), e = toMin(t.end);
+    if (nowMin >= e) return 'done';
+    if (nowMin >= s) return 'live';
+    if (s - nowMin <= 30) return 'soon';
+    return 'later';
+  }
+
+  /* ---------------------------------------------------------------- search text */
+  // Text is compared in a plain form: half width, lower case, hiragana, 應 as 応.
+  function fold(s) {
+    return String(s || '').normalize('NFKC').toLowerCase()
+      .replace(/應/g, '応')
+      .replace(/第([一二三])(?=体育館)/g, function (m, d) { return '第' + ('一二三'.indexOf(d) + 1); })
+      .replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+  }
+  var SIGNS = /[・･,.、。!?！？〜~\-‐－―「」『』()（）\/／'’"”“:：;；]/g;
+  // as separate words (signs become spaces), and run together (signs and spaces dropped: パイレーツクエスト finds パイレーツ・クエスト)
+  function asWords(s) { return fold(s).replace(SIGNS, ' ').replace(/\s+/g, ' ').trim(); }
+  function asRun(s) { return fold(s).replace(SIGNS, '').replace(/\s+/g, ''); }
+  function noBar(s) { return s.replace(/ー/g, ''); }
+  function tokensOf(q) { var w = asWords(q); return w ? w.split(' ') : []; }
+  // every field is kept apart, so a word can never match across two fields
+  function hayOf(fields) {
+    var w = [], r = [];
+    fields.forEach(function (f) { if (f) { w.push(asWords(f)); r.push(asRun(f)); } });
+    var run = r.join('\n');
+    return { w: w.join('\n'), r: run, n: noBar(run) };
+  }
+  // A word of the query is found as written; a longer one also across signs, and without its long-vowel
+  // marks (コンピューター finds コンピュータ). Short words get no such help: かれ must not find 描かれる.
+  function hasToken(h, t) {
+    if (h.w.indexOf(t) >= 0) return true;
+    if (t.length >= 3 && h.r.indexOf(t) >= 0) return true;
+    var n = noBar(t);
+    return t.length >= 4 && n.length >= 4 && h.n.indexOf(n) >= 0;
+  }
+  function hasAll(h, toks) {
+    for (var i = 0; i < toks.length; i++) if (!hasToken(h, toks[i])) return false;
+    return true;
+  }
+  F.projects.forEach(function (p) {
+    var pl = placeById[p.place] || {};
+    var extra = [];
+    var m = /^([1-6])([A-F])(?:\/([A-F]))?$/.exec(p.org);
+    if (m) { extra.push(m[1] + '年' + m[2] + '組', m[1] + '年生', m[1] + '年'); if (m[3]) extra.push(m[1] + '年' + m[3] + '組', m[1] + m[3]); }
+    if (p.alias) extra = extra.concat(p.alias);
+    p._head = hayOf([p.title, p.org].concat(extra));
+    p._hay = hayOf([p.title, p.org, p.type, pl.name, pl.short, pl.area, pl.bldg, FLOOR_JA[pl.floor], p.desc, (groupById[p.group] || {}).name].concat(extra));
+  });
+  var FACILITY_WORDS = [
+    { key: 'wc', label: 'トイレ', words: ['トイレ', 'wc', 'お手洗い', 'おてあらい', '化粧室', 'restroom', 'toilet'] },
+    { key: 'wc_acc', label: 'バリアフリートイレ', words: ['バリアフリー', '車椅子', '車いす', 'くるまいす', '多目的', 'たもくてき'] },
+    { key: 'ev', label: 'エレベーター', words: ['エレベーター', 'エレベータ', 'ev', 'elevator', '昇降'] },
+    { key: 'info', label: '文化祭案内所', words: ['案内所', 'あんない', 'インフォ', 'info'] },
+    { key: 'ticket', label: '当日券配布ブース', words: ['当日券', 'チケット', 'ticket', '整理券'] },
+    { key: 'food', label: '飲食エリア', words: ['飲食', '食事', 'ごはん', 'ご飯', 'ランチ', '昼', 'food'] }
+  ];
+  // places that host no project are found by name as well: the HQ, the reception, the office
+  var PLACE_WORDS = [
+    { place: 'bc', words: ['本部', '文化祭本部', 'bc会議室', '迷子', 'まいご', '落とし物', '落し物', 'おとしもの', '忘れ物', 'わすれもの'] },
+    { place: 'uketsuke', words: ['受付', 'うけつけ'] },
+    { place: 'jimu', words: ['事務室', 'じむしつ', '公衆電話', '電話', 'でんわ'] }
+  ].filter(function (pw) { return placeById[pw.place] && !(projsByPlace[pw.place] || []).length; });
+  FACILITY_WORDS.concat(PLACE_WORDS).forEach(function (fw) { fw._w = fw.words.concat(fw.label ? [fw.label] : []).map(asRun); });
+  // a word of the query names a facility when it is that word, starts it (とい…) or contains it (多目的トイレ)
+  function facilityHit(fw, toks) {
+    return toks.some(function (t) {
+      return fw._w.some(function (n) { return n === t || (t.length >= 2 && n.indexOf(t) === 0) || (n.length >= 2 && t.indexOf(n) >= 0); });
+    });
+  }
+
+  /* ---------------------------------------------------------------- favourites */
+  var FAV_KEY = 'sfcfes35.fav';
+  var favSet = Object.create(null);
+  try {
+    var saved = JSON.parse(window.localStorage.getItem(FAV_KEY) || '[]');
+    if (Array.isArray(saved)) saved.forEach(function (id) { if (projById[id]) favSet[id] = true; });
+  } catch (e) { /* storage unavailable: favourites last for this visit only */ }
+  var favListeners = [];
+  function isFav(id) { return !!favSet[id]; }
+  function favIds() { return F.projects.filter(function (p) { return favSet[p.id]; }).map(function (p) { return p.id; }); }
+  function toggleFav(id) {
+    if (favSet[id]) delete favSet[id]; else favSet[id] = true;
+    try { window.localStorage.setItem(FAV_KEY, JSON.stringify(favIds())); } catch (e) { /* ignore */ }
+    $$('.star[data-id="' + id + '"]').forEach(syncStar);
+    favListeners.forEach(function (fn) { fn(id); });
+  }
+  function syncStar(btn) {
+    var on = isFav(btn.getAttribute('data-id'));
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? 'お気に入りから外す' : 'お気に入りに追加');
+  }
+  function starButton(p) {
+    var b = el('button', { type: 'button', class: 'star', data: { id: p.id } }, icon('star'));
+    syncStar(b);
+    b.addEventListener('click', function (e) { e.stopPropagation(); toggleFav(p.id); });
+    return b;
+  }
+
+  /* ---------------------------------------------------------------- project card */
+  function timesInline(p) {
+    if (!p.times || !p.times.length) return null;
+    return el('span', { class: 'card-times' }, p.times.map(function (t) {
+      return el('span', null, [el('b', { text: dayById(t.day).dow }), span(t)]);
+    }));
+  }
+  function projectCard(p, opts) {
+    opts = opts || {};
+    var pl = placeById[p.place];
+    var meta = [];
+    if (p.org !== p.title) meta.push(el('span', { class: 'org', text: p.org }));
+    meta.push(el('span', { class: 'tag g', text: p.type }));
+    if (opts.status === 'live') meta.push(el('span', { class: 'tag live', text: '公演中' }));
+    if (opts.status === 'soon') meta.push(el('span', { class: 'tag soon', text: 'まもなく' }));
+    var main = el('button', { type: 'button', class: 'card-main', 'aria-haspopup': 'dialog' }, [
+      el('span', { class: 'card-title', text: p.title }),
+      el('span', { class: 'card-meta' }, meta),
+      el('span', { class: 'card-where' }, [icon('pin'), el('span', { text: where(pl) })]),
+      opts.slot ? el('span', { class: 'card-times' }, el('span', null, [el('b', { text: dayById(opts.slot.day).dow }), span(opts.slot)])) : timesInline(p),
+      p.group === 'food' && p.desc ? el('span', { class: 'card-where', text: p.desc }) : null
+    ]);
+    main.addEventListener('click', function () { openProject(p.id, main); });
+    return el('div', { class: 'card ' + gclass(p), data: { pid: p.id } }, [main, starButton(p)]);
+  }
+
+  /* ---------------------------------------------------------------- sheet */
+  var sheet = $('#sheet'), scrim = $('#scrim'), sheetBody = $('#sheet-body');
+  var sheetOpener = null, sheetState = null;
+  // on a phone held sideways the map sheet is a panel on the right (see the landscape rule in app.css)
+  function sheetIsSide() { return !sheet.hidden && sheet.classList.contains('peek') && sheet.offsetTop <= 0 && sheet.offsetWidth < sheet.parentNode.clientWidth - 40; }
+  function syncSheetInset() {
+    var peek = !sheet.hidden && sheet.classList.contains('peek');
+    if (peek && sheetIsSide()) map.setSheetInset(0, sheet.offsetWidth);
+    else map.setSheetInset(peek ? sheet.offsetHeight : 0, 0);
+  }
+  window.addEventListener('resize', function () {
+    // the map measures itself first: what the sheet leaves free depends on the new size
+    if (currentTab === 'map') map.activate();
+    if (!sheet.hidden) syncSheetInset();
+  });
+  // While a sheet covers the page, what lies behind it is out of reach for the keyboard and for screen readers too.
+  function setModal(on) {
+    TABS.forEach(function (t) {
+      var v = $('#v-' + t);
+      if (on && t === currentTab) v.setAttribute('inert', ''); else v.removeAttribute('inert');
+    });
+  }
+  doc.addEventListener('focusin', function (e) {
+    // for browsers without `inert`
+    if (scrim.hidden || sheet.hidden || sheet.contains(e.target)) return;
+    var v = currentTab ? $('#v-' + currentTab) : null;
+    if (v && v.contains(e.target)) { try { sheet.focus({ preventScroll: true }); } catch (err) { sheet.focus(); } }
+  });
+  function openSheet(cfg, opener) {
+    if (sheetState && sheetState.onClose) { var prevClose = sheetState.onClose; sheetState.onClose = null; prevClose(); }
+    // a sheet opened from inside the sheet keeps the control that opened the first one: focus returns there
+    var from = opener || doc.activeElement;
+    if (sheet.hidden || !sheetOpener || !(from && sheet.contains(from))) sheetOpener = from;
+    sheetState = cfg;
+    $('#sheet-title').textContent = cfg.title;
+    var w = clear($('#sheet-where'));
+    append(w, cfg.where || []);
+    w.classList.toggle('has-star', !!$('.star', w));
+    clear(sheetBody);
+    append(sheetBody, cfg.body || []);
+    var peek = currentTab === 'map';
+    sheet.classList.toggle('peek', peek);
+    sheet.classList.toggle('route', cfg.kind === 'route');
+    sheet.style.transform = '';
+    sheet.hidden = false;
+    scrim.hidden = peek;
+    setModal(!peek);
+    sheetBody.scrollTop = 0;
+    syncSheetInset();
+    if (!cfg.keepFocus) { try { sheet.focus({ preventScroll: true }); } catch (e) { sheet.focus(); } }
+    whenSettled(function () { if (sheetState === cfg && !sheet.hidden) nameSheet(cfg); });
+  }
+  // A sheet gets a #name of its own, so the back button closes it and a link can open it again.
+  // Its entry in the history also notes which entries of this page lie under it (see leaveSheetHash).
+  function nameSheet(cfg) {
+    var onSheet = SHEET_HASH.test(location.hash);
+    if (!cfg.hash) { if (onSheet) setHash(currentTab, true); return; }
+    var st = entryState(), under = st && Array.isArray(st.chain) ? st.chain.slice() : [];
+    if (location.hash !== '#' + cfg.hash) {
+      var replace = onSheet && !cfg.pushHash;
+      if (!replace) under.push(location.hash || '#home');
+      setHash(cfg.hash, replace);
+      if (location.hash !== '#' + cfg.hash) return;
+    }
+    try { window.history.replaceState({ sheet: 1, tab: currentTab, chain: under.slice(-8) }, ''); } catch (e) { /* closing on screen then rewrites the address instead of stepping back */ }
+  }
+  // Hides the sheet. The address is the caller's business: see dismissSheet and leaveTo.
+  function closeSheet(restoreFocus) {
+    if (sheet.hidden) return;
+    var closing = sheetState;
+    sheet.hidden = true;
+    scrim.hidden = true;
+    setModal(false);
+    sheetState = null;
+    map.setSheetInset(0, 0);
+    map.clearSelection();
+    if (closing && closing.onClose) closing.onClose();
+    if (restoreFocus !== false && sheetOpener && doc.contains(sheetOpener) && sheetOpener.focus) {
+      try { sheetOpener.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    }
+    sheetOpener = null;
+  }
+  // Closing on screen: the X, the dimmed background, Escape, a drag downwards, a tap on the map.
+  function dismissSheet(restoreFocus) {
+    if (sheet.hidden) return;
+    closeSheet(restoreFocus);
+    leaveSheetHash(currentTab);
+  }
+  // The address still names a sheet that is no longer shown. When this page made the entries between it and the
+  // entry of `tab`, step back to that entry, so the back button has nothing left over; otherwise rewrite the address.
+  function leaveSheetHash(tab) {
+    if (backWait || !SHEET_HASH.test(location.hash)) return;
+    var st = entryState(), chain = st && Array.isArray(st.chain) ? st.chain : [], i = chain.lastIndexOf('#' + tab);
+    if (i >= 0) stepBack(chain.length - i); else setHash(tab, true);
+  }
+  // Leave whatever sheet is open and show a tab.
+  function leaveTo(tab) {
+    var st = SHEET_HASH.test(location.hash) ? entryState() : null;
+    var chain = st && Array.isArray(st.chain) ? st.chain : [], i = chain.lastIndexOf('#' + tab);
+    if (!sheet.hidden) closeSheet(false);
+    if (i >= 0 && !backWait) { showTab(tab); stepBack(chain.length - i); } else go(tab, true);
+  }
+  // A step back through the history arrives a moment later. Until then nothing else may write the address.
+  var backWait = null;
+  function whenSettled(fn) { if (backWait) backWait.queue.push(fn); else fn(); }
+  function stepBack(n) {
+    var w = { queue: [], timer: 0 };
+    backWait = w;
+    w.timer = window.setTimeout(function () {
+      if (backWait !== w) return;
+      // the step did not arrive (a frame can refuse it): put the address right by hand
+      backWait = null;
+      if (sheet.hidden && SHEET_HASH.test(location.hash)) setHash(currentTab, true);
+      w.queue.forEach(function (fn) { fn(); });
+    }, 500);
+    try { window.history.go(-n); } catch (e) { /* the timer above takes over */ }
+  }
+  $('#sheet-close').addEventListener('click', function () { dismissSheet(); });
+  scrim.addEventListener('click', function () { dismissSheet(); });
+  doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) { e.preventDefault(); dismissSheet(); } });
+  (function sheetDrag() {
+    var startY = null, dy = 0, t0 = 0;
+    function down(e) {
+      if (e.target.closest('button') || sheetIsSide()) return;
+      startY = e.clientY; dy = 0; t0 = e.timeStamp;
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    }
+    function move(e) {
+      if (startY == null) return;
+      dy = Math.max(0, e.clientY - startY);
+      sheet.style.transform = 'translateY(' + dy + 'px)';
+    }
+    function up(e) {
+      if (startY == null) return;
+      var fast = dy > 24 && (dy / Math.max(1, e.timeStamp - t0)) > 0.6;
+      startY = null;
+      if (dy > 90 || fast) dismissSheet(); else sheet.style.transform = '';
+    }
+    [$('#sheet-grip'), $('.sheet-head', sheet)].forEach(function (h) {
+      h.style.touchAction = 'none';
+      h.addEventListener('pointerdown', down);
+      h.addEventListener('pointermove', move);
+      h.addEventListener('pointerup', up);
+      h.addEventListener('pointercancel', up);
+    });
+  })();
+
+  function timesBlock(p) {
+    if (!p.times || !p.times.length) return null;
+    var today = festivalToday();
+    var dl = el('dl', { class: 'pj-times' });
+    p.times.forEach(function (t) {
+      var d = dayById(t.day);
+      var st = today && today.day.id === t.day ? slotStatus(t, today.min) : null;
+      dl.appendChild(el('dt', { text: d.label + '（' + d.dow + '）' }));
+      dl.appendChild(el('dd', null, [span(t), st === 'live' ? el('span', { class: 'tag live', style: 'margin-left:8px', text: '公演中' }) : null,
+        st === 'soon' ? el('span', { class: 'tag soon', style: 'margin-left:8px', text: 'まもなく' }) : null]));
+    });
+    return dl;
+  }
+  function hoursBlock(p) {
+    if (!p.hours) return null;
+    var dl = el('dl', { class: 'pj-times' });
+    p.hours.forEach(function (t) {
+      var d = dayById(t.day);
+      dl.appendChild(el('dt', { text: d.label + '（' + d.dow + '）' }));
+      dl.appendChild(el('dd', { text: span(t) + (t.lo ? '（LO ' + t.lo + '）' : '') }));
+    });
+    return dl;
+  }
+  function projectBlock(p, opts) {
+    opts = opts || {};
+    var kids = [];
+    if (opts.heading) {
+      kids.push(el('div', { class: 'pj-head' }, [
+        el('div', null, [
+          el('h3', { class: 'pj-title', text: p.title }),
+          el('div', { class: 'pj-org' }, [p.org !== p.title ? el('b', { text: p.org }) : null, el('span', { class: 'tag g ' + gclass(p), text: p.type })])
+        ]),
+        starButton(p)
+      ]));
+    }
+    if (p.desc) kids.push(el('p', { class: 'pj-desc', text: p.desc }));
+    else if (p.descMissing) kids.push(el('p', { class: 'pj-desc none', text: '紹介文は元の写真が不鮮明で読み取れなかったため、収録していません。' }));
+    if (p.desc && p.descNote) kids.push(el('p', { class: 'pj-desc none', text: p.descNote }));
+    var tb = timesBlock(p) || hoursBlock(p);
+    if (tb) kids.push(tb);
+    if (p.noTicket) kids.push(el('p', { class: 'callout', text: 'チケットの配布はありません。' }));
+    if (p.rainNote) kids.push(el('p', { class: 'callout', text: p.rainNote }));
+    if (p.note) kids.push(el('p', { class: 'callout', text: p.note }));
+    var venue = venueOf(p);
+    if (venue && !p.noTicket && p.times) kids.push(el('p', { class: 'callout' }, ['当日券は', el('b', { text: venue.ticket }), 'の配布ブースで、開演15分前まで配布します。']));
+    if (venue && venue.note) kids.push(el('p', { class: 'callout', text: venue.note }));
+    return el('div', { class: 'pj ' + gclass(p) }, kids);
+  }
+  function venueOf(p) {
+    if (!p.times) return null;
+    for (var i = 0; i < F.venues.length; i++) if (F.venues[i].place === p.place) return F.venues[i];
+    return null;
+  }
+  function actionRow(placeId, extra) {
+    var kids = [];
+    if (map.hasPlace(placeId) && !(currentTab === 'map' && map.selectedPlace() === placeId)) {
+      kids.push(el('button', { type: 'button', class: 'btn primary', on: { click: function () { showOnMap(placeId); } } }, [icon('map'), '地図で見る']));
+    }
+    if (extra) kids = kids.concat(extra);
+    var rb = routeButton({ place: placeId });
+    if (rb) kids.push(rb);
+    return kids.length ? el('div', { class: 'btn-row' }, kids) : null;
+  }
+  function openProject(id, opener, opts) {
+    var p = projById[id]; if (!p) return;
+    opts = opts || {};
+    var pl = placeById[p.place];
+    var extra = [];
+    if (p.rain && map.hasPlace(p.rain)) {
+      extra.push(el('button', { type: 'button', class: 'btn', on: { click: function () { showOnMap(p.rain); } } }, [icon('map'), '雨天時の場所']));
+    }
+    var others = (projsByPlace[p.place] || []).filter(function (o) { return o.id !== p.id && o.group !== 'food' && p.group !== 'food' && !(o.times && p.times); });
+    var body = [projectBlock(p), actionRow(p.place, extra)];
+    if (others.length) {
+      body.push(el('div', { class: 'sec' }, [
+        el('h3', { class: 'small muted', text: '同じ場所の企画' }),
+        el('div', { class: 'cards' }, others.map(function (o) { return projectCard(o); }))
+      ]));
+    }
+    body.push(el('p', { class: 'footnote', text: 'パンフレット p.' + p.page }));
+    openSheet({
+      kind: 'project', id: id, title: p.title, keepFocus: opts.keepFocus,
+      reopen: function () { openProject(id, null, { placeHash: opts.placeHash, keepFocus: true }); },
+      hash: currentTab === 'map' && opts.placeHash ? 'at-' + opts.placeHash : 'p-' + id,
+      where: [p.org !== p.title ? el('b', { style: 'color:var(--ink)', text: p.org }) : null, el('span', { class: 'tag g ' + gclass(p), text: p.type }),
+        el('span', { text: where(pl) }), starButton(p)],
+      body: body
+    }, opener);
+  }
+  function openPlace(placeId, opener, opts) {
+    var pl = placeById[placeId]; if (!pl) return;
+    var list = projsByPlace[placeId] || [];
+    if (list.length === 1 && (!pl.kind || pl.kind === 'deco')) { openProject(list[0].id, opener, { placeHash: placeId, keepFocus: opts && opts.keepFocus }); return; }
+    var body = [];
+    if (pl.note) body.push(el('p', { class: 'callout', text: pl.note }));
+    if (pl.kind === 'venue') {
+      var today = festivalToday();
+      F.meta.days.forEach(function (d) {
+        var slots = [];
+        list.forEach(function (p) { (p.times || []).forEach(function (t) { if (t.day === d.id) slots.push({ p: p, t: t }); }); });
+        slots.sort(function (a, b) { return toMin(a.t.start) - toMin(b.t.start); });
+        if (!slots.length) return;
+        body.push(el('div', { class: 'sec' }, [
+          el('h3', { class: 'small muted', text: d.label + '（' + d.dow + '）の公演' }),
+          el('div', { class: 'cards' }, slots.map(function (s) {
+            var st = today && today.day.id === d.id ? slotStatus(s.t, today.min) : null;
+            return projectCard(s.p, { slot: s.t, status: st });
+          }))
+        ]));
+      });
+    } else if (pl.kind === 'food') {
+      body.push(el('div', { class: 'cards' }, list.filter(function (p) { return p.group === 'food'; }).map(function (p) { return projectCard(p); })));
+      var fh = el('dl', { class: 'pj-times' });
+      F.food.hours.forEach(function (t) {
+        var d = dayById(t.day);
+        fh.appendChild(el('dt', { text: d.label + '（' + d.dow + '）' }));
+        fh.appendChild(el('dd', { text: span(t) + '（LO ' + t.lo + '）' }));
+      });
+      body.push(fh);
+      body.push(el('p', { class: 'callout', text: '4A・4Bのクラス企画は、雨天時のみ芝生から第1体育館内西側に移動します。' }));
+      body.push(el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { leaveTo('info'); scrollToPanel('panel-food'); } } }, ['飲食の注意事項を見る', icon('arrow')])));
+    } else if (list.length) {
+      list.forEach(function (p) { body.push(projectBlock(p, { heading: true })); });
+    }
+    body.push(actionRow(placeId));
+    openSheet({
+      kind: 'place', id: placeId, title: pl.name, hash: (currentTab === 'map' && map.hasPlace(placeId) ? 'at-' : 'pl-') + placeId,
+      reopen: function () { openPlace(placeId, null, { keepFocus: true }); },
+      where: [el('span', { class: 'tag', text: FLOOR_JA[pl.floor] || pl.floor }), pl.bldg && pl.name.indexOf(pl.bldg) !== 0 ? el('span', { text: pl.bldg }) : null],
+      body: body, keepFocus: opts && opts.keepFocus
+    }, opener);
+  }
+  function openFacility(f, opener) {
+    var names = { wc: 'トイレ', wc_acc: 'バリアフリートイレ', ev: 'エレベーター', info: '文化祭案内所', ticket: '当日券配布ブース', closed: '立入禁止エリア', stairs: '階段', facility: '' };
+    var title = facilityTitle(f) || names[f.k] || (f.n ? f.n.join(' ') : '施設');
+    if (f.k === 'closed' && f.n) title = f.n.join(' ') + '（立入禁止）';
+    var body = [];
+    [].concat(f.d || []).forEach(function (t) { body.push(el('p', { class: 'pj-desc', text: t })); });
+    if (f.k === 'info') body.push(el('p', { class: 'pj-desc', text: '腕章をつけた文化祭実行委員がご案内します。迷子・落とし物は事務室棟1階BC会議室の文化祭本部へ。' }));
+    if (f.k === 'closed') body.push(el('p', { class: 'pj-desc', text: 'パンフレットで灰色に塗られている区画です。文化祭中は入れません。' }));
+    var frb = routeButton({ feat: f.i });
+    if (frb) body.push(el('div', { class: 'btn-row' }, frb));
+    openSheet({ kind: 'facility', id: f.i, title: title, hash: hashId(f.i) ? 'f-' + f.i : null, reopen: function () { openFacility(f, null); }, where: [el('span', { class: 'tag', text: FLOOR_JA[f._floor] || f._floor || '' })], body: body, keepFocus: true }, opener);
+  }
+  favListeners.push(function () { renderFavs(); if (listState.fav) renderList(); });
+
+  function showOnMap(placeId) {
+    // from another tab the sheet's entry in the history becomes the map's; on the map the new sheet takes its place
+    if (currentTab !== 'map') go('map', true);
+    map.whenReady(function () {
+      var ok = map.showPlace(placeId);
+      if (!ok) return;
+      openPlace(placeId, null, { keepFocus: true });
+      map.refocusSelection();
+    });
+  }
+  function showFacilityOnMap(key) {
+    leaveTo('map');
+    map.whenReady(function () { map.setFacility(key, true); });
+  }
+
+  /* ---------------------------------------------------------------- route sheet */
+  var routeStart = null;      // { place } or { floor, x, y }; kept while the page stays open
+  var routeEvFirst = false;   // the lift comes first
+  var routeEvChosen = false;  // the visitor has set that by hand: it stays as set
+  var STEP_FREE_KINDS = { wc_acc: 1, accp: 1, ev: 1, evp: 1 };
+  var FACILITY_NAMES = { wc: 'トイレ', wc_acc: 'バリアフリートイレ', ev: 'エレベーター', info: '文化祭案内所', ticket: '当日券配布ブース', wcp: 'トイレ', accp: 'バリアフリートイレ', evp: 'エレベーター' };
+  // What a toilet, a lift or a desk on the map is called. A toilet that the plan marks for women or for men says so.
+  function facilityTag(f) {
+    var label = f && f.n ? f.n.join('') : '';
+    if (!f || (f.k !== 'wc' && f.k !== 'wcp')) return '';
+    return /女子|女性/.test(label) ? '女子' : /男子|男性/.test(label) ? '男子' : '';
+  }
+  function facilityTitle(f) {
+    if (!f) return '';
+    if (f.t) return f.t;
+    var tag = facilityTag(f);
+    return tag ? tag + 'トイレ' : (FACILITY_NAMES[f.k] || '');
+  }
+  function placeOption(pl) {
+    var orgs = [];
+    (projsByPlace[pl.id] || []).forEach(function (p) { if (!pl.kind && orgs.indexOf(p.org) < 0) orgs.push(p.org); });
+    return pl.name + (orgs.length ? '（' + orgs.slice(0, 2).join('・') + (orgs.length > 2 ? ' 他' : '') + '）' : '');
+  }
+  function defaultStart() {
+    var pref = ['uketsuke', 'jimu', 'bc'];
+    for (var i = 0; i < pref.length; i++) if (nav.hasPlace(pref[i])) return { place: pref[i] };
+    for (var j = 0; j < F.places.length; j++) if (nav.hasPlace(F.places[j].id)) return { place: F.places[j].id };
+    return null;
+  }
+  function canRouteTo(dest) {
+    if (!nav || !dest) return false;
+    return dest.place ? nav.hasPlace(dest.place) : !!(dest.feat && nav.hasFeat(dest.feat));
+  }
+  function routeButton(dest) {
+    if (!canRouteTo(dest)) return null;
+    return el('button', { type: 'button', class: 'btn', on: { click: function () { openRoute(dest); } } }, [icon('route'), 'ここへの行き方']);
+  }
+  function openRoute(dest, opts) {
+    if (!canRouteTo(dest)) return;
+    opts = opts || {};
+    var destPlace = dest.place ? placeById[dest.place] : null;
+    var destFeat = dest.feat ? map.feature(dest.feat) : null;
+    var destName = destPlace ? destPlace.name : (facilityTitle(destFeat) || '目的地');
+    var destFloor = destPlace ? nav.placeFloor(dest.place) : (destFeat ? destFeat._floor : null);
+    // the way to an accessible toilet or to a lift starts with the lift first, until the visitor says otherwise
+    if (!routeEvChosen) routeEvFirst = !!(destFeat && STEP_FREE_KINDS[destFeat.k]);
+    if (currentTab !== 'map') go('map', true);
+    map.whenReady(function () {
+      map.setMode('building');
+      map.setFacility(null);
+      var stepsBox = el('div', { class: 'route-out' });
+      var sel = el('select', { class: 'route-from', id: 'route-from' });
+      var pickBtn = el('button', { type: 'button', class: 'chip pick', 'aria-pressed': 'false' }, [icon('target'), el('span', { text: '出発地を地図で選ぶ' })]);
+      var evBtn = el('button', { type: 'button', class: 'chip evfirst', 'aria-pressed': routeEvFirst ? 'true' : 'false' }, [icon('ev'), 'エレベーターを優先']);
+      var hint = el('p', { class: 'map-hint top', role: 'status', hidden: true, text: '出発地点をタップしてください' });
+
+      function fillSelect() {
+        clear(sel);
+        var cur = routeStart || defaultStart();
+        if (cur && !cur.place) sel.appendChild(el('option', { value: '@point', selected: true, text: '選んだ地点（' + (FLOOR_JA[cur.floor] || cur.floor) + '）' }));
+        var groups = [], byName = {};
+        F.places.forEach(function (pl) {
+          if (!nav.hasPlace(pl.id)) return;
+          var name = (pl.bldg || 'その他') + ' ' + (FLOOR_JA[nav.placeFloor(pl.id)] || '');
+          if (!byName[name]) { byName[name] = el('optgroup', { label: name }); groups.push(byName[name]); }
+          byName[name].appendChild(el('option', { value: pl.id, selected: !!(cur && cur.place === pl.id), text: placeOption(pl) }));
+        });
+        append(sel, groups);
+      }
+      function startName(st) {
+        if (!st) return '出発地';
+        return st.place ? placeById[st.place].name : '選んだ地点';
+      }
+      function compute(show) {
+        var from = routeStart || defaultStart();
+        var rt = from ? nav.route(from, dest, routeEvFirst) : null;
+        clear(stepsBox);
+        map.drawRoute(rt && !rt.same ? rt : null);
+        if (destPlace) map.showPlace(dest.place, true); else if (destFeat) map.selectFeature(destFeat);
+        if (!rt) {
+          stepsBox.appendChild(el('p', { class: 'callout', text: '経路を求められませんでした。出発地を変えてお試しください。' }));
+          syncSheetInset();
+          return;
+        }
+        if (rt.same) {
+          stepsBox.appendChild(el('p', { class: 'callout', text: '出発地と目的地が同じ場所です。' }));
+          syncSheetInset();
+          return;
+        }
+        var ol = el('ol', { class: 'route-steps' });
+        rt.segs.forEach(function (sg, i) {
+          var first = i === 0, last = i === rt.segs.length - 1;
+          var txt = first && last ? [el('b', { text: startName(from) }), 'から', el('b', { text: destName }), 'へ']
+            : first ? [el('b', { text: startName(from) }), 'を出発']
+              : last ? [el('b', { text: destName }), 'に到着'] : ['次の' + (rt.links[i].t === 'ev' ? 'エレベーター' : '階段') + 'まで歩く'];
+          var b = el('button', { type: 'button', class: 'route-step' }, [
+            el('span', { class: 'fl', text: FLOOR_JA[sg.floor] || sg.floor }), el('span', { class: 'tx' }, txt), icon('arrow')
+          ]);
+          b.addEventListener('click', function () { map.showRouteSeg(i); });
+          ol.appendChild(el('li', null, b));
+          if (!last) {
+            // a floor that is only passed on the same stairs or lift is named here and has no step of its own
+            var lk = rt.links[i];
+            ol.appendChild(el('li', { class: 'route-link' }, [icon(lk.t === 'ev' ? 'ev' : 'stairs'),
+              (lk.t === 'ev' ? 'エレベーター' : '階段') + 'で' + (FLOOR_JA[lk.to] || lk.to) + 'へ' + (lk.up ? '上がる' : '下りる') +
+              (lk.via && lk.via.length ? '（' + lk.via.map(function (k) { return FLOOR_JA[k] || k; }).join('・') + 'は通過）' : '')]));
+          }
+        });
+        stepsBox.appendChild(ol);
+        if (routeEvFirst && rt.stairs) stepsBox.appendChild(el('p', { class: 'callout', text: 'エレベーターだけでは行けないため、階段を含む経路を表示しています。' }));
+        else if (routeEvFirst && rt.stepCells) {
+          stepsBox.appendChild(el('p', { class: 'callout', text: rt.stepFloors.map(function (k) { return FLOOR_JA[k] || k; }).join('・') +
+            'で、平面図に段差（階段）が描かれた場所を通ります。段差を通らない経路は見つかりませんでした。' }));
+        }
+        syncSheetInset();
+        if (show !== false) map.showRouteSeg(0);
+      }
+      function setPicking(on) {
+        pickBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        $('span', pickBtn).textContent = on ? '選ぶのをやめる' : '出発地を地図で選ぶ';
+        hint.hidden = !on;
+        if (!on) { map.pick(null); return; }
+        hint.textContent = '出発地点をタップしてください';
+        map.pick(function (hit) {
+          if (hit.feat && hit.feat.pl && nav.hasPlace(hit.feat.pl)) routeStart = { place: hit.feat.pl };
+          else if (nav.walkableNear(hit.floor, hit.x, hit.y)) routeStart = { floor: hit.floor, x: Math.round(hit.x), y: Math.round(hit.y) };
+          else { hint.textContent = '廊下や教室など、通れる場所をタップしてください'; return; }
+          setPicking(false);
+          fillSelect();
+          compute();
+        });
+      }
+      sel.addEventListener('change', function () {
+        if (sel.value !== '@point') routeStart = { place: sel.value };
+        setPicking(false);
+        fillSelect();
+        compute();
+      });
+      pickBtn.addEventListener('click', function () { setPicking(pickBtn.getAttribute('aria-pressed') !== 'true'); });
+      evBtn.addEventListener('click', function () {
+        routeEvFirst = !routeEvFirst;
+        routeEvChosen = true;
+        evBtn.setAttribute('aria-pressed', routeEvFirst ? 'true' : 'false');
+        compute();
+      });
+      fillSelect();
+      $('#map-wrap').appendChild(hint);
+      openSheet({
+        kind: 'route', id: dest.place || dest.feat, title: destName + 'への行き方', keepFocus: opts.keepFocus,
+        hash: dest.place ? 'to-' + dest.place : (hashId(dest.feat) ? 'tf-' + dest.feat : null), pushHash: !opts.still,
+        reopen: function () { openRoute(dest, { keepFocus: true, still: true }); },
+        where: [el('span', { class: 'tag', text: '目安の経路' }), destPlace && destPlace.bldg && destPlace.name.indexOf(destPlace.bldg) !== 0 ? el('span', { text: destPlace.bldg }) : null,
+          destFloor ? el('span', { text: FLOOR_JA[destFloor] || destFloor }) : null],
+        body: [
+          el('div', { class: 'route-from-row' }, [el('label', { for: 'route-from', text: '出発地' }), sel]),
+          el('div', { class: 'route-opts' }, [pickBtn, evBtn]),
+          stepsBox,
+          el('p', { class: 'footnote', text: '経路はパンフレットの平面図から自動で求めた目安です。出入口や階段の位置、通れる場所が実際と異なることがあります。平面図に描かれていない段差は分かりません。会場の掲示と係の案内を優先してください。' })
+        ],
+        onClose: function () { map.pick(null); map.drawRoute(null); if (hint.parentNode) hint.parentNode.removeChild(hint); }
+      }, opts.opener);
+      compute(!opts.still);
+    });
+  }
+
+  /* ---------------------------------------------------------------- router */
+  // #home #map #list #stage #info are the tabs. A sheet has a name of its own: #p-<project>, #pl-<place> (a place
+  // over one of the lists), #at-<place> (a place on the map), #f-<map feature>, #to-<place> and #tf-<map feature>
+  // (the way there).
+  var TABS = ['home', 'map', 'list', 'stage', 'info'];
+  var SHEET_HASH = /^#(p|pl|at|f|to|tf)-/;
+  var currentTab = null;
+  function hashId(id) { return /^[a-z0-9-]+$/.test(String(id == null ? '' : id)); }
+  // what this page noted on the current entry of the history when it named a sheet
+  function entryState() {
+    var st = null;
+    try { st = window.history.state; } catch (e) { /* ignore */ }
+    return st && st.sheet === 1 ? st : null;
+  }
+  // the tab a sheet lies over is kept with its entry; a link from outside has none
+  function sheetTab(def) {
+    var st = entryState();
+    return st && TABS.indexOf(st.tab) >= 0 ? st.tab : def;
+  }
+  function parseHash() {
+    var h = (location.hash || '').replace(/^#/, ''), m;
+    if (!h) return { tab: 'home' };
+    if (TABS.indexOf(h) >= 0) return { tab: h };
+    if ((m = /^p-([a-z0-9-]+)$/.exec(h)) && projById[m[1]]) return { tab: sheetTab('list'), proj: m[1] };
+    if ((m = /^pl-([a-z0-9-]+)$/.exec(h)) && placeById[m[1]]) return { tab: sheetTab(placeById[m[1]].kind === 'venue' ? 'stage' : 'list'), venue: m[1] };
+    if ((m = /^at-([a-z0-9-]+)$/.exec(h)) && placeById[m[1]] && map.hasPlace(m[1])) return { tab: 'map', place: m[1] };
+    if ((m = /^to-([a-z0-9-]+)$/.exec(h)) && placeById[m[1]] && canRouteTo({ place: m[1] })) return { tab: 'map', to: { place: m[1] } };
+    if ((m = /^tf-([a-z0-9-]+)$/.exec(h)) && canRouteTo({ feat: m[1] })) return { tab: 'map', to: { feat: m[1] } };
+    if ((m = /^f-([a-z0-9-]+)$/.exec(h)) && map.canOpen(m[1])) return { tab: 'map', feat: m[1] };
+    // one of this page's own names with an id it does not have (an old or mistyped link): say so
+    if (SHEET_HASH.test('#' + h)) return { tab: currentTab || 'home', unknown: true };
+    // a name this page does not know (the viewer around it may use some): stay where we are
+    return { tab: currentTab || 'home' };
+  }
+  // The page sets the hash itself when a tab or a sheet opens. Those changes are already on screen,
+  // so the hashchange they cause is skipped; only the back button, links and typed addresses are routed.
+  var selfHash = { n: 0, at: 0, value: '' };
+  function setHash(h, replace) {
+    if (location.hash === '#' + h) return;
+    try {
+      if (replace) location.replace('#' + h); else location.hash = '#' + h;
+      if (location.hash === '#' + h) { selfHash.n++; selfHash.at = Date.now(); selfHash.value = '#' + h; }
+    } catch (e) { /* the page still works without the hash */ }
+  }
+  // replace: a sheet has just closed and its entry in the history becomes the tab's
+  function go(tab, replace) {
+    whenSettled(function () { setHash(tab, !!replace && SHEET_HASH.test(location.hash)); });
+    showTab(tab);
+  }
+  function showTab(tab) {
+    if (currentTab === tab) return;
+    if (!sheet.hidden) closeSheet(false);
+    currentTab = tab;
+    TABS.forEach(function (t) { $('#v-' + t).hidden = t !== tab; });
+    $$('.tab').forEach(function (a) {
+      if (a.getAttribute('data-tab') === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (tab === 'map') map.activate();
+    if (tab === 'stage') renderStage();
+    if (tab === 'home') renderNow();
+    if (tab === 'list') syncListPad();
+  }
+  $$('.tab').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (a.getAttribute('data-tab') !== currentTab) return;
+      // the tab that is open already: no second entry for it in the history. Close the sheet, or go to the top.
+      e.preventDefault();
+      if (!sheet.hidden) dismissSheet(false);
+      else if (currentTab !== 'map') { try { $('#v-' + currentTab).scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); } catch (err) { $('#v-' + currentTab).scrollTop = 0; } }
+    });
+  });
+  function onHashChange() {
+    if (backWait) {
+      // the step back that closed a sheet has arrived; what was opened in the meantime gets its name now
+      var w = backWait;
+      backWait = null;
+      window.clearTimeout(w.timer);
+      w.queue.forEach(function (fn) { fn(); });
+      if (w.queue.length) return;
+    }
+    if (selfHash.n > 0 && Date.now() - selfHash.at < 1500) {
+      selfHash.n--;
+      if (location.hash === selfHash.value) return;
+    }
+    selfHash.n = 0;
+    route();
+  }
+  function route() {
+    var r = parseHash();
+    if (r.proj) {
+      var rp = projById[r.proj];
+      if (r.tab === 'map' && !map.hasPlace(rp.place)) r.tab = 'list';
+      showTab(r.tab);
+      if (sheetState && sheetState.kind === 'project' && sheetState.id === r.proj && !sheet.hidden) return;
+      if (r.tab === 'map') {
+        map.whenReady(function () {
+          map.showPlace(rp.place);
+          openProject(r.proj, null, { keepFocus: true });
+          map.refocusSelection();
+        });
+      } else openProject(r.proj, null);
+      return;
+    }
+    if (r.venue) {
+      showTab(r.tab);
+      if (!(sheetState && sheetState.kind === 'place' && sheetState.id === r.venue && !sheet.hidden)) openPlace(r.venue, null);
+      return;
+    }
+    if (r.place) {
+      showTab('map');
+      if (!sheet.hidden && sheetState && sheetState.kind !== 'route' && map.selectedPlace() === r.place) return;
+      map.whenReady(function () {
+        if (!map.showPlace(r.place)) return;
+        openPlace(r.place, null, { keepFocus: true });
+        map.refocusSelection();
+      });
+      return;
+    }
+    if (r.to) {
+      showTab('map');
+      if (!(sheetState && sheetState.kind === 'route' && sheetState.id === (r.to.place || r.to.feat) && !sheet.hidden)) openRoute(r.to, { keepFocus: true });
+      return;
+    }
+    if (r.feat) {
+      showTab('map');
+      if (!sheet.hidden && sheetState && (sheetState.kind === 'facility' || sheetState.kind === 'poi') && sheetState.id === r.feat) return;
+      map.whenReady(function () { map.openFeature(r.feat); });
+      return;
+    }
+    if (!sheet.hidden) closeSheet(false);
+    showTab(r.tab);
+    if (r.unknown) { setHash(r.tab, true); notice('リンク先の企画や場所が見つかりませんでした。'); }
+  }
+  window.addEventListener('hashchange', onHashChange);
+  // a short message at the foot of the page that goes away by itself
+  var noticeBox = null, noticeTimer = 0;
+  function notice(text) {
+    if (!noticeBox) { noticeBox = el('p', { class: 'notice', role: 'status', hidden: true }); $('#views').appendChild(noticeBox); }
+    noticeBox.textContent = text;
+    noticeBox.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(function () { noticeBox.hidden = true; }, 5000);
+  }
+  function scrollToPanel(id) {
+    var n = doc.getElementById(id);
+    if (n && n.scrollIntoView) n.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+
+  /* ---------------------------------------------------------------- home */
+  function renderHome() {
+    $('#hero-school').textContent = F.meta.school;
+    $('#hero-title').textContent = F.meta.title;
+    $('#hero-theme').textContent = F.meta.theme;
+    $('#theme-title').textContent = 'テーマ「' + F.meta.theme + '」';
+    var dates = clear($('#hero-dates'));
+    F.meta.days.forEach(function (d) {
+      var parts = d.date.split('-');
+      dates.appendChild(el('span', null, [parts[0] + '.' + parts[1] + '.' + parts[2], el('i', { text: d.dow })]));
+    });
+    var quick = clear($('#quick'));
+    [
+      { label: 'マップ', ic: 'map', c: 'var(--p-cobalt)', fn: function () { go('map'); } },
+      { label: '企画をさがす', ic: 'grid', c: 'var(--p-viridian)', fn: function () { go('list'); } },
+      { label: 'ステージ', ic: 'clock', c: 'var(--p-vermilion)', fn: function () { go('stage'); } },
+      { label: '飲食エリア', ic: 'food', c: 'var(--p-orange)', fn: function () { showOnMap('gym1'); } },
+      { label: 'トイレ', ic: 'wc', c: 'var(--p-turquoise)', fn: function () { showFacilityOnMap('wc'); } },
+      { label: '案内所・本部', ic: 'info', c: 'var(--p-violet)', fn: function () { showFacilityOnMap('info'); } }
+    ].forEach(function (q) {
+      var b = el('button', { type: 'button', style: '--c:' + q.c }, [icon(q.ic), el('span', { text: q.label })]);
+      b.addEventListener('click', q.fn);
+      quick.appendChild(b);
+    });
+    var tc = clear($('#theme-card'));
+    tc.appendChild(el('p', { class: 'lead', text: F.theme.lead }));
+    tc.appendChild(el('details', { class: 'more' }, [
+      el('summary', { text: 'テーマの説明を読む' }),
+      el('div', { class: 'more-body' }, F.theme.body.map(function (t) { return el('p', { text: t }); }).concat([
+        el('h3', { class: 'small', style: 'font-weight:700', text: F.theme.posterTitle }),
+        el('p', { text: F.theme.poster })
+      ]))
+    ]));
+    var foot = clear($('#home-foot'));
+    append(foot, [F.meta.source + 'したガイドです。会場では係の案内と掲示を優先してください。',
+      el('button', { type: 'button', class: 'link-btn', style: 'margin-left:6px', on: { click: function () { go('info'); scrollToPanel('panel-about'); } } }, ['このガイドについて', icon('arrow')])]);
+    $('#home-search').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = $('#home-q').value;
+      listState = { q: q, group: null, fav: false, area: null }; $('#list-q').value = q;
+      go('list'); renderList(true);
+      $('#home-q').blur();
+    });
+    renderFavs();
+    renderNow();
+  }
+  function renderFavs() {
+    var ids = favIds();
+    $('#home-fav-count').textContent = ids.length ? ids.length + '件' : '';
+    var box = clear($('#home-fav-list'));
+    if (!ids.length) { box.appendChild(el('p', { class: 'empty', text: '企画の星印をタップすると、ここに集まります。' })); return; }
+    ids.forEach(function (id) { box.appendChild(projectCard(projById[id])); });
+  }
+  var nowShown = null;
+  function renderNow() {
+    var sec = $('#home-now'), today = festivalToday();
+    if (!today) { sec.hidden = true; nowShown = null; return; }
+    var rows = [];
+    F.venues.forEach(function (v) {
+      var slots = [];
+      (projsByPlace[v.place] || []).forEach(function (p) { (p.times || []).forEach(function (t) { if (t.day === today.day.id) slots.push({ p: p, t: t }); }); });
+      slots.sort(function (a, b) { return toMin(a.t.start) - toMin(b.t.start); });
+      for (var i = 0; i < slots.length; i++) {
+        var st = slotStatus(slots[i].t, today.min);
+        if (st !== 'done') { rows.push({ s: slots[i], st: st }); break; }
+      }
+    });
+    rows.sort(function (a, b) { return toMin(a.s.t.start) - toMin(b.s.t.start); });
+    // every 30 seconds the clock asks for this panel again: rebuild it only when something in it has changed
+    var sig = today.day.id + '|' + rows.map(function (r) { return r.s.p.id + '@' + r.s.t.start + r.st; }).join(',');
+    if (sig === nowShown && !sec.hidden) return;
+    nowShown = sig;
+    $('#home-now-sub').textContent = today.day.label + '（' + today.day.dow + '）';
+    var box = clear($('#home-now-list'));
+    if (!rows.length) box.appendChild(el('p', { class: 'empty', text: '本日のステージ企画はすべて終了しました。' }));
+    rows.forEach(function (r) { box.appendChild(projectCard(r.s.p, { slot: r.s.t, status: r.st })); });
+    sec.hidden = false;
+  }
+
+  /* ---------------------------------------------------------------- list */
+  var AREAS = [
+    { id: 'south', label: '南校舎', test: function (b) { return b === '南校舎'; } },
+    { id: 'class', label: '教室棟', test: function (b) { return b.indexOf('教室棟') === 0; } },
+    { id: 'kyoyo', label: '共用棟', test: function (b) { return b === '共用棟'; } },
+    { id: 'jimu', label: '事務室棟', test: function (b) { return b === '事務室棟'; } },
+    { id: 'west', label: '西校舎', test: function (b) { return b === '西校舎'; } },
+    { id: 'lawn', label: '芝生', test: function (b) { return b === '芝生'; } },
+    { id: 'gym', label: '体育館', test: function (b) { return b.indexOf('体育館') >= 0; } }
+  ];
+  var listState = { q: '', group: null, fav: false, area: null };
+  function chip(label, pressed, onClick, cls, dot) {
+    var b = el('button', { type: 'button', class: 'chip ' + (cls || ''), 'aria-pressed': pressed ? 'true' : 'false' }, [dot ? el('span', { class: 'dot' }) : null, label]);
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  var listChips = [];
+  function buildListChips() {
+    function add(box, label, isOn, onClick, cls, dot) {
+      var b = chip(label, false, function () { onClick(); renderList(true); }, cls, dot);
+      listChips.push({ b: b, on: isOn });
+      box.appendChild(b);
+      return b;
+    }
+    var g = clear($('#list-groups')), a = clear($('#list-areas'));
+    listChips = [];
+    add(g, 'すべて', function () { return !listState.group && !listState.fav; }, function () { listState.group = null; listState.fav = false; });
+    var favChip = add(g, 'お気に入り', function () { return listState.fav; }, function () { listState.fav = !listState.fav; });
+    favChip.insertBefore(icon('star'), favChip.firstChild);
+    F.groups.forEach(function (gr) {
+      add(g, gr.name.replace(/企画$|販売$/, ''), function () { return listState.group === gr.id; }, function () { listState.group = listState.group === gr.id ? null : gr.id; }, 'g-' + gr.id, true);
+    });
+    add(a, 'すべての場所', function () { return !listState.area; }, function () { listState.area = null; });
+    AREAS.forEach(function (ar) {
+      add(a, ar.label, function () { return listState.area === ar.id; }, function () { listState.area = listState.area === ar.id ? null : ar.id; });
+    });
+  }
+  function syncListChips() {
+    listChips.forEach(function (c) { c.b.setAttribute('aria-pressed', c.on() ? 'true' : 'false'); });
+  }
+  function filterProjects(toks) {
+    var area = null;
+    AREAS.forEach(function (a) { if (a.id === listState.area) area = a; });
+    var out = F.projects.filter(function (p) {
+      if (listState.group && p.group !== listState.group) return false;
+      if (listState.fav && !isFav(p.id)) return false;
+      if (area && !area.test((placeById[p.place] || {}).bldg || '')) return false;
+      if (toks.length && !hasAll(p._hay, toks)) return false;
+      return true;
+    });
+    if (toks.length) {
+      // a hit in the title, the group name or the class comes before a hit in the description
+      out.sort(function (a, b) {
+        var ra = hasAll(a._head, toks) ? 0 : 1, rb = hasAll(b._head, toks) ? 0 : 1;
+        return ra - rb || a._i - b._i;
+      });
+    }
+    return out;
+  }
+  // toTop: the set of results changed because of what the visitor typed or chose, so show it from its start
+  function renderList(toTop) {
+    syncListChips();
+    var toks = tokensOf(listState.q);
+    $('#list-clear').hidden = !listState.q;
+    var res = filterProjects(toks);
+    var active = !!(listState.q || listState.group || listState.fav || listState.area);
+    $('#list-count').textContent = res.length + '件' + (active ? '（全' + F.projects.length + '件）' : '');
+    var reset = $('#list-reset');
+    if (!active && doc.activeElement === reset) {
+      // the button is about to go: with a keyboard, focus moves on to the first chip; after a tap it is just dropped
+      // (never into the text field, which would bring up the on-screen keyboard)
+      var byKey = false;
+      try { byKey = reset.matches(':focus-visible'); } catch (e) { /* older browsers */ }
+      if (byKey && listChips.length) listChips[0].b.focus(); else reset.blur();
+    }
+    reset.hidden = !active;
+    var fbox = clear($('#list-facility'));
+    if (toks.length) {
+      FACILITY_WORDS.forEach(function (fw) {
+        if (facilityHit(fw, toks) && map.hasFacility(fw.key)) {
+          fbox.appendChild(el('div', { class: 'facility-hit', style: 'margin-bottom:8px' }, [
+            el('span', null, [el('b', { text: fw.label }), ' の場所']),
+            el('button', { type: 'button', class: 'link-btn', on: { click: function () { showFacilityOnMap(fw.key); } } }, ['地図で見る', icon('arrow')])
+          ]));
+        }
+      });
+      PLACE_WORDS.forEach(function (pw) {
+        if (!facilityHit(pw, toks) || !map.hasPlace(pw.place)) return;
+        var pl = placeById[pw.place], name = pl.short || pl.name;
+        var room = pl.name.replace(/[（(][^（()）]*[)）]$/, '');      // BC会議室（文化祭本部） is the room BC会議室
+        fbox.appendChild(el('div', { class: 'facility-hit', style: 'margin-bottom:8px' }, [
+          el('span', null, [el('b', { text: name }), '（' + (pl.area || '') + (room && room !== name ? ' ' + room : '') + '） の場所']),
+          el('button', { type: 'button', class: 'link-btn', on: { click: function () { showOnMap(pw.place); } } }, ['地図で見る', icon('arrow')])
+        ]));
+      });
+    }
+    syncListPad();
+    var body = clear($('#list-body'));
+    if (toTop) $('#v-list').scrollTop = 0;
+    if (!res.length) {
+      if (fbox.firstChild) body.appendChild(el('p', { class: 'footnote', style: 'padding-top:4px', text: 'この言葉に合う企画はありません。' }));
+      else body.appendChild(el('p', { class: 'empty', text: listState.fav && !favIds().length ? 'お気に入りはまだありません。企画の星印をタップして追加できます。' : '条件に合う企画が見つかりません。別の言葉や教室番号でさがしてみてください。' }));
+      return;
+    }
+    if (toks.length) {
+      body.appendChild(el('div', { class: 'cards', style: 'padding-top:12px' }, res.map(function (p) { return projectCard(p); })));
+      return;
+    }
+    F.groups.forEach(function (gr) {
+      var items = res.filter(function (p) { return p.group === gr.id; });
+      if (!items.length) return;
+      body.appendChild(el('h2', { class: 'group-h g-' + gr.id }, [el('span', { class: 'sw' }), gr.name, el('small', { text: items.length + '件' })]));
+      body.appendChild(el('div', { class: 'cards', style: 'padding-top:8px' }, items.map(function (p) { return projectCard(p); })));
+    });
+  }
+  // a card reached with the keyboard must not stop under the head that stays at the top of the list
+  function syncListPad() {
+    var head = $('.list-head'), v = $('#v-list');
+    if (!head || !v) return;
+    var stuck = window.getComputedStyle(head).position === 'sticky';
+    v.style.scrollPaddingTop = stuck && head.offsetHeight ? (head.offsetHeight + 10) + 'px' : '';
+  }
+  window.addEventListener('resize', syncListPad);
+  function initList() {
+    var input = $('#list-q');
+    input.addEventListener('input', function () { listState.q = input.value; renderList(true); });
+    $('#list-search').addEventListener('submit', function (e) { e.preventDefault(); input.blur(); });
+    $('#list-clear').addEventListener('click', function () { listState.q = ''; input.value = ''; renderList(true); input.focus(); });
+    $('#list-reset').addEventListener('click', function () { listState = { q: '', group: null, fav: false, area: null }; input.value = ''; renderList(true); });
+    buildListChips();
+    renderList();
+  }
+
+  /* ---------------------------------------------------------------- stage */
+  var stagePick = null;       // { id, date }: a day chosen by hand; it lasts until the date changes
+  var stageShown = null;      // what the timetable on screen was built for: { day, lo, hi }
+  var PX_PER_MIN = 2.2;
+  // The day to show: the visitor's choice, else today if it is a festival day, else the first day.
+  function stageDayNow() {
+    var today = festivalToday();
+    if (stagePick && stagePick.date !== nowJST().date) stagePick = null;
+    return stagePick ? stagePick.id : today ? today.day.id : F.meta.days[0].id;
+  }
+  function renderStage() {
+    var day = stageDayNow();
+    var seg = $('#stage-days');
+    if (!seg.firstChild) {
+      F.meta.days.forEach(function (d) {
+        var b = el('button', { type: 'button', data: { day: d.id }, text: d.label + '（' + d.dow + '）' });
+        b.addEventListener('click', function () { stagePick = { id: d.id, date: nowJST().date }; renderStage(); });
+        seg.appendChild(b);
+      });
+    }
+    $$('button', seg).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-day') === day ? 'true' : 'false'); });
+    var cols = F.venues.map(function (v) {
+      var slots = [];
+      (projsByPlace[v.place] || []).forEach(function (p) { (p.times || []).forEach(function (t) { if (t.day === day) slots.push({ p: p, t: t }); }); });
+      slots.sort(function (a, b) { return toMin(a.t.start) - toMin(b.t.start); });
+      return { v: v, slots: slots };
+    });
+    var lo = 24 * 60, hi = 0;
+    cols.forEach(function (c) { c.slots.forEach(function (s) { lo = Math.min(lo, toMin(s.t.start)); hi = Math.max(hi, toMin(s.t.end)); }); });
+    lo = Math.floor((lo - 15) / 30) * 30; hi = Math.ceil((hi + 5) / 30) * 30;
+    var H = (hi - lo) * PX_PER_MIN;
+    var tt = $('#tt');
+    // the table is built anew: remember which slot had keyboard focus
+    var act = doc.activeElement, keep = act && tt.contains(act) ? act.getAttribute('data-key') : null;
+    clear(tt);
+    tt.appendChild(el('div', { class: 'tt-head axis', 'aria-hidden': 'true' }));
+    cols.forEach(function (c) {
+      var hb = el('button', { type: 'button', class: 'tt-head', data: { key: 'head@' + c.v.place }, style: 'border-left:0;border-right:0;border-top:0;font:inherit;font-size:12.5px;font-weight:700;color:inherit', text: c.v.name });
+      hb.addEventListener('click', function () { openPlace(c.v.place, hb); });
+      tt.appendChild(hb);
+    });
+    var axis = el('div', { class: 'tt-axis', style: 'height:' + H + 'px', 'aria-hidden': 'true' });
+    for (var m = lo; m <= hi; m += 30) {
+      if (m % 60 === 0) axis.appendChild(el('span', { style: 'top:' + ((m - lo) * PX_PER_MIN) + 'px', text: (m / 60) + ':00' }));
+    }
+    tt.appendChild(axis);
+    cols.forEach(function (c) {
+      var col = el('div', { class: 'tt-col', style: 'height:' + H + 'px', role: 'group', 'aria-label': c.v.name });
+      for (var m = lo; m <= hi; m += 30) col.appendChild(el('div', { class: 'tt-line' + (m % 60 ? ' half' : ''), style: 'top:' + ((m - lo) * PX_PER_MIN) + 'px' }));
+      c.slots.forEach(function (s) {
+        var s0 = toMin(s.t.start), s1 = toMin(s.t.end);
+        var b = el('button', {
+          type: 'button', class: 'tt-ev ' + gclass(s.p), data: { key: s.p.id + '@' + s.t.start, s: s0, e: s1 },
+          style: 'top:' + ((s0 - lo) * PX_PER_MIN + 1) + 'px;height:' + ((s1 - s0) * PX_PER_MIN - 2) + 'px'
+        }, [
+          // the spaces between the parts are not drawn (flex layout); they keep the spoken name from running together
+          el('b', { text: s.p.org }), ' ',
+          el('span', { class: 'ti', text: s.p.title }), ' ',
+          el('span', { class: 't', text: span(s.t) }), ' ',
+          s.p.noTicket ? el('span', { class: 'nt', text: 'チケット配布なし' }) : null,
+          el('span', { class: 'vh', text: ' ' + c.v.name })
+        ]);
+        b.addEventListener('click', function () { openProject(s.p.id, b); });
+        col.appendChild(b);
+      });
+      tt.appendChild(col);
+    });
+    stageShown = { day: day, lo: lo, hi: hi };
+    fitSlots();
+    tickStage();
+    if (keep) {
+      var again = $$('[data-key]', tt).filter(function (n) { return n.getAttribute('data-key') === keep; })[0];
+      if (again) { try { again.focus({ preventScroll: true }); } catch (e) { again.focus(); } }
+    }
+    $('#tt-note').textContent = '※' + F.timetableNotes[day];
+    var adm = $('#stage-admission');
+    if (!adm.firstChild) {
+      adm.appendChild(el('h2', { text: '入場方法について' }));
+      adm.appendChild(el('ol', { class: 'steps' }, F.admission.map(function (a) { return el('li', null, [el('b', { text: a.title }), el('span', { text: a.text })]); })));
+      if (map.hasFacility('ticket')) {
+        adm.appendChild(el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { showFacilityOnMap('ticket'); } } }, [icon('ticket'), '当日券配布ブースを地図で見る'])));
+      }
+      var notes = $('#stage-notes');
+      notes.appendChild(el('h2', { text: 'ステージ企画注意事項' }));
+      notes.appendChild(el('ul', { class: 'note-list' }, F.stageNotes.map(function (t) { return el('li', { text: t }); })));
+    }
+  }
+  // A slot too short for all its lines shows the group and the time first, one line each (.tt-ev.tight in app.css).
+  // How the lines break depends on the width of the columns and on the font, so this is measured again when they change.
+  function fitSlots() {
+    $$('.tt-ev', $('#tt')).forEach(function (b) {
+      b.classList.toggle('tight', false);
+      if (b.scrollHeight > b.clientHeight + 1) b.classList.add('tight');
+    });
+  }
+  window.addEventListener('resize', function () { if (currentTab === 'stage') fitSlots(); });
+  if (doc.fonts && doc.fonts.ready && doc.fonts.ready.then) doc.fonts.ready.then(function () { if (currentTab === 'stage') fitSlots(); syncListPad(); });
+  // What depends on the clock: finished and running slots, and the line for the present time.
+  // The buttons stay as they are, so this can run while one of them has focus.
+  function tickStage() {
+    var sh = stageShown, tt = $('#tt');
+    if (!sh) return;
+    var today = festivalToday(), on = !!(today && today.day.id === sh.day);
+    $$('.tt-ev', tt).forEach(function (b) {
+      var st = !on ? null : today.min >= +b.getAttribute('data-e') ? 'done' : today.min >= +b.getAttribute('data-s') ? 'live' : null;
+      b.classList.toggle('done', st === 'done');
+      b.classList.toggle('live', st === 'live');
+    });
+    var line = $('.tt-now', tt);
+    if (on && today.min >= sh.lo && today.min <= sh.hi) {
+      if (!line) { line = el('div', { class: 'tt-now', 'aria-hidden': 'true' }); tt.appendChild(line); }
+      line.style.top = ($('.tt-head', tt).offsetHeight + (today.min - sh.lo) * PX_PER_MIN) + 'px';
+    } else if (line) line.parentNode.removeChild(line);
+  }
+
+  /* ---------------------------------------------------------------- info */
+  function shopRow(s) {
+    return el('div', { class: 'shop' }, [
+      el('span', { class: 'nm', text: s.name + '（' + s.area + '）' }),
+      el('span', { class: 'hrs' + (s.status ? ' closed' : ''), text: s.status || s.hours }),
+      (s.what || s.note) ? el('span', { class: 'what', text: [s.what, s.note].filter(Boolean).join('　') }) : null
+    ]);
+  }
+  function openPoi(f, opener) {
+    var body = [].concat(f.d || []).map(function (t) { return el('p', { class: 'pj-desc', text: t }); });
+    if (f.shop) {
+      var shops = F.campusShops.filter(function (s) { return f.shop === 'kosei' ? s.area.indexOf('厚生棟') === 0 : s.name === 'SUBWAY' });
+      if (shops.length) body.push(el('div', { class: 'shop-list' }, shops.map(shopRow)));
+    }
+    if (f.go === 'building') {
+      body.push(el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn primary', on: { click: function () { dismissSheet(false); map.setMode('building'); } } }, [icon('map'), '校舎マップを開く'])));
+    }
+    openSheet({ kind: 'poi', id: f.i, title: f.t || '', hash: hashId(f.i) ? 'f-' + f.i : null, reopen: function () { openPoi(f, null); }, where: [el('span', { class: 'tag', text: 'キャンパス' })], body: body, keepFocus: true }, opener);
+  }
+  function renderInfo() {
+    var box = clear($('#info-body'));
+    var hours = el('dl', { class: 'kv num' });
+    F.food.hours.forEach(function (t) {
+      var d = dayById(t.day);
+      hours.appendChild(el('dt', { text: d.label + '（' + d.dow + '）' }));
+      hours.appendChild(el('dd', { text: span(t) + '（LO ' + t.lo + '）' }));
+    });
+    box.appendChild(el('section', { class: 'panel', id: 'panel-food' }, [
+      el('h2', { text: '飲食販売（第1体育館）' }),
+      el('p', { class: 'small muted', text: '営業時間は' + F.food.hoursNote }),
+      hours,
+      el('div', { class: 'shop-list' }, F.projects.filter(function (p) { return p.group === 'food'; }).map(function (p) {
+        return el('div', { class: 'shop' }, [el('span', { class: 'nm', text: p.title }), el('span'), el('span', { class: 'what', text: p.desc + (p.note ? '　※' + p.note : '') })]);
+      })),
+      el('p', { class: 'small', text: F.food.seats.join('　/　') }),
+      el('h3', { text: '飲食に関する注意事項' }),
+      el('ul', { class: 'note-list' }, F.food.notes.map(function (t) { return el('li', { text: t }); })),
+      el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { showOnMap('gym1'); } } }, [icon('map'), '飲食エリアを地図で見る']))
+    ]));
+    box.appendChild(el('section', { class: 'panel' }, [
+      el('h2', { text: 'キャンパス内の店舗' }),
+      el('div', { class: 'shop-list' }, F.campusShops.map(shopRow)),
+      map.hasCampus() ? el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { go('map'); map.whenReady(function () { map.setMode('campus'); }); } } }, [icon('map'), 'キャンパスマップを開く'])) : null
+    ]));
+    var infoPanel = el('section', { class: 'panel' }, [el('h2', { text: 'INFORMATION' })]);
+    F.information.forEach(function (it, i) {
+      var lnk = null;
+      if (it.place && map.hasPlace(it.place)) lnk = el('button', { type: 'button', class: 'link-btn lnk', on: { click: function () { showOnMap(it.place); } } }, ['地図で見る', icon('arrow')]);
+      if (it.facility && map.hasFacility(it.facility)) lnk = el('button', { type: 'button', class: 'link-btn lnk', on: { click: function () { showFacilityOnMap(it.facility); } } }, ['地図で見る', icon('arrow')]);
+      infoPanel.appendChild(el('div', { class: 'info-item' }, [
+        el('span', { class: 'no', text: String(i + 1) }),
+        el('div', null, [el('p', { text: it.ja }), el('p', { class: 'en', lang: 'en', text: it.en })]),
+        lnk
+      ]));
+    });
+    infoPanel.appendChild(el('p', { class: 'small muted', lang: 'en', text: F.informationClosingEn }));
+    box.appendChild(infoPanel);
+    box.appendChild(el('section', { class: 'panel' }, [
+      el('h2', { text: 'バリアフリー' }),
+      el('div', { class: 'btn-row' }, [
+        map.hasFacility('wc_acc') ? el('button', { type: 'button', class: 'btn', on: { click: function () { showFacilityOnMap('wc_acc'); } } }, [icon('acc'), 'バリアフリートイレ']) : null,
+        map.hasFacility('ev') ? el('button', { type: 'button', class: 'btn', on: { click: function () { showFacilityOnMap('ev'); } } }, [icon('ev'), 'エレベーター']) : null
+      ])
+    ]));
+    box.appendChild(el('section', { class: 'panel' }, [
+      el('h2', { text: 'ステージ公演の入場とチケット' }),
+      el('p', { class: 'small', text: '事前抽選チケット、当日券、自由席の3つの入場方法があります。' }),
+      el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { go('stage'); scrollToPanel('stage-admission'); } } }, ['入場方法を見る', icon('arrow')]))
+    ]));
+    box.appendChild(el('section', { class: 'panel', id: 'panel-about' }, [
+      el('h2', { text: 'このガイドについて' }),
+      el('p', { class: 'small', text: F.meta.school + ' ' + F.meta.title + '「' + F.meta.theme + '」の' + F.meta.source + 'しました。地図はパンフレットの平面図をもとに線を引き直したもので、寸法や位置は目安です。' }),
+      el('h3', { text: '収録していない情報' }),
+      el('ul', { class: 'note-list' }, F.missing.map(function (t) { return el('li', { text: t }); })),
+      el('p', { class: 'small muted', text: 'お気に入りはこの端末のブラウザにだけ保存されます。' })
+    ]));
+  }
+
+  /* ---------------------------------------------------------------- route guidance */
+  // An approximate walking route found on a coarse grid of the redrawn plans.
+  // Stairs and lifts that sit above each other in the plans join the floors.
+  var nav = (function () {
+    var N = M.nav;
+    if (!N || !N.floors || !N.entrances || !window.atob || !window.Float64Array) return null;
+    var keys = M.building.floors.filter(function (k) { return !!N.floors[k]; });
+    var CS = N.cell, G = {}, total = 0, linkMap = {}, inited = false;
+    var PEN = [0, 1.5, 0.45, 0];
+    var DC = [1, -1, 0, 0, 1, 1, -1, -1], DR = [0, 0, 1, -1, 1, -1, 1, -1];
+    var LINK_COST = { stairs: 50, ev: 110 }, LINK_COST_EV = { stairs: 1500, ev: 30 };
+    // what one cell on drawn steps, or on the flights of a staircase, costs more when the lift comes first
+    var STEP_PEN = 40;
+
+    function init() {
+      if (inited) return;
+      inited = true;
+      keys.forEach(function (k) {
+        var f = N.floors[k], nx = f.nx, ny = f.ny, n = nx * ny, bin = window.atob(f.bits);
+        var walk = new Uint8Array(n), clr = new Uint8Array(n), step = new Uint8Array(n), i, c, r, dc, dr, hit;
+        for (i = 0; i < n; i++) walk[i] = (bin.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1;
+        if (f.steps) {
+          var sbin = window.atob(f.steps);
+          for (i = 0; i < n; i++) step[i] = (sbin.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1;
+        }
+        // clearance: 1 = touches a wall, 2 = one cell away from one, 3 = further
+        for (r = 0; r < ny; r++) for (c = 0; c < nx; c++) {
+          if (!walk[r * nx + c]) continue;
+          hit = false;
+          for (dr = -1; dr <= 1 && !hit; dr++) for (dc = -1; dc <= 1; dc++) {
+            var cc = c + dc, rr = r + dr;
+            if (cc < 0 || rr < 0 || cc >= nx || rr >= ny || !walk[rr * nx + cc]) { hit = true; break; }
+          }
+          clr[r * nx + c] = hit ? 1 : 3;
+        }
+        for (r = 1; r < ny - 1; r++) for (c = 1; c < nx - 1; c++) {
+          if (clr[r * nx + c] !== 3) continue;
+          hit = false;
+          for (dr = -1; dr <= 1 && !hit; dr++) for (dc = -1; dc <= 1; dc++) if (clr[(r + dr) * nx + c + dc] === 1) { hit = true; break; }
+          if (hit) clr[r * nx + c] = 2;
+        }
+        G[k] = { key: k, x0: f.x0, y0: f.y0, nx: nx, ny: ny, walk: walk, clr: clr, step: step, base: total };
+        total += n;
+      });
+      (N.links || []).forEach(function (l) {
+        var a = nodeNear(l.a[0], l.a[1], l.a[2], 2), b = nodeNear(l.b[0], l.b[1], l.b[2], 2);
+        if (a < 0 || b < 0) return;
+        (linkMap[a] = linkMap[a] || []).push({ to: b, t: l.t });
+        (linkMap[b] = linkMap[b] || []).push({ to: a, t: l.t });
+      });
+    }
+    function gridOf(node) {
+      for (var i = keys.length - 1; i >= 0; i--) if (node >= G[keys[i]].base) return G[keys[i]];
+      return null;
+    }
+    function nodeNear(k, x, y, maxR) {
+      var g = G[k]; if (!g) return -1;
+      var c0 = Math.floor((x - g.x0) / CS), r0 = Math.floor((y - g.y0) / CS), best = -1, bd = Infinity;
+      for (var rad = 0; rad <= maxR; rad++) {
+        for (var r = r0 - rad; r <= r0 + rad; r++) {
+          if (r < 0 || r >= g.ny) continue;
+          for (var c = c0 - rad; c <= c0 + rad; c++) {
+            if (c < 0 || c >= g.nx || Math.max(Math.abs(r - r0), Math.abs(c - c0)) !== rad || !g.walk[r * g.nx + c]) continue;
+            var dx = g.x0 + (c + 0.5) * CS - x, dy = g.y0 + (r + 0.5) * CS - y, d = dx * dx + dy * dy;
+            if (d < bd) { bd = d; best = g.base + r * g.nx + c; }
+          }
+        }
+        if (best >= 0 && rad >= 1) break;
+      }
+      return best;
+    }
+    function endNodes(spec) {
+      var out = [];
+      if (!spec) return out;
+      if (spec.place) {
+        (own(N.entrances, spec.place) || []).forEach(function (e) {
+          e.pts.forEach(function (p) { var n = nodeNear(e.f, p[0], p[1], 3); if (n >= 0 && out.indexOf(n) < 0) out.push(n); });
+        });
+      } else if (spec.feat && own(N.feats, spec.feat)) {
+        var fp = own(N.feats, spec.feat), nf = nodeNear(fp[0], fp[1], fp[2], 3);
+        if (nf >= 0) out.push(nf);
+      } else if (spec.floor) {
+        var np = nodeNear(spec.floor, spec.x, spec.y, spec.r || 12);
+        if (np >= 0) out.push(np);
+      }
+      return out;
+    }
+    function search(sources, targets, evFirst) {
+      var dist = new Float64Array(total), prev = new Int32Array(total), done = new Uint8Array(total), isT = new Uint8Array(total), i;
+      for (i = 0; i < total; i++) { dist[i] = Infinity; prev[i] = -1; }
+      var hN = new Int32Array(2048), hD = new Float64Array(2048), hs = 0;
+      function push(n, d) {
+        if (hs === hN.length) { var a = new Int32Array(hs * 2); a.set(hN); hN = a; var b = new Float64Array(hs * 2); b.set(hD); hD = b; }
+        var j = hs++;
+        while (j > 0) { var p = (j - 1) >> 1; if (hD[p] <= d) break; hN[j] = hN[p]; hD[j] = hD[p]; j = p; }
+        hN[j] = n; hD[j] = d;
+      }
+      function pop() {
+        var top = hN[0]; hs--;
+        if (hs > 0) {
+          var n = hN[hs], d = hD[hs], j = 0;
+          for (;;) {
+            var l = 2 * j + 1; if (l >= hs) break;
+            var m = l + 1 < hs && hD[l + 1] < hD[l] ? l + 1 : l;
+            if (hD[m] >= d) break;
+            hN[j] = hN[m]; hD[j] = hD[m]; j = m;
+          }
+          hN[j] = n; hD[j] = d;
+        }
+        return top;
+      }
+      for (i = 0; i < targets.length; i++) isT[targets[i]] = 1;
+      for (i = 0; i < sources.length; i++) if (dist[sources[i]] > 0) { dist[sources[i]] = 0; push(sources[i], 0); }
+      var cost = evFirst ? LINK_COST_EV : LINK_COST, stepPen = evFirst ? STEP_PEN : 0, goal = -1;
+      while (hs > 0) {
+        var u = pop();
+        if (done[u]) continue;
+        done[u] = 1;
+        if (isT[u]) { goal = u; break; }
+        var g = gridOf(u), nx = g.nx, ny = g.ny, idx = u - g.base, c = idx % nx, r = (idx - c) / nx, du = dist[u], w = g.walk, cl = g.clr, st = g.step;
+        for (var k = 0; k < 8; k++) {
+          var dc = DC[k], dr = DR[k], cc = c + dc, rr = r + dr;
+          if (cc < 0 || rr < 0 || cc >= nx || rr >= ny) continue;
+          var vi = rr * nx + cc;
+          if (!w[vi]) continue;
+          if (dc && dr && !(w[r * nx + cc] && w[rr * nx + c])) continue;
+          var v = g.base + vi;
+          if (done[v]) continue;
+          var nd = du + (dc && dr ? 1.4142 : 1) * (1 + PEN[cl[vi]]) + (st[vi] ? stepPen : 0);
+          if (nd < dist[v]) { dist[v] = nd; prev[v] = u; push(v, nd); }
+        }
+        var ls = linkMap[u];
+        if (ls) for (var j = 0; j < ls.length; j++) {
+          var v2 = ls[j].to, nd2 = du + cost[ls[j].t];
+          if (!done[v2] && nd2 < dist[v2]) { dist[v2] = nd2; prev[v2] = u; push(v2, nd2); }
+        }
+      }
+      if (goal < 0) return null;
+      var path = [];
+      for (var n = goal; n >= 0; n = prev[n]) path.push(n);
+      path.reverse();
+      return path;
+    }
+    // Can a straight line run between two cells while it keeps clear of everything closer to a wall than `need`?
+    // The line is tested with a margin of a third of a cell, so that it cannot clip the corner of a room
+    // or the jamb of a door between two samples.
+    function lineClear(g, a, b, need) {
+      var nx = g.nx, ax = a % nx + 0.5, ay = (a - a % nx) / nx + 0.5, bx = b % nx + 0.5, by = (b - b % nx) / nx + 0.5;
+      var dx = bx - ax, dy = by - ay, n = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) * 2.5), M = 0.3, clr = g.clr;
+      for (var i = 1; i < n; i++) {
+        var x = ax + dx * i / n, y = ay + dy * i / n;
+        var c0 = Math.floor(x - M), c1 = Math.floor(x + M), r0 = Math.floor(y - M) * nx, r1 = Math.floor(y + M) * nx;
+        if (clr[r0 + c0] < need || clr[r0 + c1] < need || clr[r1 + c0] < need || clr[r1 + c1] < need) return false;
+      }
+      return true;
+    }
+    function smooth(g, cells) {
+      if (cells.length < 3) return cells.slice();
+      var out = [cells[0]], i = 0;
+      while (i < cells.length - 1) {
+        var j = i + 1, need = Math.min(2, g.clr[cells[i]], g.clr[cells[i + 1]]), miss = 0;
+        for (var k = i + 2; k < cells.length; k++) {
+          need = Math.min(need, g.clr[cells[k]]);
+          if (lineClear(g, cells[i], cells[k], need)) { j = k; miss = 0; } else if (++miss > 14) break;
+        }
+        out.push(cells[j]);
+        i = j;
+      }
+      return out;
+    }
+    function linkType(a, b) {
+      var ls = linkMap[a] || [];
+      for (var i = 0; i < ls.length; i++) if (ls[i].to === b) return ls[i].t;
+      return 'stairs';
+    }
+    function route(from, to, evFirst) {
+      init();
+      var s = endNodes(from), t = endNodes(to);
+      if (!s.length || !t.length) return null;
+      var path = search(s, t, !!evFirst);
+      if (!path) return null;
+      var segs = [], links = [], cur = null;
+      for (var i = 0; i < path.length; i++) {
+        var g = gridOf(path[i]);
+        if (!cur || cur.g !== g) {
+          if (cur) links.push({ t: linkType(path[i - 1], path[i]), from: cur.g.key, to: g.key, up: keys.indexOf(g.key) > keys.indexOf(cur.g.key) });
+          cur = { g: g, cells: [] };
+          segs.push(cur);
+        }
+        cur.cells.push(path[i] - g.base);
+      }
+      // Drawn steps that the way crosses on a floor. The flights of the stairs that it takes to the next floor
+      // are no part of that: they are named as a step of their own.
+      var stepFloors = [], stepCells = 0;
+      segs.forEach(function (sg, si) {
+        var sm = sg.g.step, cs = sg.cells, a = 0, b = cs.length, cnt = 0;
+        if (si > 0 && links[si - 1].t === 'stairs') while (a < b && sm[cs[a]]) a++;
+        if (si < links.length && links[si].t === 'stairs') while (b > a && sm[cs[b - 1]]) b--;
+        for (var ci = a; ci < b; ci++) if (sm[cs[ci]]) cnt++;
+        if (cnt >= 2) { stepCells += cnt; if (stepFloors.indexOf(sg.g.key) < 0) stepFloors.push(sg.g.key); }
+      });
+      // A floor that is only passed on the way up or down the same stairs or lift is no part of its own:
+      // the two links around it become one, which remembers the floor in `via`.
+      for (var q = 1; q < segs.length - 1;) {
+        if (segs[q].cells.length <= 16 && links[q - 1].t === links[q].t && links[q - 1].up === links[q].up) {
+          links[q - 1] = { t: links[q].t, from: links[q - 1].from, to: links[q].to, up: links[q].up, via: (links[q - 1].via || []).concat([segs[q].g.key]) };
+          links.splice(q, 1);
+          segs.splice(q, 1);
+        } else q++;
+      }
+      var out = segs.map(function (sg) {
+        var g = sg.g, cells = smooth(g, sg.cells), pts = [], bb = [Infinity, Infinity, -Infinity, -Infinity];
+        cells.forEach(function (ci) {
+          var c = ci % g.nx, x = g.x0 + (c + 0.5) * CS, y = g.y0 + ((ci - c) / g.nx + 0.5) * CS;
+          pts.push(x, y);
+          if (x < bb[0]) bb[0] = x; if (x > bb[2]) bb[2] = x; if (y < bb[1]) bb[1] = y; if (y > bb[3]) bb[3] = y;
+        });
+        return { floor: g.key, pts: pts, bb: bb, cells: sg.cells.length };
+      });
+      return {
+        segs: out, links: links, same: path.length === 1, stepCells: stepCells, stepFloors: stepFloors,
+        stairs: links.filter(function (l) { return l.t === 'stairs'; }).length,
+        ev: links.filter(function (l) { return l.t === 'ev'; }).length
+      };
+    }
+    return {
+      route: route,
+      hasPlace: function (id) { var e = own(N.entrances, id); return !!(e && e.length); },
+      hasFeat: function (id) { return !!own(N.feats, id); },
+      placeFloor: function (id) { var e = own(N.entrances, id); return e && e.length ? e[0].f : null; },
+      walkableNear: function (k, x, y) { init(); return nodeNear(k, x, y, 8) >= 0; }
+    };
+  })();
+
+  /* ---------------------------------------------------------------- map engine */
+  var map = (function () {
+    var svg = $('#map'), vp = $('#vp'), wrap = $('#map-wrap');
+    var B = M.building, C = M.campus || null;
+    var mode = 'building', floor = B.defaultFloor || '1F';
+    var size = { w: 0, h: 0 };
+    var view = { s: 1, x: 0, y: 0 };
+    var saved = { building: null, campus: null };
+    var layers = {};
+    var built = false, ready = false, readyQueue = [];
+    var featIndex = Object.create(null);
+    var placeFeat = Object.create(null);
+    var facilityIndex = Object.create(null);
+    var selected = null, facility = null, sheetInset = 0, sheetInsetR = 0;
+    var anim = null, lodScale = 0, raf = 0, dirty = false, RANK_TOP = 9;
+    var FIT_PAD = { t: 108, r: 14, b: 72, l: 14 };
+
+    var Z = { ground: 0, lawn: 1, walkway: 2, steps: 3, floor: 4, closed: 5, water: 6, room: 6, venue: 6, facility: 6, wc: 7, wc_acc: 7, ev: 7, stairs: 7, zone: 8, stall: 8, bldg: 9, wall: 9, opening: 10 };
+    var CZ = { ground: 0, trees: 1, grass: 2, water: 3, field: 3, court: 4, pave: 5, road: 5, bwall: 6, building: 7, area: 8, route: 9 };
+    var TAPPABLE = { room: 1, venue: 1, facility: 1, closed: 1, wc: 1, wc_acc: 1, ev: 1, lawn: 1 };
+    var FACILITY_KINDS = { wc: ['wc', 'wc_acc'], wc_acc: ['wc_acc'], ev: ['ev'], info: ['info'], ticket: ['ticket'] };
+
+    function ringsToD(rings) {
+      var d = '';
+      for (var r = 0; r < rings.length; r++) {
+        var a = rings[r];
+        for (var i = 0; i < a.length; i += 2) d += (i ? 'L' : 'M') + a[i] + ' ' + a[i + 1];
+        d += 'Z';
+      }
+      return d;
+    }
+    // does the edge of the shape f (or the line f) run through the middle of the line a?
+    function liesOn(a, f) {
+      var n = a.length, mx = (a[0] + a[n - 2]) / 2, my = (a[1] + a[n - 1]) / 2;
+      function near(q, closed) {
+        for (var i = 0; i + 3 < q.length + (closed ? 2 : 0); i += 2) {
+          var x1 = q[i], y1 = q[i + 1], x2 = q[(i + 2) % q.length], y2 = q[(i + 3) % q.length];
+          var dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy;
+          var t = L ? Math.max(0, Math.min(1, ((mx - x1) * dx + (my - y1) * dy) / L)) : 0;
+          if (Math.hypot(mx - x1 - t * dx, my - y1 - t * dy) < 2.5) return true;
+        }
+        return false;
+      }
+      return f.p ? f.p.some(function (r) { return near(r, true); }) : near(f.l, false);
+    }
+    function lineToD(a) {
+      var d = '';
+      for (var i = 0; i < a.length; i += 2) d += (i ? 'L' : 'M') + a[i] + ' ' + a[i + 1];
+      return d;
+    }
+    function bboxOf(f) {
+      if (f._bb) return f._bb;
+      var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      function eat(a) { for (var i = 0; i < a.length; i += 2) { if (a[i] < x0) x0 = a[i]; if (a[i] > x1) x1 = a[i]; if (a[i + 1] < y0) y0 = a[i + 1]; if (a[i + 1] > y1) y1 = a[i + 1]; } }
+      if (f.p) f.p.forEach(eat); else if (f.l) eat(f.l); else if (f.a) { x0 = f.a[0] - 14; x1 = f.a[0] + 14; y0 = f.a[1] - 14; y1 = f.a[1] + 14; }
+      return (f._bb = [x0, y0, x1, y1]);
+    }
+    function centerOf(f) {
+      if (f.c) return f.c;
+      if (f.a) return f.a;
+      var b = bboxOf(f);
+      return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+    }
+    /* The width of a line of label text, in em. A Japanese character takes one em. Latin letters and digits differ
+       a lot (a W is three times as wide as an l): each is measured once in the bold face of the page, and where the
+       browser cannot measure, it is estimated by kind of letter. */
+    var latinEm = Object.create(null), measureCtx;
+    function latinWidth(ch) {
+      if (latinEm[ch] != null) return latinEm[ch];
+      var w = 0;
+      if (measureCtx === undefined) {
+        try { measureCtx = doc.createElement('canvas').getContext('2d') || null; } catch (e) { measureCtx = null; }
+      }
+      if (measureCtx) {
+        try {
+          measureCtx.font = '700 100px ' + (window.getComputedStyle(doc.body).fontFamily || 'sans-serif');
+          w = measureCtx.measureText(ch).width / 100;
+        } catch (e2) { w = 0; }
+      }
+      if (!(w > 0.05 && w < 2)) {
+        w = ch === ' ' ? 0.32 : 'WM@%'.indexOf(ch) >= 0 ? 0.95 : 'mw'.indexOf(ch) >= 0 ? 0.85 : /[A-Z&]/.test(ch) ? 0.74
+          : /[0-9]/.test(ch) ? 0.6 : /[ijlI.,:;!|'()\[\]\/-]/.test(ch) ? 0.36 : 0.6;
+      }
+      return (latinEm[ch] = w);
+    }
+    function emWidth(s) {
+      var w = 0;
+      for (var i = 0; i < s.length; i++) {
+        var c = s.charCodeAt(i);
+        w += c < 0x80 ? latinWidth(s.charAt(i)) * 1.04 : (c >= 0xff61 && c <= 0xff9f ? 0.55 : 1.02);
+      }
+      return w;
+    }
+    function widest(lines) { var em = 0; lines.forEach(function (ln) { em = Math.max(em, emWidth(ln)); }); return em; }
+    // The web font has arrived (or another face took its place): the widths are measured again.
+    function remeasure() {
+      latinEm = Object.create(null);
+      var any = false;
+      for (var k in layers) (layers[k].labels || []).forEach(function (lb) {
+        any = true;
+        if (lb.cands) lb.cands.forEach(function (c) { c.em = widest(c.lines); });
+        else if (lb.lines) lb.em = widest(lb.lines);
+      });
+      if (any && ready) relayout();
+    }
+    try {
+      if (doc.fonts && doc.fonts.addEventListener) doc.fonts.addEventListener('loadingdone', remeasure);
+    } catch (e) { /* the estimate made at the start stays */ }
+
+    /* ---- build */
+    function labelCandidates(f) {
+      var cands = [];
+      var pl = f.pl ? placeById[f.pl] : null;
+      var projs = pl ? (projsByPlace[pl.id] || []) : [];
+      var lines = f.n ? f.n.slice() : null;
+      if (pl && projs.length && !pl.kind) {
+        var orgs = [];
+        projs.forEach(function (p) { if (orgs.indexOf(p.org) < 0) orgs.push(p.org); });
+        var num = pl.short || pl.name;
+        if (projs.length === 1) cands.push({ lines: [orgs[0], projs[0].title, num], sub: [1, 2], minW: 150 });
+        cands.push({ lines: orgs.concat([num]), sub: [orgs.length] });
+        if (orgs.length > 1) cands.push({ lines: [orgs.join('・'), num], sub: [1] });
+        if (lines) cands.push({ lines: lines, sub: lines.length > 1 ? [lines.length - 1] : [] });
+        cands.push({ lines: [orgs[0] + (orgs.length > 1 ? ' 他' : ''), num], sub: [1] });
+        cands.push({ lines: [/^\d+$/.test(num) ? num : orgs[0]], sub: [] });
+      } else if (lines) {
+        cands.push({ lines: lines, sub: [] });
+        if (lines.length > 1) cands.push({ lines: [lines[0]], sub: [] });
+        if (f.s) cands.push({ lines: [f.s], sub: [] });
+      } else if (pl) {
+        cands.push({ lines: [pl.short || pl.name], sub: [] });
+      }
+      cands.forEach(function (c) { c.em = widest(c.lines); });
+      return cands;
+    }
+    function makeLabel(f, cls) {
+      var cands = labelCandidates(f);
+      if (f.ic && ICONS[f.ic]) {
+        var c0 = f.c || centerOf(f), b0 = bboxOf(f);
+        var ig = sv('g', { class: 'lbl-ico' }, ICONS[f.ic].map(function (p) { return typeof p === 'string' ? sv('path', { d: p }) : sv(p[0], p[1]); }));
+        return { g: sv('g', null, ig), text: ig, icon: true, cands: [], x: c0[0], y: c0[1], w: f.lw || (b0[2] - b0[0]), h: f.lh || (b0[3] - b0[1]), rot: 0, rank: 7 };
+      }
+      if (!cands.length) return null;
+      var c = f.c || centerOf(f), bb = bboxOf(f);
+      var text = sv('text', { class: 'lbl ' + (cls || '') });
+      var g = sv('g', { 'data-lbl': f.i }, text);
+      return { g: g, text: text, cands: cands, cur: -1, x: c[0], y: c[1], w: f.lw || (bb[2] - bb[0]), h: f.lh || (bb[3] - bb[1]), rot: f.lr || 0, fs: 0, fixed: 0, minS: f.lmin || 0, maxS: f.lmax || 0, rank: 6 };
+    }
+    function makeAreaLabel(f) {
+      var text = sv('text', { class: 'lbl area' + (f.sub ? ' ' + f.sub : '') });
+      var lines = f.n || [];
+      lines.forEach(function (ln, i) { text.appendChild(sv('tspan', { x: 0, dy: i ? '1.25em' : (-(lines.length - 1) * 0.625 + 0.35) + 'em', text: ln })); });
+      var g = sv('g', null, text);
+      return { g: g, text: text, cands: null, lines: lines, x: f.a[0], y: f.a[1], rot: f.lr || 0, fixed: f.fs || 11, minS: f.minS || 0, maxS: f.maxS || 0, em: widest(lines), nl: lines.length || 1, rank: f.sub === 'note' ? 1 : 5 };
+    }
+    function pinGlyph(f, cls) {
+      var g = sv('g', { class: 'pin k-' + f.k + ' ' + (cls || '') });
+      g.appendChild(sv('circle', { class: 'hit', r: 20 }));
+      if (f.k === 'info') {
+        g.appendChild(sv('circle', { class: 'bg', r: 10 }));
+        g.appendChild(sv('text', { y: 4.5, text: 'i' }));
+      } else if (f.k === 'ticket') {
+        g.appendChild(sv('path', { d: 'M0 -12.5l3.3 7.1 7.8 .9-5.8 5.3 1.6 7.7L0 4.6l-6.9 3.9 1.6-7.7-5.8-5.3 7.8-.9z' }));
+      } else if (f.k === 'marker') {
+        // the balloon keeps the side it has in the pamphlet: f.dv is the unit vector from the spot to the balloon
+        var code = (f.n || [''])[0], shortCode = code.length <= 3;
+        var dx = f.dv ? f.dv[0] : 0, dy = f.dv ? f.dv[1] : -1;
+        var ang = Math.atan2(dx, -dy) * 180 / Math.PI, bx = 20 * dx, by = 20 * dy;
+        g.appendChild(sv('path', { class: 'drop', transform: 'rotate(' + ang.toFixed(1) + ')', d: 'M0 0C-7 -9-12 -14-12 -20a12 12 0 0 1 24 0C12 -14 7 -9 0 0z' }));
+        if (shortCode) g.appendChild(sv('text', { x: bx.toFixed(1), y: (by + 3.5).toFixed(1), text: code }));
+        else g.appendChild(sv('circle', { cx: bx.toFixed(1), cy: by.toFixed(1), r: 4, class: 'dot' }));
+        var hc = $('.hit', g); hc.setAttribute('cx', (bx * 0.7).toFixed(1)); hc.setAttribute('cy', (by * 0.7).toFixed(1));
+      } else if (f.k === 'wcp' || f.k === 'evp' || f.k === 'accp') {
+        g.appendChild(sv('circle', { class: 'bg', r: 9.5 }));
+        if (f.k === 'accp') g.appendChild(sv('g', { class: 'ico', transform: 'translate(-7.2 -7.4) scale(.6)' }, ICONS.acc.map(function (p) { return typeof p === 'string' ? sv('path', { d: p }) : sv(p[0], p[1]); })));
+        else g.appendChild(sv('text', { y: 3.4, text: f.k === 'evp' ? 'EV' : 'WC', style: 'font-size:8.5px' }));
+      } else {
+        g.appendChild(sv('circle', { class: 'bg', r: 5 }));
+      }
+      return g;
+    }
+    function treadLines(f) {
+      if (!f.tr) return null;
+      var d = '';
+      for (var i = 0; i < f.tr.length; i += 4) d += 'M' + f.tr[i] + ' ' + f.tr[i + 1] + 'L' + f.tr[i + 2] + ' ' + f.tr[i + 3];
+      return sv('path', { class: 'tread', d: d });
+    }
+    function register(f, key) {
+      f._floor = key;
+      featIndex[f.i] = f;
+      if (f.pl) (placeFeat[f.pl] = placeFeat[f.pl] || []).push(f);
+      var fk = f.k === 'wcp' ? 'wc' : f.k === 'accp' ? 'wc_acc' : f.k === 'evp' ? 'ev' : f.k;
+      for (var name in FACILITY_KINDS) if (FACILITY_KINDS[name].indexOf(fk) >= 0) (facilityIndex[name] = facilityIndex[name] || []).push(f);
+      if (f.pl === 'gym1' && f.k !== 'marker') (facilityIndex.food = facilityIndex.food || []).push(f);
+      if (f.pl === 'bc' && f.k !== 'marker') (facilityIndex.info = facilityIndex.info || []).push(f);      // the festival HQ
+    }
+    function ariaFor(f) {
+      var pl = f.pl ? placeById[f.pl] : null;
+      if (pl) {
+        var projs = projsByPlace[pl.id] || [];
+        return (f.k === 'marker' && f.n && f.n[0].length <= 3 ? f.n[0] + '：' : '') + where(pl) + (projs.length && !pl.kind ? '。' + projs.map(function (p) { return p.org + ' ' + p.title; }).join('、') : '');
+      }
+      var names = { wc: 'トイレ', wc_acc: 'バリアフリートイレ', ev: 'エレベーター', info: '文化祭案内所', ticket: '当日券配布ブース', closed: '立入禁止エリア', wcp: 'トイレ', accp: 'バリアフリートイレ', evp: 'エレベーター' };
+      return (facilityTitle(f) || names[f.k] || '') + (f.n && f.k === 'closed' ? ' ' + f.n.join('') : '');
+    }
+    function buildFloor(key, feats) {
+      var g = sv('g', { class: 'layer', 'data-layer': key });
+      var gGhost = sv('g'), gShape = sv('g'), gSel = sv('g'), gRoute = sv('g'), gPins = sv('g'), gLabels = sv('g'), gRouteTop = sv('g');
+      var L = { key: key, g: g, gSel: gSel, gRoute: gRoute, gRouteTop: gRouteTop, routePins: [], labels: [], pins: [], lods: [], feats: feats, bbox: null };
+      if (key !== '1F' && B.ghost) {
+        B.ghost.forEach(function (gh) { gGhost.appendChild(sv('path', { class: gh.fill ? 'ghost-fill' : 'ghost', d: ringsToD(gh.p), 'fill-rule': 'evenodd' })); });
+      }
+      var shapes = feats.filter(function (f) { return f.p || f.l; });
+      // An opening takes away the line it lies on: it is drawn just above the shapes whose edge runs through
+      // its middle and below everything else, so that its ends do not nick a wall or a room they only touch.
+      function zOf(f) {
+        if (f.k !== 'opening') return Z[f.k] || 0;
+        if (f._z == null) {
+          var top = -1;
+          shapes.forEach(function (o) { if (o.k !== 'opening' && (Z[o.k] || 0) > top && liesOn(f.l, o)) top = Z[o.k] || 0; });
+          f._z = (top < 0 ? Z.floor : top) + 0.5;      // on no line at all: nothing to take away, it stays under everything
+        }
+        return f._z;
+      }
+      shapes.forEach(zOf);
+      shapes.sort(function (a, b) { return zOf(a) - zOf(b); });
+      shapes.forEach(function (f) {
+        var pl = f.pl ? placeById[f.pl] : null;
+        var pc = placeClass(pl);
+        var cls = 'f k-' + f.k + (pc ? ' ' + pc[0] : '') + (f.g ? ' grey' : '') + (f.sub ? ' ' + f.sub : '');
+        var node = f.p ? sv('path', { class: cls, d: ringsToD(f.p), 'fill-rule': 'evenodd' }) : sv('path', { class: cls, d: lineToD(f.l) });
+        if (pc && pc.length > 1 && f.p) node.style.fill = 'url(#' + mixGradient(pc[0], pc[1]) + ')';
+        if (f.p && (TAPPABLE[f.k] && (pl || f.k !== 'lawn'))) {
+          node.setAttribute('data-fid', f.i);
+          if (pl || f.k === 'wc' || f.k === 'wc_acc' || f.k === 'ev') {
+            node.setAttribute('tabindex', '0'); node.setAttribute('role', 'button'); node.setAttribute('aria-label', ariaFor(f));
+          }
+        }
+        f._node = node;
+        gShape.appendChild(node);
+        if (f.lod) L.lods.push({ node: node, min: f.lod });
+        var tr = treadLines(f); if (tr) gShape.appendChild(tr);
+        if (f.p && (f.n || pl || f.ic) && f.k !== 'floor' && f.k !== 'walkway' && f.k !== 'bldg') {
+          var lb = makeLabel(f, f.k === 'closed' ? 'closed' : '');
+          if (lb) { L.labels.push(lb); gLabels.appendChild(lb.g); }
+        }
+      });
+      feats.filter(function (f) { return f.a; }).forEach(function (f) {
+        if (f.k === 'label') { var al = makeAreaLabel(f); L.labels.push(al); gLabels.appendChild(al.g); return; }
+        var pl = f.pl ? placeById[f.pl] : null, pc = placeClass(pl);
+        var pg = pinGlyph(f, f.k === 'marker' ? 'g-deco' : (pc ? pc[0] : ''));
+        pg.setAttribute('data-fid', f.i);
+        pg.setAttribute('tabindex', '0'); pg.setAttribute('role', 'button'); pg.setAttribute('aria-label', ariaFor(f));
+        f._node = pg;
+        var pinObj = { g: pg, x: f.a[0], y: f.a[1], f: f, rank: pinRank(f), ext: pinExtent(f), ox: 0, oy: 0 };
+        f._pin = pinObj;
+        L.pins.push(pinObj);
+        gPins.appendChild(pg);
+        if (f.k === 'marker' && f.n && f.n[0].length > 3) {
+          var below = !(f.dv && f.dv[1] > 0.5);
+          var mt = sv('text', { class: 'lbl area pinlbl' }, sv('tspan', { x: 0, dy: below ? '1.15em' : '-0.5em', text: f.n[0].replace(/ /g, '・') }));
+          var mg = sv('g', null, mt);
+          L.labels.push({ g: mg, text: mt, cands: null, x: f.a[0], y: f.a[1], rot: 0, fixed: 10.5, minS: 0.45, lines: [f.n[0]], em: emWidth(f.n[0]), nl: 1, off: below ? 0.8 : -0.85, rank: 2, pin: pinObj });
+          gLabels.appendChild(mg);
+        }
+      });
+      append(g, [gGhost, gShape, gSel, gRoute, gPins, gLabels, gRouteTop]);
+      g.style.display = 'none';
+      vp.appendChild(g);
+      layers[key] = L;
+    }
+    var mixes = {};
+    function mixGradient(a, b) {
+      var id = 'mix-' + a + '-' + b;
+      if (mixes[id]) return id;
+      mixes[id] = true;
+      var gr = sv('linearGradient', { id: id, x1: 0, y1: 0, x2: 1, y2: 1 }, [
+        sv('stop', { offset: '50%', class: a, style: 'stop-color: var(--ct)' }),
+        sv('stop', { offset: '50%', class: b, style: 'stop-color: var(--ct)' })
+      ]);
+      $('defs', svg).appendChild(gr);
+      return id;
+    }
+    function buildCampus() {
+      if (!C) return;
+      var g = sv('g', { class: 'layer', 'data-layer': 'campus' });
+      var gShape = sv('g'), gSel = sv('g'), gPins = sv('g'), gLabels = sv('g');
+      var L = { key: 'campus', g: g, gSel: gSel, labels: [], pins: [], feats: C.features };
+      var shapes = C.features.filter(function (f) { return f.p || f.l; });
+      shapes.sort(function (a, b) { return (CZ[a.k] || 0) - (CZ[b.k] || 0); });
+      shapes.forEach(function (f) {
+        if (f.k === 'road') {
+          var w = f.w || 8;
+          gShape.appendChild(sv('path', { class: 'c-road-o', d: lineToD(f.l), 'stroke-width': w + 2 }));
+          f._node = sv('path', { class: 'c-road', d: lineToD(f.l), 'stroke-width': w });
+          gShape.appendChild(f._node);
+          return;
+        }
+        var node = f.p ? sv('path', { class: 'f c-' + f.k + (f.sub ? ' ' + f.sub : ''), d: ringsToD(f.p), 'fill-rule': 'evenodd' }) : sv('path', { class: 'f c-' + f.k, d: lineToD(f.l) });
+        if (f.t) { node.setAttribute('data-fid', f.i); node.setAttribute('tabindex', '0'); node.setAttribute('role', 'button'); node.setAttribute('aria-label', f.t); }
+        f._node = node;
+        gShape.appendChild(node);
+      });
+      C.features.filter(function (f) { return f.a; }).forEach(function (f) {
+        if (f.k === 'label') { var al = makeAreaLabel(f); L.labels.push(al); gLabels.appendChild(al.g); return; }
+        var pg = sv('g', { class: 'pin k-poi' });
+        pg.appendChild(sv('circle', { class: 'hit', r: 20 }));
+        pg.appendChild(sv('path', { class: 'drop', d: 'M0 0C-6 -8-9 -12-9 -16a9 9 0 0 1 18 0C9 -12 6 -8 0 0z', style: 'fill: var(--accent); stroke: var(--surface); stroke-width: 1.5' }));
+        pg.appendChild(sv('circle', { cy: -16, r: 3, style: 'fill: var(--surface)' }));
+        pg.setAttribute('data-fid', f.i); pg.setAttribute('tabindex', '0'); pg.setAttribute('role', 'button'); pg.setAttribute('aria-label', f.t || '');
+        f._node = pg;
+        var poiObj = { g: pg, x: f.a[0], y: f.a[1], f: f, rank: RANK_TOP, ext: [-9, -25, 9, 0], ox: 0, oy: 0 };
+        f._pin = poiObj;
+        L.pins.push(poiObj);
+        gPins.appendChild(pg);
+        if (f.t) {
+          var tx = sv('text', { class: 'lbl area poi' }, sv('tspan', { x: 0, dy: '1.1em', text: f.lb || f.t }));
+          var tg = sv('g', null, tx);
+          L.labels.push({ g: tg, text: tx, cands: null, x: f.a[0], y: f.a[1], rot: 0, fixed: 11.5, lines: [f.lb || f.t], em: emWidth(f.lb || f.t), nl: 1, off: 0.75, rank: 8, pin: poiObj });
+          gLabels.appendChild(tg);
+        }
+      });
+      append(g, [gShape, gSel, gPins, gLabels]);
+      g.style.display = 'none';
+      vp.appendChild(g);
+      layers.campus = L;
+    }
+    function build() {
+      if (built) return;
+      built = true;
+      B.floors.forEach(function (k) { buildFloor(k, B.layers[k].features); });
+      buildCampus();
+      buildFloorButtons();
+      buildChips();
+      buildLegend();
+    }
+    // index features before the map is first shown, so other views can ask what exists
+    (function preindex() {
+      B.floors.forEach(function (k) { B.layers[k].features.forEach(function (f) { register(f, k); }); });
+      if (C) C.features.forEach(function (f) { register(f, 'campus'); });
+    })();
+
+    /* ---- view transform */
+    function curLayer() { return layers[mode === 'campus' ? 'campus' : floor]; }
+    function modeBBox() { return mode === 'campus' ? C.bbox : B.bbox; }
+    function fitView(bb, pad, maxS) {
+      pad = pad || FIT_PAD;
+      var aw = Math.max(40, size.w - pad.l - pad.r), ah = Math.max(40, size.h - pad.t - pad.b);
+      var s = Math.min(aw / (bb[2] - bb[0]), ah / (bb[3] - bb[1]));
+      if (maxS) s = Math.min(s, maxS);
+      return { s: s, x: pad.l + (aw - (bb[2] - bb[0]) * s) / 2 - bb[0] * s, y: pad.t + (ah - (bb[3] - bb[1]) * s) / 2 - bb[1] * s };
+    }
+    // what the bar at the top and an open sheet leave free of the map
+    function freeRect() {
+      var top = Math.min(FIT_PAD.t - 12, size.h * 0.3);
+      return { l: 0, t: top, w: Math.max(80, size.w - sheetInsetR), h: Math.max(60, size.h - sheetInset - top) };
+    }
+    function limits() {
+      var f = fitView(modeBBox()), g = f;
+      // with a sheet up there is less room: zooming out goes on until the whole map fits beside it
+      if (sheetInset || sheetInsetR) g = fitView(modeBBox(), { t: FIT_PAD.t, r: FIT_PAD.r + sheetInsetR, b: FIT_PAD.b + sheetInset, l: FIT_PAD.l });
+      return { min: Math.min(f.s, g.s) * 0.75, max: Math.max(f.s * 16, 6) };
+    }
+    function clampView(v) {
+      var lim = limits(), fr = freeRect();
+      var s = Math.min(lim.max, Math.max(lim.min, v.s));
+      if (s !== v.s) {
+        // the scale had to give way: what was in the middle of the free area stays there
+        var cx = fr.l + fr.w / 2, cy = fr.t + fr.h / 2, k = s / v.s;
+        v.x = cx - (cx - v.x) * k; v.y = cy - (cy - v.y) * k; v.s = s;
+      }
+      // the map always reaches into the middle of the free area: no edge of it comes further in than 30 %
+      var bb = modeBBox(), m = 0.3;
+      var minX = fr.l + fr.w * m - bb[2] * v.s, maxX = fr.l + fr.w * (1 - m) - bb[0] * v.s;
+      var minY = fr.t + fr.h * m - bb[3] * v.s, maxY = fr.t + fr.h * (1 - m) - bb[1] * v.s;
+      v.x = Math.min(maxX, Math.max(minX, v.x));
+      v.y = Math.min(maxY, Math.max(minY, v.y));
+      return v;
+    }
+    // The free area has changed (a sheet came or went, the screen was turned): bring the view back inside its limits.
+    function settle() {
+      var base = anim ? anim.to : view, v = clampView({ s: base.s, x: base.x, y: base.y });
+      if (Math.abs(v.s - base.s) > base.s * 1e-4 || Math.abs(v.x - base.x) > 0.5 || Math.abs(v.y - base.y) > 0.5) setView(v, true);
+    }
+    function apply() {
+      dirty = true;
+      if (!raf) raf = requestAnimationFrame(flush);
+    }
+    function flush() {
+      raf = 0;
+      if (!dirty) return;
+      dirty = false;
+      vp.setAttribute('transform', 'matrix(' + view.s + ' 0 0 ' + view.s + ' ' + view.x + ' ' + view.y + ')');
+      if (Math.abs(view.s - lodScale) > lodScale * 0.015) relayout();
+    }
+    function relayout() {
+      var L = curLayer(); if (!L) return;
+      lodScale = view.s;
+      var s = view.s, inv = 1 / s, i;
+      spreadTops(L, s);
+      for (i = 0; i < L.labels.length; i++) layoutLabel(L.labels[i], s, inv);
+      for (i = 0; i < L.pins.length; i++) {
+        var p = L.pins[i];
+        var k = p.f.k, show = !(k === 'door') || s > 0.9;
+        p.g.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ') scale(' + inv + ')' + (p.ox || p.oy ? ' translate(' + p.ox + ' ' + p.oy + ')' : ''));
+        p.g.style.display = show ? '' : 'none';
+      }
+      var lods = L.lods || [];
+      for (i = 0; i < lods.length; i++) lods[i].node.style.display = s >= lods[i].min ? '' : 'none';
+      var rp = L.routePins || [];
+      for (i = 0; i < rp.length; i++) rp[i].g.setAttribute('transform', 'translate(' + rp[i].x + ' ' + rp[i].y + ') scale(' + inv + ')');
+      var rings = $$('.ringg', L.gSel);
+      for (i = 0; i < rings.length; i++) {
+        // the ring around a pin moves with the pin
+        var rf = rings[i].getAttribute('data-pin'), rpin = rf && featIndex[rf] ? featIndex[rf]._pin : null;
+        rings[i].setAttribute('transform', 'translate(' + rings[i].getAttribute('data-x') + ' ' + rings[i].getAttribute('data-y') + ') scale(' + inv + ')' +
+          (rpin && (rpin.ox || rpin.oy) ? ' translate(' + rpin.ox + ' ' + rpin.oy + ')' : ''));
+      }
+      declutter(L, s);
+    }
+    /* The pins that always stay (information desks, ticket booths, the places on the campus map) can sit so close
+       that their symbols touch when the map is zoomed out. They are then drawn a little apart, each moved away
+       from the other by up to 12 px on screen (p.ox, p.oy). */
+    function spreadTops(L, s) {
+      var tops = [], i, j;
+      for (i = 0; i < L.pins.length; i++) { L.pins[i].ox = 0; L.pins[i].oy = 0; if (L.pins[i].rank === RANK_TOP) tops.push(L.pins[i]); }
+      for (i = 0; i < tops.length; i++) for (j = i + 1; j < tops.length; j++) {
+        var a = tops[i], b = tops[j], ea = a.ext, eb = b.ext;
+        var dx = (b.x * s + (eb[0] + eb[2]) / 2) - (a.x * s + (ea[0] + ea[2]) / 2), dy = (b.y * s + (eb[1] + eb[3]) / 2) - (a.y * s + (ea[1] + ea[3]) / 2);
+        var overX = (ea[2] - ea[0] + eb[2] - eb[0]) / 2 + 2 - Math.abs(dx), overY = (ea[3] - ea[1] + eb[3] - eb[1]) / 2 + 2 - Math.abs(dy);
+        if (overX <= 0 || overY <= 0) continue;
+        if (overX <= overY) { var mx = Math.min(12, overX / 2) * (dx < 0 ? -1 : 1); a.ox -= mx; b.ox += mx; }
+        else { var my = Math.min(12, overY / 2) * (dy < 0 ? -1 : 1); a.oy -= my; b.oy += my; }
+      }
+    }
+    /* Pins and captions keep their size on screen, so they crowd when the map is zoomed out.
+       The more important one stays; a lesser one that would sit on top of it is hidden until there is room. */
+    function pinRank(f) { return f.k === 'ticket' || f.k === 'info' ? RANK_TOP : (f.k === 'wcp' || f.k === 'evp' || f.k === 'accp') ? 7 : f.k === 'marker' ? 3 : 2; }
+    function pinExtent(f) {
+      if (f.k === 'marker') {
+        var bx = 20 * (f.dv ? f.dv[0] : 0), by = 20 * (f.dv ? f.dv[1] : -1);
+        return [Math.min(0, bx - 12), Math.min(0, by - 12), Math.max(0, bx + 12), Math.max(0, by + 12)];
+      }
+      if (f.k === 'ticket') return [-11, -12.5, 11, 9];
+      if (f.k === 'info') return [-10, -10, 10, 10];
+      if (f.k === 'wcp' || f.k === 'evp' || f.k === 'accp') return [-9.5, -9.5, 9.5, 9.5];
+      return [-5, -5, 5, 5];
+    }
+    function declutter(L, s) {
+      var items = [], i, j;
+      for (i = 0; i < L.pins.length; i++) {
+        var p = L.pins[i];
+        p.hidden = p.g.style.display === 'none';
+        if (p.hidden) continue;
+        var e = p.ext || (p.ext = pinExtent(p.f));
+        var qx = p.x * s + (p.ox || 0), qy = p.y * s + (p.oy || 0);
+        items.push({ rank: selected && selected.i === p.f.i ? RANK_TOP : (p.rank || 2), node: p.g, pin: p, x0: qx + e[0], y0: qy + e[1], x1: qx + e[2], y1: qy + e[3] });
+      }
+      for (i = 0; i < L.labels.length; i++) {
+        var lb = L.labels[i];
+        if (lb.g.style.display === 'none') continue;
+        var w, h, cy = lb.y * s;
+        if (lb.icon) { w = h = lb.side || 12; }
+        else if (lb.cands) {
+          var c = lb.cands[lb.cur]; if (!c) continue;
+          w = c.em * lb.fs; h = c.lines.length * 1.24 * lb.fs;
+        } else {
+          if (!lb.em) continue;
+          w = lb.em * lb.fixed; h = lb.nl * 1.25 * lb.fixed; cy += (lb.off || 0) * lb.fixed;
+        }
+        var rr = lb.rot || lb.turn || 0;
+        if (rr) {
+          var a = rr * Math.PI / 180, ca = Math.abs(Math.cos(a)), sa = Math.abs(Math.sin(a)), w2 = w * ca + h * sa;
+          h = w * sa + h * ca; w = w2;
+        }
+        var lx = lb.x * s + (lb.pin ? lb.pin.ox || 0 : 0);
+        if (lb.pin) cy += lb.pin.oy || 0;
+        items.push({ rank: lb.rank || 5, node: lb.g, lb: lb, x0: lx - w / 2, y0: cy - h / 2, x1: lx + w / 2, y1: cy + h / 2 });
+      }
+      items.sort(function (a, b) { return b.rank - a.rank; });
+      var kept = [];
+      for (i = 0; i < items.length; i++) {
+        var it = items[i], hit = false;
+        if (it.lb && it.lb.pin && it.lb.pin.hidden) hit = true;
+        else if (it.rank < RANK_TOP) {
+          for (j = 0; j < kept.length; j++) {
+            var k = kept[j];
+            if (it.lb && it.lb.pin && it.lb.pin === k.pin) continue; // a pin and its own caption belong together
+            if (it.x0 < k.x1 - 2 && it.x1 > k.x0 + 2 && it.y0 < k.y1 - 2 && it.y1 > k.y0 + 2) { hit = true; break; }
+          }
+          if (hit) {
+            var mv = nudge(it, kept[j], kept, s);
+            if (mv) {
+              hit = false;
+              it.x0 += mv[0]; it.x1 += mv[0]; it.y0 += mv[1]; it.y1 += mv[1];
+              placeLabel(it.lb, 1 / s, mv[0], mv[1]);
+            }
+          }
+        }
+        if (it.pin) it.pin.hidden = hit;
+        if (hit) it.node.style.display = 'none'; else kept.push(it);
+      }
+    }
+    function layoutLabel(lb, s, inv) {
+      if (!lb.cands) {
+        var vis = (!lb.minS || s >= lb.minS) && (!lb.maxS || s <= lb.maxS);
+        lb.g.style.display = vis ? '' : 'none';
+        if (vis) {
+          // the caption of a pin follows the pin when it is drawn a little aside
+          var px = lb.pin ? (lb.pin.ox || 0) * inv : 0, py = lb.pin ? (lb.pin.oy || 0) * inv : 0;
+          lb.g.setAttribute('transform', 'translate(' + (lb.x + px) + ' ' + (lb.y + py) + ')' + (lb.rot ? ' rotate(' + lb.rot + ')' : '') + ' scale(' + inv + ')');
+          lb.text.setAttribute('font-size', lb.fixed);
+        }
+        return;
+      }
+      if (lb.icon) {
+        var side = Math.min(18, lb.w * s - 3, lb.h * s - 3);
+        if (side < 9) { lb.g.style.display = 'none'; return; }
+        lb.g.style.display = '';
+        lb.side = side;
+        lb.g.setAttribute('transform', 'translate(' + lb.x + ' ' + lb.y + ') scale(' + (inv * side / 24) + ') translate(-12 -12)');
+        return;
+      }
+      if ((lb.minS && s < lb.minS) || (lb.maxS && s >= lb.maxS)) { lb.g.style.display = 'none'; lb.cur = -1; return; }
+      var W = lb.w * s - 6, H = lb.h * s - 4, pick = -1, fs = 0, turn = 0, i, c, f;
+      for (i = 0; i < lb.cands.length; i++) {
+        c = lb.cands[i];
+        if (c.minW && W < c.minW) continue;
+        f = Math.min(13, W / c.em, H / (c.lines.length * 1.24));
+        if (f >= 8.2) { pick = i; fs = f; break; }
+      }
+      if (pick < 0 && !lb.rot && lb.h >= lb.w * 1.5) {
+        // a tall, narrow shape: the name may run down it instead
+        var W2 = lb.h * s - 6, H2 = lb.w * s - 4;
+        for (i = 0; i < lb.cands.length; i++) {
+          c = lb.cands[i];
+          if (c.minW) continue;
+          f = Math.min(13, W2 / c.em, H2 / (c.lines.length * 1.24));
+          if (f >= 8.2) { pick = i; fs = f; turn = 90; break; }
+        }
+      }
+      lb.turn = turn;
+      if (pick < 0) { lb.g.style.display = 'none'; lb.cur = -1; return; }
+      lb.g.style.display = '';
+      if (pick !== lb.cur) {
+        lb.cur = pick;
+        var cand = lb.cands[pick], t = clear(lb.text), n = cand.lines.length;
+        cand.lines.forEach(function (ln, j) {
+          t.appendChild(sv('tspan', { x: 0, dy: j ? '1.24em' : (-(n - 1) * 0.62 + 0.36) + 'em', class: cand.sub.indexOf(j) >= 0 ? 'sub' : null, text: ln }));
+        });
+      }
+      lb.fs = fs;
+      lb.text.setAttribute('font-size', Math.round(fs * 10) / 10);
+      placeLabel(lb, inv, 0, 0);
+    }
+    function placeLabel(lb, inv, dx, dy) {
+      var r = lb.rot || lb.turn || 0;
+      lb.g.setAttribute('transform', 'translate(' + (lb.x + dx * inv) + ' ' + (lb.y + dy * inv) + ')' + (r ? ' rotate(' + r + ')' : '') + ' scale(' + inv + ')');
+    }
+    /* Before a room name is hidden because something more important sits on it, see whether it can
+       slide clear of that thing and still stay inside its own shape. Returns the shift in screen px. */
+    function nudge(it, blocker, kept, s) {
+      var lb = it.lb;
+      if (!lb || !lb.cands || lb.icon || lb.rot) return null;
+      var slackX = (lb.w * s - 4 - (it.x1 - it.x0)) / 2, slackY = (lb.h * s - 4 - (it.y1 - it.y0)) / 2;
+      var moves = [[blocker.x1 - it.x0 + 1, 0], [blocker.x0 - it.x1 - 1, 0], [0, blocker.y1 - it.y0 + 1], [0, blocker.y0 - it.y1 - 1]];
+      moves = moves.filter(function (m) { return Math.abs(m[0]) <= slackX && Math.abs(m[1]) <= slackY; });
+      moves.sort(function (a, b) { return (Math.abs(a[0]) + Math.abs(a[1])) - (Math.abs(b[0]) + Math.abs(b[1])); });
+      for (var n = 0; n < moves.length; n++) {
+        var m = moves[n], ok = true;
+        for (var j = 0; j < kept.length && ok; j++) {
+          var k = kept[j];
+          if (it.x0 + m[0] < k.x1 - 2 && it.x1 + m[0] > k.x0 + 2 && it.y0 + m[1] < k.y1 - 2 && it.y1 + m[1] > k.y0 + 2) ok = false;
+        }
+        if (ok) return m;
+      }
+      return null;
+    }
+    function setView(v, animate) {
+      v = clampView({ s: v.s, x: v.x, y: v.y });
+      stopAnim();
+      if (!animate || reduceMotion) { view = v; apply(); return; }
+      var from = { s: view.s, x: view.x, y: view.y }, t0 = performance.now(), dur = 380;
+      // interpolate around the screen centre so the motion reads as a zoom, not a slide
+      var cx = size.w / 2, cy = size.h / 2;
+      var fm = { x: (cx - from.x) / from.s, y: (cy - from.y) / from.s }, tm = { x: (cx - v.x) / v.s, y: (cy - v.y) / v.s };
+      anim = { cancel: false, to: v };
+      var me = anim;
+      (function step(now) {
+        if (me.cancel) return;
+        var t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3);
+        var s = from.s * Math.pow(v.s / from.s, e);
+        var mx = fm.x + (tm.x - fm.x) * e, my = fm.y + (tm.y - fm.y) * e;
+        view = { s: s, x: cx - mx * s, y: cy - my * s };
+        apply();
+        if (t < 1) requestAnimationFrame(step); else { view = v; apply(); anim = null; }
+      })(t0);
+    }
+    function stopAnim() { if (anim) { anim.cancel = true; anim = null; } }
+    function zoomAt(px, py, factor, animate) {
+      var lim = limits();
+      var s = Math.min(lim.max, Math.max(lim.min, view.s * factor));
+      var k = s / view.s;
+      setView({ s: s, x: px - (px - view.x) * k, y: py - (py - view.y) * k }, animate);
+    }
+    function fitAll(animate) {
+      var pad = { t: FIT_PAD.t, r: FIT_PAD.r + sheetInsetR, b: FIT_PAD.b + sheetInset, l: FIT_PAD.l };
+      setView(fitView(modeBBox(), pad), animate);
+    }
+
+    /* ---- gestures */
+    var pointers = {}, npointers = 0, gesture = null, lastTap = null, inertia = null;
+    function pt(e) { var r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function startGesture() {
+      var ids = Object.keys(pointers);
+      if (ids.length === 1) {
+        var p = pointers[ids[0]];
+        gesture = { type: 'pan', x0: p.x, y0: p.y, vx: view.x, vy: view.y, moved: gesture ? gesture.moved : false, multi: gesture ? gesture.multi : false, t0: gesture ? gesture.t0 : performance.now(), trail: [] };
+      } else if (ids.length >= 2) {
+        var a = pointers[ids[0]], b = pointers[ids[1]];
+        gesture = { type: 'pinch', d0: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, s0: view.s, vx: view.x, vy: view.y, moved: true, multi: true, t0: 0, trail: [] };
+      }
+    }
+    svg.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      stopAnim(); stopInertia();
+      try { svg.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      pointers[e.pointerId] = pt(e); npointers = Object.keys(pointers).length;
+      if (npointers === 1) gesture = null;
+      startGesture();
+    });
+    svg.addEventListener('pointermove', function (e) {
+      if (!pointers[e.pointerId] || !gesture) return;
+      pointers[e.pointerId] = pt(e);
+      var ids = Object.keys(pointers);
+      if (gesture.type === 'pan') {
+        var p = pointers[ids[0]];
+        var dx = p.x - gesture.x0, dy = p.y - gesture.y0;
+        if (!gesture.moved && Math.hypot(dx, dy) < 7) return;
+        gesture.moved = true;
+        view = clampView({ s: view.s, x: gesture.vx + dx, y: gesture.vy + dy });
+        gesture.trail.push({ t: performance.now(), x: p.x, y: p.y });
+        if (gesture.trail.length > 6) gesture.trail.shift();
+        apply();
+      } else if (ids.length >= 2) {
+        var a = pointers[ids[0]], b = pointers[ids[1]];
+        var d = Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        var lim = limits();
+        var s = Math.min(lim.max, Math.max(lim.min, gesture.s0 * d / gesture.d0)), k = s / gesture.s0;
+        view = clampView({ s: s, x: mx - (gesture.mx - gesture.vx) * k, y: my - (gesture.my - gesture.vy) * k });
+        apply();
+      }
+    });
+    function endPointer(e) {
+      if (!pointers[e.pointerId]) return;
+      var p = pointers[e.pointerId];
+      delete pointers[e.pointerId]; npointers = Object.keys(pointers).length;
+      if (npointers > 0) { startGesture(); return; }
+      var g = gesture; gesture = null;
+      if (!g || e.type === 'pointercancel') return;
+      if (!g.moved && !g.multi && performance.now() - g.t0 < 600) {
+        try { handleTap(e, p); } finally { tapEnd = performance.now(); }
+        return;
+      }
+      if (g.type === 'pan' && g.trail.length >= 2 && !reduceMotion) {
+        var a = g.trail[0], b = g.trail[g.trail.length - 1], dt = b.t - a.t;
+        if (dt > 0 && performance.now() - b.t < 60) startInertia((b.x - a.x) / dt, (b.y - a.y) / dt);
+      }
+    }
+    svg.addEventListener('pointerup', endPointer);
+    svg.addEventListener('pointercancel', endPointer);
+    svg.addEventListener('lostpointercapture', function (e) { if (pointers[e.pointerId]) endPointer(e); });
+    function startInertia(vx, vy) {
+      if (Math.hypot(vx, vy) < 0.25) return;
+      var last = performance.now();
+      inertia = { cancel: false };
+      var me = inertia;
+      function step(now) {
+        if (me.cancel) return;
+        var dt = Math.max(0, Math.min(40, now - last)); last = Math.max(last, now);
+        var before = { x: view.x, y: view.y };
+        view = clampView({ s: view.s, x: view.x + vx * dt, y: view.y + vy * dt });
+        var decay = Math.pow(0.994, dt); vx *= decay; vy *= decay;
+        apply();
+        // go on until the glide has faded or has run into the edge
+        if (Math.hypot(vx, vy) > 0.03 && (dt === 0 || view.x !== before.x || view.y !== before.y)) requestAnimationFrame(step); else inertia = null;
+      }
+      requestAnimationFrame(step);
+    }
+    function stopInertia() { if (inertia) { inertia.cancel = true; inertia = null; } }
+    var TAP_AGAIN = 450;    // ms: a second tap this soon on the same spot makes a double tap
+    /* What a tap at a point of the screen means. A pin answers on the symbol that is drawn. The wider ring around it,
+       which makes it easier to hit, counts only where nothing else could be meant: a small room under it or a nearer
+       pin comes first. */
+    function targetAt(cx, cy) {
+      var els = doc.elementsFromPoint ? doc.elementsFromPoint(cx, cy) : [doc.elementFromPoint(cx, cy)];
+      var r = svg.getBoundingClientRect(), px = cx - r.left, py = cy - r.top, s = view.s;
+      var pins = [], shape = null, i;
+      for (i = 0; i < els.length && !shape; i++) {
+        var n = els[i];
+        if (!n || !n.closest || !svg.contains(n)) continue;
+        var sg = n.closest('[data-seg]');
+        if (sg && svg.contains(sg)) { if (!pins.length) return { seg: +sg.getAttribute('data-seg') }; continue; }
+        var h = n.closest('[data-fid]'), f = h && svg.contains(h) ? featIndex[h.getAttribute('data-fid')] : null;
+        if (!f) continue;
+        if (f._pin) { if (pins.indexOf(f) < 0) pins.push(f); } else shape = f;
+      }
+      // a room large enough to be tapped elsewhere leaves a pin its whole ring; a small one only the symbol
+      var room = shape ? bboxOf(shape) : null;
+      var slop = room && Math.min(room[2] - room[0], room[3] - room[1]) * s < 90 ? 2 : 10;
+      var inside = null, di = Infinity, near = null, dn = Infinity;
+      for (i = 0; i < pins.length; i++) {
+        var p = pins[i]._pin, e = p.ext;
+        var ax = p.x * s + view.x + (p.ox || 0), ay = p.y * s + view.y + (p.oy || 0);
+        var d = Math.hypot(px - ax - (e[0] + e[2]) / 2, py - ay - (e[1] + e[3]) / 2);
+        if (d < dn) { dn = d; near = pins[i]; }
+        if (d < di && px >= ax + e[0] - slop && px <= ax + e[2] + slop && py >= ay + e[1] - slop && py <= ay + e[3] + slop) { di = d; inside = pins[i]; }
+      }
+      return { feat: inside || shape || near || null };
+    }
+    function handleTap(e, p) {
+      var now = performance.now();
+      if (picker) {
+        lastTap = null;
+        picker({ floor: floor, x: (p.x - view.x) / view.s, y: (p.y - view.y) / view.s, feat: targetAt(e.clientX, e.clientY).feat || null });
+        return;
+      }
+      if (tapAgain(p, now)) return;
+      // a single tap acts at once; what a double tap would have to take back is kept for a moment
+      var hadSheet = !sheet.hidden;
+      var first = { t: now, x: p.x, y: p.y, view: { s: view.s, x: view.x, y: view.y }, opened: null, before: hadSheet ? sheetState : null, sel: selected };
+      lastTap = first;
+      var hit = targetAt(e.clientX, e.clientY);
+      if (hit.seg != null) { showRouteSeg(hit.seg); return; }
+      if (hit.feat) activate(hit.feat, hit.feat._node);
+      else if (hadSheet && !(sheetState && sheetState.kind === 'route')) dismissSheet(false);
+      if (!hadSheet && !sheet.hidden) first.opened = sheetState;
+    }
+    // The second tap of a double tap. The first one has been acted on already: take that back, then zoom in.
+    function tapAgain(p, now) {
+      var first = lastTap;
+      if (!first || now - first.t >= TAP_AGAIN || Math.hypot(p.x - first.x, p.y - first.y) >= 32) return false;
+      lastTap = null;
+      stopAnim(); stopInertia();
+      if (first.before) {
+        // a sheet was open before: the first tap put another in its place or closed it
+        if (sheetState !== first.before && first.before.reopen) {
+          if (first.sel) select(first.sel);
+          first.before.reopen();
+          stopAnim();
+        }
+      } else if (first.opened && !sheet.hidden && sheetState === first.opened) dismissSheet(false);
+      view = clampView(first.view);
+      apply();
+      zoomAt(p.x, p.y, 2, true);
+      return true;
+    }
+    /* A tap on the map ends with a click, and by then the sheet it opened, or buttons that moved, can lie under
+       the finger. That click belongs to the map: nothing else may take it. A second tap that lands there within
+       the double-tap time belongs to the map as well. A press that began on the sheet or on a button is told
+       apart by where the finger went down. */
+    var overlays = [sheet, $('#zoom'), $('#floors'), $('#map-top')], pressedOver = null, tapEnd = 0;
+    function overlayOf(n) {
+      for (var i = 0; i < overlays.length; i++) if (overlays[i] && overlays[i].contains(n)) return overlays[i];
+      return null;
+    }
+    window.addEventListener('pointerdown', function (e) { pressedOver = overlayOf(e.target); }, true);
+    window.addEventListener('click', function (e) {
+      var began = pressedOver, now = performance.now(), mine = tapEnd && now - tapEnd < 500;
+      pressedOver = null; tapEnd = 0;
+      if (currentTab !== 'map' || !overlayOf(e.target)) return;
+      if (!began) {
+        // no press began here: this click ends a tap on the map (a click from the keyboard has detail 0)
+        if (mine && e.detail !== 0) { e.preventDefault(); e.stopPropagation(); }
+        return;
+      }
+      if (!picker && lastTap && tapAgain(pt(e), now)) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    svg.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      stopAnim(); stopInertia();
+      var p = pt(e);
+      var dy = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY;
+      zoomAt(p.x, p.y, Math.exp(-dy * (e.ctrlKey ? 0.012 : 0.0022)), false);
+    }, { passive: false });
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { wrap.addEventListener(t, function (e) { e.preventDefault(); }); });
+    svg.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (t !== svg && (e.key === 'Enter' || e.key === ' ')) {
+        var fid = t.getAttribute && t.getAttribute('data-fid'), sg = t.getAttribute && t.getAttribute('data-seg');
+        if (sg != null) { e.preventDefault(); showRouteSeg(+sg); }
+        else if (fid) { e.preventDefault(); activate(featIndex[fid], t); }
+        return;
+      }
+      var step = 70, handled = true;
+      if (e.key === 'ArrowLeft') setView({ s: view.s, x: view.x + step, y: view.y });
+      else if (e.key === 'ArrowRight') setView({ s: view.s, x: view.x - step, y: view.y });
+      else if (e.key === 'ArrowUp') setView({ s: view.s, x: view.x, y: view.y + step });
+      else if (e.key === 'ArrowDown') setView({ s: view.s, x: view.x, y: view.y - step });
+      else if (e.key === '+' || e.key === '=' || e.key === ';') zoomAt(size.w / 2, size.h / 2, 1.5, true);
+      else if (e.key === '-' || e.key === '_') zoomAt(size.w / 2, size.h / 2, 1 / 1.5, true);
+      else if (e.key === '0') fitAll(true);
+      else handled = false;
+      if (handled) e.preventDefault();
+    });
+    $('#zoom').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var z = b.getAttribute('data-zoom');
+      var cy = (size.h - sheetInset) / 2, cx = (size.w - sheetInsetR) / 2;
+      if (z === 'in') zoomAt(cx, cy, 1.6, true);
+      else if (z === 'out') zoomAt(cx, cy, 1 / 1.6, true);
+      else fitAll(true);
+    });
+
+    /* ---- selection, facilities */
+    // can a tap open this feature? (the same rule as when the layers are built)
+    function canOpen(f) {
+      if (!f || f.k === 'label') return false;
+      if (f._floor === 'campus') return !!f.t && f.k !== 'road';
+      if (f.a) return true;
+      var pl = f.pl ? placeById[f.pl] : null;
+      return !!(f.p && TAPPABLE[f.k] && (pl || f.k !== 'lawn'));
+    }
+    function activate(f, node) {
+      if (!f) return;
+      if (f.pl && placeById[f.pl]) {
+        select(f);
+        openPlace(f.pl, node && node.focus ? node : null, { keepFocus: true });
+        ensureVisible(f);
+      } else if (mode === 'campus') {
+        if (!f.t) return;
+        select(f);
+        openPoi(f, node);
+        ensureVisible(f);
+      } else {
+        select(f);
+        openFacility(f, node);
+        ensureVisible(f);
+      }
+    }
+    function select(f) {
+      clearSel();
+      selected = f;
+      var L = layers[f._floor]; if (!L) return;
+      if (f.p) {
+        var d = ringsToD(f.p);
+        L.gSel.appendChild(sv('path', { class: 'sel-halo selmark', d: d }));
+        L.gSel.appendChild(sv('path', { class: 'sel-outline selmark', d: d }));
+      } else if (f.a) {
+        addRing(L, f.a[0], f.a[1], 'selmark', 17, f);
+        if (L === curLayer()) relayout();
+      }
+    }
+    function addRing(L, x, y, cls, r, f) {
+      var g = sv('g', { class: 'ringg ' + cls, 'data-x': x, 'data-y': y, 'data-pin': f && f._pin ? f.i : null, transform: 'translate(' + x + ' ' + y + ') scale(' + (1 / view.s) + ')' }, [
+        sv('circle', { class: 'ring-fill', r: r || 20 }), sv('circle', { class: 'ring', r: r || 20 })
+      ]);
+      // the HQ room's caption goes above its ring: below it lies the name of the office wing
+      var hq = cls === 'facmark' && f && f.pl === 'bc';
+      var tag = cls !== 'facmark' ? '' : hq ? '本部' : facilityTag(f);
+      if (tag) g.appendChild(sv('text', { class: 'ring-tag', y: hq ? -(r || 20) - 5 : (r || 20) + 12, text: tag }));
+      L.gSel.appendChild(g);
+    }
+    function clearSel() {
+      selected = null;
+      for (var k in layers) $$('.selmark', layers[k].gSel).forEach(function (n) { n.parentNode.removeChild(n); });
+    }
+    function ensureVisible(f, zoomIn) {
+      var bb = bboxOf(f), want;
+      var pad = { t: 110, r: 24 + sheetInsetR, b: 72 + sheetInset, l: 70 };
+      var x0 = bb[0] * view.s + view.x, x1 = bb[2] * view.s + view.x, y0 = bb[1] * view.s + view.y, y1 = bb[3] * view.s + view.y;
+      var wpx = x1 - x0, hpx = y1 - y0;
+      var inside = x0 >= pad.l && x1 <= size.w - pad.r && y0 >= pad.t && y1 <= size.h - pad.b;
+      if (!f.p && !f.l) {
+        // a pin: come close enough to see what is around it, never closer
+        want = Math.max(view.s, Math.min(limits().max, mode === 'campus' ? fitView(modeBBox()).s * 2.4 : 1.1));
+        if (inside && want === view.s) return;
+      } else {
+        var small = Math.max(wpx, hpx) < 46;
+        if (inside && !small && !zoomIn) return;
+        var target = fitView(bb, { t: pad.t + 20, r: pad.r + 30, b: pad.b + 20, l: pad.l + 30 });
+        want = Math.min(target.s, Math.max(view.s, 130 / Math.max(1, Math.max(bb[2] - bb[0], bb[3] - bb[1]))));
+        if (!zoomIn && !small) want = Math.min(want, view.s);
+      }
+      var aw = size.w - pad.l - pad.r, ah = size.h - pad.t - pad.b;
+      setView({ s: want, x: pad.l + aw / 2 - (bb[0] + bb[2]) / 2 * want, y: pad.t + ah / 2 - (bb[1] + bb[3]) / 2 * want }, true);
+    }
+    function setFacility(key, reveal) {
+      facility = key || null;
+      for (var k in layers) $$('.facmark', layers[k].gSel).forEach(function (n) { n.parentNode.removeChild(n); });
+      $$('#map-chips .chip').forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-key') === facility ? 'true' : 'false'); });
+      var counts = {};
+      if (facility) {
+        (facilityIndex[facility] || []).forEach(function (f) {
+          counts[f._floor] = (counts[f._floor] || 0) + 1;
+          var L = layers[f._floor]; if (!L) return;
+          var c = centerOf(f);
+          addRing(L, c[0], c[1], 'facmark', 18, f);
+        });
+      }
+      $$('#floors button').forEach(function (b) {
+        var n = counts[b.getAttribute('data-floor')] || 0;
+        var badge = $('.badge', b);
+        if (badge) badge.parentNode.removeChild(badge);
+        if (n) b.appendChild(el('span', { class: 'badge', text: String(n), 'aria-label': n + 'か所' }));
+      });
+      if (facility && reveal) {
+        if (mode !== 'building') setMode('building');
+        if (!counts[floor]) { var pref = ['1F', '2F', 'B1F', '3F']; for (var i = 0; i < pref.length; i++) if (counts[pref[i]]) { setFloor(pref[i]); break; } }
+        fitAll(true);
+      }
+      relayout();
+      announce(facility ? facilityName(facility) + 'の場所を表示しています' : '');
+    }
+    function facilityName(key) { for (var i = 0; i < FACILITY_WORDS.length; i++) if (FACILITY_WORDS[i].key === key) return FACILITY_WORDS[i].label; return ''; }
+    var live = el('div', { class: 'vh', role: 'status', 'aria-live': 'polite' });
+    wrap.appendChild(live);
+    function announce(t) { live.textContent = t; }
+
+    /* ---- route overlay */
+    var routeNow = null, picker = null;
+    function routePin(L, x, y, node) {
+      node.setAttribute('transform', 'translate(' + x + ' ' + y + ') scale(' + (1 / view.s) + ')');
+      L.routePins.push({ g: node, x: x, y: y });
+      L.gRouteTop.appendChild(node);
+    }
+    function floorBadge(toFloor, up, segIndex, type) {
+      var g = sv('g', { class: 'rpin link', 'data-seg': segIndex, tabindex: '0', role: 'button', 'aria-label': toFloor + '：' + (type === 'ev' ? 'エレベーター' : '階段') + 'で' + (FLOOR_JA[toFloor] || toFloor) + 'へ。この先の経路を表示' });
+      g.appendChild(sv('rect', { class: 'hit', x: -30, y: -40, width: 60, height: 46 }));
+      g.appendChild(sv('path', { class: 'pill', d: 'M-13 -34h26a11 11 0 0 1 0 22h-7l-6 8-6-8h-7a11 11 0 0 1 0-22z' }));
+      g.appendChild(sv('path', { class: 'arw', d: up ? 'M-13 -20.5l4-4.5 4 4.5' : 'M-13 -25l4 4.5 4-4.5' }));
+      g.appendChild(sv('text', { x: 6, y: -19, text: toFloor }));
+      return g;
+    }
+    function drawRoute(rt) {
+      routeNow = null;
+      for (var k in layers) {
+        var Lk = layers[k];
+        if (!Lk.gRoute) continue;
+        clear(Lk.gRoute); clear(Lk.gRouteTop); Lk.routePins = [];
+      }
+      var on = {};
+      if (rt && rt.segs && rt.segs.length) {
+        routeNow = rt;
+        rt.segs.forEach(function (sg, i) {
+          var L = layers[sg.floor]; if (!L || !L.gRoute) return;
+          on[sg.floor] = true;
+          var p = sg.pts, n = p.length;
+          if (n >= 4) {
+            var d = lineToD(p);
+            L.gRoute.appendChild(sv('path', { class: 'route-bg', d: d }));
+            L.gRoute.appendChild(sv('path', { class: 'route', d: d }));
+          }
+          routePin(L, p[0], p[1], sv('g', { class: 'rpin ' + (i === 0 ? 'start' : 'via') }, [sv('circle', { r: i === 0 ? 8 : 5.5 }), i === 0 ? sv('circle', { class: 'in', r: 3 }) : null]));
+          if (i === rt.segs.length - 1) {
+            routePin(L, p[n - 2], p[n - 1], sv('g', { class: 'rpin end' }, [
+              sv('path', { d: 'M0 0C-7 -9-11 -13-11 -19a11 11 0 0 1 22 0C11 -13 7 -9 0 0z' }), sv('circle', { class: 'in', cy: -19, r: 4 })
+            ]));
+          } else {
+            var lk = rt.links[i];
+            routePin(L, p[n - 2], p[n - 1], floorBadge(lk.to, lk.up, i + 1, lk.t));
+          }
+        });
+      }
+      $$('#floors button').forEach(function (b) { b.classList.toggle('on-route', !!on[b.getAttribute('data-floor')]); });
+      wrap.classList.toggle('routing', !!routeNow);
+    }
+    function showRouteSeg(i) {
+      if (!routeNow || !routeNow.segs[i]) return;
+      var sg = routeNow.segs[i], bb = sg.bb;
+      if (mode !== 'building') setMode('building');
+      if (floor !== sg.floor) setFloor(sg.floor);
+      // keep clear of the bar at the top (measured: the facility buttons are put away while a route is shown),
+      // the zoom buttons on the left and the floor buttons at the bottom
+      var bar = $('#map-top').offsetHeight || FIT_PAD.t - 12;
+      // (the pin at the end of the route stands 30 px above its point)
+      var pad = { t: Math.min(FIT_PAD.t + 26, bar + 44), r: 44 + sheetInsetR, b: 78 + sheetInset, l: 70 };
+      var v = clampView(fitView([bb[0] - 16, bb[1] - 16, bb[2] + 16, bb[3] + 16], pad, 1.5));
+      // where this part begins has to be on screen, whatever else must give way
+      var sx = sg.pts[0] * v.s + v.x, sy = sg.pts[1] * v.s + v.y, mg = 14;
+      var x0 = pad.l + mg, x1 = size.w - pad.r - mg, y0 = pad.t + mg, y1 = size.h - pad.b - mg;
+      if (x1 > x0) v.x += sx < x0 ? x0 - sx : sx > x1 ? x1 - sx : 0;
+      if (y1 > y0) v.y += sy < y0 ? y0 - sy : sy > y1 ? y1 - sy : 0;
+      setView(v, true);
+      announce((FLOOR_JA[sg.floor] || sg.floor) + 'の経路を表示しています');
+    }
+    function pick(cb) {
+      picker = cb || null;
+      wrap.classList.toggle('picking', !!picker);
+    }
+
+    /* ---- floors and modes */
+    function showLayers() {
+      var key = mode === 'campus' ? 'campus' : floor;
+      for (var k in layers) layers[k].g.style.display = k === key ? '' : 'none';
+      $$('#floors button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-floor') === floor ? 'true' : 'false'); });
+      $('#floors').hidden = mode === 'campus';
+      $('#map-chips').hidden = mode === 'campus';
+      $$('#legend [data-for]').forEach(function (d) { d.hidden = d.getAttribute('data-for') !== mode; });
+      $$('#map-mode button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mode') === mode ? 'true' : 'false'); });
+      lodScale = 0;
+      relayout();
+    }
+    function setFloor(f) {
+      if (!layers[f]) return;
+      floor = f;
+      showLayers();
+      announce((FLOOR_JA[f] || f) + 'を表示しています');
+    }
+    function setMode(m) {
+      if (m === mode || (m === 'campus' && !C)) return;
+      if (!sheet.hidden) closeSheet(false);
+      saved[mode] = { s: view.s, x: view.x, y: view.y };
+      mode = m;
+      showLayers();
+      stopAnim();
+      if (saved[m]) view = clampView(saved[m]);
+      else view = clampView(fitView(m === 'campus' && C.focus ? C.focus : modeBBox()));
+      apply();
+    }
+    function buildFloorButtons() {
+      var box = clear($('#floors'));
+      B.floors.forEach(function (k) {
+        var b = el('button', { type: 'button', data: { floor: k }, 'aria-label': FLOOR_JA[k] ? k + '（' + FLOOR_JA[k] + '）' : k, text: k });
+        b.addEventListener('click', function () { if (!sheet.hidden && !(sheetState && sheetState.kind === 'route')) dismissSheet(false); setFloor(k); });
+        box.appendChild(b);
+      });
+      $$('#map-mode button').forEach(function (b) {
+        if (b.getAttribute('data-mode') === 'campus' && !C) b.hidden = true;
+        b.addEventListener('click', function () {
+          var m = b.getAttribute('data-mode');
+          if (m !== mode && !sheet.hidden) dismissSheet(false);
+          setMode(m);
+        });
+      });
+      if (!C) $('#map-mode').hidden = true;
+    }
+    function buildChips() {
+      var box = clear($('#map-chips'));
+      var defs = [['wc', 'トイレ', 'wc'], ['wc_acc', 'バリアフリートイレ', 'acc'], ['ev', 'エレベーター', 'ev'], ['info', '案内所・本部', 'info'], ['ticket', '当日券', 'ticket'], ['food', '飲食', 'food']];
+      defs.forEach(function (d) {
+        if (!facilityIndex[d[0]] || !facilityIndex[d[0]].length) return;
+        var b = el('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', data: { key: d[0] } }, [icon(d[2]), d[1]]);
+        b.addEventListener('click', function () { if (!sheet.hidden) dismissSheet(false); setFacility(facility === d[0] ? null : d[0], true); });
+        box.appendChild(b);
+      });
+    }
+    function buildLegend() {
+      var lg = clear($('#legend'));
+      [['g-class', 'クラス企画'], ['g-drama', 'クラス企画（劇）'], ['g-bunren', '文連企画'], ['g-stage', 'ステージ会場'], ['g-teacher', '教員企画'], ['g-volunteer', '有志企画'], ['g-food', '飲食エリア'], ['g-deco', '1年生 校舎装飾']].forEach(function (r) {
+        lg.appendChild(el('div', { class: r[0] }, [el('i'), r[1]]));
+      });
+      lg.appendChild(el('div', null, [el('i', { class: 'hatch' }), '立入禁止エリア']));
+      lg.appendChild(el('div', null, [el('i', { class: 'pin', style: 'background:var(--focus);border-color:var(--surface)' }), '文化祭案内所']));
+      $$('div', lg).forEach(function (d) { d.setAttribute('data-for', 'building'); });
+      if (C) {
+        [['background:var(--m-school);border-color:var(--accent)', '湘南藤沢中・高等部'], ['background:var(--m-bldg);border-color:var(--m-bldg-line)', '大学の建物'],
+          ['background:var(--m-lawn);border-color:var(--m-lawn-line)', '緑地'], ['background:var(--m-water);border-color:var(--m-water-line)', '池・プール']].forEach(function (r) {
+          lg.appendChild(el('div', { 'data-for': 'campus' }, [el('i', { style: r[0] }), r[1]]));
+        });
+        lg.appendChild(el('div', { 'data-for': 'campus' }, [el('i', { class: 'dots' }), '学校から厚生棟・SUBWAYへの道順']));
+      }
+      var btn = $('#legend-btn');
+      btn.addEventListener('click', function () {
+        var open = lg.hidden;
+        lg.hidden = !open;
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+
+    /* ---- lifecycle */
+    function measure() {
+      var r = wrap.getBoundingClientRect();
+      var changed = Math.abs(r.width - size.w) > 0.5 || Math.abs(r.height - size.h) > 0.5;
+      var old = { w: size.w, h: size.h };
+      size = { w: r.width, h: r.height };
+      return changed ? old : null;
+    }
+    function activateMap() {
+      build();
+      var old = measure();
+      if (!size.w || !size.h) return;
+      if (!ready) {
+        ready = true;
+        showLayers();
+        view = clampView(fitView(modeBBox()));
+        apply();
+        var q = readyQueue; readyQueue = [];
+        q.forEach(function (fn) { fn(); });
+      } else if (old && old.w) {
+        stopAnim();
+        view = clampView({ s: view.s, x: view.x + (size.w - old.w) / 2, y: view.y + (size.h - old.h) / 2 });
+        apply();
+        // the sheet may have changed sides, and what is selected should stay in view
+        syncSheetInset();
+        if (selected && !sheet.hidden) ensureVisible(selected);
+      }
+    }
+    if (window.ResizeObserver) new ResizeObserver(function () { if (currentTab === 'map') activateMap(); }).observe(wrap);
+    else window.addEventListener('resize', function () { if (currentTab === 'map') activateMap(); });
+
+    return {
+      activate: activateMap,
+      whenReady: function (fn) { if (ready) fn(); else { readyQueue.push(fn); activateMap(); } },
+      hasPlace: function (id) { return !!(placeFeat[id] && placeFeat[id].length); },
+      hasFacility: function (key) { return !!(facilityIndex[key] && facilityIndex[key].length); },
+      hasCampus: function () { return !!C; },
+      selectedPlace: function () { return selected ? selected.pl : null; },
+      showPlace: function (id, quiet) {
+        var fs = placeFeat[id]; if (!fs || !fs.length) return false;
+        var f = fs[0];
+        if (!quiet) { if (f._floor === 'campus') setMode('campus'); else { setMode('building'); if (floor !== f._floor) setFloor(f._floor); } }
+        select(f);
+        return true;
+      },
+      feature: function (id) { return featIndex[id] || null; },
+      canOpen: function (id) { return canOpen(featIndex[id]); },
+      openFeature: function (id) {
+        var f = featIndex[id];
+        if (!canOpen(f)) return false;
+        if (f._floor === 'campus') setMode('campus'); else { setMode('building'); if (floor !== f._floor) setFloor(f._floor); }
+        activate(f, null);
+        return true;
+      },
+      selectFeature: function (f) { if (f) select(f); },
+      drawRoute: drawRoute,
+      showRouteSeg: showRouteSeg,
+      pick: pick,
+      refocusSelection: function () { if (selected) ensureVisible(selected, true); },
+      clearSelection: clearSel,
+      setFacility: setFacility,
+      setFloor: setFloor,
+      setMode: setMode,
+      setSheetInset: function (h, w) {
+        var changed = (h || 0) !== sheetInset || (w || 0) !== sheetInsetR;
+        sheetInset = h || 0;
+        sheetInsetR = w || 0;
+        // on a short screen (a phone held sideways) the lifted controls would land on the top bar: tuck them away while the sheet is up.
+        // The height is read from the page, because this can run before the map has measured itself after a turn.
+        wrap.classList.toggle('cramped', sheetInset > 0 && (wrap.clientHeight || size.h) - sheetInset < 250);
+        var ty = sheetInset ? 'translateY(' + (-sheetInset) + 'px)' : '';
+        $('#zoom').style.transform = ty; $('#floors').style.transform = sheetInsetR ? 'translateX(' + (-sheetInsetR) + 'px)' : ty;
+        if (changed && ready) settle();
+      },
+      state: function () { return { mode: mode, floor: floor, view: view, size: size, facility: facility, selected: selected ? selected.i : null, route: routeNow, picking: !!picker, limits: limits(), free: freeRect() }; },
+      _targetAt: function (x, y) { var t = targetAt(x, y); return t.seg != null ? 'seg:' + t.seg : t.feat ? t.feat.i : null; },
+      _zoomAt: zoomAt, _fitAll: fitAll
+    };
+  })();
+
+  /* ---------------------------------------------------------------- boot */
+  renderHome();
+  initList();
+  renderInfo();
+  try { route(); } catch (e) {
+    // an address this page cannot show: start from the home tab
+    try { closeSheet(false); } catch (e2) { /* ignore */ }
+    currentTab = null;
+    showTab('home');
+    setHash('home', true);
+  }
+  var clockDate = nowJST().date;
+  window.setInterval(function () {
+    var date = nowJST().date;
+    if (date !== clockDate) {
+      // midnight has passed: a festival day may have begun or ended
+      clockDate = date;
+      renderNow();
+      if (currentTab === 'stage') renderStage();
+      return;
+    }
+    if (!festivalToday()) return;
+    if (currentTab === 'home') renderNow();
+    if (currentTab === 'stage') tickStage();
+  }, 30000);
+  window.__guide = { map: map, nav: nav, go: go, openProject: openProject, openPlace: openPlace, openRoute: openRoute };
+})();

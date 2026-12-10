@@ -1,0 +1,525 @@
+/* theme-canvas.css: 「水彩のにじみ」 (watercolour washes)
+   The festival's canvas, painted: washes in the theme logo's pastels bloom on the paper of each view, each section and
+   group in its own colour, while whatever one reads lies on calm paper with at most a faint wash. The logo's thin dark
+   edge is the edge of every control, so colour never carries an edge or a meaning alone. At night: indigo paper, faint
+   cool washes, and the warm paints in lines (rims, strokes), where they glow instead of turning to mud.
+   Loaded after app.css. The map plan and marks, the floor switch and the tab bar's shape are other work: only the
+   tokens they read are set here. */
+
+/* ======== tokens */
+:root {
+  /* paper and ink: greys a little darker than app.css's, so small text keeps 4.5:1 on the strongest wash */
+  --canvas: #fbf9f4; --surface: #fffefb; --surface-2: #f3f0f6;
+  --ink: #1c2135; --ink-2: #41485c; --ink-3: #555c6f; --line: #e9e4ec; --line-2: #cec8d8;
+  --edge: #6b7285;          /* the thin dark edge of a control: 3:1 on paper and on the strongest wash */
+  --scrim: rgba(30, 26, 52, .36);
+  --paper-a: rgba(255, 254, 251, .78);   /* paper laid over a wash */
+  --star-edge: #946500;     /* a chosen star's outline: its yellow alone is too faint on paper */
+  --shade: rgba(52, 40, 92, .2);   /* the shadow of paper lying on paper */
+  --m-bg: #efede6;          /* the map's ground round the building: paper, a touch warmer */
+  --glass-tint: rgba(255, 254, 251, .72);   /* the glass of the tab bar is tinted with the paper */
+
+  /* the logo's paints as rgb triplets, so one token gives every strength: rgb(var(--sky) / .4) */
+  --pink: 244 184 201; --yellow: 246 214 120; --sky: 168 199 242; --mint: 166 220 190;
+  --lilac: 204 189 240; --peach: 248 196 158; --aqua: 160 218 226; --coral: 246 180 162;
+  /* yellow and coral where they only decorate (no rim, no meaning): at night they give way to cool paints */
+  --d-yellow: var(--yellow); --d-coral: var(--coral);
+  /* how much water per use. --a-ground is thinned again by its shape (the home's washes, a wide screen's blooms);
+     --a-pool and --a-pool-rim are a pool's wash and rim; --a-fill is paint with words on it (tags, tiles, numbers),
+     --a-block a timetable slot, --a-line a tag's outline (night only) */
+  --a-paint: .95; --a-wash: .5; --a-ground: .8; --a-tint: .3; --a-rim: .55; --a-fill: .75; --a-block: .55; --a-line: 0;
+  --a-pool: .32; --a-pool-rim: .16;
+  --a-edge: .95;            /* the stroke along the foot of the list's head */
+  --w-mid: .4;              /* a wash half way out */
+
+  /* each group: its paint (washes) and a deep ink (icons, a chosen chip, a slot's edge, the group's word); app.css's
+     --g-* and --g-*-t stay, as the map is measured on them */
+  --g-class-w: var(--sky);       --g-class-d: #2a58c9;
+  --g-drama-w: var(--pink);      --g-drama-d: #b02d6c;
+  --g-bunren-w: var(--mint);     --g-bunren-d: #167459;
+  --g-stage-w: var(--coral);     --g-stage-d: #b9361d;
+  --g-teacher-w: var(--lilac);   --g-teacher-d: #6a4cb6;
+  --g-volunteer-w: var(--aqua);  --g-volunteer-d: #0b7285;
+  --g-food-w: var(--peach);      --g-food-d: #a5500d;
+  --g-deco-w: var(--yellow);     --g-deco-d: #876100;
+  --on-deep: #ffffff;       /* text on a deep ink */
+  --slot-ink: #a52c16;      /* live words on a timetable slot (→15:05頃): the accent ink, deep enough for 4.5:1 on every
+                               slot's paint (5.2 to 5.8; app.css's accent ink gave 4.49 on the coral of the stage) */
+
+  /* brush shapes as masks, so any paint fills them */
+  --mask-brush: var(--shape-brush) 0 0 / 100% 100% no-repeat; --mask-wash: var(--shape-wash) 0 0 / 100% 100% no-repeat;
+  --shape-brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 30' preserveAspectRatio='none'%3E%3Cpath stroke='%23000' stroke-width='1.4' fill-opacity='.62' stroke-opacity='.9' d='M4 18C2 11 8 7.5 22 6.6 70 4.4 128 3 176 5.2c42 1.9 82 2.6 114 4.6 7 .5 7.4 5.4.4 6.2-24 2.8-56 3.3-90 4.4-50 1.6-104 3-152 5.6-22 1.2-40 1.4-44 .4C5.6 25.8 4.6 22 4 18z'/%3E%3C/svg%3E");
+  --shape-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 100' preserveAspectRatio='none'%3E%3Cpath fill-opacity='.82' stroke='%23000' stroke-width='.8' d='M6.6 1c2.6.4 3.2 3 3 9-.4 14 .8 28 .3 44-.4 16 .4 28-.5 37-.5 5-2 7.6-3.8 7.8-2 .2-3.2-2.4-3.5-7.6-.6-12-1.6-27-1-42 .5-15-.6-29 .2-40C1.6 3.8 3.6.6 6.6 1z'/%3E%3C/svg%3E");
+  --shape-wash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 240' preserveAspectRatio='none' stroke-linejoin='round'%3E%3Cdefs%3E%3Cpath id='a' d='M328 120C328 133 334 148 324 160C315 171 292 180 272 189C252 197 229 205 204 208C179 212 145 214 122 209C98.6 204 82.9 188 65.6 177C48.2 166 21.8 155 17.5 142C13.3 130 30.8 113 40.2 101C49.6 88.4 58.9 77 73.8 67.3C88.7 57.5 108 48.7 129 42.4C151 36 179 29 204 28.9C230 28.9 264 33.5 284 42C304 50.5 318 67 325 80C333 93 328 107 328 120Z'/%3E%3Cpath id='b' d='M369 134C370 148 376 166 367 178C358 191 335 204 315 208C295 213 266 211 247 206C227 200 210 187 199 175C188 163 179 148 179 134C179 121 189 107 200 94.2C211 81.7 226 65.4 245 59.5C264 53.5 297 52.6 316 58.5C335 64.5 349 82.4 358 95C367 108 367 121 369 134Z'/%3E%3C/defs%3E%3Cg fill='none' stroke='%23000' stroke-opacity='0.07' stroke-width='12'%3E%3Cuse href='%23a'/%3E%3Cuse href='%23b'/%3E%3C/g%3E%3Cg fill='none' stroke='%23000' stroke-opacity='0.13' stroke-width='4'%3E%3Cuse href='%23a'/%3E%3Cuse href='%23b'/%3E%3C/g%3E%3Cg fill-opacity='0.34'%3E%3Cuse href='%23a'/%3E%3Cuse href='%23b'/%3E%3C/g%3E%3Cpath d='M184 101C185 108 185 119 177 123C169 128 148 128 136 128C124 127 114 123 104 118C94.5 114 77.2 107 76 101C74.7 94.3 87.2 83.9 97.2 79.3C107 74.7 123 73.3 136 73.4C149 73.5 166 75.3 174 79.9C182 84.4 184 93.6 184 101Z' fill-opacity='.12'/%3E%3C/svg%3E");
+}
+
+/* Night: indigo paper, clearer hues with little water (a thinned pastel turns to mud on dark paper). It follows the
+   phone's setting only: no copy sets data-theme="dark" (a manual switch would need this block for it too). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #13152a; --surface: #1c1f36; --surface-2: #272b45; --ink: #eff0f7; --ink-2: #c4c8d8; --ink-3: #a3a9bc;
+    --line: #30344f; --line-2: #4a4f6d; --edge: #8d93a8; --scrim: rgba(0, 0, 0, .55); --paper-a: rgba(28, 31, 54, .8);
+    --star-edge: #f2c644; --shade: rgba(0, 0, 0, .45); --on-deep: #13152a; --m-bg: #111326;
+    --glass-tint: rgba(28, 31, 54, .88);   /* as dense as app.css's night glass: the map's toilets (--wc, a bright teal
+                                             at night) show through a thinner one under the labels */
+    --pink: 255 120 180; --yellow: 255 214 102; --sky: 100 160 255; --mint: 80 215 170;
+    --lilac: 170 130 255; --peach: 255 168 110; --aqua: 70 205 225; --coral: 255 130 110;
+    --d-yellow: var(--aqua); --d-coral: var(--pink);
+    --a-paint: .5; --a-wash: .16; --a-ground: .34; --a-tint: .14; --a-rim: .35; --a-fill: .26; --a-block: .14; --a-line: .6;
+    --a-pool: .05; --a-pool-rim: .17;   /* pools in lines too: a wash would light up what lies under a title's words */
+    --a-edge: .42; --w-mid: .45;
+    --warm-wash: .05; --warm-tint: .05; --warm-fill: .1; --warm-rim: .62;   /* warm paints in lines (below) */
+    --g-class-d: #8fb0f6;   --g-drama-d: #f08cbc;  --g-bunren-d: #5ccfa8;    --g-stage-d: #f58a70;
+    --g-teacher-d: #b9a3f5; --g-volunteer-d: #5cc9da; --g-food-d: #f5a865;  --g-deco-d: #f0c64a;
+    --slot-ink: var(--accent-ink);
+  }
+  /* warm paints with a rim (groups stage, food, deco; the warm panels, the callout, two tiles, the まもなく tag):
+     almost no wash, a brighter rim, so they glow as lines. Set on the elements, so they take the values from :root's
+     --warm-* (which more contrast sets again) */
+  :root:not([data-theme="light"]) :is(.g-stage, .g-food, .g-deco, .tag.soon, #stage-admission, #stage-notes, .callout,
+    #info-body > .panel:nth-child(1), #info-body > .panel:nth-child(5), .quick > [style*="vermilion"], .quick > [style*="orange"]) {
+    --a-wash: var(--warm-wash); --a-tint: var(--warm-tint); --a-fill: var(--warm-fill); --a-rim: var(--warm-rim);
+  }
+  :root:not([data-theme="light"]) .sheet:has(.pj:is(.g-stage, .g-food, .g-deco)) { --a-wash: calc(var(--warm-wash) * 1.2); }
+}
+
+/* each group's paint (--cw) and deep ink (--cd) */
+.g-class { --cw: var(--g-class-w); --cd: var(--g-class-d); }
+.g-drama { --cw: var(--g-drama-w); --cd: var(--g-drama-d); }
+.g-bunren { --cw: var(--g-bunren-w); --cd: var(--g-bunren-d); }
+.g-stage { --cw: var(--g-stage-w); --cd: var(--g-stage-d); }
+.g-teacher { --cw: var(--g-teacher-w); --cd: var(--g-teacher-d); }
+.g-volunteer { --cw: var(--g-volunteer-w); --cd: var(--g-volunteer-d); }
+.g-food { --cw: var(--g-food-w); --cd: var(--g-food-d); }
+.g-deco { --cw: var(--g-deco-w); --cd: var(--g-deco-d); }
+
+/* ======== the ground: two pools of paint on the paper at the top of the stage and info views, round the title (pink)
+   and to the right of it (yellow, cool at night); each a flat wash with a thin darker rim, as watercolour dries
+   (at night almost no wash and a brighter rim, as the warm paints).
+   Drawn without a mask: a masked ground the length of the view cost several times the raster of the views
+   themselves. Home and list have washes of their own; another view opts in by naming its .view-pad here. */
+.view-pad { position: relative; isolation: isolate; }
+#v-stage .view-pad::before, #v-info .view-pad::before, #v-stage .view-pad::after, #v-info .view-pad::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  background: rgb(var(--pp) / var(--a-pool)); box-shadow: inset 0 0 0 2px rgb(var(--pp) / var(--a-pool-rim));
+}
+#v-stage .view-pad::before, #v-info .view-pad::before {
+  --pp: var(--pink); left: -40px; top: -24px; width: 72%; height: 190px; border-radius: 58% 42% 55% 45% / 52% 60% 40% 48%;
+}
+#v-stage .view-pad::after, #v-info .view-pad::after {
+  --pp: var(--d-yellow); right: -50px; top: 70px; width: 58%; height: 190px; border-radius: 45% 55% 48% 52% / 58% 42% 60% 40%;
+}
+/* wider than the column (tablet, computer): four still blooms round it, sized to keep their shape on a wide, low
+   window; in the page, which never scrolls, not on the window: fixed, they took a layer of the window's size, and
+   everything painted over them another */
+@media (min-width: 880px) {
+  body::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(rgb(var(--pink) / var(--a-ground)), rgb(var(--sky) / var(--a-ground))) 0 0 / 50% 100% no-repeat,
+      linear-gradient(rgb(var(--d-yellow) / var(--a-ground)), rgb(var(--mint) / var(--a-ground))) 100% 0 / 50% 100% no-repeat;
+    --m: var(--shape-wash) no-repeat;
+    --ms: var(--m) left -8vw top 2vh / min(40vw, 75vh) min(54vh, 30vw), var(--m) left -3vw top 56vh / min(34vw, 64vh) min(46vh, 26vw),
+      var(--m) right -8vw top 6vh / min(38vw, 72vh) min(50vh, 28vw), var(--m) right -2vw top 58vh / min(36vw, 68vh) min(44vh, 26vw);
+    -webkit-mask: var(--ms); mask: var(--ms);
+  }
+  .app { box-shadow: 0 0 0 1px var(--line), 0 0 36px -12px var(--shade); }
+}
+
+/* ======== shared pieces */
+/* a heading on a stroke of its colour (--ul) through the foot of its letters, as long as the heading in any language */
+.sec-title, .panel h2, .group-h { position: relative; z-index: 0; width: fit-content; max-width: 100%; }
+.sec-title::after, .panel h2::after, .group-h::after {
+  content: ""; position: absolute; z-index: -1; left: -.3em; right: -.5em; bottom: -.16em; height: .62em; pointer-events: none;
+  background: rgb(var(--ul, var(--pink)) / var(--a-paint));
+  -webkit-mask: var(--mask-brush); mask: var(--mask-brush);
+}
+.sec-title small, .group-h small { color: var(--ink-2); white-space: nowrap; }
+
+/* chips: paper with the dark edge, a group chip tinted with its paint; chosen: ink or the group's deep ink */
+.chip { border-color: var(--edge); background: var(--surface); }
+.chip[class*="g-"] { background: linear-gradient(rgb(var(--cw) / var(--a-tint)), rgb(var(--cw) / var(--a-tint))), var(--surface); }
+.chip .dot { width: 11px; height: 11px; border-radius: 52% 44% 56% 46% / 46% 56% 44% 52%; background: var(--c, var(--ink-3)); }
+.chip[class*="g-"][aria-pressed="true"] { background: var(--cd); border-color: var(--cd); color: var(--on-deep); }
+.chip[aria-pressed="true"] .dot { box-shadow: 0 0 0 1.5px var(--on-deep); }
+
+.btn { border-color: var(--edge); border-radius: 13px 11px 14px 12px / 12px 14px 11px 13px; }
+
+/* tags: the group's paint under ink words (at night an outline round a faint fill); まもなく in yellow */
+.tag { border-radius: 5px 7px 5px 8px / 7px 5px 8px 6px; }
+.tag.soon { --cw: var(--yellow); }
+.tag.g, .tag.soon { background: linear-gradient(rgb(var(--cw, var(--lilac)) / var(--a-fill)), rgb(var(--cw, var(--lilac)) / var(--a-fill))), var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px rgb(var(--cw, var(--lilac)) / var(--a-line)); }
+/* 公演中: white on the deep accent (6.1:1), not on the vermilion (4.2:1) */
+.tag.live { background: var(--accent-ink); }
+
+/* the card: calm paper, a painted rim, its group's wash in one corner (which corner and shape change from card to
+   card, so a list does not look stamped; drawn only in the tile it fills) and a brush stroke down its left edge */
+.card {
+  --ws: 250px 86px;
+  border: 0; border-radius: 14px 12px 15px 12px / 12px 15px 12px 14px;
+  background: radial-gradient(farthest-side at var(--wp, 100% 0), rgb(var(--cw, var(--lilac)) / var(--a-wash)), rgb(var(--cw, var(--lilac)) / calc(var(--a-wash) * var(--w-mid))) 55%, rgb(var(--cw, var(--lilac)) / calc(var(--a-wash) * .12)) 82%, rgb(var(--cw, var(--lilac)) / 0)) var(--wp, 100% 0) / var(--ws) no-repeat, var(--surface);
+  box-shadow: 0 0 0 1px rgb(var(--cw, var(--lilac)) / var(--a-rim)), 0 4px 12px -6px var(--shade);
+}
+.card::before {
+  left: 6px; top: 8px; bottom: 8px; width: 7px; border-radius: 0; background: var(--c, var(--ink-3));
+  -webkit-mask: var(--shape-stroke) 0 0 / 100% 100% no-repeat; mask: var(--shape-stroke) 0 0 / 100% 100% no-repeat;
+}
+.cards > :nth-child(3n+2) { --wp: 100% 100%; --ws: 270px 78px; }
+.cards > :nth-child(3n) { --ws: 200px 112px; }
+.card-where svg { color: var(--cd, var(--ink-2)); }
+.star[aria-pressed="true"] { color: var(--star-edge); }
+.star[aria-pressed="true"] svg { fill: var(--p-yellow); }
+/* the group's word, where only colour named it (the tag names the kind), on the card, a place sheet's project and a
+   project sheet's head; silent to screen readers (empty alt), as the card's name and the list's heading are what they read */
+:lang(ja) :is(.g-bunren, .g-stage, .g-teacher, .g-volunteer) > .card-main .card-meta::before,
+:lang(ja) .pj:is(.g-bunren, .g-stage, .g-teacher, .g-volunteer) .pj-org::before,
+:lang(ja) #sheet-where:has(> :is(.g-bunren, .g-stage, .g-teacher, .g-volunteer))::before {
+  font-size: 11px; font-weight: 700; letter-spacing: .02em;
+}
+:lang(ja) .g-bunren > .card-main .card-meta::before, :lang(ja) .pj.g-bunren .pj-org::before,
+:lang(ja) #sheet-where:has(> .g-bunren)::before { content: "文連"; content: "文連" / ""; color: var(--g-bunren-d); }
+:lang(ja) .g-stage > .card-main .card-meta::before, :lang(ja) .pj.g-stage .pj-org::before,
+:lang(ja) #sheet-where:has(> .g-stage)::before { content: "ステージ"; content: "ステージ" / ""; color: var(--g-stage-d); }
+:lang(ja) .g-teacher > .card-main .card-meta::before, :lang(ja) .pj.g-teacher .pj-org::before,
+:lang(ja) #sheet-where:has(> .g-teacher)::before { content: "教員"; content: "教員" / ""; color: var(--g-teacher-d); }
+:lang(ja) .g-volunteer > .card-main .card-meta::before, :lang(ja) .pj.g-volunteer .pj-org::before,
+:lang(ja) #sheet-where:has(> .g-volunteer)::before { content: "有志"; content: "有志" / ""; color: var(--g-volunteer-d); }
+/* the show on stage now (home): an accent rim */
+.card:has(.tag.live) { box-shadow: inset 0 0 0 1.5px var(--accent-ink), 0 4px 12px -6px var(--shade); }
+
+.empty { background: var(--paper-a); border: 1.5px dashed var(--line-2); border-radius: 16px 14px 17px 13px / 14px 17px 13px 16px; color: var(--ink-2); }
+
+/* the search field: paper with an ink edge over a rainbow stroke like the logo's */
+.search { position: relative; isolation: isolate; background: none; border-color: transparent; border-radius: 14px 12px 15px 13px / 13px 15px 12px 14px; }
+.search::before, .search::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+.search::before {
+  left: 10px; right: 10px; bottom: -9px; height: 14px;
+  background: linear-gradient(100deg, rgb(var(--pink) / var(--a-paint)) 6%, rgb(var(--yellow) / var(--a-paint)) 30%, rgb(var(--mint) / var(--a-paint)) 52%, rgb(var(--sky) / var(--a-paint)) 74%, rgb(var(--lilac) / var(--a-paint)) 94%);
+  -webkit-mask: var(--mask-brush); mask: var(--mask-brush);
+}
+.search::after { inset: -1.5px; border: 1.5px solid var(--ink); border-radius: inherit; background: var(--surface); }
+.search .clear::before { background: rgb(var(--lilac) / var(--a-wash)); }
+
+.seg { background: linear-gradient(rgb(var(--sg, var(--lilac)) / var(--a-tint)), rgb(var(--sg, var(--lilac)) / var(--a-tint))), var(--surface); box-shadow: inset 0 0 0 1px var(--edge); }
+.seg button[aria-pressed="true"] { box-shadow: 0 0 0 1.5px var(--ink), 0 2px 6px -2px var(--shade); }
+
+.callout { background: linear-gradient(rgb(var(--yellow) / var(--a-tint)), rgb(var(--yellow) / var(--a-tint))), var(--surface); border-radius: 10px 8px 11px 9px / 9px 11px 8px 10px; box-shadow: inset 0 0 0 1px rgb(var(--yellow) / var(--a-rim)); }
+
+/* a panel: paper with a band of its paint (--pw) across the top, a bloom from the top right and one in the lower
+   left (a long panel stays painted at both ends), each drawn only in the tile it fills; bullets and rules in the
+   paint's deep ink (--pd) */
+.panel {
+  --ul: var(--pw, var(--lilac));
+  border: 0; border-radius: 16px 14px 17px 13px / 14px 17px 13px 16px;
+  background: linear-gradient(rgb(var(--pw, var(--lilac)) / calc(var(--a-wash) * .7)), rgb(var(--pw, var(--lilac)) / calc(var(--a-wash) * .3)) 52px, rgb(var(--pw, var(--lilac)) / 0) 110px) 0 0 / 100% 110px no-repeat,
+    radial-gradient(95% 260px at 100% 0, rgb(var(--pw, var(--lilac)) / var(--a-wash)), rgb(var(--pw, var(--lilac)) / calc(var(--a-wash) * var(--w-mid) * .75)) 46%, transparent 76%) 0 0 / 100% 260px no-repeat,
+    radial-gradient(farthest-side at 0 100%, rgb(var(--pw, var(--lilac)) / calc(var(--a-wash) * .7)), rgb(var(--pw, var(--lilac)) / calc(var(--a-wash) * .25)) 55%, transparent) 0 100% / 260px 120px no-repeat, var(--surface);
+  box-shadow: 0 0 0 1px rgb(var(--pw, var(--lilac)) / var(--a-rim)), 0 4px 14px -8px var(--shade);
+}
+.note-list li::before { width: 6px; height: 6px; top: .66em; border-radius: 52% 44% 56% 46% / 46% 56% 44% 52%; background: var(--pd, var(--ink-3)); }
+.panel :is(.shop, .info-item) { border-top-color: rgb(var(--pw, var(--lilac)) / var(--a-rim)); }
+
+/* ======== home */
+/* each home section sits in a wash of its colour that bleeds out to the screen's edges */
+#home-now, #home-fav, #home-fav + .sec, #home-foot { position: relative; isolation: isolate; }
+#home-now::before, #home-fav::before, #home-fav + .sec::before, #home-foot::before {
+  content: ""; position: absolute; z-index: -1; inset: -20px -16px -16px; pointer-events: none;
+  background: rgb(var(--sw) / var(--a-ground));
+  -webkit-mask: var(--mask-wash); mask: var(--mask-wash);
+}
+#home-now { --sw: var(--d-coral); --ul: var(--coral); }
+#home-fav { --sw: var(--d-yellow); --ul: var(--yellow); }
+#home-fav + .sec { --sw: var(--lilac); }
+#home-fav + .sec::before { transform: scaleX(-1); inset: -26px -16px -40px; }
+#home-foot { --sw: var(--mint); }
+#home-foot::before { inset: -18px -16px -26px; background: rgb(var(--sw) / var(--a-wash)); }   /* text lies right on it */
+#theme-title::after { background: linear-gradient(90deg, rgb(var(--pink) / var(--a-paint)), rgb(var(--yellow) / var(--a-paint)) 28%, rgb(var(--mint) / var(--a-paint)) 52%, rgb(var(--sky) / var(--a-paint)) 76%, rgb(var(--lilac) / var(--a-paint))); }
+
+/* the quick tiles: the paint of where each leads, edge and sign in its deep ink; keyed to the colour app.js gives the
+   tile, so a tile added or moved keeps its paint */
+.quick a, .quick button {
+  border: 1px solid var(--c, var(--edge)); border-radius: 16px 13px 17px 14px / 14px 17px 13px 16px;
+  background: radial-gradient(130% 120% at 0 0, rgb(var(--qw, var(--lilac)) / var(--a-fill)), rgb(var(--qw, var(--lilac)) / calc(var(--a-fill) * .6)) 55%, rgb(var(--qw, var(--lilac)) / calc(var(--a-fill) * .38))), var(--surface);
+}
+/* a long word breaks inside the tile; in English (lang="en") with a hyphen, a little smaller so that a word as long as
+   "Information" keeps its line from 360 px */
+.quick span { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+.quick span:lang(en) { font-size: 12px; }
+/* the tiles' inline colours read these names */
+.quick { --p-cobalt: var(--g-class-d); --p-viridian: var(--g-bunren-d); --p-vermilion: var(--g-stage-d); --p-orange: var(--g-food-d); --p-turquoise: var(--g-volunteer-d); --p-violet: var(--g-teacher-d); --p-rose: var(--g-drama-d); --p-yellow: var(--g-deco-d); }
+.quick > [style*="cobalt"] { --qw: var(--sky); }
+.quick > [style*="viridian"] { --qw: var(--mint); }
+.quick > [style*="vermilion"] { --qw: var(--coral); }
+.quick > [style*="orange"] { --qw: var(--peach); }
+.quick > [style*="turquoise"] { --qw: var(--aqua); }
+.quick > [style*="--wc"] { --qw: var(--aqua); }   /* the toilets' tile takes the teal of the toilets on the map */
+.quick > [style*="violet"] { --qw: var(--lilac); }
+.quick > [style*="rose"] { --qw: var(--pink); }
+.quick > [style*="yellow"] { --qw: var(--yellow); }
+.theme-card { border: 0; border-radius: 16px 14px 17px 13px / 14px 17px 13px 16px; background: radial-gradient(90% 80% at 100% 100%, rgb(var(--lilac) / var(--a-wash)), transparent 70%), radial-gradient(70% 70% at 0 0, rgb(var(--pink) / calc(var(--a-wash) * .6)), transparent 70%), var(--surface); box-shadow: 0 0 0 1px rgb(var(--lilac) / var(--a-rim)), 0 4px 14px -8px var(--shade); }
+
+/* ======== list */
+.list-head {
+  border-bottom: 0; padding-bottom: 14px;
+  background: radial-gradient(60% 150% at 0 0, rgb(var(--pink) / var(--a-wash)), transparent 72%), radial-gradient(55% 150% at 100% 0, rgb(var(--sky) / var(--a-wash)), transparent 72%), var(--canvas);
+}
+/* its lower edge: a rainbow stroke inside the head, so cards slide under the head, never under the paint */
+.list-head::after {
+  content: ""; position: absolute; left: 2px; right: 2px; bottom: 0; height: 13px; pointer-events: none;
+  background: linear-gradient(90deg, rgb(var(--pink) / var(--a-edge)), rgb(var(--yellow) / var(--a-edge)) 28%, rgb(var(--mint) / var(--a-edge)) 52%, rgb(var(--sky) / var(--a-edge)) 76%, rgb(var(--lilac) / var(--a-edge)));
+  -webkit-mask: var(--mask-brush); mask: var(--mask-brush);
+}
+/* each group starts in a pool of its paint behind its heading, as on the stage and info views (flat, a thin darker
+   rim, no mask); search results (no groups) start in a pink one */
+#list-body > .cards { position: relative; }
+#list-body > .cards::before {
+  content: ""; position: absolute; z-index: -1; left: -36px; right: 26%; top: -60px; height: 180px; pointer-events: none;
+  border-radius: 58% 42% 55% 45% / 52% 60% 40% 48%;
+  background: rgb(var(--lw, var(--pink)) / var(--a-pool)); box-shadow: inset 0 0 0 2px rgb(var(--lw, var(--pink)) / var(--a-pool-rim));
+}
+.g-class + .cards { --lw: var(--g-class-w); }
+.g-bunren + .cards { --lw: var(--g-bunren-w); }
+.g-stage + .cards { --lw: var(--g-stage-w); }
+.g-teacher + .cards { --lw: var(--g-teacher-w); }
+.g-volunteer + .cards { --lw: var(--g-volunteer-w); }
+.g-food + .cards { --lw: var(--g-food-w); }
+.group-h { --ul: var(--cw); }
+.group-h .sw { flex: none; width: 15px; height: 15px; border-radius: 52% 44% 56% 46% / 46% 56% 44% 52%; }
+.facility-hit { border: 0; border-radius: 14px 12px 15px 12px / 12px 15px 12px 14px; background: radial-gradient(120% 110% at 100% 0, rgb(var(--aqua) / var(--a-wash)), transparent 70%), var(--surface); box-shadow: 0 0 0 1px rgb(var(--aqua) / var(--a-rim)), 0 4px 12px -6px var(--shade); }
+
+/* ======== stage */
+#stage-title { --ul: var(--coral); }
+#stage-days { --sg: var(--d-coral); }
+#stage-admission { --pw: var(--yellow); --pd: var(--g-deco-d); }
+#stage-notes { --pw: var(--coral); --pd: var(--g-stage-d); }
+/* the timetable on a sheet of paper over the ground; venues as neutral columns, each slot its group's paint laid flat
+   on the sheet (paint, not paper: no shadow) with a deep-ink edge. The sheet reaches 10 px past the table, less where
+   the table itself bleeds out near the screen's edges (--bleed); a pinned band of venue names (.tt-heads, as wide as
+   the bleed) is paper only inside the sheet's rounded corners. Painted after the panels (z-index), so their headings,
+   positioned for their strokes, need no layers of their own over the pinned names */
+.tt { isolation: isolate; z-index: 1; --sheet-x: min(10px, calc(var(--bleed, 12px) - 2px)); }
+.tt::before { content: ""; position: absolute; z-index: -1; inset: -6px calc(-1 * var(--sheet-x)) -10px; border-radius: 18px 15px 19px 16px / 16px 19px 15px 18px; background: var(--surface); box-shadow: 0 0 0 1px rgb(var(--coral) / var(--a-rim)), 0 4px 14px -8px var(--shade); pointer-events: none; }
+.tt-head { background: var(--surface); }
+.tt-heads { background: linear-gradient(var(--surface), var(--surface)) 50% 0 / calc(100% - 2 * var(--bleed, 0px) + 2 * var(--sheet-x) - 10px) 100% no-repeat; }
+.tt-col { border-left: 0; border-radius: 8px; background: rgb(var(--lilac) / calc(var(--a-tint) * .45)); }
+.tt-ev { z-index: 2; background: linear-gradient(rgb(var(--cw) / var(--a-block)), rgb(var(--cw) / var(--a-block))), var(--surface); border-left-color: var(--cd); border-radius: 3px 9px 8px 3px / 3px 7px 9px 3px; box-shadow: inset 0 0 0 1px rgb(var(--cw) / 1); }
+/* on the day: the now line passes under the slots, never through their words; a finished slot fades in paint, not
+   in words, with a dashed edge (app.css faded it whole). :not(.lv-off): as specific as app.css's plain finished
+   block where live statuses come in, so this look wins; a slot called off keeps its stripes */
+.tt-now { z-index: 1; }
+.tt-ev.done:not(.lv-off) { opacity: 1; border-left-style: dashed; background: linear-gradient(rgb(var(--cw) / calc(var(--a-block) * .3)), rgb(var(--cw) / calc(var(--a-block) * .3))), var(--surface); box-shadow: inset 0 0 0 1px var(--line-2); }
+.tt-ev.done :is(b, .ti) { color: var(--ink-2); }
+.tt-ev.done :is(.t, .nt) { color: var(--ink-3); }
+.tt-ev .lv-tt { color: var(--slot-ink); }
+/* where the browser can mix colours, a slot's paint and paper are one colour: the same look, one plain fill to draw */
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .tt-ev { background: color-mix(in srgb, rgb(var(--cw)) calc(var(--a-block) * 100%), var(--surface)); }
+  .tt-ev.done:not(.lv-off) { background: color-mix(in srgb, rgb(var(--cw)) calc(var(--a-block) * 30%), var(--surface)); }
+}
+.steps li::before { background: linear-gradient(rgb(var(--sn, var(--d-yellow)) / var(--a-fill)), rgb(var(--sn, var(--d-yellow)) / var(--a-fill))), var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--edge); border-radius: 52% 46% 55% 47% / 47% 55% 46% 52%; }
+.steps li:nth-child(2) { --sn: var(--sky); }
+.steps li:nth-child(3) { --sn: var(--mint); }
+
+/* ======== info: each panel its own paint */
+#info-title { --ul: var(--sky); }
+#info-body > .panel { --pw: var(--sky); --pd: var(--g-class-d); }
+#info-body > .panel:nth-child(1) { --pw: var(--peach); --pd: var(--g-food-d); }
+#info-body > .panel:nth-child(2) { --pw: var(--mint); --pd: var(--g-bunren-d); }
+#info-body > .panel:nth-child(4) { --pw: var(--aqua); --pd: var(--g-volunteer-d); }
+#info-body > .panel:nth-child(5) { --pw: var(--coral); --pd: var(--g-stage-d); }
+#info-body > .panel:nth-child(6) { --pw: var(--lilac); --pd: var(--g-teacher-d); }
+.info-item .no { background: linear-gradient(rgb(var(--pw, var(--sky)) / var(--a-fill)), rgb(var(--pw, var(--sky)) / var(--a-fill))), var(--surface); border-color: var(--edge); border-radius: 52% 46% 55% 47% / 47% 55% 46% 52%; }
+
+/* ======== map chrome (plan, marks, floors and routes untouched) */
+.map-top .seg { box-shadow: 0 0 0 1px var(--edge), var(--shadow); background: var(--surface); }
+.map-top .chip:not([aria-pressed="true"]) { border-color: var(--edge); }   /* a chosen one stays all ink */
+.map-row .btn { border-color: var(--edge); }
+.zoom { box-shadow: 0 0 0 1px var(--edge), var(--shadow); }
+.legend { background: radial-gradient(90% 90% at 100% 0, rgb(var(--lilac) / var(--a-wash)), transparent 70%), var(--surface); box-shadow: 0 0 0 1px var(--edge), var(--shadow); }
+
+/* ======== sheets: the wash of the project's group from the top right */
+.sheet { background: radial-gradient(130% 220px at 100% 0, rgb(var(--shw, var(--lilac)) / var(--a-wash)), rgb(var(--shw, var(--lilac)) / calc(var(--a-wash) * var(--w-mid) * .75)) 45%, transparent 75%) 0 0 / 100% 220px no-repeat, var(--surface); }
+.sheet:has(.pj.g-class) { --shw: var(--g-class-w); }
+.sheet:has(.pj.g-drama) { --shw: var(--g-drama-w); }
+.sheet:has(.pj.g-bunren) { --shw: var(--g-bunren-w); }
+.sheet:has(.pj.g-stage) { --shw: var(--g-stage-w); }
+.sheet:has(.pj.g-teacher) { --shw: var(--g-teacher-w); }
+.sheet:has(.pj.g-volunteer) { --shw: var(--g-volunteer-w); }
+.sheet:has(.pj.g-food) { --shw: var(--g-food-w); }
+.sheet:has(.pj.g-deco) { --shw: var(--g-deco-w); }
+.sheet-grip::before { width: 42px; height: 5px; border-radius: 3px 5px 4px 6px / 4px 3px 5px 4px; background: var(--line-2); }
+.route-step, select.route-from { border-color: var(--edge); }
+.notice { border-radius: 13px 11px 14px 12px / 12px 14px 11px 13px; }
+.map-hint { border-radius: 15px 13px 16px 12px / 14px 16px 12px 15px; }
+
+/* ======== hero (its own block): the picture logo on soft pools
+   Logo, layout, glow and pools are app.css's ("home hero"); the theme sets their colours: the paints above, no masked
+   rims (the logo brings its own edges and splatters), no blend mode (the home scrolls), at night faint and cool. If
+   the picture cannot load, the theme's name returns as text, in the rainbow with a thin ink edge. */
+:root {
+  --wash-1: 244, 184, 201; --wash-2: 246, 214, 120; --wash-3: 168, 199, 242; --wash-4: 166, 220, 190; --wash-5: 204, 189, 240;
+  --wash-in: .34; --wash-mid: .4; --wash-rim: .48;
+  --glow: 255, 254, 251; --blend: normal; --hero-alpha: 1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --wash-1: 255, 120, 180; --wash-2: 70, 205, 225; --wash-3: 100, 160, 255; --wash-4: 80, 215, 170; --wash-5: 170, 130, 255;
+    --wash-in: .14; --wash-mid: .16; --wash-rim: .2;
+    --glow: 19, 21, 42; --blend: normal; --hero-alpha: 1;
+  }
+}
+.hero .wordmark:not(.logo-box) {
+  width: fit-content;
+  background: linear-gradient(100deg, rgb(var(--pink)) 10%, rgb(var(--yellow)) 32%, rgb(var(--mint)) 52%, rgb(var(--sky)) 72%, rgb(var(--lilac)) 92%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 1.6px var(--ink);
+}
+/* painted after the parts the theme positions (search, sections, headings), which were otherwise gathered into a
+   layer as tall as the home over the pools that grow in (app.css "spread"); nothing overlaps the hero */
+.hero { z-index: 1; }
+/* a phone held sideways (logo beside the words): the logo also stops at what the screen's height leaves, so the
+   search field below the hero stands clear of the floating bar. What is left is the screen less the top bar
+   (--top-clear), the floating bar's strip (--bar-clear, taller below 560 px wide) and 94 px for the hero's padding and
+   the search field with 8 px of air; the logo is 1.49 times as wide as it is high */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 600px) and (max-height: 480px) {
+    .hero { --logo-w: min(350px, calc(100vw - 300px), calc((100vh - var(--top-clear, 0px) - var(--bar-clear, 56px) - 94px) * 1.49)); }
+  }
+  /* the same sideways layout from 480 px wide when 480 px high or less (app.css starts at 600 px): with the logo
+     above the words, the bar covered the search field */
+  @media (min-width: 480px) and (max-width: 599px) and (max-height: 480px) {
+    .hero { grid-template-rows: 1fr auto auto auto 1fr; column-gap: 24px; padding: 12px 28px 8px; --logo-w: min(calc(100vw - 300px), calc((100vh - var(--top-clear, 0px) - var(--bar-clear, 56px) - 94px) * 1.49)); }
+    .hero .school { grid-area: 2 / 1; }
+    .hero h1 { grid-area: 1 / 1 / 6 / 3; }
+    .hero #hero-title { grid-area: 3 / 1; font-size: 26px; }
+    .hero #hero-theme { grid-area: 1 / 2 / 6 / 3; align-self: center; margin: 0; }
+    .hero .dates { grid-area: 4 / 1; align-items: flex-start; margin-top: 10px; }
+  }
+}
+
+/* ======== the top bar, the menu, the notices page, the card squares and the admin view
+   Only the theme's tokens: paints as triplets (--pink ... --coral), strengths (--a-*), a group's --cw and --cd, the
+   brush masks. */
+
+/* top bar: paper, its foot a painted lilac rim instead of the grey hairline (nothing scrolls under it, so no glass);
+   the festival's word on a rainbow stroke like the logo's (an <img> logo brings its own) */
+.topbar { --top-bg: var(--canvas); --top-rim: rgb(var(--lilac) / var(--a-rim)); --top-ring: var(--canvas); }
+.topbar .tb-mark .tb-word::before {
+  left: -4px; right: -7px; bottom: -2px; height: 46%; opacity: 1; transform: none; border-radius: 0;
+  background: linear-gradient(90deg, rgb(var(--pink) / var(--a-paint)), rgb(var(--yellow) / var(--a-paint)) 28%, rgb(var(--mint) / var(--a-paint)) 52%, rgb(var(--sky) / var(--a-paint)) 76%, rgb(var(--lilac) / var(--a-paint)));
+  -webkit-mask: var(--mask-brush); mask: var(--mask-brush);
+}
+
+/* headings of the menu and the notices page: the theme's heading stroke */
+.dr-title, .nw-h { position: relative; z-index: 0; width: fit-content; max-width: 100%; }
+.nw-h { justify-self: center; --ul: var(--pink); }
+.dr-title { --ul: var(--lilac); }
+.dr-title::after, .nw-h::after {
+  content: ""; position: absolute; z-index: -1; left: -.3em; right: -.5em; bottom: -.16em; height: .62em; pointer-events: none;
+  background: rgb(var(--ul) / var(--a-paint));
+  -webkit-mask: var(--mask-brush); mask: var(--mask-brush);
+}
+
+/* the menu: a sheet of paper with a lilac wash from its top corner, like the sheets; its icons in the deep inks (the
+   pigments are too light for 3:1 as thin lines on paper), the open view on a pale wash with app.css's stroke */
+.drawer {
+  --p-cobalt: var(--g-class-d); --p-viridian: var(--g-bunren-d); --p-vermilion: var(--g-stage-d); --p-orange: var(--g-food-d);
+  --p-turquoise: var(--g-volunteer-d); --p-violet: var(--g-teacher-d); --p-rose: var(--g-drama-d); --p-yellow: var(--g-deco-d);
+  background: radial-gradient(130% 220px at 100% 0, rgb(var(--lilac) / var(--a-wash)), rgb(var(--lilac) / calc(var(--a-wash) * var(--w-mid) * .75)) 45%, transparent 75%) 0 0 / 100% 220px no-repeat, var(--surface);
+}
+.dr-item[aria-current="page"] { background: rgb(var(--lilac) / var(--a-tint)); }
+.dr-more { border-top-color: rgb(var(--lilac) / var(--a-rim)); }
+.dr-sub { border-left-color: rgb(var(--lilac) / var(--a-rim)); }
+
+/* the notices: paper cards like the project cards, with the wash and rim of their kind (important coral, projects
+   sky, a favourite's change yellow) and the kind's bar in its deep ink; one notice in full the same */
+.nw-card, .nw-detail {
+  border: 0; border-radius: 14px 12px 15px 12px / 12px 15px 12px 14px;
+  background: radial-gradient(farthest-side at 100% 0, rgb(var(--nw, var(--lilac)) / var(--a-wash)), rgb(var(--nw, var(--lilac)) / calc(var(--a-wash) * var(--w-mid))) 55%, rgb(var(--nw, var(--lilac)) / calc(var(--a-wash) * .12)) 82%, rgb(var(--nw, var(--lilac)) / 0)) 100% 0 / 250px 86px no-repeat, var(--surface);
+  box-shadow: 0 0 0 1px rgb(var(--nw, var(--lilac)) / var(--a-rim)), 0 4px 12px -6px var(--shade);
+}
+.nw-imp { --nw: var(--coral); --c: var(--accent-ink); }
+.nw-prj { --nw: var(--sky); --c: var(--g-class-d); }
+.nw-upd { --nw: var(--yellow); --c: var(--g-deco-d); }
+.nw-rel { border-top-color: rgb(var(--nw, var(--lilac)) / var(--a-rim)); }
+.nw-note { background: linear-gradient(rgb(var(--lilac) / var(--a-tint)), rgb(var(--lilac) / var(--a-tint))), var(--surface); }
+/* the important notices on the home: the paper of the same notices' cards one tap away (a coral wash from the corner, a
+   soft coral rim, uneven corners), not a hard box; the bar of their kind in the deep ink stands inside, as there */
+.lv-imp .lv-news {
+  position: relative; padding-left: 20px; border: 0; border-radius: 14px 12px 15px 12px / 12px 15px 12px 14px;
+  background: radial-gradient(farthest-side at 100% 0, rgb(var(--coral) / var(--a-wash)), rgb(var(--coral) / calc(var(--a-wash) * var(--w-mid))) 55%, rgb(var(--coral) / calc(var(--a-wash) * .12)) 82%, rgb(var(--coral) / 0)) 100% 0 / 250px 86px no-repeat, var(--surface);
+  box-shadow: 0 0 0 1px rgb(var(--coral) / var(--a-rim)), 0 4px 12px -6px var(--shade);
+}
+.lv-imp .lv-news::before {
+  content: ""; position: absolute; left: 8px; top: 8px; bottom: 8px; width: 4px;
+  border-radius: 3px 2px 4px 2px / 6px 3px 8px 4px; background: var(--accent-ink);
+}
+
+/* the square of a card: until a picture comes, the card's own paint (a pool from the corner, a brush band under the
+   class code in ink, a bloom in the other corner); a picture keeps only a rim of that paint. The bloom is a layer of
+   the square's own background, a drop with a darker edge where app.css puts it (top right; on every other card bottom
+   left), not a masked layer of its own: 70 masked blooms made the list about a fifth dearer to paint while scrolling */
+.card-media {
+  background: radial-gradient(farthest-side, rgb(var(--cw, var(--lilac)) / calc(var(--a-fill) * .36)) 72%, rgb(var(--cw, var(--lilac)) / calc(var(--a-fill) * .55)) 90%, rgb(var(--cw, var(--lilac)) / 0)) var(--bloom-at, 112% -15%) / 36% 32% no-repeat,
+    radial-gradient(130% 120% at 0 0, rgb(var(--cw, var(--lilac)) / var(--a-fill)), rgb(var(--cw, var(--lilac)) / calc(var(--a-fill) * .45))), var(--surface);
+  box-shadow: inset 0 0 0 1px rgb(var(--cw, var(--lilac)) / var(--a-rim));
+}
+.card-media .ph::before { opacity: 1; border-radius: 0; background: rgb(var(--cw, var(--lilac)) / var(--a-paint)); -webkit-mask: var(--mask-brush); mask: var(--mask-brush); }
+.card-media .ph::after { content: none; }
+.card:nth-child(2n) .card-media { --bloom-at: -17% 118%; }
+.card-media.has-img { box-shadow: inset 0 0 0 1px rgb(var(--cw, var(--lilac)) / var(--a-rim)); }
+
+/* the admin view: calm paper under every field, and fields with the controls' dark edge (3:1), not a hairline */
+.adm-input { border: 1.5px solid var(--edge); }
+.adm-radio, .adm-hit, .adm-row { border-color: rgb(var(--lilac) / var(--a-rim)); }
+.adm-editor, .adm-pv { background: var(--surface); border-color: rgb(var(--lilac) / var(--a-rim)); }
+
+@media (prefers-color-scheme: dark) {
+  /* the warm kinds glow as lines at night, like the warm groups (the --warm-* tokens, which more contrast sets again) */
+  :root:not([data-theme="light"]) :is(.nw-imp, .nw-upd, .lv-imp .lv-news) { --a-wash: var(--warm-wash); --a-rim: var(--warm-rim); }
+  /* and so do a project's wait or crowd in its sheet (a yellow block turned olive at night) and the squares of the warm
+     groups: their brush band, a little yellow, orange or vermilion over the night paper, read as a brown smear; the
+     square keeps its warm rim and the code in ink */
+  :root:not([data-theme="light"]) .lv-status:not(.lv-paused, .lv-cancelled, .lv-ticket-out, .lv-sold-out, .lv-closed) {
+    background: rgb(var(--yellow) / var(--warm-tint)); box-shadow: inset 0 0 0 1px rgb(var(--yellow) / var(--warm-rim));
+  }
+  :root:not([data-theme="light"]) :is(.g-stage, .g-food, .g-deco) .card-media .ph::before { visibility: hidden; }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  .dr-title::after, .nw-h::after, .card-media .ph::before { display: none; }
+}
+@media (prefers-contrast: more) {
+  .nw-card, .nw-detail, .lv-imp .lv-news { background: var(--surface); box-shadow: 0 0 0 1.5px var(--ink); }
+}
+@media (forced-colors: active) {
+  .nw-card, .nw-detail, .card-media, .lv-imp .lv-news { border: 1px solid CanvasText; }
+  /* the bar is a background, which forced colours paint over: it takes the text colour */
+  .lv-imp .lv-news::before { forced-color-adjust: none; background: CanvasText; }
+}
+
+/* ======== more contrast, forced colours */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .view-pad::before, .view-pad::after, body::before, .paint, .list-head::after, .search::before, #list-body > .cards::before,
+  #home-now::before, #home-fav::before, #home-fav + .sec::before, #home-foot::before,
+  .sec-title::after, .panel h2::after, .group-h::after { display: none; }
+}
+@media (prefers-contrast: more) {
+  /* as specific as the night tokens and later, so it wins at night too */
+  :root, :root:not([data-theme="light"]) {
+    --edge: var(--ink); --line: var(--ink-3); --a-wash: 0; --a-tint: 0; --a-rim: 1; --a-line: 1; --shade: transparent;
+    --warm-wash: 0; --warm-tint: 0; --warm-rim: 1;
+  }
+  .card, .panel, .theme-card, .facility-hit, .quick a, .quick button { background: var(--surface); box-shadow: 0 0 0 1.5px var(--ink); }
+  .hero .wordmark:not(.logo-box) { background: none; color: var(--ink); -webkit-text-stroke: 0; }
+}
+@media (forced-colors: active) {
+  .card, .panel, .theme-card, .facility-hit, .quick a, .quick button, .search::after { border: 1px solid CanvasText; }
+  .hero .wordmark:not(.logo-box) { background: none; color: CanvasText; -webkit-text-stroke: 0; }
+  /* the chosen chip, day, map view and floor keep a mark when fills are forced away */
+  .chip[aria-pressed="true"], .seg button[aria-pressed="true"], .floors button[aria-pressed="true"] {
+    forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight;
+  }
+  /* the boxes over the map and a sheet over the page have only shadows for an edge, and shadows are forced away */
+  .zoom, .floors, .sheet { border: 1px solid CanvasText; }
+  .chip[aria-pressed="true"] .dot { background: HighlightText; }
+  .tt-ev.done { border-style: dashed; }
+}

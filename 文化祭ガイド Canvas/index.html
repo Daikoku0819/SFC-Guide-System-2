@@ -9,10 +9,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="theme-canvas.css">
 <link rel="stylesheet" href="tab-motion.css">
 </head>
 <body>
 <div class="app" id="app">
+  <!-- the top bar (topbar.js): the menu, the festival's mark (the theme's picture logo; the home's heading carries the name), the language, the notices -->
+  <header class="topbar" id="topbar">
+    <button type="button" class="tb-btn tb-menu" id="tb-menu" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg><span class="tb-label" data-w="menu">メニュー</span></button>
+    <span class="tb-mark" id="tb-mark" aria-hidden="true"><img src="img/canvas-logo.svg" width="671" height="451" alt=""></span>
+    <div class="tb-end">
+      <button type="button" class="tb-btn" id="tb-lang" aria-haspopup="menu" aria-expanded="false" aria-label="言語 / Language" data-wl="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.3 2.3 3.5 5.2 3.5 8.5s-1.2 6.2-3.5 8.5c-2.3-2.3-3.5-5.2-3.5-8.5s1.2-6.2 3.5-8.5z"/></svg></button>
+      <a class="tb-btn" id="tb-bell" href="#news" aria-label="お知らせ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5v-5.2a5.5 5.5 0 0 1 11 0v5.2l1.6 2.1H4.9z"/><path d="M10 20.6a2.1 2.1 0 0 0 4 0"/></svg><span class="tb-dot" hidden></span></a>
+    </div>
+  </header>
   <main class="views" id="views">
 
     <section class="view" id="v-home" aria-labelledby="home-title">
@@ -122,6 +132,10 @@
         <div id="info-body" class="sec" style="gap:14px"></div>
       </div>
     </section>
+
+    <!-- views without a tab of their own: the notices (topbar.js fills it) and the staff's page (admin.js) -->
+    <section class="view" id="v-news" aria-label="お知らせ" hidden></section>
+    <section class="view" id="v-admin" aria-label="管理画面" hidden></section>
     <div class="scrim" id="scrim" hidden></div>
     <section class="sheet" id="sheet" role="dialog" aria-labelledby="sheet-title" tabindex="-1" hidden>
       <div class="sheet-grip" id="sheet-grip" aria-hidden="true"></div>
@@ -149,5 +163,8 @@
 <script src="data/map.js"></script>
 <script src="app.js"></script>
 <script src="tab-motion.js"></script>
+<script src="live.js"></script>
+<script src="topbar.js"></script>
+<script src="admin.js"></script>
 </body>
 </html>

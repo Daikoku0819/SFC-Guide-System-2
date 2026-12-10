@@ -732,29 +732,7 @@ details > summary::-webkit-details-marker { display: none; }
 .sheet-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 2px 18px 20px; display: flex; flex-direction: column; gap: 14px; }
 .sheet-body > * { flex: none; }
-/* On the map a sheet is only as high as the map leaves, and a description, a project's picture or a venue's list of
-   shows pushed its actions (地図で見る, 雨天時の場所, ここへの行き方, 校舎マップで見る) out of sight: under the top bar at
-   320 x 640 on nearly every room. They stay in sight at the sheet's foot while the rest scrolls under them, on paper that
-   fades in above them, and stand in their own place again at the end of the sheet. The margins take back the body's gap
-   and side padding, and bottom reaches through its 20 px padding to the sheet's edge; what takes the focus behind them is
-   scrolled clear of them (scroll-padding-bottom: their height). Not the way to a place, whose sheet is all steps.
-   The same on a low screen (a phone held sideways), where every sheet is short. */
-.sheet.peek:not(.route) .sheet-body { scroll-padding-bottom: 72px; }
-.sheet.peek:not(.route) .sheet-body > .acts {
-  position: sticky; bottom: -20px; z-index: 1;
-  margin: -14px -18px; padding: 14px 18px;
-  background: linear-gradient(to bottom, transparent, var(--surface) 14px);
-}
-@media (max-height: 520px) {
-  .sheet:not(.route) .sheet-body { scroll-padding-bottom: 72px; }
-  .sheet:not(.route) .sheet-body > .acts {
-    position: sticky; bottom: -20px; z-index: 1;
-    margin: -14px -18px; padding: 14px 18px;
-    background: linear-gradient(to bottom, transparent, var(--surface) 14px);
-  }
-}
-/* forced colours drop the fade (a gradient): the paper under the actions is the system's own, so nothing shows through */
-@media (forced-colors: active) { .sheet.peek:not(.route) .sheet-body > .acts, .sheet:not(.route) .sheet-body > .acts { background: Canvas; } }
+/* The actions of a sheet (.acts) stand right under its head on the map and on a low screen: app.js, placeActs */
 .pj { display: flex; flex-direction: column; gap: 8px; padding: 12px 0 0; border-top: 1px solid var(--line); }
 .pj:first-child { border-top: 0; padding-top: 0; }
 .pj-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: start; }
@@ -1584,6 +1562,47 @@ svg.pict { fill: currentColor; stroke: none; }
   .sheet.peek.route.noline { max-height: max(min(190px, calc(100% - var(--bar-clear) - 56px)), min(calc((100% - var(--bar-clear)) * .6), calc(100% - var(--bar-clear) - 200px))); }
 }
 
+/* ================================================================ Favourites on the map
+   Every place that holds a project the visitor has starred is marked on the map (app.js, syncFavs): a room or a hall
+   has a band of the favourites' colour inside its outline and a badge beside its name, the guide's star in a disc of
+   that colour (a free star on the map is a ticket booth); a pin has the badge at the upper right of its head and, a
+   marker, an outline of that colour; a floor that holds any shows the badge on its button. The band lies inside the
+   room, under the names, pins, routes, rings and the selection, so it covers nothing of them and nothing of the rooms
+   beside it; the badges are put where no name or pin is (placeFavBadges). With no favourites nothing of this is drawn.
+   --fav is the band, the disc and the pin's outline: by day a deep gold, 3.5 : 1 or more against every room colour and
+   the ground, 4.6 : 1 against the corridors and 3.0 : 1 against the walls; at night the yellow of a starred star,
+   6.5 : 1 or more against the rooms (it meets the light walls of the night plan, which it borders). --on-fav is the
+   star in the disc (4.6 : 1 by day, 10 : 1 at night) and --fav-edge the rim that sets a badge off from what lies
+   under it. A theme sets these three. */
+:root { --fav: #9e6a00; --on-fav: #ffffff; --fav-edge: #ffffff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fav: #f2c644; --on-fav: #1b2030; --fav-edge: #14161d; } }
+:root[data-theme="dark"] { --fav: #f2c644; --on-fav: #1b2030; --fav-edge: #14161d; }
+/* the stroke is twice the band's width and cut to the inside of the room (a clip path): 3.5 px of it is seen */
+#map .favband { fill: none; stroke: var(--fav); stroke-width: 7px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; pointer-events: none; }
+#map .favbadge { pointer-events: none; }
+/* a name in a favourite room: a rim of the room's colour under its letters keeps the band off them */
+#map .favname .lbl { paint-order: stroke; stroke: var(--ct, var(--m-room)); stroke-width: 3px; stroke-linejoin: round; }
+.fb-disc { fill: var(--fav); stroke: var(--fav-edge); stroke-width: 1.5px; }
+.fb-star { fill: var(--on-fav); stroke: none; }
+/* a marker's outline: a copy of its balloon under it, whose stroke shows 2 px of the favourites' colour outside the
+   balloon's own rim (1.2 px, half of it outside) */
+#map .pin.k-marker .favring { fill: none; stroke: var(--fav); stroke-width: 5.2; stroke-linejoin: round; pointer-events: none; }
+/* The badge on the button of a floor that holds favourites stands on the button's top row, right after the floor's
+   colour bar (6 to 22 px); while a facility's counters show (top right) it stands under the colour bar, clear of the
+   counter and of the floor's name (whose line then begins 23.4 px down: the badge ends at 23). Either way the button
+   keeps its width, so the switch keeps its size and place. On the pressed (dark) button its rim takes the button's
+   text colour, as the colour bar's ring does. */
+.floors .favmark { position: absolute; left: 24px; top: 2px; width: 12px; height: 12px; pointer-events: none; }
+.floors.counted .favmark { left: 5px; top: 12px; width: 11px; height: 11px; }
+.floors .favmark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.floors button[aria-pressed="true"] .favmark .fb-disc { stroke: var(--canvas); }
+.legend svg.sym.fav { width: 32px; height: 18px; }
+.legend svg.sym.fav .fk-room { fill: var(--m-room); stroke: var(--m-wall); stroke-width: 1.1px; }
+.legend svg.sym.fav .fk-band { fill: none; stroke: var(--fav); stroke-width: 3px; }
+.legend svg.sym.fav .fb-star { stroke: none; }
+/* the heading of the home's favourites with 地図で見る at its right */
+.sec-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+
 /* ------------------------------------------------------------ tab bar: floating glass
    The bar of tabs is a capsule of glass that floats over the views, inset from the edges of the screen. It blurs and
    tints what scrolls under it, has a fine light rim and a soft shadow, and a lighter pill (the lens) glides to the tab
@@ -2331,6 +2350,20 @@ svg.pict { fill: currentColor; stroke: none; }
   .chip[aria-pressed="true"] .dot { background: HighlightText; }
   .tt-ev.done { border-style: dashed; }
 }
+/* theme-fav.css: the favourites on the map in the watercolour theme (theme-canvas.css, 「水彩のにじみ」)
+   Loaded right after theme-canvas.css, or appended at its end. The theme leaves the map's plan and marks to the map
+   work and sets only the tokens they read, and so does this file, in the theme's own terms (DESIGN.md, Tokens):
+   - --fav, the band inside a favourite room, the disc of its badge, a marked pin's outline and the badge on a floor
+     button, is a chosen star's outline (--star-edge): a deep gold by day (the star's yellow alone is too faint on
+     paper), the star's yellow at night, where the warm paints live in lines. A starred card and a marked room so share
+     one colour.
+   - --on-fav, the star in a badge's disc, is the colour of words on a deep ink (--on-deep).
+   - --fav-edge, the rim that sets a badge off what lies under it, is the paper of cards and sheets (--surface).
+   The band stays a line and gets no wash: a wash inside a room would change the colour of its group.
+   Day: #946500 / #ffffff / #fffefb; night (the phone's setting): #f2c644 / #13152a / #1c1f36. As specific as
+   app.css's night tokens and later, so these win at night too. A page set to data-theme="dark" keeps app.css's night
+   values: the theme has no night block for it (no copy sets data-theme="dark"). */
+:root:not([data-theme="dark"]) { --fav: var(--star-edge); --on-fav: var(--on-deep); --fav-edge: var(--surface); }
 
 </style>
 <style>
@@ -2583,6 +2616,33 @@ svg.pict { fill: currentColor; stroke: none; }
   84%  { transform: translateY(.05px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
   100% { transform: translateY(0); }
 }
+
+</style>
+<style>
+/* 文化祭ガイド Canvas: GitHub Pages に置いたコピーの管理画面の入口と保存先の表示（admin-github.js）。
+   Loaded after the theme: the forms are made of the admin view's own parts (.adm-gate, .adm-field, .adm-input,
+   .adm-radio, .btn, .adm-msg) and take the theme's colours from them; this file only lays them out. */
+.agh-gate { gap: 12px; }
+.agh-gate .adm-gate-t:focus { outline: none; }
+.agh-gate .adm-gate-t:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.agh-form { display: flex; flex-direction: column; gap: 14px; }
+.agh-row { display: flex; gap: 8px; align-items: stretch; }
+.agh-row .adm-input { flex: 1 1 auto; min-width: 0; }
+.agh-show { flex: none; min-width: 64px; min-height: 44px; padding: 0 12px; }
+.agh-note { margin-top: 2px; }
+.agh-how { font-size: 13.5px; }
+.agh-how > summary { color: var(--ink); }
+.agh-steps { margin: 4px 0 8px; padding-left: 1.5em; list-style: decimal; display: flex; flex-direction: column; gap: 6px; line-height: 1.6; overflow-wrap: anywhere; }
+.agh-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.agh-panel { gap: 8px; }
+.panel .agh-panel-t { font-family: var(--font-body); font-weight: 700; font-size: 15.5px; }
+.agh-panel-t:focus { outline: none; }
+.agh-panel-t:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.agh-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; font-size: 13.5px; line-height: 1.55; }
+.agh-dl > div { display: contents; }
+.agh-dl dt { color: var(--ink-2); }
+.agh-dl dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.agh-acts .btn { flex: 0 1 auto; }
 
 </style>
 </head>
@@ -4687,6 +4747,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     liveHook('sheet', sheetBody, cfg);
     var peek = currentTab === 'map';
     sheet.classList.toggle('peek', peek);
+    placeActs(true);
     sheet.classList.toggle('route', cfg.kind === 'route');
     sheet.style.transform = '';
     sheet.hidden = false;
@@ -4696,6 +4757,34 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     syncSheetInset();
     if (!cfg.keepFocus) { try { sheet.focus({ preventScroll: true }); } catch (e) { sheet.focus(); } }
     whenSettled(function () { if (sheetState === cfg && !sheet.hidden) nameSheet(cfg); });
+  }
+  // The actions of a sheet (.acts: 地図で見る, 雨天時の場所, ここへの行き方, 校舎マップで見る) stand right under its head
+  // where the sheet is short: on the map, whose sheet is only as high as the map leaves under the top bar, and on a low
+  // screen (a phone held sideways), where every sheet is short. There a description, a project's picture or a venue's
+  // list of shows pushed them out of sight at the end; kept in sight at the sheet's foot instead, they covered most of
+  // what was left to read (30 px of a place sheet at 320 x 568). Under the head they show when the sheet opens and then
+  // scroll away with the rest, so the whole body can be read. Elsewhere they close the sheet, as before. They move in
+  // the document, not only on screen, so that the keyboard and a screen reader meet them in the order they are seen.
+  var lowScreen = window.matchMedia ? window.matchMedia('(max-height: 520px)') : null, sheetActs = null;
+  function placeActs(fresh) {
+    if (fresh) {
+      sheetActs = null;
+      for (var n = sheetBody.firstChild; n; n = n.nextSibling) {
+        if (n.classList && n.classList.contains('acts')) { sheetActs = { row: n, next: n.nextSibling }; break; }
+      }
+    }
+    if (!sheetActs || sheetActs.row.parentNode !== sheetBody) return;
+    var row = sheetActs.row, first = sheet.classList.contains('peek') || !!(lowScreen && lowScreen.matches);
+    var at = first ? sheetBody.firstChild : (sheetActs.next && sheetActs.next.parentNode === sheetBody ? sheetActs.next : null);
+    if (at === row || (!first && !at && row === sheetBody.lastChild)) return;
+    var had = row.contains(doc.activeElement) ? doc.activeElement : null;
+    sheetBody.insertBefore(row, at);
+    if (had) { try { had.focus({ preventScroll: true }); } catch (e) { had.focus(); } }
+  }
+  // a phone turned while a sheet is open: its actions move to where they belong on the new screen
+  if (lowScreen) {
+    var onLow = function () { if (!sheet.hidden) placeActs(false); };
+    if (lowScreen.addEventListener) lowScreen.addEventListener('change', onLow); else if (lowScreen.addListener) lowScreen.addListener(onLow);
   }
   // A sheet gets a #name of its own, so the back button closes it and a link can open it again.
   // Its entry in the history also notes which entries of this page lie under it (see leaveSheetHash).
@@ -4879,7 +4968,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (extra) kids = kids.concat(extra);
     var rb = routeButton({ place: placeId });
     if (rb) kids.push(rb);
-    // .acts: on the map these stay in sight at the sheet's foot (app.css, "sheet")
+    // .acts: on the map and on a low screen these stand right under the sheet's head (placeActs)
     return kids.length ? el('div', { class: 'btn-row acts' }, kids) : null;
   }
   function openProject(id, opener, opts) {
@@ -4966,7 +5055,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (frb) body.push(el('div', { class: 'btn-row acts' }, frb));
     openSheet({ kind: 'facility', id: f.i, title: title, hash: hashId(f.i) ? 'f-' + f.i : null, reopen: function () { openFacility(f, null); }, where: [el('span', { class: 'tag', text: FLOOR_JA[f._floor] || f._floor || '' })], body: body, keepFocus: keep !== false }, opener);
   }
+  // the map first: home and the list ask it whether any favourite has a place on it
   favListeners.push(function () {
+    map.syncFavs();
     renderFavs();
     if (!listState.fav) return;
     // In the お気に入り filter a star pressed off takes its own card away, and the focus with it (to the top of the page):
@@ -5406,12 +5497,26 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       go('list'); renderList(true);
       $('#home-q').blur();
     });
+    // 地図で見る beside the heading of the favourites: the map at the places that hold them (map.showFavPlaces). Shown
+    // while one of them has a place on the building map (renderFavs)
+    var favH = $('#home-fav .sec-title'), favRow = el('div', { class: 'sec-row' });
+    favH.parentNode.insertBefore(favRow, favH);
+    append(favRow, [favH, favMapButton('home-fav-map')]);
     renderFavs();
     renderNow();
+  }
+  // The same button on home and in the list. Its name says whose places it shows; the words seen are part of it.
+  function favMapButton(id) {
+    return el('button', { type: 'button', class: 'link-btn', id: id, 'aria-label': 'お気に入りの場所を地図で見る', on: { click: showFavsOnMap } }, ['地図で見る', icon('arrow')]);
+  }
+  function showFavsOnMap() {
+    leaveTo('map');
+    map.whenReady(function () { map.showFavPlaces(); });
   }
   function renderFavs() {
     var ids = favIds();
     $('#home-fav-count').textContent = ids.length ? ids.length + '件' : '';
+    $('#home-fav-map').hidden = !map.hasFavs();
     var box = clear($('#home-fav-list'));
     if (!ids.length) { box.appendChild(el('p', { class: 'empty', text: '企画の星印をタップすると、ここに集まります。' })); return; }
     ids.forEach(function (id) { box.appendChild(projectCard(projById[id])); });
@@ -5537,6 +5642,13 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
           el('button', { type: 'button', class: 'link-btn', on: { click: function () { showOnMap(pw.place); } } }, ['地図で見る', icon('arrow')])
         ]));
       });
+    }
+    // the places of the favourites on the map, as for a facility searched for (only the favourites are listed)
+    if (listState.fav && res.length && map.hasFavs()) {
+      fbox.appendChild(el('div', { class: 'facility-hit', style: 'margin-bottom:8px' }, [
+        el('span', null, [el('b', { text: 'お気に入り' }), 'の場所']),
+        favMapButton('list-fav-map')
+      ]));
     }
     syncListPad();
     var body = clear($('#list-body'));
@@ -6335,15 +6447,17 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         // The code of a marker is said once: it is left out where it is the name of the group as well (5D, 1E/F),
         // which is read out with the project.
         if (code && projs.some(function (p) { return String(p.org).replace(/[\/・\s]/g, '') === code; })) code = '';
-        return (code ? code + '：' : '') + where(pl) + (projs.length ? '。' + projs.map(function (p) { return p.org + ' ' + p.title; }).join('、') : '');
+        return favSaid((code ? code + '：' : '') + where(pl) + (projs.length ? '。' + projs.map(function (p) { return p.org + ' ' + p.title; }).join('、') : ''), favAt[pl.id]);
       }
       var names = { wc: 'トイレ', wc_acc: 'バリアフリートイレ', ev: 'エレベーター', info: '文化祭案内所', ticket: '当日券配布ブース', closed: '立入禁止エリア', wcp: 'トイレ', accp: 'バリアフリートイレ', evp: 'エレベーター' };
       return (facilityTitle(f) || names[f.k] || '') + (f.n && f.k === 'closed' ? ' ' + f.n.join('') : '');
     }
+    // The name of a place that holds a favourite says so at its end, as a sentence of its own.
+    function favSaid(name, on) { return on ? name + (/[。！？!?]$/.test(name) ? '' : '。') + 'お気に入りの企画があります' : name; }
     function buildFloor(key, feats) {
       var g = sv('g', { class: 'layer', 'data-layer': key });
-      var gGhost = sv('g'), gShape = sv('g'), gSel = sv('g'), gRoute = sv('g'), gPins = sv('g'), gLabels = sv('g'), gRouteTop = sv('g');
-      var L = { key: key, g: g, gSel: gSel, gRoute: gRoute, gRouteTop: gRouteTop, routePins: [], labels: [], pins: [], lods: [], feats: feats, bbox: null };
+      var gGhost = sv('g'), gShape = sv('g'), gFav = sv('g', { class: 'favs' }), gSel = sv('g'), gRoute = sv('g'), gPins = sv('g'), gLabels = sv('g'), gRouteTop = sv('g');
+      var L = { key: key, g: g, gFav: gFav, gSel: gSel, gRoute: gRoute, gRouteTop: gRouteTop, routePins: [], labels: [], pins: [], lods: [], feats: feats, bbox: null, favs: [] };
       if (key !== '1F' && B.ghost) {
         B.ghost.forEach(function (gh) { gGhost.appendChild(sv('path', { class: gh.fill ? 'ghost-fill' : 'ghost', d: ringsToD(gh.p), 'fill-rule': 'evenodd' })); });
       }
@@ -6379,7 +6493,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         var tr = treadLines(f); if (tr) gShape.appendChild(tr);
         if (f.p && (f.n || pl || f.ic) && f.k !== 'floor' && f.k !== 'walkway' && f.k !== 'bldg') {
           var lb = makeLabel(f, f.k === 'closed' ? 'closed' : '');
-          if (lb) { L.labels.push(lb); gLabels.appendChild(lb.g); }
+          if (lb) { L.labels.push(lb); gLabels.appendChild(lb.g); f._lb = lb; }
         }
       });
       feats.filter(function (f) { return f.a; }).forEach(function (f) {
@@ -6405,7 +6519,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
           gLabels.appendChild(cap.g);
         }
       });
-      append(g, [gGhost, gShape, gSel, gRoute, gPins, gLabels, gRouteTop]);
+      // the marks of favourites (favband, favbadge) lie on the rooms and under everything else
+      append(g, [gGhost, gShape, gFav, gSel, gRoute, gPins, gLabels, gRouteTop]);
       // the layer comes into the document when it is shown (showLayers)
       layers[key] = L;
     }
@@ -6425,7 +6540,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       if (!C) return;
       var g = sv('g', { class: 'layer', 'data-layer': 'campus' });
       var gShape = sv('g'), gSel = sv('g'), gPins = sv('g'), gLabels = sv('g');
-      var L = { key: 'campus', g: g, gSel: gSel, labels: [], pins: [], feats: C.features };
+      var L = { key: 'campus', g: g, gSel: gSel, labels: [], pins: [], feats: C.features, favs: [] };
       var shapes = C.features.filter(function (f) { return f.p || f.l; });
       function czOf(f) { return f.over ? (CZ[f.over] || 0) + 0.5 : CZ[f.k] || 0; }
       shapes.sort(function (a, b) { return czOf(a) - czOf(b); });
@@ -6474,6 +6589,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       buildFloorButtons();
       buildChips();
       buildLegend();
+      syncFavs();
     }
     // index features before the map is first shown, so other views can ask what exists
     (function preindex() {
@@ -6727,6 +6843,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       }
       for (i = 0; i < L.labels.length; i++) {
         var lb = L.labels[i];
+        lb.box = null;
         if (lb.g.style.display === 'none') continue;
         var cx = lb.x * s, cy = lb.y * s;
         if (lb.icon) { w = h = lb.side || 12; }
@@ -6782,8 +6899,166 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         }
         if (it.pin) it.pin.hidden = hit;
         if (it.lb && it.lb.sides && !hit) placeCaption(it.lb, inv, (it.x0 + it.x1) / 2 - it.lb.x * s, (it.y0 + it.y1) / 2 - it.lb.y * s);
+        // where a name stands now: the badge of a favourite room is put beside it (placeFavBadges)
+        if (it.lb) it.lb.box = hit ? null : it;
         if (hit) it.node.style.display = 'none'; else kept.push(it);
       }
+      placeFavBadges(L, s, kept);
+    }
+    /* The badges of favourites (the star in a disc) are put after the names and pins have been laid out (declutter),
+       and give way to every one kept, so they never cover one and never move one. A pin's badge sits on the upper
+       right of its head, else on the upper left. A room's badge stands beside the room's name: right of its first
+       line, else left of it, above or below it, else in a corner inside the room. Where the name is not shown (the
+       room is small on screen) the badge stands for it in the middle of the room, as a toilet's pictogram does. Then it
+       may sit on a corner of the room's outline, last just outside the middle of one of its sides, on a corridor or
+       the ground; both are taken from the outline itself (outlineSpots), not from the room's box, which for an L-shaped
+       or a turned room has corners on a neighbour or on open ground. A badge that is not wholly inside its room keeps
+       off the other places (offOthers): it would be read as theirs. Where a badge finds no free place it is left out:
+       the room keeps its band, a marker its outline.
+       FAV_R: a badge's radius with its edge, in px; FAV_IN: how far the band reaches into the room (app.css, .favband). */
+    var FAV_R = 8.5, FAV_IN = 3.5;
+    function placeFavBadges(L, s, kept) {
+      var inv = 1 / s, R = FAV_R, i, j;
+      // the badges of pins first, beside the head of their pin
+      for (i = 0; i < L.pins.length; i++) {
+        var p = L.pins[i], spot = null;
+        if (!p.favG) continue;
+        for (j = 0; j < 2 && !spot && !p.hidden; j++) {
+          var ps = favSpot(p, j === 1), px = p.x * s + (p.ox || 0) + ps[0], py = p.y * s + (p.oy || 0) + ps[1];
+          var pb = { x0: px - R, y0: py - R, x1: px + R, y1: py + R };
+          if (blockerOf(pb, kept, p) < 0) { spot = ps; kept.push(pb); }
+        }
+        p.favG.style.display = spot ? '' : 'none';
+        if (spot) p.favG.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ') scale(' + inv + ') translate(' + ((p.ox || 0) + spot[0]) + ' ' + ((p.oy || 0) + spot[1]) + ')');
+      }
+      for (i = 0; i < L.favs.length; i++) {
+        var fb = L.favs[i], f = fb.f, b = bboxOf(f), lb = f._lb, box = lb && lb.box, cands = [];
+        var x0 = b[0] * s + FAV_IN, y0 = b[1] * s + FAV_IN, x1 = b[2] * s - FAV_IN, y1 = b[3] * s - FAV_IN;
+        if (box) {
+          var cx = (box.x0 + box.x1) / 2, cy = box.y0 + Math.min(R, (box.y1 - box.y0) / 2);
+          cands.push([box.x1 + 2 + R, cy], [box.x0 - 2 - R, cy], [cx, box.y0 - 2 - R], [cx, box.y1 + 2 + R]);
+        } else cands.push(lb && !lb.icon ? [lb.x * s, lb.y * s] : [(x0 + x1) / 2, (y0 + y1) / 2]);
+        cands.push([x1 - R, y0 + R], [x0 + R, y0 + R], [x1 - R, y1 - R], [x0 + R, y1 - R]);
+        var inner = cands.length, os = fb.spots || (fb.spots = outlineSpots(f));
+        // a corner's spot is 0.75 px out of the corner: not on the walls that meet there, where a point is as much on the
+        // room as on its neighbour (and offOthers could count it either way)
+        for (j = 0; j < os.corners.length; j++) { var oc = os.corners[j]; cands.push([oc[0] * s + oc[2] * 0.75, oc[1] * s + oc[3] * 0.75]); }
+        var corners = cands.length;
+        for (j = 0; j < os.sides.length; j++) { var e = os.sides[j]; cands.push([e[0] * s + e[2] * (R + 1), e[1] * s + e[3] * (R + 1)]); }
+        /* The places near the room, worked out again only when the map is zoomed out past half the scale they were
+           found at: offOthers looks at these, not at every place of the floor, on every relayout (a zoom step). Its
+           spots lie at most R + 1 px outside the outline, and its points at most R + 1 px round them. */
+        if (!fb.nb || s < fb.nbS) { fb.nbS = s / 2; fb.nb = nearPlaces(L, f, 2 * (2 * R + 3) / s); }
+        var at = null;
+        for (j = 0; j < cands.length && !at; j++) {
+          var c = cands[j], bx = { x0: c[0] - R, y0: c[1] - R, x1: c[0] + R, y1: c[1] + R };
+          // the middle of a room too small for its name, and the corners of its outline, need not hold the whole badge
+          var held = j < inner && (box || j > 0);
+          if (held && !roomHolds(f, c, R + FAV_IN, s)) continue;
+          if (blockerOf(bx, kept, null) >= 0) continue;
+          if (!held && !offOthers(fb.nb, f, c, s, j >= corners)) continue;
+          at = bx;
+        }
+        fb.g.style.display = at ? '' : 'none';
+        if (!at) continue;
+        fb.g.setAttribute('transform', 'translate(' + (at.x0 + R) * inv + ' ' + (at.y0 + R) * inv + ') scale(' + inv + ')');
+        kept.push(at);
+      }
+    }
+    /* The spots on a room's outline where its badge may stand when there is no room for it inside, in the units of the
+       map: its corners that point outwards (convex), the one nearest each corner of its box first (top right, top
+       left, bottom right, bottom left, as inside), then the others, each with the way out of the room [x, y, ox, oy];
+       and, for the sides, the middle of the longest side that faces right, left, up and down, each with its outward
+       normal [x, y, nx, ny]. Of a room with holes the ring with the largest area is its outline. For a plain rectangle
+       these are its box's corners and sides. */
+    function outlineSpots(f) {
+      var rg = null, area = 0, i, j, n;
+      f.p.forEach(function (r) {
+        for (var a = 0, k = 0, m = r.length, q = m - 2; k < m; q = k, k += 2) a += r[q] * r[k + 1] - r[k] * r[q + 1];
+        if (!rg || Math.abs(a) > Math.abs(area)) { rg = r; area = a; }
+      });
+      var pts = [];
+      for (i = 0; i < rg.length; i += 2) {
+        var lp = pts[pts.length - 1];
+        if (!lp || lp[0] !== rg[i] || lp[1] !== rg[i + 1]) pts.push([rg[i], rg[i + 1]]);
+      }
+      if (pts.length > 1 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop();
+      n = pts.length;
+      var dir = area > 0 ? 1 : -1, convex = [], edges = [];
+      for (i = 0; i < n; i++) {
+        var a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n];
+        var dx = c[0] - b[0], dy = c[1] - b[1], len = Math.sqrt(dx * dx + dy * dy);
+        if (((b[0] - a[0]) * dy - (b[1] - a[1]) * dx) * dir > 0) {
+          // a convex corner, with the way out of the room halfway between its two sides
+          var ex = a[0] - b[0], ey = a[1] - b[1], el = Math.sqrt(ex * ex + ey * ey), ox = -(ex / el + dx / len), oy = -(ey / el + dy / len), ol = Math.sqrt(ox * ox + oy * oy);
+          convex.push([b[0], b[1], ox / ol, oy / ol]);
+        }
+        // the outward normal: the side turned away from the inside, whose side depends on the way the ring runs round
+        if (len) edges.push({ x: (b[0] + c[0]) / 2, y: (b[1] + c[1]) / 2, nx: dir * dy / len, ny: -dir * dx / len, len: len });
+      }
+      var bb = bboxOf(f), corners = [], sides = [];
+      [[bb[2], bb[1]], [bb[0], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]]].forEach(function (q) {
+        var best = -1, bd = Infinity;
+        for (j = 0; j < convex.length; j++) {
+          var d = (convex[j][0] - q[0]) * (convex[j][0] - q[0]) + (convex[j][1] - q[1]) * (convex[j][1] - q[1]);
+          if (corners.indexOf(convex[j]) < 0 && d < bd) { bd = d; best = j; }
+        }
+        if (best >= 0) corners.push(convex[best]);
+      });
+      convex.forEach(function (v) { if (corners.indexOf(v) < 0) corners.push(v); });
+      [[1, 0], [-1, 0], [0, -1], [0, 1]].forEach(function (u) {
+        var best = null, bs = 0;
+        edges.forEach(function (e) {
+          var dot = e.nx * u[0] + e.ny * u[1];
+          if (dot > 0.5 && sides.indexOf(e) < 0 && e.len * dot > bs) { bs = e.len * dot; best = e; }
+        });
+        if (best) sides.push(best);
+      });
+      return { corners: corners, sides: sides.map(function (e) { return [e.x, e.y, e.nx, e.ny]; }) };
+    }
+    // the places a badge must keep off: rooms, halls, stairs and the like. Corridors, walkways and the ground are not,
+    // nor the stalls and zones drawn inside the food hall (they are parts of it)
+    var NO_PLACE = { floor: 1, bldg: 1, walkway: 1, zone: 1, stall: 1 };
+    // the places of the floor other than f whose box comes within m (units of the map) of f's
+    function nearPlaces(L, f, m) {
+      var fb = bboxOf(f), out = [];
+      for (var i = 0; i < L.feats.length; i++) {
+        var g = L.feats[i];
+        if (g === f || !g.p || NO_PLACE[g.k]) continue;
+        var b = bboxOf(g);
+        if (b[0] <= fb[2] + m && b[2] >= fb[0] - m && b[1] <= fb[3] + m && b[3] >= fb[1] - m) out.push(g);
+      }
+      return out;
+    }
+    // is c (px at scale s) on one of the places nb?
+    function onOtherRoom(nb, c, s) {
+      var x = c[0] / s, y = c[1] / s;
+      for (var i = 0; i < nb.length; i++) {
+        var b = bboxOf(nb[i]);
+        if (x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3] && insideRings(nb[i].p, x, y)) return true;
+      }
+      return false;
+    }
+    /* A badge that is not wholly inside its room: its middle is on no other place, and of eight points 7 px round it
+       three at most are, and no more than are on its own room. On a corner of its room's outline it may reach a little
+       over a neighbour's wall, but it never stands more on a neighbour than on its own room (it would be read as the
+       neighbour's). Just outside a side (side), R + 1 px from its room, no other place is as near: none of eight
+       points that far round it is on one. */
+    function offOthers(nb, f, c, s, side) {
+      if (onOtherRoom(nb, c, s)) return false;
+      var r = side ? FAV_R + 1 : 7;
+      for (var k = 0, n = 0, own = 0; k < 8; k++) {
+        var q = [c[0] + r * Math.cos(k * Math.PI / 4), c[1] + r * Math.sin(k * Math.PI / 4)];
+        if (insideRings(f.p, q[0] / s, q[1] / s)) own++;
+        else if (onOtherRoom(nb, q, s) && (++n > 3 || side)) return false;
+      }
+      return n <= own;
+    }
+    // does the room hold a disc of radius r (px) around c (px at scale s)? Its middle and four points of its rim are tried.
+    function roomHolds(f, c, r, s) {
+      var pts = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]];
+      for (var i = 0; i < pts.length; i++) if (!insideRings(f.p, (c[0] + pts[i][0]) / s, (c[1] + pts[i][1]) / s)) return false;
+      return true;
     }
     function layoutLabel(lb, s, inv) {
       if (!lb.cands) {
@@ -7339,15 +7614,16 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       // message below. While counters are shown, the names of the floors stand lower (.counted in app.css).
       $('#floors').classList.toggle('counted', !!facility);
       $('#floors').classList.toggle('wc', facility === 'wc' || facility === 'wc_acc');
+      facWords = { name: name, counts: counts };
       $$('#floors button').forEach(function (b) {
         var k = b.getAttribute('data-floor'), n = counts[k] || 0;
         var badge = $('.badge', b);
         if (badge) badge.parentNode.removeChild(badge);
-        if (!n) { b.removeAttribute('aria-label'); return; }
+        if (!n) return;
         b.appendChild(el('span', { class: 'badge', 'aria-hidden': 'true', text: String(n) }));
-        b.setAttribute('aria-label', (FLOOR_JA[k] || k) + '、' + name + n + 'か所');
         said.push((FLOOR_JA[k] || k) + n + 'か所');
       });
+      floorWords();
       if (facility && reveal) {
         if (mode !== 'building') setMode('building');
         if (!counts[floor]) { var pref = ['1F', '2F', 'B1F', '3F']; for (var i = 0; i < pref.length; i++) if (counts[pref[i]]) { setFloor(pref[i]); break; } }
@@ -7366,6 +7642,121 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       else if (c.right > r.right - m) row.scrollLeft += c.right - r.right + m;
     }
     function facilityName(key) { for (var i = 0; i < FACILITY_WORDS.length; i++) if (FACILITY_WORDS[i].key === key) return FACILITY_WORDS[i].label; return ''; }
+    // The name of a floor button, with what its marks show: 「1階、トイレ16か所、お気に入り2か所」. Without marks it is
+    // the floor's name alone, the button's own text.
+    var facWords = { name: '', counts: {} };
+    function floorWords() {
+      $$('#floors button').forEach(function (b) {
+        var k = b.getAttribute('data-floor'), n = facWords.counts[k] || 0, m = favFloors[k] || 0, w = [FLOOR_JA[k] || k];
+        if (n) w.push(facWords.name + n + 'か所');
+        if (m) w.push('お気に入り' + m + 'か所');
+        if (w.length > 1) b.setAttribute('aria-label', w.join('、')); else b.removeAttribute('aria-label');
+      });
+    }
+
+    /* ---- favourites: every place that holds a project the visitor has starred is marked, on every floor, whether it
+       is on screen or not. A room or a hall gets a band of the favourites' colour inside its outline (it lies under the
+       names, pins, routes and rings, and leaves the walls and the rooms beside it as they are) and a badge, the guide's
+       star in a disc (placeFavBadges); a pin gets the same badge on the shoulder of its balloon and an outline of that
+       colour. The campus map has the school as one shape: its 飲食エリア pin stands for 第1体育館 and is marked when
+       that holds a favourite. The button of a floor that holds any shows the badge too, and its name says how many.
+       With no favourites nothing is drawn. */
+    var favAt = Object.create(null), favFloors = {}, favOnCampus = false, favKey = null;
+    // the star of the icons (ICONS.star), 11 px across, round its middle
+    var BADGE_STAR = 'M0 -5.6L1.65 -2.24 5.32 -1.74 2.66 .86 3.29 4.53 0 2.82-3.29 4.53-2.66 .86-5.32-1.74-1.65-2.24z';
+    function badgeShapes() { return [sv('circle', { class: 'fb-disc', r: 7.5 }), sv('path', { class: 'fb-star', d: BADGE_STAR })]; }
+    // the badge of a pin: on the upper right of the round part of its balloon (pinBody), half outside it, clear of
+    // the code or the dot in the middle; on the upper left where a name or a pin is in the way (placeFavBadges)
+    function favSpot(pin, left) {
+      var b = pin.body || [0, 0], d = pin.f.k === 'marker' ? 12 : 10;
+      return [b[0] + (left ? -d : d), b[1] - d];
+    }
+    /* pid: the place of a favourite the pin stands for, or none. The badge is drawn right after the pin, not in it, so
+       that the pin's focus ring keeps to the pin; placeFavBadges moves it with the pin. It is no part of what the pin
+       covers (pin.ext), so every name and pin keeps its place; it goes where it is free. A marker's outline of the
+       favourites' colour is a copy of its balloon drawn under it, wider, so the balloon keeps its own rim (at night a
+       1年生 balloon is of the favourites' yellow itself). */
+    function setPinFav(pin, pid) {
+      if (pin.favG) { pin.favG.parentNode.removeChild(pin.favG); pin.favG = null; }
+      if (pin.favRing) { pin.g.removeChild(pin.favRing); pin.favRing = null; }
+      pin.g.classList.toggle('fav', !!pid);
+      if (!pid) return;
+      pin.favG = sv('g', { class: 'favbadge', 'data-place': pid, 'data-pin': pin.f.i, 'aria-hidden': 'true', style: 'display:none' }, badgeShapes());
+      pin.g.parentNode.insertBefore(pin.favG, pin.g.nextSibling);
+      var drop = pin.f.k === 'marker' && $('path.drop', pin.g);
+      if (drop) { pin.favRing = sv('path', { class: 'favring', d: drop.getAttribute('d'), transform: drop.getAttribute('transform') || '' }); pin.g.insertBefore(pin.favRing, drop); }
+    }
+    function syncFavs() {
+      favAt = Object.create(null);
+      F.projects.forEach(function (p) { if (isFav(p.id)) favAt[placeIdOf(p)] = true; });
+      if (!built) return;
+      favFloors = {}; favOnCampus = false;
+      for (var k in layers) {
+        var L = layers[k], seen = {};
+        if (L.gFav) clear(L.gFav);
+        L.favs = [];
+        L.feats.forEach(function (f) {
+          var pid = k === 'campus' ? f.go : f.pl, on = !!(pid && favAt[pid] && placeById[pid]);
+          if (!f._node) return;
+          if (f._node.getAttribute('aria-label') != null) f._node.setAttribute('aria-label', k === 'campus' ? favSaid(f.t || '', on) : ariaFor(f));
+          if (f._pin) setPinFav(f._pin, on ? pid : null);
+          // the name of a favourite room stands on a rim of the room's own colour (.favname in app.css), which cuts the
+          // band where a letter comes near the wall and is unseen elsewhere; a room of two colours has none
+          if (f._lb && !f._lb.icon) {
+            var pc = on && f.p ? placeClass(placeById[f.pl]) : null;
+            if (pc && pc.length === 1) f._lb.g.setAttribute('class', 'favname ' + pc[0]); else f._lb.g.removeAttribute('class');
+          }
+          if (!on) return;
+          if (f.p && L.gFav) {
+            // the band: a stroke on the outline, twice as wide as it is to be seen, cut to the inside of the room
+            var d = ringsToD(f.p), cid = 'favclip-' + String(f.i).replace(/[^A-Za-z0-9_-]/g, '_');
+            L.gFav.appendChild(sv('clipPath', { id: cid }, sv('path', { d: d, 'clip-rule': 'evenodd' })));
+            L.gFav.appendChild(sv('path', { class: 'favband', 'data-place': pid, d: d, 'clip-path': 'url(#' + cid + ')' }));
+            var bg = sv('g', { class: 'favbadge', 'data-place': pid, style: 'display:none' }, badgeShapes());
+            L.gFav.appendChild(bg);
+            L.favs.push({ g: bg, f: f });
+          }
+          if (!seen[pid]) { seen[pid] = true; if (k === 'campus') favOnCampus = true; else favFloors[k] = (favFloors[k] || 0) + 1; }
+        });
+      }
+      $$('#floors button').forEach(function (b) {
+        var mk = $('.favmark', b), on = !!favFloors[b.getAttribute('data-floor')];
+        if (mk && !on) b.removeChild(mk);
+        if (!mk && on) b.appendChild(el('span', { class: 'favmark', 'aria-hidden': 'true' }, sv('svg', { viewBox: '-8 -8 16 16' }, badgeShapes())));
+      });
+      floorWords();
+      syncFavKey();
+      // drawMarks: the names were set again above; it gives the places the rain programme has emptied their note again
+      // (「（雨天のため…に移動しています）」) and lays the map out
+      if (ready) drawMarks();
+    }
+    // the legend's row for the favourites, on the map that shows any
+    function syncFavKey() { if (favKey) favKey.hidden = !(mode === 'campus' ? favOnCampus : Object.keys(favFloors).length); }
+    /* Opens the map at the favourites (from the home tab and the list): on the floor that is on screen if it holds any,
+       else on the floor that holds the most (of floors with as many, the first of 1階, 2階, 地下1階, 3階, the order of
+       the facility chips), fitted to them there but never closer than 0.6, where the rooms' names can be read, so that
+       a single place is seen among its neighbours. It never goes through the floors: their buttons show where the rest
+       are, and the message says it. */
+    function showFavPlaces() {
+      if (mode !== 'building') setMode('building');
+      if (!favFloors[floor]) {
+        var pref = ['1F', '2F', 'B1F', '3F'], most = null;
+        for (var i = 0; i < pref.length; i++) if ((favFloors[pref[i]] || 0) > (most ? favFloors[most] : 0)) most = pref[i];
+        if (most) setFloor(most);
+      }
+      var L = curLayer(), items = [];
+      L.feats.forEach(function (f) {
+        if (!f.pl || !favAt[f.pl] || !f._node) return;
+        // a pin with room for its badge above and to the right
+        var pe = f._pin && (f._pin.ext || (f._pin.ext = pinExtent(f)));
+        if (pe) items.push({ p: [f._pin.x, f._pin.y], e: [-pe[0] + 6, -pe[1] + 16, pe[2] + 16, pe[3] + 6] });
+        else if (f.p) { var b = bboxOf(f); items.push({ p: [b[0], b[1]], e: [6, 6, 6, 6] }, { p: [b[2], b[3]], e: [6, 6, 6, 6] }); }
+      });
+      if (items.length) setView(fitItems(items, clearPad(), Math.max(0.6, overviewView().s)), true);
+      var said = [];
+      ['B1F', '1F', '2F', '3F'].forEach(function (k) { if (favFloors[k]) said.push((FLOOR_JA[k] || k) + favFloors[k] + 'か所'); });
+      announce(said.length ? 'お気に入りの場所を表示しています。' + said.join('、') : '');
+    }
     var live = el('div', { class: 'vh', role: 'status', 'aria-live': 'polite' });
     wrap.appendChild(live);
     function announce(t) { live.textContent = t; }
@@ -7546,6 +7937,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       $('#floors').hidden = mode === 'campus';
       $('#map-chips').hidden = mode === 'campus';
       $$('#legend [data-for]').forEach(function (d) { d.hidden = d.getAttribute('data-for') !== mode; });
+      syncFavKey();
       $$('#map-mode button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mode') === mode ? 'true' : 'false'); });
       lodScale = 0;
       relayout();
@@ -7554,7 +7946,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       if (!layers[f]) return;
       floor = f;
       showLayers();
-      announce((FLOOR_JA[f] || f) + 'を表示しています');
+      announce((FLOOR_JA[f] || f) + 'を表示しています' + (favFloors[f] ? '。お気に入り' + favFloors[f] + 'か所' : ''));
     }
     function setMode(m) {
       if (m === mode || (m === 'campus' && !C)) return;
@@ -7653,6 +8045,12 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         lg.appendChild(el('div', { 'data-for': 'campus' }, [el('i', { class: 'steps' }), '屋外の階段']));
         lg.appendChild(el('div', { 'data-for': 'campus', class: 'wide' }, [el('i', { class: 'dots' }), '学校から厚生棟・SUBWAYへの道順']));
       }
+      // the favourites: a room with its band and badge, for whichever map shows any (syncFavKey)
+      favKey = el('div', { class: 'wide fav-key', hidden: true }, [sv('svg', { class: 'sym fav', viewBox: '0 0 32 18', 'aria-hidden': 'true' }, [
+        sv('rect', { class: 'fk-room', x: .5, y: .5, width: 23, height: 17 }), sv('rect', { class: 'fk-band', x: 2, y: 2, width: 20, height: 14 }),
+        sv('g', { transform: 'translate(24 9)' }, badgeShapes())]),
+        'お気に入りの企画がある場所']);
+      lg.appendChild(favKey);
       // for both maps, across the panel
       lg.appendChild(el('p', { class: 'note', text: '地図の位置や大きさは目安です。' }));
       var btn = $('#legend-btn');
@@ -7813,6 +8211,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (window.ResizeObserver) new ResizeObserver(function () { if (currentTab === 'map') activateMap(); }).observe(wrap);
     else window.addEventListener('resize', function () { if (currentTab === 'map') activateMap(); });
 
+    // which places hold favourites is known before the map is first shown: home and the list ask it (hasFavs)
+    syncFavs();
     return {
       activate: activateMap,
       whenReady: function (fn) { if (ready) fn(); else { readyQueue.push(fn); activateMap(); } },
@@ -7854,6 +8254,10 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       },
       clearSelection: clearSel,
       setFacility: setFacility,
+      syncFavs: syncFavs,
+      showFavPlaces: function () { if (Object.keys(favFloors).length) showFavPlaces(); },
+      // does any favourite lie on the building map? (also before the map is first shown)
+      hasFavs: function () { for (var id in favAt) if ((placeFeat[id] || []).some(function (f) { return f._floor !== 'campus'; })) return true; return false; },
       setFloor: setFloor,
       setMode: setMode,
       setSheetInset: function (h, w) {
@@ -8148,6 +8552,20 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   this file also keeps the banners of the home tab (#home-live) and the rain marks on the map. topbar.js may set
   GUIDE.openNotice = function (id) {...}: the banners and the project sheets call it to open a notice (else they open #news).
   Tests only: window.__LIVE_TEST = { timeoutMs } set before the page loads shortens the 10 s wait for the store.
+
+  THE COPY ON GITHUB PAGES (live-github.js, loaded right after this file): without the platform, a second source of the
+  same documents can attach itself once, at load (LIVE.attach(src); on the platform it gets null and nothing of it runs).
+  It reads the documents from the file live/data.json beside the page and writes them as commits through the GitHub API.
+  Every reader above behaves the same; what differs while it is attached:
+    images/<projectId>        { file (a name under live/img/, LIVE.github's pattern), alt, at }; LIVE.image() gives
+                                { file, asset: file, alt, at, url } (asset: the name, so that the admin view's editor,
+                                which compares ids, works unchanged); LIVE.write.image(pid, { asset: name, alt }) is taken
+                                as { file: name, alt }
+    LIVE.upload / LIVE.deleteAsset add and delete a file under live/img/; LIVE.imageUrl(name): 'live/img/' + name (this
+    page's own uploads: their blob: address, until GitHub Pages has published them)
+    LIVE.available()               true once this visit has a checked token (LIVE.github)
+    the writes reject with the same outcomes, and words about the token or GitHub; 'denied' does not set readOnly
+    LIVE.isAdmin() and LIVE.translator() stay false (no platform): the admin view has its own gate (admin-github.js)
 */
 (function () {
   'use strict';
@@ -8176,6 +8594,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   STATES.forEach(function (s) { STATE_BY[s.id] = s; });
   var NEWS_ID = /^[a-z0-9][a-z0-9-]{0,47}$/;
   var ASSET_ID = /^[A-Za-z0-9_-]{16,64}$/;
+  // the GitHub copy's picture files (live/img/<name>): a new name for each upload
+  var IMG_FILE = /^i[0-9a-z]{6,12}-[0-9a-z]{4,12}\.(?:jpg|png|webp)$/;
 
   /* ---------------------------------------------------------------- the performances of the timetable */
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -8243,6 +8663,11 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       return clean({ title: text(b.title, LIMITS.editTitle), desc: text(b.desc, LIMITS.editDesc), note: text(b.note, LIMITS.editNote), at: isoTime(b.at) });
     },
     images: function (id, b) {
+      if (ext) {
+        // the GitHub copy: a file under live/img/, named by the strict pattern (the address is built from it)
+        if (!known(id) || !isObj(b) || typeof b.file !== 'string' || !IMG_FILE.test(b.file)) return null;
+        return clean({ file: b.file, asset: b.file, alt: text(b.alt, LIMITS.imageAlt), at: isoTime(b.at) });
+      }
       if (!known(id) || !isObj(b) || typeof b.asset !== 'string' || !ASSET_ID.test(b.asset)) return null;
       return clean({ asset: b.asset, alt: text(b.alt, LIMITS.imageAlt), at: isoTime(b.at) });
     }
@@ -8267,6 +8692,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
 
   /* ---------------------------------------------------------------- the platform */
   var hasPlatform = !!(window.claude && typeof window.claude.use === 'function');
+  // the source of the copy on GitHub Pages, when it has attached itself (LIVE.attach): never on the platform
+  var ext = null;
   var uses = Object.create(null);
   function use(name) {
     if (!hasPlatform) return Promise.resolve(null);
@@ -8358,6 +8785,20 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (ids.length) changed(name, ids);
   }
   function forget(name) { put(name, Object.create(null)); }
+  // the GitHub copy's whole file at once ({ 'news/<id>': body, ... }): each document checked as a snapshot's would be
+  function takeAll(docs) {
+    NAMES.forEach(function (name) {
+      var next = Object.create(null), check = validate[name];
+      Object.keys(docs || {}).forEach(function (path) {
+        var i = path.indexOf('/');
+        if (i <= 0 || path.slice(0, i) !== name) return;
+        var id = path.slice(i + 1), v = null;
+        try { v = check(id, docs[path]); } catch (e) { v = null; }
+        if (v) next[id] = v;
+      });
+      put(name, next);
+    });
+  }
   // the store is gone for this page load: back to the printed contents, without a word about why
   function stopAll() {
     if (stopped) return;
@@ -8390,7 +8831,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   var lastHealth = null;
   // names: one collection or a list of them (the state of those listeners only); none: the whole store
   function health(names) {
-    if (!hasPlatform) return 'off';
+    if (!hasPlatform) return ext ? ext.health() : 'off';
     if (stopped) return 'stopped';
     if (!db) return dbAnswered ? 'off' : dbSlow ? 'slow' : 'loading';
     var which = (typeof names === 'string' ? [names] : Array.isArray(names) ? names : []).filter(function (n) { return NAMES.indexOf(n) >= 0; });
@@ -8486,7 +8927,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
 
   /* ---------------------------------------------------------------- images */
   var brokenImg = Object.create(null);
-  function imageUrl(asset) { return '/_blob/' + asset; }
+  function imageUrl(asset) { return ext ? ext.imageUrl(asset) : '/_blob/' + asset; }
   function photo(pid, cls) {
     var im = state.images[pid];
     if (!im || brokenImg[im.asset]) return null;
@@ -8799,7 +9240,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       // the names on the map come from the projects of each room
       ids.forEach(function (pid) { var p = G.projById[pid]; if (p) G.map.relabel(p.place); });
     }
-    if (name === 'settings') syncMarks();
+    // the rain programme moves projects (4A and 4B to 第1体育館): the favourites' marks follow them before the away notes are drawn
+    if (name === 'settings') { G.map.syncFavs(); syncMarks(); }
     // a corrected text, a new venue or a performance moved or called off changes the whole sheet (its 公演中 and まもなく
     // marks too): it is drawn again where it stands
     if ((name === 'edits' || name === 'settings' || name === 'stage') && sheetShows(name === 'settings' ? pids.concat(rainVenues()) : pids)) refreshSheet();
@@ -8852,7 +9294,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   var queues = Object.create(null);
   function writeDoc(path, body, verb) {
     if (emitting) return Promise.reject(failure('failed', 'from_callback', verb));
-    if (!db || stopped) return Promise.reject(failure(stopped ? 'stopped' : 'offline', 'no_store', verb));
+    if (ext ? !ext.writable() : !db || stopped) return Promise.reject(failure(stopped ? 'stopped' : 'offline', 'no_store', verb));
     if (readOnly) return Promise.reject(failure('denied', 'read_only', verb));
     return new Promise(function (resolve, reject) {
       var q = queues[path] || (queues[path] = { busy: false, next: null });
@@ -8872,12 +9314,13 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       q.busy = false;
       return;
     }
-    attempt(path, job.body, false).then(function () {
+    (ext ? ext.write(path, job.body, job.verb) : attempt(path, job.body, false)).then(function () {
       lastWritten[path] = keyOf(job.body);
       var res = { ok: true, id: id, at: job.body ? job.body.at : null };
       job.waiters.forEach(function (w) { w[0](res); });
     }, function (e) {
-      var f = dbFailure(e, job.verb);
+      // (the GitHub source words its own refusals)
+      var f = ext && e && e.outcome ? e : dbFailure(e, job.verb);
       job.waiters.forEach(function (w) { w[1](f); });
     }).then(function () {
       q.busy = false;
@@ -8904,7 +9347,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     for (k in b) if (k !== 'at') y[k] = b[k];
     return JSON.stringify(x) === JSON.stringify(y);
   }
-  function confirmed(name) { return subs[name] && subs[name].state === 'live'; }
+  function confirmed(name) { return ext ? ext.confirmed() : subs[name] && subs[name].state === 'live'; }
   // checks the body as a reader would, then writes the whole document
   function save(name, id, body, keepTime) {
     if (!isObj(body)) return Promise.reject(failure('invalid', 'invalid_body'));
@@ -8923,6 +9366,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       out.state = v.state; if (v.state === 'delay') out.delay = v.delay; out.note = v.note; out.at = v.at;
     } else if (name === 'settings') { out.rain = v.rain; out.at = v.at; }
     else if (name === 'edits') { out.title = v.title; out.desc = v.desc; out.note = v.note; out.at = v.at; }
+    else if (name === 'images' && ext) { out.file = v.file; out.alt = v.alt; out.at = v.at; }
     else if (name === 'images') { out.asset = v.asset; out.alt = v.alt; out.at = v.at; }
     if (lastWritten[name + '/' + id] === keyOf(out)) return Promise.resolve({ ok: true, id: id, at: null, unchanged: true });
     return writeDoc(name + '/' + id, out, '保存');
@@ -9030,12 +9474,14 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     }).then(null, function (e) { throw assetFailure(e, verb); });
   }
   function upload(blob, type) {
+    if (ext) return ext.upload(blob, type);
     return withAssets(function (a) { return a.upload(blob, type ? { type: type } : {}); }, 'upload').then(function (r) {
       if (!r || typeof r.id !== 'string' || !ASSET_ID.test(r.id)) throw assetFailure({ code: 'upstream_error' }, 'upload');
       return { id: r.id, url: r.url, sizeBytes: r.sizeBytes, contentType: r.contentType };
     });
   }
   function deleteAsset(id) {
+    if (ext) return IMG_FILE.test(String(id)) ? ext.deleteFile(id) : Promise.reject(assetFailure({ code: 'invalid_request' }, 'delete'));
     if (typeof id !== 'string' || !ASSET_ID.test(id)) return Promise.reject(assetFailure({ code: 'invalid_request' }, 'delete'));
     return withAssets(function (a) { return a.delete(id); }, 'delete');
   }
@@ -9045,7 +9491,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   function copy(o) { var c = {}; for (var k in o) c[k] = Array.isArray(o[k]) ? o[k].slice() : o[k]; return c; }
   var LIVE = window.LIVE = {
     STATES: STATES.map(copy), LIMITS: copy(LIMITS), validate: validate,
-    available: function () { return !!db && !stopped; },
+    available: function () { return ext ? ext.writable() : !!db && !stopped; },
     health: health,
     on: function (fn) { handlers.push(fn); return function () { var i = handlers.indexOf(fn); if (i >= 0) handlers.splice(i, 1); }; },
     news: function (o) {
@@ -9107,7 +9553,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       stage: function (key, body) { return save('stage', key, body); },
       rain: function (on) { return save('settings', 'main', { rain: on === true }); },
       edit: function (pid, body) { return save('edits', pid, body); },
-      image: function (pid, body) { return save('images', pid, body); }
+      // (the GitHub copy keeps the file's name as file; the admin view gives it as asset)
+      image: function (pid, body) { return save('images', pid, ext && isObj(body) && body.file === undefined ? { file: body.asset, alt: body.alt } : body); }
     },
     remove: {
       news: function (id) { return removeDoc('news', id); },
@@ -9132,9 +9579,550 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     slot: function (t) {
       var sg = t && t._pid ? slotOf(t._pid, t.day, t.start) : null;
       return !sg ? null : sg.state === 'cancelled' ? { cancelled: true } : { delay: sg.delay };
+    },
+    // The copy on GitHub Pages (live-github.js) attaches its source here, once, at load; never on the platform. src:
+    // { health(), confirmed(), writable(), write(path, body, verb), upload(blob, type), deleteFile(name), imageUrl(name) }.
+    // It gets what it needs to show what it read or wrote: take(docs) and healthChanged().
+    attach: function (src) {
+      if (hasPlatform || ext || !isObj(src)) return null;
+      ext = src;
+      return { take: takeAll, healthChanged: healthChanged, IMG_FILE: IMG_FILE };
     }
   };
   start();
+})();
+
+</script>
+<script>
+/* 文化祭ガイド Canvas: GitHub Pages に置いたコピーの最新情報（live/data.json の読み込みと、GitHub への直接保存）。 */
+/*
+  The copy of the guide on GitHub Pages has no platform: no store, no user, no files. There the staff's changes are kept
+  in the repository itself, beside the page, and this file is LIVE's source for them (LIVE.attach, live.js). Loaded right
+  after live.js. On the platform, in the single file opened from the phone (file://) and on any other host it does nothing.
+
+  WHEN (decided once, at load)
+    - no window.claude (live.js found no platform), AND
+    - the page is on <owner>.github.io over https: the repository is in the address (below), OR
+    - tests only: the host is a loopback name (127.0.0.1, localhost, [::1]) and window.__LIVE_GH = { owner, repo, folder,
+      branch? } was set before the page loaded (folder: 'a/b', the page's folder in the repository).
+    claude.ai shows the guide from an address of its own, never from github.io: the GitHub mode cannot start there, even
+    if window.claude came late. Every request checks again that window.claude is absent; if it ever appears, this
+    source stops for the page load. The API's host is fixed here (API): no setting sends the token elsewhere.
+
+  THE REPOSITORY, from the address https://<owner>.github.io/<repo>/<folder...>/index.html: the owner is the first label
+  of the host, the repository the first part of the path, the folder the parts after it up to the page's file (decoded).
+  The branch: the repository's default_branch, asked with the token (GET /repos/{owner}/{repo}).
+
+  THE FILES (in the repository, in the page's folder)
+    live/data.json        { "format": 1, "rev": n, "docs": { "<collection>/<id>": body, ... } }
+                          the documents of live.js's DATA, keyed as the platform's store keys them; rev goes up by one
+                          with each commit (a page that has seen rev n ignores an older copy that GitHub Pages still serves)
+    live/img/<name>       the squares of the projects; images/<pid> is { file: <name>, alt, at }; the name is new for each
+                          upload (LIVE's IMG_FILE pattern: i<time>-<random>.webp|jpg|png), so a cached old picture never shows
+
+  READING (every visitor): live/data.json, same origin, with a query that changes each minute (GitHub Pages and its CDN
+  keep a copy about 10 minutes per address) and the browser's own copy checked again each time; at load, every 3 minutes while the page is shown, and when it comes back
+  into view (or online) after 45 s. No file (404): no documents, which is an answer (#news: there are no notices). A
+  file that does not parse: no documents either. A failed read: 'slow' before any answer, 'stale' after one.
+  Once this page has a checked token (the staff's device, after #admin), it reads through the API instead: the
+  repository's own copy, ahead of what GitHub Pages serves.
+
+  WRITING: each write of LIVE.write.* and LIVE.remove.* is one commit of data.json through the contents API (GET with its
+  sha, change the one document, PUT with the sha), one commit at a time; a conflict (409, or 422 about the sha) reads
+  again and applies the change again, up to 4 tries. The token goes only to https://api.github.com, only in the
+  Authorization header; never in an address, a message, a log or a commit message. Commit messages say what kind of
+  document changed and its key, nothing else.
+
+  LIVE.github (for admin-github.js)
+    repo()                 { owner, repo, name ('owner/repo' as GitHub writes it, once known), folder, branch }
+    hasToken() / tokenReady()   a token is kept on this device / it has been checked in this page load
+    remembered()           'local' (this device) | 'session' (this visit) | null
+    check()                Promise<{ ok, message?, outcome? }>: checks the kept token (GET /repos: permissions.push)
+    setToken(t, remember)  the same for a new token; kept (remember: localStorage, else sessionStorage) only if it passes
+    forget()               the token goes from this page and both storages
+    login()                who the token belongs to, if GitHub said ('' otherwise)
+    lastSave()             { at: Date, rev, published: boolean } of this page's last commit of data.json, or null
+    on(fn) -> off()        fn({ type: 'token' | 'saved' | 'published' })
+  Tests only: window.__LIVE_TEST.ghEveryMs, .ghAgainMs, .ghPollMs shorten the 3 minutes, the 45 s and the 20 s.
+*/
+(function () {
+  'use strict';
+
+  var L = window.LIVE, doc = document;
+  if (!L || typeof L.attach !== 'function' || L.github || window.claude) return;
+
+  var API = 'https://api.github.com';
+  var TEST = window.__LIVE_TEST || {};
+  var TIMEOUT = TEST.timeoutMs > 0 ? TEST.timeoutMs : 10000;
+  var EVERY = TEST.ghEveryMs > 0 ? TEST.ghEveryMs : 180000;
+  var AGAIN = TEST.ghAgainMs > 0 ? TEST.ghAgainMs : 45000;
+  var POLL = TEST.ghPollMs > 0 ? TEST.ghPollMs : 20000;
+  var ABORT = 20000, MAX_FILE = 2 * 1024 * 1024, MAX_IMG = 5 * 1024 * 1024, POLL_FOR = 15 * 60000;
+  var DATA = 'live/data.json', IMG_DIR = 'live/img/';
+  var TOKEN_KEY = 'sfcfes35.ghToken';
+  var TOKEN = /^(?:github_pat_[A-Za-z0-9_]{20,255}|gh[pousr]_[A-Za-z0-9]{20,255})$/;
+  var OWNER = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/, REPO = /^[A-Za-z0-9._-]{1,100}$/, BRANCH = /^[A-Za-z0-9._\/-]{1,200}$/;
+  var DOC_KEY = /^(?:news|status|stage|settings|edits|images)\/[A-Za-z0-9_-]{1,64}$/;
+
+  function isObj(b) { return !!b && typeof b === 'object' && !Array.isArray(b); }
+  function noop() {}
+  function wait(ms) { return new Promise(function (r) { window.setTimeout(r, ms); }); }
+  var enc = encodeURIComponent;
+
+  /* ---------------------------------------------------------------- where: the repository from the address */
+  function segOk(s) { return typeof s === 'string' && s.length > 0 && s.length <= 255 && s !== '.' && s !== '..' && !/[\u0000-\u001f\u007f\/\\]/.test(s); }
+  function repoOk(r) { return typeof r === 'string' && REPO.test(r) && r !== '.' && r !== '..'; }
+  function branchOk(b) { return typeof b === 'string' && BRANCH.test(b) && b.indexOf('..') < 0 && b.charAt(0) !== '/'; }
+  function where() {
+    var loc = window.location, host = String(loc.hostname || '').toLowerCase(), m, parts = [], i;
+    if (loc.protocol === 'https:' && (m = /^([a-z0-9][a-z0-9-]{0,38})\.github\.io$/.exec(host))) {
+      var segs = String(loc.pathname || '').split('/').slice(1);
+      try { for (i = 0; i < segs.length; i++) parts.push(decodeURIComponent(segs[i])); } catch (e) { return null; }
+      // the last part is the page's own file ('' when the address ends in /)
+      if (parts.length && (parts[parts.length - 1] === '' || /\.html?$/i.test(parts[parts.length - 1]))) parts.pop();
+      if (!parts.length || !repoOk(parts[0]) || !parts.slice(1).every(segOk)) return null;
+      return { owner: m[1], repo: parts[0], folder: parts.slice(1), branch: null };
+    }
+    // the tests' stand-in for GitHub Pages, on this machine only
+    var c = window.__LIVE_GH;
+    if (/^(?:127\.0\.0\.1|localhost|\[::1\])$/.test(host) && (loc.protocol === 'http:' || loc.protocol === 'https:') && isObj(c)) {
+      var f = typeof c.folder === 'string' && c.folder ? c.folder.split('/') : [];
+      if (typeof c.owner !== 'string' || !OWNER.test(c.owner) || !repoOk(c.repo) || !f.every(segOk)) return null;
+      if (c.branch !== undefined && c.branch !== null && !branchOk(c.branch)) return null;
+      return { owner: c.owner, repo: c.repo, folder: f, branch: c.branch || null };
+    }
+    return null;
+  }
+  var at = where();
+  if (!at) return;
+
+  /* ---------------------------------------------------------------- state */
+  var hooks = null, dead = false;
+  var answered = false, failing = false, slow = false, lastRead = 0, reading = null, timer = 0, slowTimer = 0;
+  var floorRev = 0;          // the newest rev this page has written or read through the API: older copies are ignored
+  var token = null, kept = null, tokenOk = false, branch = at.branch, login = '', fullName = '';
+  var saved = null;          // { at, rev, published } of this page's last commit of data.json
+  var watchUntil = 0, watchTimer = 0, polls = 0;
+  var localImg = Object.create(null);   // name -> blob: address of this page's own uploads
+  var shas = Object.create(null);       // name -> sha of the files this page uploaded
+  var listeners = [];
+  function tell(type) {
+    listeners.slice().forEach(function (fn) { try { fn({ type: type }); } catch (e) { window.setTimeout(function () { throw e; }, 0); } });
+  }
+
+  // window.claude appeared after all (it should not, outside claude.ai): this source stops, without a further request
+  function guard() {
+    if (dead) return false;
+    if (!window.claude) return true;
+    dead = true;
+    window.clearTimeout(timer); window.clearTimeout(slowTimer); window.clearTimeout(watchTimer);
+    tokenOk = false;
+    if (hooks) { hooks.take({}); hooks.healthChanged(); }
+    return false;
+  }
+  function health() {
+    if (dead) return 'off';
+    if (!answered) return slow || failing ? 'slow' : 'loading';
+    return failing ? 'stale' : 'live';
+  }
+
+  /* ---------------------------------------------------------------- the file */
+  // { rev, docs } from the text of data.json; anything malformed reads as no documents (live.js checks each document)
+  function parseFile(t) {
+    var o = null;
+    if (typeof t === 'string' && t.length <= MAX_FILE) { try { o = JSON.parse(t); } catch (e) { o = null; } }
+    var docs = Object.create(null), rev = 0;
+    if (isObj(o)) {
+      if (typeof o.rev === 'number' && Math.floor(o.rev) === o.rev && o.rev >= 0) rev = o.rev;
+      if (isObj(o.docs)) Object.keys(o.docs).forEach(function (k) { if (DOC_KEY.test(k)) docs[k] = o.docs[k]; });
+    }
+    return { rev: rev, docs: docs };
+  }
+  // one document a line, keys in order: a commit's diff shows the one document that changed
+  function fileText(rev, docs) {
+    var keys = Object.keys(docs).sort();
+    return '{"format":1,"rev":' + rev + ',"docs":{' + keys.map(function (k) { return '\n' + JSON.stringify(k) + ':' + JSON.stringify(docs[k]); }).join(',') + '\n}}\n';
+  }
+  function toB64(str) { return bytesB64(new TextEncoder().encode(str)); }
+  function bytesB64(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, Array.prototype.slice.call(bytes.subarray(i, i + 0x8000)));
+    return window.btoa(bin);
+  }
+  function fromB64(b64) {
+    var bin = window.atob(String(b64).replace(/\s+/g, '')), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  /* ---------------------------------------------------------------- reading from GitHub Pages */
+  function within(url, opts) {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null, t = 0;
+    if (ctl) { opts.signal = ctl.signal; t = window.setTimeout(function () { ctl.abort(); }, ABORT); }
+    return fetch(url, opts).then(function (r) { window.clearTimeout(t); return r; }, function (e) { window.clearTimeout(t); throw e; });
+  }
+  // q: the query that picks the copy (the minute; a poll after a save adds its own count, to see past the CDN's copy).
+  // no-cache: the browser asks again each time (an unchanged file is a short 304), so its own copy adds no delay
+  function readPages(q) {
+    if (!guard()) return Promise.resolve();
+    if (reading) return reading;
+    lastRead = Date.now();
+    var url = DATA + '?v=' + Math.floor(Date.now() / 60000) + (q || '');
+    reading = within(url, { credentials: 'same-origin', cache: 'no-cache' }).then(function (r) {
+      if (r.status === 404) return { rev: 0, docs: Object.create(null) };
+      if (!r.ok) throw new Error('status ' + r.status);
+      return r.text().then(parseFile);
+    }).then(function (f) { got(f, false); }, function () { missed(); }).then(function () { reading = null; });
+    return reading;
+  }
+  // through the API (a checked token): the repository's own copy
+  function readApi() {
+    if (!guard()) return Promise.resolve();
+    if (reading) return reading;
+    lastRead = Date.now();
+    reading = serial(readFile).then(function (f) { got(f, true); }, function () {
+      // the API did not answer (a limit, the network): GitHub Pages' copy, as for every visitor
+      reading = null;
+      return readPages();
+    }).then(function () { reading = null; });
+    return reading;
+  }
+  function readNow() { return tokenOk ? readApi() : readPages(); }
+  function got(f, own) {
+    if (dead) return;
+    answered = true; failing = false;
+    window.clearTimeout(slowTimer);
+    if (own || f.rev >= floorRev) {
+      if (own) floorRev = f.rev;
+      hooks.take(f.docs);
+    }
+    hooks.healthChanged();
+    if (saved && !saved.published && !own && f.rev >= saved.rev) {
+      saved.published = true;
+      watchUntil = 0;
+      window.clearTimeout(watchTimer);
+      tell('published');
+    }
+  }
+  function missed() {
+    if (dead) return;
+    failing = true;
+    hooks.healthChanged();
+  }
+  function tick() {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(function () {
+      if (!doc.hidden) readNow();
+      tick();
+    }, EVERY);
+  }
+  // after a save: GitHub Pages' copy is asked for every 20 s until it has the save (at most 15 minutes)
+  function watchPublish() {
+    watchUntil = Date.now() + POLL_FOR;
+    window.clearTimeout(watchTimer);
+    (function next() {
+      watchTimer = window.setTimeout(function () {
+        if (dead || !saved || saved.published || Date.now() > watchUntil) return;
+        polls += 1;
+        readPages('&p=' + polls).then(next);
+      }, POLL);
+    })();
+  }
+
+  /* ---------------------------------------------------------------- the token */
+  function store(kind) { try { return kind === 'local' ? window.localStorage : window.sessionStorage; } catch (e) { return null; } }
+  function storedToken() {
+    var kinds = ['session', 'local'];
+    for (var i = 0; i < kinds.length; i++) {
+      var s = store(kinds[i]), v = null;
+      try { v = s ? s.getItem(TOKEN_KEY) : null; } catch (e) { v = null; }
+      if (typeof v === 'string' && TOKEN.test(v)) return { token: v, kind: kinds[i] };
+    }
+    return null;
+  }
+  function keep(t, kind) {
+    ['local', 'session'].forEach(function (k) {
+      var s = store(k);
+      try { if (s) { if (k === kind) s.setItem(TOKEN_KEY, t); else s.removeItem(TOKEN_KEY); } } catch (e) { /* kept in this page only */ }
+    });
+  }
+  function forget() {
+    token = null; kept = null; tokenOk = false; login = '';
+    keep('', null);
+    tell('token');
+  }
+  (function () { var s = storedToken(); if (s) { token = s.token; kept = s.kind; } })();
+
+  /* ---------------------------------------------------------------- the API */
+  function repoPath() { return '/repos/' + enc(at.owner) + '/' + enc(at.repo); }
+  function filePath(rel) { return repoPath() + '/contents/' + at.folder.concat(rel.split('/')).map(enc).join('/'); }
+  // { status, body, headers }; status 0: the network (or the request was cut off)
+  function api(method, path, o) {
+    o = o || {};
+    if (!guard()) return Promise.reject({ status: 0, code: 'stopped' });
+    if (!token) return Promise.reject({ status: 401, code: 'no_token' });
+    var h = { 'Accept': o.accept || 'application/vnd.github+json', 'Authorization': 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28' };
+    if (o.body) h['Content-Type'] = 'application/json';
+    return within(API + path, { method: method, headers: h, body: o.body ? JSON.stringify(o.body) : undefined, cache: 'no-store',
+      credentials: 'omit', referrerPolicy: 'no-referrer', mode: 'cors' }).then(function (r) {
+      return r.text().then(function (t) {
+        var b = t;
+        if (!o.raw || !r.ok) { try { b = t ? JSON.parse(t) : null; } catch (e) { b = null; } }
+        return { status: r.status, body: b, headers: r.headers };
+      });
+    }, function () { throw { status: 0, code: 'network' }; });
+  }
+  function header(res, k) { try { return res.headers ? res.headers.get(k) : null; } catch (e) { return null; } }
+  // a rate limit: the minutes to wait (at least 1), else 0
+  function limited(res) {
+    if (!res || (res.status !== 403 && res.status !== 429)) return 0;
+    var ra = parseInt(header(res, 'retry-after'), 10), rem = header(res, 'x-ratelimit-remaining'), reset = parseInt(header(res, 'x-ratelimit-reset'), 10);
+    var msg = res.body && typeof res.body.message === 'string' ? res.body.message : '';
+    if (ra > 0) return Math.max(1, Math.ceil(ra / 60));
+    if (rem === '0' && reset > 0) return Math.max(1, Math.ceil((reset * 1000 - Date.now()) / 60000));
+    if (res.status === 429 || /rate limit/i.test(msg)) return 1;
+    return 0;
+  }
+  function conflict(res) {
+    if (!res) return false;
+    var msg = res.body && typeof res.body.message === 'string' ? res.body.message : '';
+    return res.status === 409 || (res.status === 422 && /sha/i.test(msg));
+  }
+  // one request that writes at a time (and the reads that go with it): GitHub refuses two commits that cross
+  var chain = Promise.resolve();
+  function serial(fn) { var p = chain.then(fn, fn); chain = p.then(noop, noop); return p; }
+
+  /* ---------------------------------------------------------------- the token, checked */
+  var SAY = {
+    format: 'トークンの形式が違います。github_pat_ で始まる文字列を、そのまま貼り付けてください。',
+    wrong: 'このトークンは使えません。間違っているか、有効期限が切れています。',
+    other: 'このトークンでは、このガイドのリポジトリを開けません。トークンを作るときに選んだリポジトリを確かめてください。',
+    nopush: 'このトークンには、このリポジトリに書き込む権限がありません。Contents を Read and write にしたトークンを作ってください。',
+    offline: 'インターネットに接続できないため、トークンを確かめられませんでした。接続を確かめてから、もう一度お試しください。',
+    failed: 'GitHub に接続できませんでした。少し待ってから、もう一度お試しください。'
+  };
+  function busyWords(n, what) { return 'GitHub が混み合っているため' + what + '。約' + n + '分後に、もう一度お試しください。'; }
+  function check() {
+    if (!token) return Promise.resolve({ ok: false, outcome: 'denied', message: SAY.wrong });
+    return serial(function () { return api('GET', repoPath()); }).then(function (res) {
+      var b = res.body, n = limited(res);
+      if (res.status === 200 && isObj(b)) {
+        if (!isObj(b.permissions) || b.permissions.push !== true) return { ok: false, outcome: 'denied', message: SAY.nopush };
+        var br = at.branch || b.default_branch;
+        if (!branchOk(br)) return { ok: false, outcome: 'failed', message: SAY.failed };
+        branch = br;
+        fullName = typeof b.full_name === 'string' && /^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/.test(b.full_name) ? b.full_name : '';
+        tokenOk = true;
+        // who the token belongs to, if GitHub says: the login only
+        api('GET', '/user').then(function (u) {
+          if (u.status === 200 && isObj(u.body) && typeof u.body.login === 'string' && OWNER.test(u.body.login)) { login = u.body.login; tell('token'); }
+        }, noop);
+        return { ok: true };
+      }
+      if (n) return { ok: false, outcome: 'busy', message: busyWords(n, '確かめられませんでした') };
+      if (res.status === 401) return { ok: false, outcome: 'denied', code: 'wrong', message: SAY.wrong };
+      if (res.status === 403 || res.status === 404) return { ok: false, outcome: 'denied', message: SAY.other };
+      return { ok: false, outcome: 'failed', message: SAY.failed };
+    }, function (e) {
+      return { ok: false, outcome: e && e.code === 'stopped' ? 'failed' : 'offline', message: e && e.code === 'stopped' ? SAY.failed : SAY.offline };
+    }).then(function (r) {
+      if (r.ok) { tell('token'); readApi(); }
+      return r;
+    });
+  }
+  function setToken(t, remember) {
+    t = typeof t === 'string' ? t.trim() : '';
+    if (!TOKEN.test(t)) return Promise.resolve({ ok: false, outcome: 'invalid', message: SAY.format });
+    var before = { token: token, kept: kept };
+    token = t; tokenOk = false; login = '';
+    return check().then(function (r) {
+      if (r.ok) { kept = remember ? 'local' : 'session'; keep(t, kept); tell('token'); }
+      else { token = before.token; kept = before.kept; }
+      return r;
+    });
+  }
+
+  /* ---------------------------------------------------------------- writing data.json */
+  // the repository's copy of data.json: { sha, rev, docs } (sha null: no file yet)
+  function readFile() {
+    var path = filePath(DATA) + '?ref=' + enc(branch);
+    return api('GET', path).then(function (res) {
+      if (res.status === 404) return { sha: null, rev: 0, docs: Object.create(null) };
+      var b = res.body;
+      if (res.status !== 200 || !isObj(b) || typeof b.sha !== 'string') throw res;
+      if (typeof b.content === 'string' && b.encoding === 'base64' && (b.content || b.size === 0)) {
+        var f = parseFile(b.content ? fromB64(b.content) : '');
+        f.sha = b.sha;
+        return f;
+      }
+      // over 1 MB the reply carries no content: the file itself, as raw text
+      return api('GET', path, { accept: 'application/vnd.github.raw+json', raw: true }).then(function (r2) {
+        if (r2.status !== 200) throw r2;
+        var f2 = parseFile(r2.body);
+        f2.sha = b.sha;
+        return f2;
+      });
+    });
+  }
+  var KIND = { news: 'お知らせ', status: '企画の状況', stage: 'ステージの遅れ・中止', settings: '雨天プログラムの設定', edits: '掲載内容の修正', images: '企画の画像' };
+  function messageFor(path, body) {
+    var name = path.split('/')[0];
+    if (name === 'settings') return '管理画面: ' + (body && body.rain ? '雨天プログラムに切り替え' : '通常のプログラムに戻す');
+    return '管理画面: ' + (KIND[name] || 'データ') + 'を' + (body === null ? '削除' : '保存') + ' (' + path + ')';
+  }
+  function words(e, verb, what) {
+    var n = limited(e), v = verb || '保存';
+    if (e && e.status === 0) return { outcome: 'offline', code: 'network', message: 'インターネットに接続できないため' + v + 'できませんでした。接続を確かめてから、もう一度お試しください。' };
+    if (n) return { outcome: 'busy', code: 'rate_limited', wait: n, message: busyWords(n, v + 'できませんでした') };
+    if (e && e.status === 401) return { outcome: 'denied', code: 'token', message: 'GitHub のトークンが使えないため' + v + 'できませんでした。有効期限が切れていないか確かめて、「トークンを削除」から入力し直してください。' };
+    if (e && (e.status === 403 || e.status === 404)) return { outcome: 'denied', code: 'no_write', message: 'このトークンには書き込みの権限がないため' + v + 'できませんでした。Contents を Read and write にしたトークンを入力し直してください。' };
+    if (conflict(e)) return { outcome: 'failed', code: 'conflict', message: 'ほかの端末の保存と重なったため' + v + 'できませんでした。もう一度お試しください。' };
+    if (e && e.status === 413) return { outcome: what === 'image' ? 'too_large' : 'failed', code: 'too_large', message: what === 'image' ? '画像が大きすぎます。別の画像でお試しください。' : v + 'できませんでした。' };
+    return { outcome: 'failed', code: 'github_' + (e && e.status ? e.status : 'error'), message: v + 'できませんでした。少し待ってから、もう一度お試しください。' };
+  }
+  // tries again after a conflict (up to 4 tries) or a fault of GitHub's (once)
+  function retrying(fn) {
+    var tries = 0;
+    function go() {
+      tries += 1;
+      return fn().then(null, function (e) {
+        if (tries < 4 && (conflict(e) || (e && e.status >= 500 && tries < 2))) return wait(300 + Math.random() * 700 * tries).then(go);
+        throw e;
+      });
+    }
+    return go();
+  }
+  function write(path, body, verb) {
+    if (!tokenOk || !guard()) return Promise.reject(words({ status: 401 }, verb));
+    return serial(function () {
+      return retrying(function () {
+        return readFile().then(function (f) {
+          var docs = f.docs;
+          if (body === null) delete docs[path]; else docs[path] = body;
+          var rev = f.rev + 1, put = { message: messageFor(path, body), content: toB64(fileText(rev, docs)), branch: branch };
+          if (f.sha) put.sha = f.sha;
+          return api('PUT', filePath(DATA), { body: put }).then(function (res) {
+            if (res.status !== 200 && res.status !== 201) throw res;
+            // what was written shows at once (GitHub Pages publishes it a minute or two later)
+            floorRev = rev;
+            saved = { at: new Date(), rev: rev, published: false };
+            got({ rev: rev, docs: docs }, true);
+            tell('saved');
+            watchPublish();
+          });
+        });
+      });
+    }).then(null, function (e) { throw words(e, verb); });
+  }
+
+  /* ---------------------------------------------------------------- the pictures (files under live/img/) */
+  var EXT = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
+  function newName(type) {
+    var r = '';
+    for (var i = 0; i < 6; i++) r += Math.floor(Math.random() * 36).toString(36);
+    return 'i' + Date.now().toString(36) + '-' + r + '.' + EXT[type];
+  }
+  function blobB64(blob) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { var s = String(fr.result), i = s.indexOf(','); resolve(i >= 0 ? s.slice(i + 1) : ''); };
+      fr.onerror = function () { reject({ status: -1 }); };
+      fr.readAsDataURL(blob);
+    });
+  }
+  function upload(blob, type) {
+    type = type || (blob && blob.type) || '';
+    if (!EXT[type]) return Promise.reject({ outcome: 'unsupported', code: 'unsupported_type', message: 'この形式の画像は使えません。JPEG、PNG、WebP の画像でお試しください。' });
+    if (!blob || blob.size > MAX_IMG) return Promise.reject({ outcome: 'too_large', code: 'too_large', message: '画像が大きすぎます。別の画像でお試しください。' });
+    if (!tokenOk || !guard()) return Promise.reject(words({ status: 401 }, 'アップロード', 'image'));
+    var name = newName(type);
+    return blobB64(blob).then(function (b64) {
+      return serial(function () {
+        return retrying(function () {
+          return api('PUT', filePath(IMG_DIR + name), { body: { message: '管理画面: 企画の画像のファイルを追加 (' + IMG_DIR + name + ')', content: b64, branch: branch } }).then(function (res) {
+            if (res.status !== 200 && res.status !== 201) throw res;
+            var c = res.body && res.body.content;
+            if (c && typeof c.sha === 'string') shas[name] = c.sha;
+          });
+        });
+      });
+    }).then(function () {
+      // this page shows its own upload from memory: GitHub Pages has not published it yet
+      try { localImg[name] = URL.createObjectURL(blob); } catch (e) { /* shown from GitHub Pages once there */ }
+      return { id: name, url: imageUrl(name), sizeBytes: blob.size, contentType: type };
+    }, function (e) {
+      if (e && e.outcome) throw e;
+      var w = words(e, 'アップロード', 'image');
+      if (w.outcome === 'denied' && w.code === 'token') w.outcome = 'auth';
+      if (w.outcome === 'offline') w.outcome = 'failed';
+      throw w;
+    });
+  }
+  function deleteFile(name) {
+    if (!tokenOk || !guard()) return Promise.reject({ outcome: 'failed', code: 'no_token', message: '画像のファイルを削除できませんでした。' });
+    var path = filePath(IMG_DIR + name);
+    return serial(function () {
+      return retrying(function () {
+        var sha = shas[name];
+        var getSha = sha ? Promise.resolve(sha) : api('GET', path + '?ref=' + enc(branch)).then(function (res) {
+          if (res.status === 404) return null;
+          if (res.status !== 200 || !isObj(res.body) || typeof res.body.sha !== 'string') throw res;
+          return res.body.sha;
+        });
+        return getSha.then(function (s) {
+          if (!s) return { deleted: false };
+          return api('DELETE', path, { body: { message: '管理画面: 使わなくなった画像のファイルを削除 (' + IMG_DIR + name + ')', sha: s, branch: branch } }).then(function (res) {
+            if (res.status === 404) return { deleted: false };
+            // a sha this page kept may be out of date: asked again on the next try
+            if (res.status !== 200) { delete shas[name]; throw res; }
+            delete shas[name];
+            return { deleted: true };
+          });
+        });
+      });
+    }).then(function (r) {
+      if (localImg[name]) { try { URL.revokeObjectURL(localImg[name]); } catch (e) { /* gone */ } delete localImg[name]; }
+      return r;
+    }, function (e) {
+      var w = words(e, '削除', 'image');
+      return Promise.reject({ outcome: w.outcome === 'denied' ? 'denied' : w.outcome === 'busy' ? 'busy' : 'failed', code: w.code, message: '画像のファイルを削除できませんでした。' });
+    });
+  }
+  function imageUrl(name) {
+    var s = String(name);
+    if (!hooks || !hooks.IMG_FILE.test(s)) return '';
+    return localImg[s] || IMG_DIR + s;
+  }
+
+  /* ---------------------------------------------------------------- attach */
+  hooks = L.attach({
+    health: health,
+    confirmed: function () { return answered; },
+    writable: function () { return tokenOk && !dead && !!branch; },
+    write: write,
+    upload: upload,
+    deleteFile: deleteFile,
+    imageUrl: imageUrl
+  });
+  if (!hooks) return;
+  L.github = {
+    repo: function () { return { owner: at.owner, repo: at.repo, name: fullName || at.owner + '/' + at.repo, folder: at.folder.join('/'), branch: branch || '' }; },
+    hasToken: function () { return !!token; },
+    tokenReady: function () { return tokenOk; },
+    remembered: function () { return token ? kept : null; },
+    check: check,
+    setToken: setToken,
+    forget: forget,
+    login: function () { return login; },
+    lastSave: function () { return saved ? { at: saved.at, rev: saved.rev, published: saved.published } : null; },
+    on: function (fn) { listeners.push(fn); return function () { var i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); }; }
+  };
+  hooks.healthChanged();
+  slowTimer = window.setTimeout(function () { if (!answered && !dead) { slow = true; hooks.healthChanged(); } }, TIMEOUT);
+  // the first read after this script's run (the rest of the page is set up by then)
+  window.setTimeout(function () { readPages(); tick(); }, 0);
+  doc.addEventListener('visibilitychange', function () { if (!doc.hidden && Date.now() - lastRead > AGAIN) readNow(); });
+  window.addEventListener('online', function () { if (!doc.hidden) readNow(); });
 })();
 
 </script>
@@ -9210,10 +10198,14 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     updated: { ja: '{t} 更新', en: 'Updated {t}' },
     noneImportant: { ja: '重要なお知らせはありません。', en: 'There are no important notifications.' },
     noneProject: { ja: '企画情報のお知らせはありません。', en: 'There are no notifications about projects.' },
-    // without live data (outside claude.ai, signed out, or the store stopped for this visit) nothing can be known about
-    // the notices: the page says so, never that there are none
+    // without live data nothing can be known about the notices: the page says so, never that there are none.
+    // unavailable: outside the claude.ai viewer (a local server, a file, the single file)
     unavailable: { ja: '運営からのお知らせは、ここでは表示できません。claude.ai で公開されているこのガイドを、ログインした状態で開くと表示されます。',
       en: 'Notifications from the organizers cannot be shown here. They appear when this guide is opened on claude.ai while signed in.' },
+    // inside the claude.ai viewer the platform can still give no store: the visitor is signed out, or it was not granted
+    // or failed to load, which the platform does not tell apart; so the sign-in is named only as a possible cause
+    noStore: { ja: '運営からのお知らせを読み込めませんでした。claude.ai にログインしていない場合は、ログインすると表示されます。',
+      en: 'Notifications from the organizers could not be loaded. If you are not signed in to claude.ai, they appear once you sign in.' },
     stopped: { ja: '運営からのお知らせを、いまは表示できません。', en: 'Notifications from the organizers cannot be shown right now.' },
     noFavs: { ja: '企画の星印をタップしてお気に入りに追加すると、その企画のお知らせと最新の状況がここに表示されます。',
       en: 'Tap the star of a project to add it to your favorites. Its notifications and latest status will appear here.' },
@@ -9785,6 +10777,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   }
   // the state of the data a kind of the page shows: the notices (あなたへ: the live changes of the projects too)
   function healthOf(seg) { var L = live(); return !L ? 'off' : L.health(seg === 'foryou' ? ['news', 'status', 'stage'] : 'news'); }
+  // the words for no live data: outside the viewer (no window.claude) the page can say how the notices are seen;
+  // inside it, it can only say what may be the cause
+  function offWord() { return window.claude && typeof window.claude.use === 'function' ? 'noStore' : 'unavailable'; }
   function listBody() {
     var L = live(), h = healthOf(NW.seg), items = itemsFor(NW.seg), box = el('div', { class: 'nw-body' });
     if (h === 'slow' || h === 'stale') box.appendChild(el('p', { class: 'nw-note', text: w(h) }));
@@ -9793,7 +10788,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     } else if (h === 'loading') {
       box.appendChild(el('p', { class: 'empty nw-empty', text: w('loading') }));
     } else if (!L || h === 'off' || h === 'stopped') {
-      box.appendChild(el('p', { class: 'empty nw-empty', text: w(h === 'stopped' ? 'stopped' : 'unavailable') }));
+      box.appendChild(el('p', { class: 'empty nw-empty', text: w(h === 'stopped' ? 'stopped' : offWord()) }));
     } else if (NW.seg === 'foryou' && !G.favIds().length) {
       var find = el('button', { type: 'button', class: 'btn', text: w('findProjects') });
       find.addEventListener('click', function () { G.go('list'); });
@@ -9872,7 +10867,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     var kids = [el('div', { class: 'nw-top' }, backButton(w('toList'), true, detailBack))];
     if (!n) {
       kids.push(el('h1', { class: 'nw-h', id: 'nw-dtitle', tabindex: '-1', text: w('news') }));
-      kids.push(el('p', { class: 'empty nw-empty', text: w(h === 'loading' ? 'loading' : h === 'slow' ? 'slow' : h === 'off' ? 'unavailable' : h === 'stopped' ? 'stopped' : 'notFound') }));
+      kids.push(el('p', { class: 'empty nw-empty', text: w(h === 'loading' ? 'loading' : h === 'slow' ? 'slow' : h === 'off' ? offWord() : h === 'stopped' ? 'stopped' : 'notFound') }));
     } else {
       kids.push(noticeFull(n));
     }
@@ -10035,6 +11030,335 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
 
 </script>
 <script>
+/* 文化祭ガイド Canvas: GitHub Pages に置いたコピーの管理画面の入口（パスワードとトークン）と、保存先の表示。 */
+/*
+  On the copy of the guide on GitHub Pages (LIVE.github, live-github.js) the admin view (#admin, admin.js) is reached
+  only by its address. Before it shows:
+    1. the password. It keeps visitors out of the staff's page, nothing more: its hash is in this public file, so it can
+       be found by trying. What lets anyone save is step 2. Only a salted slow hash is here (PASS: PBKDF2-SHA-256
+       through crypto.subtle); a new one is made with set_password.py, kept with the build notes outside the app files.
+       Wrong tries are slowed down (from the third, 5 s, then twice as long each time, at most 60 s; counted on this
+       device). Once right, this visit stays open (sessionStorage) until the tab is closed or 「ロック」 is pressed.
+       Without crypto.subtle (an http:// address) the page says to open it at its https:// address.
+    2. the GitHub token of this device: a fine-grained personal access token for this one repository with Contents: Read
+       and write. Checked at once (LIVE.github.setToken); kept on this device or for this visit only, as chosen.
+  Then admin.js builds its view; panel() is the box at its top: where it saves, whose token, 「ロック」 and
+  「トークンを削除」, and when visitors will see the last save.
+  Loaded before admin.js. Nothing here runs on the platform, or for visitors who never open #admin.
+
+  window.ADMIN_GH (only while LIVE.github is there)
+    gate(node, onOpen)        draws the steps above into node (admin.js's gate box); onOpen() once both are passed
+    panel(onLock) -> node     the box at the top of the view; onLock() after 「ロック」 or 「トークンを削除」 (admin.js
+                              then hides the view and calls gate again)
+    about()                   the lines of 表示される範囲 for this copy
+    SOON                      the words for when visitors see a save
+*/
+(function () {
+  'use strict';
+
+  var G = window.GUIDE, L = window.LIVE, doc = document;
+  if (!G || !L || !L.github || window.ADMIN_GH) return;
+  var GH = L.github, el = G.el, clear = G.clear;
+
+  // the password's hash (not the password): python3 set_password.py prints a new line
+  var PASS = 'pbkdf2-sha256$300000$S1wdvR7kbBzHaIsumkSJeg==$WjH0KKYzS1j9DabuSMMvmQDFvQ0GOxp8Q3HyZ9ErGSA=';
+  var OPEN_KEY = 'sfcfes35.ghOpen', TRIES_KEY = 'sfcfes35.ghTries';
+  var NEW_TOKEN = 'https://github.com/settings/personal-access-tokens/new';
+  var SOON = '訪問者の画面には、GitHub での公開が終わると反映されます（1〜2分、ときにはもう少しかかります）。';
+  var seq = 0;
+  function nid(p) { seq += 1; return 'agh-' + p + '-' + seq; }
+  function focusEl(n) { if (!n) return; try { n.focus({ preventScroll: false }); } catch (e) { n.focus(); } }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function hm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function store(kind) { try { return kind === 'local' ? window.localStorage : window.sessionStorage; } catch (e) { return null; } }
+  function getItem(kind, k) { var s = store(kind); try { return s ? s.getItem(k) : null; } catch (e) { return null; } }
+  function setItem(kind, k, v) { var s = store(kind); try { if (s) { if (v === null) s.removeItem(k); else s.setItem(k, v); } } catch (e) { /* this page only */ } }
+
+  /* ---------------------------------------------------------------- the password */
+  // the mark of an open visit: the end of the hash (a new password closes every open visit)
+  var MARK = PASS.slice(-16);
+  var openHere = false;
+  function isOpen() { return openHere || getItem('session', OPEN_KEY) === MARK; }
+  function setOpen(on) { openHere = on; setItem('session', OPEN_KEY, on ? MARK : null); }
+  function subtle() { try { return window.crypto && window.crypto.subtle && typeof window.crypto.subtle.deriveBits === 'function' ? window.crypto.subtle : null; } catch (e) { return null; } }
+  function b64bytes(s) { var bin = window.atob(s), out = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+  // Promise<boolean>
+  function verify(pw) {
+    var p = PASS.split('$'), cs = subtle();
+    if (p.length !== 4 || p[0] !== 'pbkdf2-sha256' || !cs) return Promise.resolve(false);
+    var salt = b64bytes(p[2]), want = b64bytes(p[3]), iter = parseInt(p[1], 10);
+    return Promise.resolve().then(function () {
+      return cs.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    }).then(function (k) {
+      return cs.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: salt, iterations: iter }, k, want.length * 8);
+    }).then(function (bits) {
+      var got = new Uint8Array(bits), diff = got.length ^ want.length;
+      for (var i = 0; i < want.length; i++) diff |= got[i] ^ want[i];
+      return diff === 0;
+    }, function () { return false; });
+  }
+  // wrong tries on this device: { n, t }; from the third, a wait before the next
+  function tries() {
+    var v = null;
+    try { v = JSON.parse(getItem('local', TRIES_KEY) || 'null'); } catch (e) { v = null; }
+    return v && typeof v.n === 'number' && typeof v.t === 'number' ? v : { n: 0, t: 0 };
+  }
+  function waitLeft() {
+    var t = tries();
+    if (t.n < 3) return 0;
+    var ms = Math.min(60000, 5000 * Math.pow(2, t.n - 3));
+    return Math.max(0, t.t + ms - Date.now());
+  }
+  function wrong() { var t = tries(); setItem('local', TRIES_KEY, JSON.stringify({ n: t.n + 1, t: Date.now() })); }
+
+  /* ---------------------------------------------------------------- pieces */
+  function say(box, text, kind) {
+    box.className = 'adm-msg' + (kind ? ' ' + kind : '');
+    if (text && box.textContent === text) {
+      // the same words again are read out again
+      box.textContent = '';
+      window.setTimeout(function () { box.textContent = text; }, 60);
+    } else box.textContent = text || '';
+  }
+  function heading(text) { return el('h2', { class: 'adm-gate-t', tabindex: '-1', text: text }); }
+  // a secret field with its label, a show/hide toggle and a line for what went wrong (tied to the field)
+  function secretField(o) {
+    var id = nid('f'), hid = nid('h'), mid = nid('m');
+    var input = el('input', { id: id, class: 'adm-input agh-secret', type: 'password', name: o.name, autocomplete: o.autocomplete,
+      spellcheck: 'false', autocapitalize: 'off', 'aria-describedby': (o.hint ? hid + ' ' : '') + mid });
+    if (o.autocomplete === 'off') input.setAttribute('data-lpignore', 'true');
+    // its name says what it does now (表示 / 隠す), the visible word inside it
+    var show = el('button', { type: 'button', class: 'btn agh-show', 'aria-controls': id, 'aria-label': o.label + 'を表示', text: '表示' });
+    show.addEventListener('click', function () {
+      var on = input.type === 'password';
+      input.type = on ? 'text' : 'password';
+      show.textContent = on ? '隠す' : '表示';
+      show.setAttribute('aria-label', o.label + (on ? 'を隠す' : 'を表示'));
+    });
+    var msg = el('p', { id: mid, class: 'adm-msg', role: 'status' });
+    var node = el('div', { class: 'adm-field' }, [
+      el('label', { for: id, class: 'adm-label', text: o.label }),
+      el('div', { class: 'agh-row' }, [input, show]),
+      o.hint ? el('p', { id: hid, class: 'adm-hint', text: o.hint }) : null,
+      msg
+    ]);
+    return { node: node, input: input, msg: msg,
+      bad: function (text) { input.setAttribute('aria-invalid', 'true'); say(msg, text, 'err'); },
+      ok: function (text, kind) { input.removeAttribute('aria-invalid'); say(msg, text, kind); } };
+  }
+  function homeBtn() {
+    var b = el('button', { type: 'button', class: 'btn', text: 'ホームへ' });
+    b.addEventListener('click', function () { G.go('home'); });
+    return b;
+  }
+  function busy(btn, on) { if (on) btn.setAttribute('aria-disabled', 'true'); else btn.removeAttribute('aria-disabled'); }
+  function isBusy(btn) { return btn.getAttribute('aria-disabled') === 'true'; }
+
+  /* ---------------------------------------------------------------- the gate */
+  var waitTimer = 0;
+  // the view is open. After a step taken here (a token entered, a check asked again) the view starts at its top and the
+  // focus goes to the box that says where it saves (the form that had it is gone)
+  function opened(onOpen, stepped) {
+    onOpen();
+    var hd = doc.getElementById('agh-panel-h'), v = doc.getElementById('v-admin');
+    if (!stepped || !hd) return;
+    if (v) v.scrollTop = 0;
+    hd.setAttribute('tabindex', '-1');
+    try { hd.focus({ preventScroll: true }); } catch (e) { hd.focus(); }
+  }
+  function gate(node, onOpen, again) {
+    window.clearTimeout(waitTimer);
+    clear(node);
+    node.hidden = false;
+    node.className = 'adm-gate agh-gate';
+    node.setAttribute('aria-busy', 'false');
+    if (!subtle()) { insecure(node); return; }
+    if (!isOpen()) { password(node, onOpen, again); return; }
+    if (GH.tokenReady()) { opened(onOpen, again); return; }
+    if (GH.hasToken()) { checking(node, onOpen, again); return; }
+    tokenForm(node, onOpen, again, '');
+  }
+  function insecure(node) {
+    node.className = 'adm-gate agh-gate';
+    node.appendChild(heading('この画面は https で開いてください'));
+    node.appendChild(el('p', { text: '管理画面は、安全な接続（https:// で始まるアドレス）で開いたときだけ使えます。アドレスを確かめて、開き直してください。' }));
+    node.appendChild(el('div', { class: 'btn-row' }, [homeBtn()]));
+  }
+  // focus: on the first drawing the router leaves it where it is; after a step (again) it goes to the new step
+  function password(node, onOpen, again) {
+    var h = heading('管理画面のパスワード');
+    // a user name for password managers, which keep a password with one (hidden: there is only one account)
+    var user = el('input', { type: 'text', name: 'username', autocomplete: 'username', value: '文化祭ガイド 運営', hidden: true, tabindex: '-1', 'aria-hidden': 'true' });
+    var f = secretField({ label: 'パスワード', name: 'password', autocomplete: 'current-password' });
+    var go = el('button', { type: 'submit', class: 'btn primary', text: '開く' });
+    var form = el('form', { class: 'agh-form', method: 'post', action: '#admin', novalidate: true }, [user, f.node,
+      el('div', { class: 'btn-row' }, [go, homeBtn()])]);
+    append(node, [h, el('p', { text: '運営スタッフ用の画面です。パスワードを入力してください。' }), form,
+      el('p', { class: 'adm-hint agh-note', text: 'このパスワードは、訪問者がこの画面に入らないようにするためのものです。GitHub への保存には、端末ごとに入力するトークンが必要です。' })]);
+    var checkingNow = false;
+    // after repeated wrong tries: the button waits, and the line says how long
+    function holdOff() {
+      var left = waitLeft();
+      window.clearTimeout(waitTimer);
+      if (!left) { busy(go, false); return false; }
+      busy(go, true);
+      f.bad('パスワードが続けて違ったため、' + Math.ceil(left / 1000) + '秒後にもう一度お試しください。');
+      waitTimer = window.setTimeout(function () { if (!checkingNow) { busy(go, false); f.ok('もう一度お試しいただけます。', 'busy'); } }, left);
+      return true;
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (checkingNow || holdOff()) return;
+      var pw = f.input.value;
+      if (!pw) { f.bad('パスワードを入力してください。'); focusEl(f.input); return; }
+      checkingNow = true;
+      busy(go, true);
+      node.setAttribute('aria-busy', 'true');
+      f.ok('確かめています…', 'busy');
+      verify(pw).then(function (yes) {
+        checkingNow = false;
+        node.setAttribute('aria-busy', 'false');
+        if (!node.contains(form)) return;
+        if (!yes) {
+          wrong();
+          busy(go, false);
+          if (!holdOff()) f.bad('パスワードが違います。');
+          f.input.select();
+          focusEl(f.input);
+          return;
+        }
+        setItem('local', TRIES_KEY, null);
+        setOpen(true);
+        f.input.value = '';
+        gate(node, onOpen, true);
+      });
+    });
+    holdOff();
+    if (again) focusEl(h);
+  }
+  function checking(node, onOpen, again) {
+    node.setAttribute('aria-busy', 'true');
+    var h = heading('GitHub のトークンを確かめています…');
+    node.appendChild(h);
+    if (again) focusEl(h);
+    GH.check().then(function (r) {
+      node.setAttribute('aria-busy', 'false');
+      if (!node.contains(h)) return;
+      if (r.ok) { opened(onOpen, again); return; }
+      // a token that GitHub no longer takes goes; one that could not be checked (the network) stays for another try
+      if (r.code === 'wrong') GH.forget();
+      tokenForm(node, onOpen, true, r.message, GH.hasToken());
+    });
+  }
+  function tokenForm(node, onOpen, again, problem, retry) {
+    clear(node);
+    node.setAttribute('aria-busy', 'false');
+    var repo = GH.repo();
+    var h = heading('GitHub のトークンを入力');
+    var link = el('a', { href: NEW_TOKEN, target: '_blank', rel: 'noopener noreferrer', class: 'agh-link', text: 'トークンを作る画面を開く（GitHub）' });
+    var steps = el('ol', { class: 'agh-steps' }, [
+      'GitHub にログインし、右上のアイコンから 設定（Settings）→ Developer settings → Personal access tokens → Fine-grained tokens を開いて、Generate new token を押します。',
+      'Repository access で Only select repositories を選び、このガイドのリポジトリ（' + repo.name + '）だけを選びます。',
+      'Permissions の Contents を Read and write にします。',
+      'Expiration（有効期限）は、文化祭が終わった少しあとの日にします。',
+      '作ったトークン（github_pat_ で始まる文字列）をコピーして、下に貼り付けます。'
+    ].map(function (t) { return el('li', { text: t }); }));
+    var f = secretField({ label: 'トークン', name: 'gh-token', autocomplete: 'off', hint: 'トークンは GitHub に確かめるときと保存するときだけ、GitHub に送られます。' });
+    var rid = nid('keep');
+    var opts = [{ v: 'session', t: 'このページを閉じるまで' }, { v: 'local', t: 'この端末に記憶する（共用の端末では選ばないでください）' }];
+    var fs = el('fieldset', { class: 'adm-radios' }, [el('legend', { class: 'adm-label', text: 'トークンを覚えておく期間' })]);
+    opts.forEach(function (o, i) {
+      var id = rid + '-' + i;
+      var r = el('input', { type: 'radio', name: rid, id: id, value: o.v });
+      if (i === 0) r.checked = true;
+      fs.appendChild(el('label', { class: 'adm-radio', for: id }, [r, el('span', { text: o.t })]));
+    });
+    var go = el('button', { type: 'submit', class: 'btn primary', text: '確かめて使う' });
+    var lock = el('button', { type: 'button', class: 'btn', text: 'ロック' });
+    lock.addEventListener('click', function () { setOpen(false); gate(node, onOpen, true); });
+    var form = el('form', { class: 'agh-form', method: 'post', action: '#admin', novalidate: true }, [f.node, fs, el('div', { class: 'btn-row' }, [go, lock])]);
+    append(node, [h,
+      el('p', { text: 'この端末から保存するには、このガイドのリポジトリに書き込めるトークンが必要です。端末ごとに一度だけ入力します。' }),
+      el('details', { class: 'more agh-how' }, [el('summary', { text: 'トークンの作り方' }), steps, el('p', null, [link])]),
+      form]);
+    if (retry) {
+      var re = el('button', { type: 'button', class: 'btn', text: '記憶しているトークンでもう一度確かめる' });
+      re.addEventListener('click', function () { clear(node); checking(node, onOpen, true); });
+      node.appendChild(el('div', { class: 'btn-row' }, [re]));
+    }
+    if (problem) f.bad(problem);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (isBusy(go)) return;
+      var t = f.input.value.trim();
+      if (!t) { f.bad('トークンを入力してください。'); focusEl(f.input); return; }
+      var remember = form.querySelector('input[type=radio]:checked');
+      busy(go, true);
+      node.setAttribute('aria-busy', 'true');
+      f.ok('GitHub に確かめています…', 'busy');
+      GH.setToken(t, !!remember && remember.value === 'local').then(function (r) {
+        node.setAttribute('aria-busy', 'false');
+        busy(go, false);
+        if (!node.contains(form)) return;
+        if (r.ok) { f.input.value = ''; opened(onOpen, true); return; }
+        f.bad(r.message);
+        focusEl(f.input);
+      });
+    });
+    if (again) focusEl(problem ? f.input : h);
+  }
+  function append(node, kids) { kids.forEach(function (k) { if (k) node.appendChild(k); }); return node; }
+
+  /* ---------------------------------------------------------------- the box at the top of the view */
+  function panel(onLock) {
+    var dl = el('dl', { class: 'agh-dl' });
+    var line = el('p', { class: 'adm-hint agh-saved', role: 'status' });
+    var lock = el('button', { type: 'button', class: 'btn adm-small', text: 'ロック' });
+    var drop = el('button', { type: 'button', class: 'btn adm-small adm-danger-t', text: 'トークンを削除' });
+    lock.addEventListener('click', function () { setOpen(false); onLock(); });
+    drop.addEventListener('click', function () { GH.forget(); onLock(); });
+    var node = el('section', { class: 'panel agh-panel', 'aria-labelledby': 'agh-panel-h' }, [
+      el('h2', { id: 'agh-panel-h', class: 'agh-panel-t', text: 'GitHub に直接保存しています' }),
+      dl, line,
+      el('div', { class: 'btn-row agh-acts' }, [lock, drop])
+    ]);
+    function row(k, v) { dl.appendChild(el('div', null, [el('dt', { text: k }), el('dd', { text: v })])); }
+    function draw() {
+      var r = GH.repo(), who = GH.login(), kept = GH.remembered();
+      clear(dl);
+      row('リポジトリ', r.name);
+      row('ブランチ', r.branch || '—');
+      row('フォルダ', r.folder || '（いちばん上）');
+      row('トークン', (who ? who + ' のトークン' : '確認済み') + (kept === 'local' ? '（この端末に記憶）' : '（このページを閉じるまで）'));
+      var s = GH.lastSave();
+      line.textContent = !s ? 'ここで保存すると、GitHub のリポジトリに記録されます。' + SOON
+        : s.published ? hm(s.at) + ' に保存した内容が、訪問者の画面に表示されるようになりました。'
+        : hm(s.at) + ' に保存しました。' + SOON;
+    }
+    GH.on(draw);
+    draw();
+    return node;
+  }
+
+  function about() {
+    return [
+      'ここで保存した内容は、GitHub のリポジトリ（live/data.json、画像は live/img/）に記録され、GitHub Pages での公開が終わると（1〜2分、ときにはもう少しかかります）、このガイドを開いているすべての方に表示されます。',
+      'リポジトリは公開されているため、保存した内容（非表示にしたお知らせも）と保存の記録は、だれでも読み取れます。公開できない内容は、ここに保存しないでください。',
+      'スマートフォンに送った1つのファイルなど、GitHub Pages の外で開いたガイドには、パンフレットの内容だけが表示されます。',
+      typeof G.langChooser === 'function' && G.langChooser() === true
+        ? '訪問者についての情報は保存しません。お気に入り、既読のお知らせ、選んだ言語は、それぞれの端末の中にだけ記録されます。'
+        : '訪問者についての情報は保存しません。お気に入りと既読のお知らせは、それぞれの端末の中にだけ記録されます。',
+      'この画面のパスワードは、訪問者がこの画面に入らないようにするためのものです。保存できるのは、このリポジトリに書き込めるトークンを入力した端末だけです。',
+      'claude.ai で公開しているガイドは、これまでどおり claude.ai の管理画面で変更します。2つのガイドの最新情報は別々です。',
+      '英訳の作成は、claude.ai で公開しているガイドの管理画面で使えます。ここでは英語の欄に直接入力してください。'
+    ];
+  }
+
+  window.ADMIN_GH = { gate: gate, panel: panel, about: about, SOON: SOON };
+})();
+
+</script>
+<script>
 /* 文化祭ガイド Canvas: 管理画面（運営スタッフ用）。 */
 /*
   The admin view (#admin). The people who run the festival change here what visitors see during the event, without
@@ -10054,6 +11378,12 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   rain switch ask first, in a small dialog of the page itself. The lists follow what other admins change, live.
 
   The view is built the first time #admin is opened; nothing of it runs for visitors who never open it.
+
+  THE COPY ON GITHUB PAGES (window.ADMIN_GH, admin-github.js; LIVE.github, live-github.js): the view is reached by its
+  address only; before it, the password and this device's GitHub token (ADMIN_GH.gate), and at its top a box that says
+  where it saves (ADMIN_GH.panel) with 「ロック」. Every section works as on the platform with the same forms (the images
+  through files in the repository); 英訳を作成 is not offered (LIVE.translator() is false). A save says when visitors
+  will see it (ADMIN_GH.SOON: once GitHub Pages has published it).
 */
 (function () {
   'use strict';
@@ -10064,6 +11394,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   var el = G.el, icon = G.icon, clear = G.clear, LIM = L.LIMITS;
   var $$ = function (s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); };
   var hasPlatform = !!(window.claude && typeof window.claude.use === 'function');
+  // the copy on GitHub Pages (admin-github.js): null on the platform and everywhere else
+  var GH = window.ADMIN_GH || null;
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var seq = 0;
   // visitors can choose English (topbar.js's switch); until then they see the Japanese words, and the notes here say so
@@ -10127,6 +11459,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     return pf.start + ' 開始（定刻どおり）';
   }
   var MSG_FAIL = '保存できませんでした。もう一度お試しください。';
+  // words that say a save shows to visitors now: on the GitHub copy it shows once GitHub Pages has published it, which
+  // run() adds to every save there (GH.SOON)
+  function shown(t) { return GH ? '' : t; }
 
   /* ---------------------------------------------------------------- finding a project by typing */
   // The guide's own search texts (p._hay: title, organisation, place, description, corrections included; p._head: title
@@ -10147,7 +11482,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
 
   /* ---------------------------------------------------------------- state of the view */
   var root = null, bar = null, gate = null, main = null;
-  var access = 'idle';         // 'idle' | 'checking' | 'absent' | 'noplatform' | 'viewer' | 'nostore' | 'admin' | 'stopped'
+  var access = 'idle';         // 'idle' | 'checking' | 'absent' | 'noplatform' | 'viewer' | 'nostore' | 'admin' | 'stopped' | 'github'
   var pending = 0, lastSave = null;
   var sections = [];           // { key, label, node, chip, draw(ev) }
 
@@ -10208,6 +11543,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     return p.then(function (res) {
       lastSave = { ok: true, at: new Date() };
       var t = res && res.unchanged ? (words.same || '変更はありません。') : typeof words.done === 'function' ? words.done(res) : (words.done || '保存しました。');
+      if (GH && !(res && res.unchanged)) t += GH.SOON;
       say(msg, t, 'ok');
       return res || { ok: true };
     }, function (e) {
@@ -10599,7 +11935,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         if (v === 'wait') body.wait = wait.get();
         var sent = tr.values();
         tr.expecting(sent);
-        run(b, msg, function () { return L.write.status(pid, body); }, { done: '保存しました。訪問者の画面に表示しています。' }).then(function (r) { if (r) tr.saved(sent); else tr.failed(); });
+        run(b, msg, function () { return L.write.status(pid, body); }, { done: '保存しました。' + shown('訪問者の画面に表示しています。') }).then(function (r) { if (r) tr.saved(sent); else tr.failed(); });
       }
       function doReset(b) {
         ask({ title: '通常の表示に戻しますか？', text: '「' + pname(p) + '」の状況の表示を消して、通常の表示に戻します。', yes: '通常に戻す', danger: true, back: save }).then(function (yes) {
@@ -10740,7 +12076,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         if (v === 'delay') body.delay = delay.get();
         var sent = tr.values();
         tr.expecting(sent);
-        run(b, msg, function () { return L.write.stage(key, body); }, { done: '保存しました。タイムテーブルに表示しています。' }).then(function (res) { if (res) tr.saved(sent); else tr.failed(); });
+        run(b, msg, function () { return L.write.stage(key, body); }, { done: '保存しました。' + shown('タイムテーブルに表示しています。') }).then(function (res) { if (res) tr.saved(sent); else tr.failed(); });
       }
       return { tr: tr, rg: rg };
     }
@@ -10913,7 +12249,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         if (keep) body.at = editing.at;
         tr.expecting(sent);
         run(b, msg, function () { return L.write.news(me.id, body, { keepTime: keep }); }, {
-          done: function () { return body.hidden ? '保存しました。非表示のお知らせです。' : '保存しました。訪問者に表示しています。'; }
+          done: function () { return body.hidden ? '保存しました。非表示のお知らせです。' : '保存しました。' + shown('訪問者に表示しています。'); }
         }).then(function (r) {
           if (!r) { tr.failed(); return; }
           if (form !== me) return;
@@ -11159,7 +12495,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     function flip(b) {
       var to = !on();
       ask(to
-        ? { title: '雨天プログラムに切り替えますか？', text: nameList(moved) + 'が雨天時の会場に表示されます。訪問者の画面にすぐに反映されます。', yes: '雨天プログラムにする' }
+        ? { title: '雨天プログラムに切り替えますか？', text: nameList(moved) + 'が雨天時の会場に表示されます。' + (GH ? GH.SOON : '訪問者の画面にすぐに反映されます。'), yes: '雨天プログラムにする' }
         : { title: '通常のプログラムに戻しますか？', text: nameList(moved) + 'が、パンフレットの会場の表示に戻ります。', yes: '通常に戻す' }
       ).then(function (yes) {
         if (!yes) return;
@@ -11255,7 +12591,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         }
         var sent = tr.values();
         tr.expecting(sent);
-        run(b, msg, function () { return L.write.edit(pid, body); }, { done: '保存しました。ガイドの表示を直しました。' }).then(function (r) { if (r) { tr.saved(sent); if (cur) cur.show(); } else tr.failed(); });
+        run(b, msg, function () { return L.write.edit(pid, body); }, { done: '保存しました。' + shown('ガイドの表示を直しました。') }).then(function (r) { if (r) { tr.saved(sent); if (cur) cur.show(); } else tr.failed(); });
       }
       function doReset(b) {
         ask({ title: 'もとの掲載内容に戻しますか？', text: '「' + pr.title + '」の修正をすべて取り消して、もとの文に戻します。', yes: '戻す', danger: true, back: save }).then(function (yes) {
@@ -11457,7 +12793,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
           });
         }, {
           busy: '画像を準備しています…',
-          done: function () { return oldLeft ? '画像を保存しました。前の画像のファイルは削除できませんでした。' : '画像を保存しました。訪問者のカードに表示しています。'; },
+          done: function () { return oldLeft ? '画像を保存しました。前の画像のファイルは削除できませんでした。' : '画像を保存しました。' + shown('訪問者のカードに表示しています。'); },
           onFail: function (e) {
             // a pointer that can never be saved from here: its upload goes (another try would upload anew anyway)
             if (e.outcome === 'denied' || e.outcome === 'stopped') discardUpload();
@@ -11677,7 +13013,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   /* ================================================================ who sees what */
   function aboutSection() {
     var s = section('about', '表示される範囲', null);
-    s.node.appendChild(el('ul', { class: 'note-list adm-about' }, [
+    s.node.appendChild(el('ul', { class: 'note-list adm-about' }, (GH ? GH.about() : [
       'ここで保存した内容は、claude.ai にログインしてこのガイドを開いている方に、すぐに表示されます。',
       'ログインしていない方や、claude.ai の外で開いたガイド（1つのファイルにまとめたものなど）には、パンフレットの内容だけが表示されます。',
       '企画の画像は、ガイドの所有者と別の組織の方には表示されないことがあります。そのときは、画像がないときと同じ表示になります。',
@@ -11685,7 +13021,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       langOffered() ? '訪問者についての情報は保存しません。お気に入り、既読のお知らせ、選んだ言語は、それぞれの端末の中にだけ記録されます。'
         : '訪問者についての情報は保存しません。お気に入りと既読のお知らせは、それぞれの端末の中にだけ記録されます。',
       'この管理画面を使えるのは、このガイドの所有者と編集者です。所有者は、claude.ai の共有メニューで編集者を追加できます。'
-    ].map(function (t) { return el('li', { text: t }); })));
+    ]).map(function (t) { return el('li', { text: t }); })));
     s.draw = function () {};
     return s;
   }
@@ -11735,8 +13071,11 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     });
     img.chip.hidden = true;
     main.insertBefore(toc, main.firstChild);
+    // the GitHub copy: where the view saves, and its lock, above everything
+    if (GH) main.insertBefore(GH.panel(function () { setAccess('github'); }), main.firstChild);
     root.appendChild(main);
-    L.use('assets').then(function (a) { img.assets(a); stickH(); });
+    // (the GitHub copy keeps its images as files in the repository: always there)
+    (GH ? Promise.resolve(true) : L.use('assets')).then(function (a) { img.assets(a); stickH(); });
     drawAll(null);
   }
   function drawAll(ev) {
@@ -11782,9 +13121,17 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   function setAccess(kind) {
     access = kind;
     window.clearTimeout(slowTimer);
+    if (kind === 'github') {
+      // the GitHub copy: the password and this device's token first; after 「ロック」 the focus goes to the gate
+      if (main) main.hidden = true;
+      if (bar) bar.hidden = true;
+      GH.gate(gate, function () { setAccess('admin'); }, !!main);
+      return;
+    }
     if (kind === 'admin') {
       gate.hidden = true;
       clear(gate);
+      if (bar) bar.hidden = false;
       build();
       main.hidden = false;
       drawAll(null);
@@ -11801,6 +13148,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     }
   }
   function checkAccess() {
+    if (GH) { setAccess('github'); return; }
     if (!hasPlatform) { setAccess('noplatform'); return; }
     setAccess('checking');
     // Both at once. A visitor who is not signed in gets no store at all (db null), whatever the user capability says:

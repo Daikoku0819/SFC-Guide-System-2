@@ -1,0 +1,24 @@
+/* 文化祭ガイド Canvas: GitHub Pages に置いたコピーの管理画面の入口と保存先の表示（admin-github.js）。
+   Loaded after the theme: the forms are made of the admin view's own parts (.adm-gate, .adm-field, .adm-input,
+   .adm-radio, .btn, .adm-msg) and take the theme's colours from them; this file only lays them out. */
+.agh-gate { gap: 12px; }
+.agh-gate .adm-gate-t:focus { outline: none; }
+.agh-gate .adm-gate-t:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.agh-form { display: flex; flex-direction: column; gap: 14px; }
+.agh-row { display: flex; gap: 8px; align-items: stretch; }
+.agh-row .adm-input { flex: 1 1 auto; min-width: 0; }
+.agh-show { flex: none; min-width: 64px; min-height: 44px; padding: 0 12px; }
+.agh-note { margin-top: 2px; }
+.agh-how { font-size: 13.5px; }
+.agh-how > summary { color: var(--ink); }
+.agh-steps { margin: 4px 0 8px; padding-left: 1.5em; list-style: decimal; display: flex; flex-direction: column; gap: 6px; line-height: 1.6; overflow-wrap: anywhere; }
+.agh-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.agh-panel { gap: 8px; }
+.panel .agh-panel-t { font-family: var(--font-body); font-weight: 700; font-size: 15.5px; }
+.agh-panel-t:focus { outline: none; }
+.agh-panel-t:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.agh-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; font-size: 13.5px; line-height: 1.55; }
+.agh-dl > div { display: contents; }
+.agh-dl dt { color: var(--ink-2); }
+.agh-dl dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.agh-acts .btn { flex: 0 1 auto; }

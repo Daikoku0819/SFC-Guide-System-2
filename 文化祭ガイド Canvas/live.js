@@ -81,6 +81,20 @@
   this file also keeps the banners of the home tab (#home-live) and the rain marks on the map. topbar.js may set
   GUIDE.openNotice = function (id) {...}: the banners and the project sheets call it to open a notice (else they open #news).
   Tests only: window.__LIVE_TEST = { timeoutMs } set before the page loads shortens the 10 s wait for the store.
+
+  THE COPY ON GITHUB PAGES (live-github.js, loaded right after this file): without the platform, a second source of the
+  same documents can attach itself once, at load (LIVE.attach(src); on the platform it gets null and nothing of it runs).
+  It reads the documents from the file live/data.json beside the page and writes them as commits through the GitHub API.
+  Every reader above behaves the same; what differs while it is attached:
+    images/<projectId>        { file (a name under live/img/, LIVE.github's pattern), alt, at }; LIVE.image() gives
+                                { file, asset: file, alt, at, url } (asset: the name, so that the admin view's editor,
+                                which compares ids, works unchanged); LIVE.write.image(pid, { asset: name, alt }) is taken
+                                as { file: name, alt }
+    LIVE.upload / LIVE.deleteAsset add and delete a file under live/img/; LIVE.imageUrl(name): 'live/img/' + name (this
+    page's own uploads: their blob: address, until GitHub Pages has published them)
+    LIVE.available()               true once this visit has a checked token (LIVE.github)
+    the writes reject with the same outcomes, and words about the token or GitHub; 'denied' does not set readOnly
+    LIVE.isAdmin() and LIVE.translator() stay false (no platform): the admin view has its own gate (admin-github.js)
 */
 (function () {
   'use strict';
@@ -109,6 +123,8 @@
   STATES.forEach(function (s) { STATE_BY[s.id] = s; });
   var NEWS_ID = /^[a-z0-9][a-z0-9-]{0,47}$/;
   var ASSET_ID = /^[A-Za-z0-9_-]{16,64}$/;
+  // the GitHub copy's picture files (live/img/<name>): a new name for each upload
+  var IMG_FILE = /^i[0-9a-z]{6,12}-[0-9a-z]{4,12}\.(?:jpg|png|webp)$/;
 
   /* ---------------------------------------------------------------- the performances of the timetable */
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -176,6 +192,11 @@
       return clean({ title: text(b.title, LIMITS.editTitle), desc: text(b.desc, LIMITS.editDesc), note: text(b.note, LIMITS.editNote), at: isoTime(b.at) });
     },
     images: function (id, b) {
+      if (ext) {
+        // the GitHub copy: a file under live/img/, named by the strict pattern (the address is built from it)
+        if (!known(id) || !isObj(b) || typeof b.file !== 'string' || !IMG_FILE.test(b.file)) return null;
+        return clean({ file: b.file, asset: b.file, alt: text(b.alt, LIMITS.imageAlt), at: isoTime(b.at) });
+      }
       if (!known(id) || !isObj(b) || typeof b.asset !== 'string' || !ASSET_ID.test(b.asset)) return null;
       return clean({ asset: b.asset, alt: text(b.alt, LIMITS.imageAlt), at: isoTime(b.at) });
     }
@@ -200,6 +221,8 @@
 
   /* ---------------------------------------------------------------- the platform */
   var hasPlatform = !!(window.claude && typeof window.claude.use === 'function');
+  // the source of the copy on GitHub Pages, when it has attached itself (LIVE.attach): never on the platform
+  var ext = null;
   var uses = Object.create(null);
   function use(name) {
     if (!hasPlatform) return Promise.resolve(null);
@@ -291,6 +314,20 @@
     if (ids.length) changed(name, ids);
   }
   function forget(name) { put(name, Object.create(null)); }
+  // the GitHub copy's whole file at once ({ 'news/<id>': body, ... }): each document checked as a snapshot's would be
+  function takeAll(docs) {
+    NAMES.forEach(function (name) {
+      var next = Object.create(null), check = validate[name];
+      Object.keys(docs || {}).forEach(function (path) {
+        var i = path.indexOf('/');
+        if (i <= 0 || path.slice(0, i) !== name) return;
+        var id = path.slice(i + 1), v = null;
+        try { v = check(id, docs[path]); } catch (e) { v = null; }
+        if (v) next[id] = v;
+      });
+      put(name, next);
+    });
+  }
   // the store is gone for this page load: back to the printed contents, without a word about why
   function stopAll() {
     if (stopped) return;
@@ -323,7 +360,7 @@
   var lastHealth = null;
   // names: one collection or a list of them (the state of those listeners only); none: the whole store
   function health(names) {
-    if (!hasPlatform) return 'off';
+    if (!hasPlatform) return ext ? ext.health() : 'off';
     if (stopped) return 'stopped';
     if (!db) return dbAnswered ? 'off' : dbSlow ? 'slow' : 'loading';
     var which = (typeof names === 'string' ? [names] : Array.isArray(names) ? names : []).filter(function (n) { return NAMES.indexOf(n) >= 0; });
@@ -419,7 +456,7 @@
 
   /* ---------------------------------------------------------------- images */
   var brokenImg = Object.create(null);
-  function imageUrl(asset) { return '/_blob/' + asset; }
+  function imageUrl(asset) { return ext ? ext.imageUrl(asset) : '/_blob/' + asset; }
   function photo(pid, cls) {
     var im = state.images[pid];
     if (!im || brokenImg[im.asset]) return null;
@@ -732,7 +769,8 @@
       // the names on the map come from the projects of each room
       ids.forEach(function (pid) { var p = G.projById[pid]; if (p) G.map.relabel(p.place); });
     }
-    if (name === 'settings') syncMarks();
+    // the rain programme moves projects (4A and 4B to 第1体育館): the favourites' marks follow them before the away notes are drawn
+    if (name === 'settings') { G.map.syncFavs(); syncMarks(); }
     // a corrected text, a new venue or a performance moved or called off changes the whole sheet (its 公演中 and まもなく
     // marks too): it is drawn again where it stands
     if ((name === 'edits' || name === 'settings' || name === 'stage') && sheetShows(name === 'settings' ? pids.concat(rainVenues()) : pids)) refreshSheet();
@@ -785,7 +823,7 @@
   var queues = Object.create(null);
   function writeDoc(path, body, verb) {
     if (emitting) return Promise.reject(failure('failed', 'from_callback', verb));
-    if (!db || stopped) return Promise.reject(failure(stopped ? 'stopped' : 'offline', 'no_store', verb));
+    if (ext ? !ext.writable() : !db || stopped) return Promise.reject(failure(stopped ? 'stopped' : 'offline', 'no_store', verb));
     if (readOnly) return Promise.reject(failure('denied', 'read_only', verb));
     return new Promise(function (resolve, reject) {
       var q = queues[path] || (queues[path] = { busy: false, next: null });
@@ -805,12 +843,13 @@
       q.busy = false;
       return;
     }
-    attempt(path, job.body, false).then(function () {
+    (ext ? ext.write(path, job.body, job.verb) : attempt(path, job.body, false)).then(function () {
       lastWritten[path] = keyOf(job.body);
       var res = { ok: true, id: id, at: job.body ? job.body.at : null };
       job.waiters.forEach(function (w) { w[0](res); });
     }, function (e) {
-      var f = dbFailure(e, job.verb);
+      // (the GitHub source words its own refusals)
+      var f = ext && e && e.outcome ? e : dbFailure(e, job.verb);
       job.waiters.forEach(function (w) { w[1](f); });
     }).then(function () {
       q.busy = false;
@@ -837,7 +876,7 @@
     for (k in b) if (k !== 'at') y[k] = b[k];
     return JSON.stringify(x) === JSON.stringify(y);
   }
-  function confirmed(name) { return subs[name] && subs[name].state === 'live'; }
+  function confirmed(name) { return ext ? ext.confirmed() : subs[name] && subs[name].state === 'live'; }
   // checks the body as a reader would, then writes the whole document
   function save(name, id, body, keepTime) {
     if (!isObj(body)) return Promise.reject(failure('invalid', 'invalid_body'));
@@ -856,6 +895,7 @@
       out.state = v.state; if (v.state === 'delay') out.delay = v.delay; out.note = v.note; out.at = v.at;
     } else if (name === 'settings') { out.rain = v.rain; out.at = v.at; }
     else if (name === 'edits') { out.title = v.title; out.desc = v.desc; out.note = v.note; out.at = v.at; }
+    else if (name === 'images' && ext) { out.file = v.file; out.alt = v.alt; out.at = v.at; }
     else if (name === 'images') { out.asset = v.asset; out.alt = v.alt; out.at = v.at; }
     if (lastWritten[name + '/' + id] === keyOf(out)) return Promise.resolve({ ok: true, id: id, at: null, unchanged: true });
     return writeDoc(name + '/' + id, out, '保存');
@@ -963,12 +1003,14 @@
     }).then(null, function (e) { throw assetFailure(e, verb); });
   }
   function upload(blob, type) {
+    if (ext) return ext.upload(blob, type);
     return withAssets(function (a) { return a.upload(blob, type ? { type: type } : {}); }, 'upload').then(function (r) {
       if (!r || typeof r.id !== 'string' || !ASSET_ID.test(r.id)) throw assetFailure({ code: 'upstream_error' }, 'upload');
       return { id: r.id, url: r.url, sizeBytes: r.sizeBytes, contentType: r.contentType };
     });
   }
   function deleteAsset(id) {
+    if (ext) return IMG_FILE.test(String(id)) ? ext.deleteFile(id) : Promise.reject(assetFailure({ code: 'invalid_request' }, 'delete'));
     if (typeof id !== 'string' || !ASSET_ID.test(id)) return Promise.reject(assetFailure({ code: 'invalid_request' }, 'delete'));
     return withAssets(function (a) { return a.delete(id); }, 'delete');
   }
@@ -978,7 +1020,7 @@
   function copy(o) { var c = {}; for (var k in o) c[k] = Array.isArray(o[k]) ? o[k].slice() : o[k]; return c; }
   var LIVE = window.LIVE = {
     STATES: STATES.map(copy), LIMITS: copy(LIMITS), validate: validate,
-    available: function () { return !!db && !stopped; },
+    available: function () { return ext ? ext.writable() : !!db && !stopped; },
     health: health,
     on: function (fn) { handlers.push(fn); return function () { var i = handlers.indexOf(fn); if (i >= 0) handlers.splice(i, 1); }; },
     news: function (o) {
@@ -1040,7 +1082,8 @@
       stage: function (key, body) { return save('stage', key, body); },
       rain: function (on) { return save('settings', 'main', { rain: on === true }); },
       edit: function (pid, body) { return save('edits', pid, body); },
-      image: function (pid, body) { return save('images', pid, body); }
+      // (the GitHub copy keeps the file's name as file; the admin view gives it as asset)
+      image: function (pid, body) { return save('images', pid, ext && isObj(body) && body.file === undefined ? { file: body.asset, alt: body.alt } : body); }
     },
     remove: {
       news: function (id) { return removeDoc('news', id); },
@@ -1065,6 +1108,14 @@
     slot: function (t) {
       var sg = t && t._pid ? slotOf(t._pid, t.day, t.start) : null;
       return !sg ? null : sg.state === 'cancelled' ? { cancelled: true } : { delay: sg.delay };
+    },
+    // The copy on GitHub Pages (live-github.js) attaches its source here, once, at load; never on the platform. src:
+    // { health(), confirmed(), writable(), write(path, body, verb), upload(blob, type), deleteFile(name), imageUrl(name) }.
+    // It gets what it needs to show what it read or wrote: take(docs) and healthChanged().
+    attach: function (src) {
+      if (hasPlatform || ext || !isObj(src)) return null;
+      ext = src;
+      return { take: takeAll, healthChanged: healthChanged, IMG_FILE: IMG_FILE };
     }
   };
   start();

@@ -17,6 +17,12 @@
   rain switch ask first, in a small dialog of the page itself. The lists follow what other admins change, live.
 
   The view is built the first time #admin is opened; nothing of it runs for visitors who never open it.
+
+  THE COPY ON GITHUB PAGES (window.ADMIN_GH, admin-github.js; LIVE.github, live-github.js): the view is reached by its
+  address only; before it, the password and this device's GitHub token (ADMIN_GH.gate), and at its top a box that says
+  where it saves (ADMIN_GH.panel) with 「ロック」. Every section works as on the platform with the same forms (the images
+  through files in the repository); 英訳を作成 is not offered (LIVE.translator() is false). A save says when visitors
+  will see it (ADMIN_GH.SOON: once GitHub Pages has published it).
 */
 (function () {
   'use strict';
@@ -27,6 +33,8 @@
   var el = G.el, icon = G.icon, clear = G.clear, LIM = L.LIMITS;
   var $$ = function (s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); };
   var hasPlatform = !!(window.claude && typeof window.claude.use === 'function');
+  // the copy on GitHub Pages (admin-github.js): null on the platform and everywhere else
+  var GH = window.ADMIN_GH || null;
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var seq = 0;
   // visitors can choose English (topbar.js's switch); until then they see the Japanese words, and the notes here say so
@@ -90,6 +98,9 @@
     return pf.start + ' 開始（定刻どおり）';
   }
   var MSG_FAIL = '保存できませんでした。もう一度お試しください。';
+  // words that say a save shows to visitors now: on the GitHub copy it shows once GitHub Pages has published it, which
+  // run() adds to every save there (GH.SOON)
+  function shown(t) { return GH ? '' : t; }
 
   /* ---------------------------------------------------------------- finding a project by typing */
   // The guide's own search texts (p._hay: title, organisation, place, description, corrections included; p._head: title
@@ -110,7 +121,7 @@
 
   /* ---------------------------------------------------------------- state of the view */
   var root = null, bar = null, gate = null, main = null;
-  var access = 'idle';         // 'idle' | 'checking' | 'absent' | 'noplatform' | 'viewer' | 'nostore' | 'admin' | 'stopped'
+  var access = 'idle';         // 'idle' | 'checking' | 'absent' | 'noplatform' | 'viewer' | 'nostore' | 'admin' | 'stopped' | 'github'
   var pending = 0, lastSave = null;
   var sections = [];           // { key, label, node, chip, draw(ev) }
 
@@ -171,6 +182,7 @@
     return p.then(function (res) {
       lastSave = { ok: true, at: new Date() };
       var t = res && res.unchanged ? (words.same || '変更はありません。') : typeof words.done === 'function' ? words.done(res) : (words.done || '保存しました。');
+      if (GH && !(res && res.unchanged)) t += GH.SOON;
       say(msg, t, 'ok');
       return res || { ok: true };
     }, function (e) {
@@ -562,7 +574,7 @@
         if (v === 'wait') body.wait = wait.get();
         var sent = tr.values();
         tr.expecting(sent);
-        run(b, msg, function () { return L.write.status(pid, body); }, { done: '保存しました。訪問者の画面に表示しています。' }).then(function (r) { if (r) tr.saved(sent); else tr.failed(); });
+        run(b, msg, function () { return L.write.status(pid, body); }, { done: '保存しました。' + shown('訪問者の画面に表示しています。') }).then(function (r) { if (r) tr.saved(sent); else tr.failed(); });
       }
       function doReset(b) {
         ask({ title: '通常の表示に戻しますか？', text: '「' + pname(p) + '」の状況の表示を消して、通常の表示に戻します。', yes: '通常に戻す', danger: true, back: save }).then(function (yes) {
@@ -703,7 +715,7 @@
         if (v === 'delay') body.delay = delay.get();
         var sent = tr.values();
         tr.expecting(sent);
-        run(b, msg, function () { return L.write.stage(key, body); }, { done: '保存しました。タイムテーブルに表示しています。' }).then(function (res) { if (res) tr.saved(sent); else tr.failed(); });
+        run(b, msg, function () { return L.write.stage(key, body); }, { done: '保存しました。' + shown('タイムテーブルに表示しています。') }).then(function (res) { if (res) tr.saved(sent); else tr.failed(); });
       }
       return { tr: tr, rg: rg };
     }
@@ -876,7 +888,7 @@
         if (keep) body.at = editing.at;
         tr.expecting(sent);
         run(b, msg, function () { return L.write.news(me.id, body, { keepTime: keep }); }, {
-          done: function () { return body.hidden ? '保存しました。非表示のお知らせです。' : '保存しました。訪問者に表示しています。'; }
+          done: function () { return body.hidden ? '保存しました。非表示のお知らせです。' : '保存しました。' + shown('訪問者に表示しています。'); }
         }).then(function (r) {
           if (!r) { tr.failed(); return; }
           if (form !== me) return;
@@ -1122,7 +1134,7 @@
     function flip(b) {
       var to = !on();
       ask(to
-        ? { title: '雨天プログラムに切り替えますか？', text: nameList(moved) + 'が雨天時の会場に表示されます。訪問者の画面にすぐに反映されます。', yes: '雨天プログラムにする' }
+        ? { title: '雨天プログラムに切り替えますか？', text: nameList(moved) + 'が雨天時の会場に表示されます。' + (GH ? GH.SOON : '訪問者の画面にすぐに反映されます。'), yes: '雨天プログラムにする' }
         : { title: '通常のプログラムに戻しますか？', text: nameList(moved) + 'が、パンフレットの会場の表示に戻ります。', yes: '通常に戻す' }
       ).then(function (yes) {
         if (!yes) return;
@@ -1218,7 +1230,7 @@
         }
         var sent = tr.values();
         tr.expecting(sent);
-        run(b, msg, function () { return L.write.edit(pid, body); }, { done: '保存しました。ガイドの表示を直しました。' }).then(function (r) { if (r) { tr.saved(sent); if (cur) cur.show(); } else tr.failed(); });
+        run(b, msg, function () { return L.write.edit(pid, body); }, { done: '保存しました。' + shown('ガイドの表示を直しました。') }).then(function (r) { if (r) { tr.saved(sent); if (cur) cur.show(); } else tr.failed(); });
       }
       function doReset(b) {
         ask({ title: 'もとの掲載内容に戻しますか？', text: '「' + pr.title + '」の修正をすべて取り消して、もとの文に戻します。', yes: '戻す', danger: true, back: save }).then(function (yes) {
@@ -1420,7 +1432,7 @@
           });
         }, {
           busy: '画像を準備しています…',
-          done: function () { return oldLeft ? '画像を保存しました。前の画像のファイルは削除できませんでした。' : '画像を保存しました。訪問者のカードに表示しています。'; },
+          done: function () { return oldLeft ? '画像を保存しました。前の画像のファイルは削除できませんでした。' : '画像を保存しました。' + shown('訪問者のカードに表示しています。'); },
           onFail: function (e) {
             // a pointer that can never be saved from here: its upload goes (another try would upload anew anyway)
             if (e.outcome === 'denied' || e.outcome === 'stopped') discardUpload();
@@ -1640,7 +1652,7 @@
   /* ================================================================ who sees what */
   function aboutSection() {
     var s = section('about', '表示される範囲', null);
-    s.node.appendChild(el('ul', { class: 'note-list adm-about' }, [
+    s.node.appendChild(el('ul', { class: 'note-list adm-about' }, (GH ? GH.about() : [
       'ここで保存した内容は、claude.ai にログインしてこのガイドを開いている方に、すぐに表示されます。',
       'ログインしていない方や、claude.ai の外で開いたガイド（1つのファイルにまとめたものなど）には、パンフレットの内容だけが表示されます。',
       '企画の画像は、ガイドの所有者と別の組織の方には表示されないことがあります。そのときは、画像がないときと同じ表示になります。',
@@ -1648,7 +1660,7 @@
       langOffered() ? '訪問者についての情報は保存しません。お気に入り、既読のお知らせ、選んだ言語は、それぞれの端末の中にだけ記録されます。'
         : '訪問者についての情報は保存しません。お気に入りと既読のお知らせは、それぞれの端末の中にだけ記録されます。',
       'この管理画面を使えるのは、このガイドの所有者と編集者です。所有者は、claude.ai の共有メニューで編集者を追加できます。'
-    ].map(function (t) { return el('li', { text: t }); })));
+    ]).map(function (t) { return el('li', { text: t }); })));
     s.draw = function () {};
     return s;
   }
@@ -1698,8 +1710,11 @@
     });
     img.chip.hidden = true;
     main.insertBefore(toc, main.firstChild);
+    // the GitHub copy: where the view saves, and its lock, above everything
+    if (GH) main.insertBefore(GH.panel(function () { setAccess('github'); }), main.firstChild);
     root.appendChild(main);
-    L.use('assets').then(function (a) { img.assets(a); stickH(); });
+    // (the GitHub copy keeps its images as files in the repository: always there)
+    (GH ? Promise.resolve(true) : L.use('assets')).then(function (a) { img.assets(a); stickH(); });
     drawAll(null);
   }
   function drawAll(ev) {
@@ -1745,9 +1760,17 @@
   function setAccess(kind) {
     access = kind;
     window.clearTimeout(slowTimer);
+    if (kind === 'github') {
+      // the GitHub copy: the password and this device's token first; after 「ロック」 the focus goes to the gate
+      if (main) main.hidden = true;
+      if (bar) bar.hidden = true;
+      GH.gate(gate, function () { setAccess('admin'); }, !!main);
+      return;
+    }
     if (kind === 'admin') {
       gate.hidden = true;
       clear(gate);
+      if (bar) bar.hidden = false;
       build();
       main.hidden = false;
       drawAll(null);
@@ -1764,6 +1787,7 @@
     }
   }
   function checkAccess() {
+    if (GH) { setAccess('github'); return; }
     if (!hasPlatform) { setAccess('noplatform'); return; }
     setAccess('checking');
     // Both at once. A visitor who is not signed in gets no store at all (db null), whatever the user capability says:

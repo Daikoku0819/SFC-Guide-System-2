@@ -380,6 +380,7 @@
     liveHook('sheet', sheetBody, cfg);
     var peek = currentTab === 'map';
     sheet.classList.toggle('peek', peek);
+    placeActs(true);
     sheet.classList.toggle('route', cfg.kind === 'route');
     sheet.style.transform = '';
     sheet.hidden = false;
@@ -389,6 +390,34 @@
     syncSheetInset();
     if (!cfg.keepFocus) { try { sheet.focus({ preventScroll: true }); } catch (e) { sheet.focus(); } }
     whenSettled(function () { if (sheetState === cfg && !sheet.hidden) nameSheet(cfg); });
+  }
+  // The actions of a sheet (.acts: 地図で見る, 雨天時の場所, ここへの行き方, 校舎マップで見る) stand right under its head
+  // where the sheet is short: on the map, whose sheet is only as high as the map leaves under the top bar, and on a low
+  // screen (a phone held sideways), where every sheet is short. There a description, a project's picture or a venue's
+  // list of shows pushed them out of sight at the end; kept in sight at the sheet's foot instead, they covered most of
+  // what was left to read (30 px of a place sheet at 320 x 568). Under the head they show when the sheet opens and then
+  // scroll away with the rest, so the whole body can be read. Elsewhere they close the sheet, as before. They move in
+  // the document, not only on screen, so that the keyboard and a screen reader meet them in the order they are seen.
+  var lowScreen = window.matchMedia ? window.matchMedia('(max-height: 520px)') : null, sheetActs = null;
+  function placeActs(fresh) {
+    if (fresh) {
+      sheetActs = null;
+      for (var n = sheetBody.firstChild; n; n = n.nextSibling) {
+        if (n.classList && n.classList.contains('acts')) { sheetActs = { row: n, next: n.nextSibling }; break; }
+      }
+    }
+    if (!sheetActs || sheetActs.row.parentNode !== sheetBody) return;
+    var row = sheetActs.row, first = sheet.classList.contains('peek') || !!(lowScreen && lowScreen.matches);
+    var at = first ? sheetBody.firstChild : (sheetActs.next && sheetActs.next.parentNode === sheetBody ? sheetActs.next : null);
+    if (at === row || (!first && !at && row === sheetBody.lastChild)) return;
+    var had = row.contains(doc.activeElement) ? doc.activeElement : null;
+    sheetBody.insertBefore(row, at);
+    if (had) { try { had.focus({ preventScroll: true }); } catch (e) { had.focus(); } }
+  }
+  // a phone turned while a sheet is open: its actions move to where they belong on the new screen
+  if (lowScreen) {
+    var onLow = function () { if (!sheet.hidden) placeActs(false); };
+    if (lowScreen.addEventListener) lowScreen.addEventListener('change', onLow); else if (lowScreen.addListener) lowScreen.addListener(onLow);
   }
   // A sheet gets a #name of its own, so the back button closes it and a link can open it again.
   // Its entry in the history also notes which entries of this page lie under it (see leaveSheetHash).
@@ -572,7 +601,7 @@
     if (extra) kids = kids.concat(extra);
     var rb = routeButton({ place: placeId });
     if (rb) kids.push(rb);
-    // .acts: on the map these stay in sight at the sheet's foot (app.css, "sheet")
+    // .acts: on the map and on a low screen these stand right under the sheet's head (placeActs)
     return kids.length ? el('div', { class: 'btn-row acts' }, kids) : null;
   }
   function openProject(id, opener, opts) {
@@ -659,7 +688,9 @@
     if (frb) body.push(el('div', { class: 'btn-row acts' }, frb));
     openSheet({ kind: 'facility', id: f.i, title: title, hash: hashId(f.i) ? 'f-' + f.i : null, reopen: function () { openFacility(f, null); }, where: [el('span', { class: 'tag', text: FLOOR_JA[f._floor] || f._floor || '' })], body: body, keepFocus: keep !== false }, opener);
   }
+  // the map first: home and the list ask it whether any favourite has a place on it
   favListeners.push(function () {
+    map.syncFavs();
     renderFavs();
     if (!listState.fav) return;
     // In the お気に入り filter a star pressed off takes its own card away, and the focus with it (to the top of the page):
@@ -1099,12 +1130,26 @@
       go('list'); renderList(true);
       $('#home-q').blur();
     });
+    // 地図で見る beside the heading of the favourites: the map at the places that hold them (map.showFavPlaces). Shown
+    // while one of them has a place on the building map (renderFavs)
+    var favH = $('#home-fav .sec-title'), favRow = el('div', { class: 'sec-row' });
+    favH.parentNode.insertBefore(favRow, favH);
+    append(favRow, [favH, favMapButton('home-fav-map')]);
     renderFavs();
     renderNow();
+  }
+  // The same button on home and in the list. Its name says whose places it shows; the words seen are part of it.
+  function favMapButton(id) {
+    return el('button', { type: 'button', class: 'link-btn', id: id, 'aria-label': 'お気に入りの場所を地図で見る', on: { click: showFavsOnMap } }, ['地図で見る', icon('arrow')]);
+  }
+  function showFavsOnMap() {
+    leaveTo('map');
+    map.whenReady(function () { map.showFavPlaces(); });
   }
   function renderFavs() {
     var ids = favIds();
     $('#home-fav-count').textContent = ids.length ? ids.length + '件' : '';
+    $('#home-fav-map').hidden = !map.hasFavs();
     var box = clear($('#home-fav-list'));
     if (!ids.length) { box.appendChild(el('p', { class: 'empty', text: '企画の星印をタップすると、ここに集まります。' })); return; }
     ids.forEach(function (id) { box.appendChild(projectCard(projById[id])); });
@@ -1230,6 +1275,13 @@
           el('button', { type: 'button', class: 'link-btn', on: { click: function () { showOnMap(pw.place); } } }, ['地図で見る', icon('arrow')])
         ]));
       });
+    }
+    // the places of the favourites on the map, as for a facility searched for (only the favourites are listed)
+    if (listState.fav && res.length && map.hasFavs()) {
+      fbox.appendChild(el('div', { class: 'facility-hit', style: 'margin-bottom:8px' }, [
+        el('span', null, [el('b', { text: 'お気に入り' }), 'の場所']),
+        favMapButton('list-fav-map')
+      ]));
     }
     syncListPad();
     var body = clear($('#list-body'));
@@ -2028,15 +2080,17 @@
         // The code of a marker is said once: it is left out where it is the name of the group as well (5D, 1E/F),
         // which is read out with the project.
         if (code && projs.some(function (p) { return String(p.org).replace(/[\/・\s]/g, '') === code; })) code = '';
-        return (code ? code + '：' : '') + where(pl) + (projs.length ? '。' + projs.map(function (p) { return p.org + ' ' + p.title; }).join('、') : '');
+        return favSaid((code ? code + '：' : '') + where(pl) + (projs.length ? '。' + projs.map(function (p) { return p.org + ' ' + p.title; }).join('、') : ''), favAt[pl.id]);
       }
       var names = { wc: 'トイレ', wc_acc: 'バリアフリートイレ', ev: 'エレベーター', info: '文化祭案内所', ticket: '当日券配布ブース', closed: '立入禁止エリア', wcp: 'トイレ', accp: 'バリアフリートイレ', evp: 'エレベーター' };
       return (facilityTitle(f) || names[f.k] || '') + (f.n && f.k === 'closed' ? ' ' + f.n.join('') : '');
     }
+    // The name of a place that holds a favourite says so at its end, as a sentence of its own.
+    function favSaid(name, on) { return on ? name + (/[。！？!?]$/.test(name) ? '' : '。') + 'お気に入りの企画があります' : name; }
     function buildFloor(key, feats) {
       var g = sv('g', { class: 'layer', 'data-layer': key });
-      var gGhost = sv('g'), gShape = sv('g'), gSel = sv('g'), gRoute = sv('g'), gPins = sv('g'), gLabels = sv('g'), gRouteTop = sv('g');
-      var L = { key: key, g: g, gSel: gSel, gRoute: gRoute, gRouteTop: gRouteTop, routePins: [], labels: [], pins: [], lods: [], feats: feats, bbox: null };
+      var gGhost = sv('g'), gShape = sv('g'), gFav = sv('g', { class: 'favs' }), gSel = sv('g'), gRoute = sv('g'), gPins = sv('g'), gLabels = sv('g'), gRouteTop = sv('g');
+      var L = { key: key, g: g, gFav: gFav, gSel: gSel, gRoute: gRoute, gRouteTop: gRouteTop, routePins: [], labels: [], pins: [], lods: [], feats: feats, bbox: null, favs: [] };
       if (key !== '1F' && B.ghost) {
         B.ghost.forEach(function (gh) { gGhost.appendChild(sv('path', { class: gh.fill ? 'ghost-fill' : 'ghost', d: ringsToD(gh.p), 'fill-rule': 'evenodd' })); });
       }
@@ -2072,7 +2126,7 @@
         var tr = treadLines(f); if (tr) gShape.appendChild(tr);
         if (f.p && (f.n || pl || f.ic) && f.k !== 'floor' && f.k !== 'walkway' && f.k !== 'bldg') {
           var lb = makeLabel(f, f.k === 'closed' ? 'closed' : '');
-          if (lb) { L.labels.push(lb); gLabels.appendChild(lb.g); }
+          if (lb) { L.labels.push(lb); gLabels.appendChild(lb.g); f._lb = lb; }
         }
       });
       feats.filter(function (f) { return f.a; }).forEach(function (f) {
@@ -2098,7 +2152,8 @@
           gLabels.appendChild(cap.g);
         }
       });
-      append(g, [gGhost, gShape, gSel, gRoute, gPins, gLabels, gRouteTop]);
+      // the marks of favourites (favband, favbadge) lie on the rooms and under everything else
+      append(g, [gGhost, gShape, gFav, gSel, gRoute, gPins, gLabels, gRouteTop]);
       // the layer comes into the document when it is shown (showLayers)
       layers[key] = L;
     }
@@ -2118,7 +2173,7 @@
       if (!C) return;
       var g = sv('g', { class: 'layer', 'data-layer': 'campus' });
       var gShape = sv('g'), gSel = sv('g'), gPins = sv('g'), gLabels = sv('g');
-      var L = { key: 'campus', g: g, gSel: gSel, labels: [], pins: [], feats: C.features };
+      var L = { key: 'campus', g: g, gSel: gSel, labels: [], pins: [], feats: C.features, favs: [] };
       var shapes = C.features.filter(function (f) { return f.p || f.l; });
       function czOf(f) { return f.over ? (CZ[f.over] || 0) + 0.5 : CZ[f.k] || 0; }
       shapes.sort(function (a, b) { return czOf(a) - czOf(b); });
@@ -2167,6 +2222,7 @@
       buildFloorButtons();
       buildChips();
       buildLegend();
+      syncFavs();
     }
     // index features before the map is first shown, so other views can ask what exists
     (function preindex() {
@@ -2420,6 +2476,7 @@
       }
       for (i = 0; i < L.labels.length; i++) {
         var lb = L.labels[i];
+        lb.box = null;
         if (lb.g.style.display === 'none') continue;
         var cx = lb.x * s, cy = lb.y * s;
         if (lb.icon) { w = h = lb.side || 12; }
@@ -2475,8 +2532,166 @@
         }
         if (it.pin) it.pin.hidden = hit;
         if (it.lb && it.lb.sides && !hit) placeCaption(it.lb, inv, (it.x0 + it.x1) / 2 - it.lb.x * s, (it.y0 + it.y1) / 2 - it.lb.y * s);
+        // where a name stands now: the badge of a favourite room is put beside it (placeFavBadges)
+        if (it.lb) it.lb.box = hit ? null : it;
         if (hit) it.node.style.display = 'none'; else kept.push(it);
       }
+      placeFavBadges(L, s, kept);
+    }
+    /* The badges of favourites (the star in a disc) are put after the names and pins have been laid out (declutter),
+       and give way to every one kept, so they never cover one and never move one. A pin's badge sits on the upper
+       right of its head, else on the upper left. A room's badge stands beside the room's name: right of its first
+       line, else left of it, above or below it, else in a corner inside the room. Where the name is not shown (the
+       room is small on screen) the badge stands for it in the middle of the room, as a toilet's pictogram does. Then it
+       may sit on a corner of the room's outline, last just outside the middle of one of its sides, on a corridor or
+       the ground; both are taken from the outline itself (outlineSpots), not from the room's box, which for an L-shaped
+       or a turned room has corners on a neighbour or on open ground. A badge that is not wholly inside its room keeps
+       off the other places (offOthers): it would be read as theirs. Where a badge finds no free place it is left out:
+       the room keeps its band, a marker its outline.
+       FAV_R: a badge's radius with its edge, in px; FAV_IN: how far the band reaches into the room (app.css, .favband). */
+    var FAV_R = 8.5, FAV_IN = 3.5;
+    function placeFavBadges(L, s, kept) {
+      var inv = 1 / s, R = FAV_R, i, j;
+      // the badges of pins first, beside the head of their pin
+      for (i = 0; i < L.pins.length; i++) {
+        var p = L.pins[i], spot = null;
+        if (!p.favG) continue;
+        for (j = 0; j < 2 && !spot && !p.hidden; j++) {
+          var ps = favSpot(p, j === 1), px = p.x * s + (p.ox || 0) + ps[0], py = p.y * s + (p.oy || 0) + ps[1];
+          var pb = { x0: px - R, y0: py - R, x1: px + R, y1: py + R };
+          if (blockerOf(pb, kept, p) < 0) { spot = ps; kept.push(pb); }
+        }
+        p.favG.style.display = spot ? '' : 'none';
+        if (spot) p.favG.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ') scale(' + inv + ') translate(' + ((p.ox || 0) + spot[0]) + ' ' + ((p.oy || 0) + spot[1]) + ')');
+      }
+      for (i = 0; i < L.favs.length; i++) {
+        var fb = L.favs[i], f = fb.f, b = bboxOf(f), lb = f._lb, box = lb && lb.box, cands = [];
+        var x0 = b[0] * s + FAV_IN, y0 = b[1] * s + FAV_IN, x1 = b[2] * s - FAV_IN, y1 = b[3] * s - FAV_IN;
+        if (box) {
+          var cx = (box.x0 + box.x1) / 2, cy = box.y0 + Math.min(R, (box.y1 - box.y0) / 2);
+          cands.push([box.x1 + 2 + R, cy], [box.x0 - 2 - R, cy], [cx, box.y0 - 2 - R], [cx, box.y1 + 2 + R]);
+        } else cands.push(lb && !lb.icon ? [lb.x * s, lb.y * s] : [(x0 + x1) / 2, (y0 + y1) / 2]);
+        cands.push([x1 - R, y0 + R], [x0 + R, y0 + R], [x1 - R, y1 - R], [x0 + R, y1 - R]);
+        var inner = cands.length, os = fb.spots || (fb.spots = outlineSpots(f));
+        // a corner's spot is 0.75 px out of the corner: not on the walls that meet there, where a point is as much on the
+        // room as on its neighbour (and offOthers could count it either way)
+        for (j = 0; j < os.corners.length; j++) { var oc = os.corners[j]; cands.push([oc[0] * s + oc[2] * 0.75, oc[1] * s + oc[3] * 0.75]); }
+        var corners = cands.length;
+        for (j = 0; j < os.sides.length; j++) { var e = os.sides[j]; cands.push([e[0] * s + e[2] * (R + 1), e[1] * s + e[3] * (R + 1)]); }
+        /* The places near the room, worked out again only when the map is zoomed out past half the scale they were
+           found at: offOthers looks at these, not at every place of the floor, on every relayout (a zoom step). Its
+           spots lie at most R + 1 px outside the outline, and its points at most R + 1 px round them. */
+        if (!fb.nb || s < fb.nbS) { fb.nbS = s / 2; fb.nb = nearPlaces(L, f, 2 * (2 * R + 3) / s); }
+        var at = null;
+        for (j = 0; j < cands.length && !at; j++) {
+          var c = cands[j], bx = { x0: c[0] - R, y0: c[1] - R, x1: c[0] + R, y1: c[1] + R };
+          // the middle of a room too small for its name, and the corners of its outline, need not hold the whole badge
+          var held = j < inner && (box || j > 0);
+          if (held && !roomHolds(f, c, R + FAV_IN, s)) continue;
+          if (blockerOf(bx, kept, null) >= 0) continue;
+          if (!held && !offOthers(fb.nb, f, c, s, j >= corners)) continue;
+          at = bx;
+        }
+        fb.g.style.display = at ? '' : 'none';
+        if (!at) continue;
+        fb.g.setAttribute('transform', 'translate(' + (at.x0 + R) * inv + ' ' + (at.y0 + R) * inv + ') scale(' + inv + ')');
+        kept.push(at);
+      }
+    }
+    /* The spots on a room's outline where its badge may stand when there is no room for it inside, in the units of the
+       map: its corners that point outwards (convex), the one nearest each corner of its box first (top right, top
+       left, bottom right, bottom left, as inside), then the others, each with the way out of the room [x, y, ox, oy];
+       and, for the sides, the middle of the longest side that faces right, left, up and down, each with its outward
+       normal [x, y, nx, ny]. Of a room with holes the ring with the largest area is its outline. For a plain rectangle
+       these are its box's corners and sides. */
+    function outlineSpots(f) {
+      var rg = null, area = 0, i, j, n;
+      f.p.forEach(function (r) {
+        for (var a = 0, k = 0, m = r.length, q = m - 2; k < m; q = k, k += 2) a += r[q] * r[k + 1] - r[k] * r[q + 1];
+        if (!rg || Math.abs(a) > Math.abs(area)) { rg = r; area = a; }
+      });
+      var pts = [];
+      for (i = 0; i < rg.length; i += 2) {
+        var lp = pts[pts.length - 1];
+        if (!lp || lp[0] !== rg[i] || lp[1] !== rg[i + 1]) pts.push([rg[i], rg[i + 1]]);
+      }
+      if (pts.length > 1 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop();
+      n = pts.length;
+      var dir = area > 0 ? 1 : -1, convex = [], edges = [];
+      for (i = 0; i < n; i++) {
+        var a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n];
+        var dx = c[0] - b[0], dy = c[1] - b[1], len = Math.sqrt(dx * dx + dy * dy);
+        if (((b[0] - a[0]) * dy - (b[1] - a[1]) * dx) * dir > 0) {
+          // a convex corner, with the way out of the room halfway between its two sides
+          var ex = a[0] - b[0], ey = a[1] - b[1], el = Math.sqrt(ex * ex + ey * ey), ox = -(ex / el + dx / len), oy = -(ey / el + dy / len), ol = Math.sqrt(ox * ox + oy * oy);
+          convex.push([b[0], b[1], ox / ol, oy / ol]);
+        }
+        // the outward normal: the side turned away from the inside, whose side depends on the way the ring runs round
+        if (len) edges.push({ x: (b[0] + c[0]) / 2, y: (b[1] + c[1]) / 2, nx: dir * dy / len, ny: -dir * dx / len, len: len });
+      }
+      var bb = bboxOf(f), corners = [], sides = [];
+      [[bb[2], bb[1]], [bb[0], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]]].forEach(function (q) {
+        var best = -1, bd = Infinity;
+        for (j = 0; j < convex.length; j++) {
+          var d = (convex[j][0] - q[0]) * (convex[j][0] - q[0]) + (convex[j][1] - q[1]) * (convex[j][1] - q[1]);
+          if (corners.indexOf(convex[j]) < 0 && d < bd) { bd = d; best = j; }
+        }
+        if (best >= 0) corners.push(convex[best]);
+      });
+      convex.forEach(function (v) { if (corners.indexOf(v) < 0) corners.push(v); });
+      [[1, 0], [-1, 0], [0, -1], [0, 1]].forEach(function (u) {
+        var best = null, bs = 0;
+        edges.forEach(function (e) {
+          var dot = e.nx * u[0] + e.ny * u[1];
+          if (dot > 0.5 && sides.indexOf(e) < 0 && e.len * dot > bs) { bs = e.len * dot; best = e; }
+        });
+        if (best) sides.push(best);
+      });
+      return { corners: corners, sides: sides.map(function (e) { return [e.x, e.y, e.nx, e.ny]; }) };
+    }
+    // the places a badge must keep off: rooms, halls, stairs and the like. Corridors, walkways and the ground are not,
+    // nor the stalls and zones drawn inside the food hall (they are parts of it)
+    var NO_PLACE = { floor: 1, bldg: 1, walkway: 1, zone: 1, stall: 1 };
+    // the places of the floor other than f whose box comes within m (units of the map) of f's
+    function nearPlaces(L, f, m) {
+      var fb = bboxOf(f), out = [];
+      for (var i = 0; i < L.feats.length; i++) {
+        var g = L.feats[i];
+        if (g === f || !g.p || NO_PLACE[g.k]) continue;
+        var b = bboxOf(g);
+        if (b[0] <= fb[2] + m && b[2] >= fb[0] - m && b[1] <= fb[3] + m && b[3] >= fb[1] - m) out.push(g);
+      }
+      return out;
+    }
+    // is c (px at scale s) on one of the places nb?
+    function onOtherRoom(nb, c, s) {
+      var x = c[0] / s, y = c[1] / s;
+      for (var i = 0; i < nb.length; i++) {
+        var b = bboxOf(nb[i]);
+        if (x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3] && insideRings(nb[i].p, x, y)) return true;
+      }
+      return false;
+    }
+    /* A badge that is not wholly inside its room: its middle is on no other place, and of eight points 7 px round it
+       three at most are, and no more than are on its own room. On a corner of its room's outline it may reach a little
+       over a neighbour's wall, but it never stands more on a neighbour than on its own room (it would be read as the
+       neighbour's). Just outside a side (side), R + 1 px from its room, no other place is as near: none of eight
+       points that far round it is on one. */
+    function offOthers(nb, f, c, s, side) {
+      if (onOtherRoom(nb, c, s)) return false;
+      var r = side ? FAV_R + 1 : 7;
+      for (var k = 0, n = 0, own = 0; k < 8; k++) {
+        var q = [c[0] + r * Math.cos(k * Math.PI / 4), c[1] + r * Math.sin(k * Math.PI / 4)];
+        if (insideRings(f.p, q[0] / s, q[1] / s)) own++;
+        else if (onOtherRoom(nb, q, s) && (++n > 3 || side)) return false;
+      }
+      return n <= own;
+    }
+    // does the room hold a disc of radius r (px) around c (px at scale s)? Its middle and four points of its rim are tried.
+    function roomHolds(f, c, r, s) {
+      var pts = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]];
+      for (var i = 0; i < pts.length; i++) if (!insideRings(f.p, (c[0] + pts[i][0]) / s, (c[1] + pts[i][1]) / s)) return false;
+      return true;
     }
     function layoutLabel(lb, s, inv) {
       if (!lb.cands) {
@@ -3032,15 +3247,16 @@
       // message below. While counters are shown, the names of the floors stand lower (.counted in app.css).
       $('#floors').classList.toggle('counted', !!facility);
       $('#floors').classList.toggle('wc', facility === 'wc' || facility === 'wc_acc');
+      facWords = { name: name, counts: counts };
       $$('#floors button').forEach(function (b) {
         var k = b.getAttribute('data-floor'), n = counts[k] || 0;
         var badge = $('.badge', b);
         if (badge) badge.parentNode.removeChild(badge);
-        if (!n) { b.removeAttribute('aria-label'); return; }
+        if (!n) return;
         b.appendChild(el('span', { class: 'badge', 'aria-hidden': 'true', text: String(n) }));
-        b.setAttribute('aria-label', (FLOOR_JA[k] || k) + '、' + name + n + 'か所');
         said.push((FLOOR_JA[k] || k) + n + 'か所');
       });
+      floorWords();
       if (facility && reveal) {
         if (mode !== 'building') setMode('building');
         if (!counts[floor]) { var pref = ['1F', '2F', 'B1F', '3F']; for (var i = 0; i < pref.length; i++) if (counts[pref[i]]) { setFloor(pref[i]); break; } }
@@ -3059,6 +3275,121 @@
       else if (c.right > r.right - m) row.scrollLeft += c.right - r.right + m;
     }
     function facilityName(key) { for (var i = 0; i < FACILITY_WORDS.length; i++) if (FACILITY_WORDS[i].key === key) return FACILITY_WORDS[i].label; return ''; }
+    // The name of a floor button, with what its marks show: 「1階、トイレ16か所、お気に入り2か所」. Without marks it is
+    // the floor's name alone, the button's own text.
+    var facWords = { name: '', counts: {} };
+    function floorWords() {
+      $$('#floors button').forEach(function (b) {
+        var k = b.getAttribute('data-floor'), n = facWords.counts[k] || 0, m = favFloors[k] || 0, w = [FLOOR_JA[k] || k];
+        if (n) w.push(facWords.name + n + 'か所');
+        if (m) w.push('お気に入り' + m + 'か所');
+        if (w.length > 1) b.setAttribute('aria-label', w.join('、')); else b.removeAttribute('aria-label');
+      });
+    }
+
+    /* ---- favourites: every place that holds a project the visitor has starred is marked, on every floor, whether it
+       is on screen or not. A room or a hall gets a band of the favourites' colour inside its outline (it lies under the
+       names, pins, routes and rings, and leaves the walls and the rooms beside it as they are) and a badge, the guide's
+       star in a disc (placeFavBadges); a pin gets the same badge on the shoulder of its balloon and an outline of that
+       colour. The campus map has the school as one shape: its 飲食エリア pin stands for 第1体育館 and is marked when
+       that holds a favourite. The button of a floor that holds any shows the badge too, and its name says how many.
+       With no favourites nothing is drawn. */
+    var favAt = Object.create(null), favFloors = {}, favOnCampus = false, favKey = null;
+    // the star of the icons (ICONS.star), 11 px across, round its middle
+    var BADGE_STAR = 'M0 -5.6L1.65 -2.24 5.32 -1.74 2.66 .86 3.29 4.53 0 2.82-3.29 4.53-2.66 .86-5.32-1.74-1.65-2.24z';
+    function badgeShapes() { return [sv('circle', { class: 'fb-disc', r: 7.5 }), sv('path', { class: 'fb-star', d: BADGE_STAR })]; }
+    // the badge of a pin: on the upper right of the round part of its balloon (pinBody), half outside it, clear of
+    // the code or the dot in the middle; on the upper left where a name or a pin is in the way (placeFavBadges)
+    function favSpot(pin, left) {
+      var b = pin.body || [0, 0], d = pin.f.k === 'marker' ? 12 : 10;
+      return [b[0] + (left ? -d : d), b[1] - d];
+    }
+    /* pid: the place of a favourite the pin stands for, or none. The badge is drawn right after the pin, not in it, so
+       that the pin's focus ring keeps to the pin; placeFavBadges moves it with the pin. It is no part of what the pin
+       covers (pin.ext), so every name and pin keeps its place; it goes where it is free. A marker's outline of the
+       favourites' colour is a copy of its balloon drawn under it, wider, so the balloon keeps its own rim (at night a
+       1年生 balloon is of the favourites' yellow itself). */
+    function setPinFav(pin, pid) {
+      if (pin.favG) { pin.favG.parentNode.removeChild(pin.favG); pin.favG = null; }
+      if (pin.favRing) { pin.g.removeChild(pin.favRing); pin.favRing = null; }
+      pin.g.classList.toggle('fav', !!pid);
+      if (!pid) return;
+      pin.favG = sv('g', { class: 'favbadge', 'data-place': pid, 'data-pin': pin.f.i, 'aria-hidden': 'true', style: 'display:none' }, badgeShapes());
+      pin.g.parentNode.insertBefore(pin.favG, pin.g.nextSibling);
+      var drop = pin.f.k === 'marker' && $('path.drop', pin.g);
+      if (drop) { pin.favRing = sv('path', { class: 'favring', d: drop.getAttribute('d'), transform: drop.getAttribute('transform') || '' }); pin.g.insertBefore(pin.favRing, drop); }
+    }
+    function syncFavs() {
+      favAt = Object.create(null);
+      F.projects.forEach(function (p) { if (isFav(p.id)) favAt[placeIdOf(p)] = true; });
+      if (!built) return;
+      favFloors = {}; favOnCampus = false;
+      for (var k in layers) {
+        var L = layers[k], seen = {};
+        if (L.gFav) clear(L.gFav);
+        L.favs = [];
+        L.feats.forEach(function (f) {
+          var pid = k === 'campus' ? f.go : f.pl, on = !!(pid && favAt[pid] && placeById[pid]);
+          if (!f._node) return;
+          if (f._node.getAttribute('aria-label') != null) f._node.setAttribute('aria-label', k === 'campus' ? favSaid(f.t || '', on) : ariaFor(f));
+          if (f._pin) setPinFav(f._pin, on ? pid : null);
+          // the name of a favourite room stands on a rim of the room's own colour (.favname in app.css), which cuts the
+          // band where a letter comes near the wall and is unseen elsewhere; a room of two colours has none
+          if (f._lb && !f._lb.icon) {
+            var pc = on && f.p ? placeClass(placeById[f.pl]) : null;
+            if (pc && pc.length === 1) f._lb.g.setAttribute('class', 'favname ' + pc[0]); else f._lb.g.removeAttribute('class');
+          }
+          if (!on) return;
+          if (f.p && L.gFav) {
+            // the band: a stroke on the outline, twice as wide as it is to be seen, cut to the inside of the room
+            var d = ringsToD(f.p), cid = 'favclip-' + String(f.i).replace(/[^A-Za-z0-9_-]/g, '_');
+            L.gFav.appendChild(sv('clipPath', { id: cid }, sv('path', { d: d, 'clip-rule': 'evenodd' })));
+            L.gFav.appendChild(sv('path', { class: 'favband', 'data-place': pid, d: d, 'clip-path': 'url(#' + cid + ')' }));
+            var bg = sv('g', { class: 'favbadge', 'data-place': pid, style: 'display:none' }, badgeShapes());
+            L.gFav.appendChild(bg);
+            L.favs.push({ g: bg, f: f });
+          }
+          if (!seen[pid]) { seen[pid] = true; if (k === 'campus') favOnCampus = true; else favFloors[k] = (favFloors[k] || 0) + 1; }
+        });
+      }
+      $$('#floors button').forEach(function (b) {
+        var mk = $('.favmark', b), on = !!favFloors[b.getAttribute('data-floor')];
+        if (mk && !on) b.removeChild(mk);
+        if (!mk && on) b.appendChild(el('span', { class: 'favmark', 'aria-hidden': 'true' }, sv('svg', { viewBox: '-8 -8 16 16' }, badgeShapes())));
+      });
+      floorWords();
+      syncFavKey();
+      // drawMarks: the names were set again above; it gives the places the rain programme has emptied their note again
+      // (「（雨天のため…に移動しています）」) and lays the map out
+      if (ready) drawMarks();
+    }
+    // the legend's row for the favourites, on the map that shows any
+    function syncFavKey() { if (favKey) favKey.hidden = !(mode === 'campus' ? favOnCampus : Object.keys(favFloors).length); }
+    /* Opens the map at the favourites (from the home tab and the list): on the floor that is on screen if it holds any,
+       else on the floor that holds the most (of floors with as many, the first of 1階, 2階, 地下1階, 3階, the order of
+       the facility chips), fitted to them there but never closer than 0.6, where the rooms' names can be read, so that
+       a single place is seen among its neighbours. It never goes through the floors: their buttons show where the rest
+       are, and the message says it. */
+    function showFavPlaces() {
+      if (mode !== 'building') setMode('building');
+      if (!favFloors[floor]) {
+        var pref = ['1F', '2F', 'B1F', '3F'], most = null;
+        for (var i = 0; i < pref.length; i++) if ((favFloors[pref[i]] || 0) > (most ? favFloors[most] : 0)) most = pref[i];
+        if (most) setFloor(most);
+      }
+      var L = curLayer(), items = [];
+      L.feats.forEach(function (f) {
+        if (!f.pl || !favAt[f.pl] || !f._node) return;
+        // a pin with room for its badge above and to the right
+        var pe = f._pin && (f._pin.ext || (f._pin.ext = pinExtent(f)));
+        if (pe) items.push({ p: [f._pin.x, f._pin.y], e: [-pe[0] + 6, -pe[1] + 16, pe[2] + 16, pe[3] + 6] });
+        else if (f.p) { var b = bboxOf(f); items.push({ p: [b[0], b[1]], e: [6, 6, 6, 6] }, { p: [b[2], b[3]], e: [6, 6, 6, 6] }); }
+      });
+      if (items.length) setView(fitItems(items, clearPad(), Math.max(0.6, overviewView().s)), true);
+      var said = [];
+      ['B1F', '1F', '2F', '3F'].forEach(function (k) { if (favFloors[k]) said.push((FLOOR_JA[k] || k) + favFloors[k] + 'か所'); });
+      announce(said.length ? 'お気に入りの場所を表示しています。' + said.join('、') : '');
+    }
     var live = el('div', { class: 'vh', role: 'status', 'aria-live': 'polite' });
     wrap.appendChild(live);
     function announce(t) { live.textContent = t; }
@@ -3239,6 +3570,7 @@
       $('#floors').hidden = mode === 'campus';
       $('#map-chips').hidden = mode === 'campus';
       $$('#legend [data-for]').forEach(function (d) { d.hidden = d.getAttribute('data-for') !== mode; });
+      syncFavKey();
       $$('#map-mode button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mode') === mode ? 'true' : 'false'); });
       lodScale = 0;
       relayout();
@@ -3247,7 +3579,7 @@
       if (!layers[f]) return;
       floor = f;
       showLayers();
-      announce((FLOOR_JA[f] || f) + 'を表示しています');
+      announce((FLOOR_JA[f] || f) + 'を表示しています' + (favFloors[f] ? '。お気に入り' + favFloors[f] + 'か所' : ''));
     }
     function setMode(m) {
       if (m === mode || (m === 'campus' && !C)) return;
@@ -3346,6 +3678,12 @@
         lg.appendChild(el('div', { 'data-for': 'campus' }, [el('i', { class: 'steps' }), '屋外の階段']));
         lg.appendChild(el('div', { 'data-for': 'campus', class: 'wide' }, [el('i', { class: 'dots' }), '学校から厚生棟・SUBWAYへの道順']));
       }
+      // the favourites: a room with its band and badge, for whichever map shows any (syncFavKey)
+      favKey = el('div', { class: 'wide fav-key', hidden: true }, [sv('svg', { class: 'sym fav', viewBox: '0 0 32 18', 'aria-hidden': 'true' }, [
+        sv('rect', { class: 'fk-room', x: .5, y: .5, width: 23, height: 17 }), sv('rect', { class: 'fk-band', x: 2, y: 2, width: 20, height: 14 }),
+        sv('g', { transform: 'translate(24 9)' }, badgeShapes())]),
+        'お気に入りの企画がある場所']);
+      lg.appendChild(favKey);
       // for both maps, across the panel
       lg.appendChild(el('p', { class: 'note', text: '地図の位置や大きさは目安です。' }));
       var btn = $('#legend-btn');
@@ -3506,6 +3844,8 @@
     if (window.ResizeObserver) new ResizeObserver(function () { if (currentTab === 'map') activateMap(); }).observe(wrap);
     else window.addEventListener('resize', function () { if (currentTab === 'map') activateMap(); });
 
+    // which places hold favourites is known before the map is first shown: home and the list ask it (hasFavs)
+    syncFavs();
     return {
       activate: activateMap,
       whenReady: function (fn) { if (ready) fn(); else { readyQueue.push(fn); activateMap(); } },
@@ -3547,6 +3887,10 @@
       },
       clearSelection: clearSel,
       setFacility: setFacility,
+      syncFavs: syncFavs,
+      showFavPlaces: function () { if (Object.keys(favFloors).length) showFavPlaces(); },
+      // does any favourite lie on the building map? (also before the map is first shown)
+      hasFavs: function () { for (var id in favAt) if ((placeFeat[id] || []).some(function (f) { return f._floor !== 'campus'; })) return true; return false; },
       setFloor: setFloor,
       setMode: setMode,
       setSheetInset: function (h, w) {

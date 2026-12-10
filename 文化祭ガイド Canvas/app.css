@@ -721,29 +721,7 @@ details > summary::-webkit-details-marker { display: none; }
 .sheet-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 2px 18px 20px; display: flex; flex-direction: column; gap: 14px; }
 .sheet-body > * { flex: none; }
-/* On the map a sheet is only as high as the map leaves, and a description, a project's picture or a venue's list of
-   shows pushed its actions (地図で見る, 雨天時の場所, ここへの行き方, 校舎マップで見る) out of sight: under the top bar at
-   320 x 640 on nearly every room. They stay in sight at the sheet's foot while the rest scrolls under them, on paper that
-   fades in above them, and stand in their own place again at the end of the sheet. The margins take back the body's gap
-   and side padding, and bottom reaches through its 20 px padding to the sheet's edge; what takes the focus behind them is
-   scrolled clear of them (scroll-padding-bottom: their height). Not the way to a place, whose sheet is all steps.
-   The same on a low screen (a phone held sideways), where every sheet is short. */
-.sheet.peek:not(.route) .sheet-body { scroll-padding-bottom: 72px; }
-.sheet.peek:not(.route) .sheet-body > .acts {
-  position: sticky; bottom: -20px; z-index: 1;
-  margin: -14px -18px; padding: 14px 18px;
-  background: linear-gradient(to bottom, transparent, var(--surface) 14px);
-}
-@media (max-height: 520px) {
-  .sheet:not(.route) .sheet-body { scroll-padding-bottom: 72px; }
-  .sheet:not(.route) .sheet-body > .acts {
-    position: sticky; bottom: -20px; z-index: 1;
-    margin: -14px -18px; padding: 14px 18px;
-    background: linear-gradient(to bottom, transparent, var(--surface) 14px);
-  }
-}
-/* forced colours drop the fade (a gradient): the paper under the actions is the system's own, so nothing shows through */
-@media (forced-colors: active) { .sheet.peek:not(.route) .sheet-body > .acts, .sheet:not(.route) .sheet-body > .acts { background: Canvas; } }
+/* The actions of a sheet (.acts) stand right under its head on the map and on a low screen: app.js, placeActs */
 .pj { display: flex; flex-direction: column; gap: 8px; padding: 12px 0 0; border-top: 1px solid var(--line); }
 .pj:first-child { border-top: 0; padding-top: 0; }
 .pj-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: start; }
@@ -1572,6 +1550,47 @@ svg.pict { fill: currentColor; stroke: none; }
 @media not all and (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
   .sheet.peek.route.noline { max-height: max(min(190px, calc(100% - var(--bar-clear) - 56px)), min(calc((100% - var(--bar-clear)) * .6), calc(100% - var(--bar-clear) - 200px))); }
 }
+
+/* ================================================================ Favourites on the map
+   Every place that holds a project the visitor has starred is marked on the map (app.js, syncFavs): a room or a hall
+   has a band of the favourites' colour inside its outline and a badge beside its name, the guide's star in a disc of
+   that colour (a free star on the map is a ticket booth); a pin has the badge at the upper right of its head and, a
+   marker, an outline of that colour; a floor that holds any shows the badge on its button. The band lies inside the
+   room, under the names, pins, routes, rings and the selection, so it covers nothing of them and nothing of the rooms
+   beside it; the badges are put where no name or pin is (placeFavBadges). With no favourites nothing of this is drawn.
+   --fav is the band, the disc and the pin's outline: by day a deep gold, 3.5 : 1 or more against every room colour and
+   the ground, 4.6 : 1 against the corridors and 3.0 : 1 against the walls; at night the yellow of a starred star,
+   6.5 : 1 or more against the rooms (it meets the light walls of the night plan, which it borders). --on-fav is the
+   star in the disc (4.6 : 1 by day, 10 : 1 at night) and --fav-edge the rim that sets a badge off from what lies
+   under it. A theme sets these three. */
+:root { --fav: #9e6a00; --on-fav: #ffffff; --fav-edge: #ffffff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fav: #f2c644; --on-fav: #1b2030; --fav-edge: #14161d; } }
+:root[data-theme="dark"] { --fav: #f2c644; --on-fav: #1b2030; --fav-edge: #14161d; }
+/* the stroke is twice the band's width and cut to the inside of the room (a clip path): 3.5 px of it is seen */
+#map .favband { fill: none; stroke: var(--fav); stroke-width: 7px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; pointer-events: none; }
+#map .favbadge { pointer-events: none; }
+/* a name in a favourite room: a rim of the room's colour under its letters keeps the band off them */
+#map .favname .lbl { paint-order: stroke; stroke: var(--ct, var(--m-room)); stroke-width: 3px; stroke-linejoin: round; }
+.fb-disc { fill: var(--fav); stroke: var(--fav-edge); stroke-width: 1.5px; }
+.fb-star { fill: var(--on-fav); stroke: none; }
+/* a marker's outline: a copy of its balloon under it, whose stroke shows 2 px of the favourites' colour outside the
+   balloon's own rim (1.2 px, half of it outside) */
+#map .pin.k-marker .favring { fill: none; stroke: var(--fav); stroke-width: 5.2; stroke-linejoin: round; pointer-events: none; }
+/* The badge on the button of a floor that holds favourites stands on the button's top row, right after the floor's
+   colour bar (6 to 22 px); while a facility's counters show (top right) it stands under the colour bar, clear of the
+   counter and of the floor's name (whose line then begins 23.4 px down: the badge ends at 23). Either way the button
+   keeps its width, so the switch keeps its size and place. On the pressed (dark) button its rim takes the button's
+   text colour, as the colour bar's ring does. */
+.floors .favmark { position: absolute; left: 24px; top: 2px; width: 12px; height: 12px; pointer-events: none; }
+.floors.counted .favmark { left: 5px; top: 12px; width: 11px; height: 11px; }
+.floors .favmark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.floors button[aria-pressed="true"] .favmark .fb-disc { stroke: var(--canvas); }
+.legend svg.sym.fav { width: 32px; height: 18px; }
+.legend svg.sym.fav .fk-room { fill: var(--m-room); stroke: var(--m-wall); stroke-width: 1.1px; }
+.legend svg.sym.fav .fk-band { fill: none; stroke: var(--fav); stroke-width: 3px; }
+.legend svg.sym.fav .fb-star { stroke: none; }
+/* the heading of the home's favourites with 地図で見る at its right */
+.sec-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 
 /* ------------------------------------------------------------ tab bar: floating glass
    The bar of tabs is a capsule of glass that floats over the views, inset from the edges of the screen. It blurs and

@@ -69,10 +69,14 @@
     updated: { ja: '{t} 更新', en: 'Updated {t}' },
     noneImportant: { ja: '重要なお知らせはありません。', en: 'There are no important notifications.' },
     noneProject: { ja: '企画情報のお知らせはありません。', en: 'There are no notifications about projects.' },
-    // without live data (outside claude.ai, signed out, or the store stopped for this visit) nothing can be known about
-    // the notices: the page says so, never that there are none
+    // without live data nothing can be known about the notices: the page says so, never that there are none.
+    // unavailable: outside the claude.ai viewer (a local server, a file, the single file)
     unavailable: { ja: '運営からのお知らせは、ここでは表示できません。claude.ai で公開されているこのガイドを、ログインした状態で開くと表示されます。',
       en: 'Notifications from the organizers cannot be shown here. They appear when this guide is opened on claude.ai while signed in.' },
+    // inside the claude.ai viewer the platform can still give no store: the visitor is signed out, or it was not granted
+    // or failed to load, which the platform does not tell apart; so the sign-in is named only as a possible cause
+    noStore: { ja: '運営からのお知らせを読み込めませんでした。claude.ai にログインしていない場合は、ログインすると表示されます。',
+      en: 'Notifications from the organizers could not be loaded. If you are not signed in to claude.ai, they appear once you sign in.' },
     stopped: { ja: '運営からのお知らせを、いまは表示できません。', en: 'Notifications from the organizers cannot be shown right now.' },
     noFavs: { ja: '企画の星印をタップしてお気に入りに追加すると、その企画のお知らせと最新の状況がここに表示されます。',
       en: 'Tap the star of a project to add it to your favorites. Its notifications and latest status will appear here.' },
@@ -644,6 +648,9 @@
   }
   // the state of the data a kind of the page shows: the notices (あなたへ: the live changes of the projects too)
   function healthOf(seg) { var L = live(); return !L ? 'off' : L.health(seg === 'foryou' ? ['news', 'status', 'stage'] : 'news'); }
+  // the words for no live data: outside the viewer (no window.claude) the page can say how the notices are seen;
+  // inside it, it can only say what may be the cause
+  function offWord() { return window.claude && typeof window.claude.use === 'function' ? 'noStore' : 'unavailable'; }
   function listBody() {
     var L = live(), h = healthOf(NW.seg), items = itemsFor(NW.seg), box = el('div', { class: 'nw-body' });
     if (h === 'slow' || h === 'stale') box.appendChild(el('p', { class: 'nw-note', text: w(h) }));
@@ -652,7 +659,7 @@
     } else if (h === 'loading') {
       box.appendChild(el('p', { class: 'empty nw-empty', text: w('loading') }));
     } else if (!L || h === 'off' || h === 'stopped') {
-      box.appendChild(el('p', { class: 'empty nw-empty', text: w(h === 'stopped' ? 'stopped' : 'unavailable') }));
+      box.appendChild(el('p', { class: 'empty nw-empty', text: w(h === 'stopped' ? 'stopped' : offWord()) }));
     } else if (NW.seg === 'foryou' && !G.favIds().length) {
       var find = el('button', { type: 'button', class: 'btn', text: w('findProjects') });
       find.addEventListener('click', function () { G.go('list'); });
@@ -731,7 +738,7 @@
     var kids = [el('div', { class: 'nw-top' }, backButton(w('toList'), true, detailBack))];
     if (!n) {
       kids.push(el('h1', { class: 'nw-h', id: 'nw-dtitle', tabindex: '-1', text: w('news') }));
-      kids.push(el('p', { class: 'empty nw-empty', text: w(h === 'loading' ? 'loading' : h === 'slow' ? 'slow' : h === 'off' ? 'unavailable' : h === 'stopped' ? 'stopped' : 'notFound') }));
+      kids.push(el('p', { class: 'empty nw-empty', text: w(h === 'loading' ? 'loading' : h === 'slow' ? 'slow' : h === 'off' ? offWord() : h === 'stopped' ? 'stopped' : 'notFound') }));
     } else {
       kids.push(noticeFull(n));
     }

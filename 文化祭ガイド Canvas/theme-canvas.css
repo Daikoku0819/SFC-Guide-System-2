@@ -523,3 +523,17 @@
   .chip[aria-pressed="true"] .dot { background: HighlightText; }
   .tt-ev.done { border-style: dashed; }
 }
+/* theme-fav.css: the favourites on the map in the watercolour theme (theme-canvas.css, 「水彩のにじみ」)
+   Loaded right after theme-canvas.css, or appended at its end. The theme leaves the map's plan and marks to the map
+   work and sets only the tokens they read, and so does this file, in the theme's own terms (DESIGN.md, Tokens):
+   - --fav, the band inside a favourite room, the disc of its badge, a marked pin's outline and the badge on a floor
+     button, is a chosen star's outline (--star-edge): a deep gold by day (the star's yellow alone is too faint on
+     paper), the star's yellow at night, where the warm paints live in lines. A starred card and a marked room so share
+     one colour.
+   - --on-fav, the star in a badge's disc, is the colour of words on a deep ink (--on-deep).
+   - --fav-edge, the rim that sets a badge off what lies under it, is the paper of cards and sheets (--surface).
+   The band stays a line and gets no wash: a wash inside a room would change the colour of its group.
+   Day: #946500 / #ffffff / #fffefb; night (the phone's setting): #f2c644 / #13152a / #1c1f36. As specific as
+   app.css's night tokens and later, so these win at night too. A page set to data-theme="dark" keeps app.css's night
+   values: the theme has no night block for it (no copy sets data-theme="dark"). */
+:root:not([data-theme="dark"]) { --fav: var(--star-edge); --on-fav: var(--on-deep); --fav-edge: var(--surface); }

@@ -8666,7 +8666,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     function buildLegend() {
       var lg = clear($('#legend'));
       // the kinds of rooms as the map paints them (mapKinds); a balloon has the colour of its kind too
-      [['mk-class', 'クラス企画（劇・装飾も）'], ['mk-stage', 'ステージ会場'], ['mk-food', '飲食エリア'], ['mk-other', '文連・教員・有志の企画']].forEach(function (r) {
+      [['mk-class', 'クラス企画'], ['mk-stage', 'ステージ会場'], ['mk-food', '飲食エリア'], ['mk-other', '文連・教員・有志の企画']].forEach(function (r) {
         lg.appendChild(el('div', { class: r[0] === 'mk-other' ? 'wide' : null }, [el('i', { class: r[0] }), r[1]]));
       });
       lg.appendChild(el('div', null, [el('i', { class: 'walk' }), '廊下・通路・中庭']));

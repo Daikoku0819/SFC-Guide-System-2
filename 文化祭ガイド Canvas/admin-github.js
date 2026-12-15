@@ -231,7 +231,9 @@
       'Expiration（有効期限）は、文化祭が終わった少しあとの日にします。',
       '作ったトークン（github_pat_ で始まる文字列）をコピーして、下に貼り付けます。'
     ].map(function (t) { return el('li', { text: t }); }));
-    var f = secretField({ label: 'トークン', name: 'gh-token', autocomplete: 'off', hint: 'トークンは GitHub に確かめるときと保存するときだけ、GitHub に送られます。' });
+    // the token is sent with every read through the API too (every few minutes while the guide is open on this device),
+    // not only when it is checked or a save is made: the hint says so
+    var f = secretField({ label: 'トークン', name: 'gh-token', autocomplete: 'off', hint: 'トークンは GitHub（api.github.com）にだけ送られます。確かめるとき、保存するとき、そしてこの端末でガイドを開いている間は数分ごとに最新の内容を読み込むときに使います。' });
     var rid = nid('keep');
     var opts = [{ v: 'session', t: 'このページを閉じるまで' }, { v: 'local', t: 'この端末に記憶する（共用の端末では選ばないでください）' }];
     var fs = el('fieldset', { class: 'adm-radios' }, [el('legend', { class: 'adm-label', text: 'トークンを覚えておく期間' })]);
@@ -247,6 +249,9 @@
     var form = el('form', { class: 'agh-form', method: 'post', action: '#admin', novalidate: true }, [f.node, fs, el('div', { class: 'btn-row' }, [go, lock])]);
     append(node, [h,
       el('p', { text: 'この端末から保存するには、このガイドのリポジトリに書き込めるトークンが必要です。端末ごとに一度だけ入力します。' }),
+      // GitHub shows a token once, when it is made; with 「このページを閉じるまで」 (the default) or after 「トークンを削除」 it
+      // has to be entered again, so the staff member is told to keep it before anything here can lose it
+      el('p', { class: 'adm-hint agh-keep', text: 'GitHub はトークンを作ったときに一度だけ表示します。あとで入力し直せるよう、パスワード管理アプリなど安全な場所に控えておいてください（他の人に見せたり、メッセージで送ったりしないでください）。' }),
       el('details', { class: 'more agh-how' }, [el('summary', { text: 'トークンの作り方' }), steps, el('p', null, [link])]),
       form]);
     if (retry) {
@@ -282,13 +287,32 @@
     var dl = el('dl', { class: 'agh-dl' });
     var line = el('p', { class: 'adm-hint agh-saved', role: 'status' });
     var lock = el('button', { type: 'button', class: 'btn adm-small', text: 'ロック' });
-    var drop = el('button', { type: 'button', class: 'btn adm-small adm-danger-t', text: 'トークンを削除' });
+    var drop = el('button', { type: 'button', class: 'btn adm-small adm-danger-t', text: 'トークンを削除', 'aria-expanded': 'false' });
     lock.addEventListener('click', function () { setOpen(false); onLock(); });
-    drop.addEventListener('click', function () { GH.forget(); onLock(); });
+    // 「トークンを削除」 asks first: the token cannot be shown again by GitHub, so a staff member without a copy of it would
+    // have to make a new one. The question stands under the buttons; やめる puts the focus back on the button.
+    var askId = nid('drop');
+    var yes = el('button', { type: 'button', class: 'btn adm-small adm-danger-t', text: '削除する' });
+    var no = el('button', { type: 'button', class: 'btn adm-small', text: 'やめる' });
+    var ask = el('div', { class: 'agh-ask', id: askId, role: 'group', 'aria-labelledby': askId + '-t', hidden: true }, [
+      el('p', { id: askId + '-t', class: 'agh-ask-t', text: 'この端末からトークンを削除しますか？' }),
+      el('p', { class: 'adm-hint', text: 'もう一度保存するには、トークンを入力し直す必要があります。GitHub はトークンを作ったときにしか表示しないため、控えていない場合は新しく作り直すことになります。' }),
+      el('div', { class: 'btn-row' }, [yes, no])
+    ]);
+    drop.setAttribute('aria-controls', askId);
+    function showAsk(on) {
+      ask.hidden = !on;
+      drop.setAttribute('aria-expanded', on ? 'true' : 'false');
+      focusEl(on ? no : drop);
+    }
+    drop.addEventListener('click', function () { showAsk(ask.hidden); });
+    no.addEventListener('click', function () { showAsk(false); });
+    yes.addEventListener('click', function () { GH.forget(); onLock(); });
     var node = el('section', { class: 'panel agh-panel', 'aria-labelledby': 'agh-panel-h' }, [
       el('h2', { id: 'agh-panel-h', class: 'agh-panel-t', text: 'GitHub に直接保存しています' }),
       dl, line,
-      el('div', { class: 'btn-row agh-acts' }, [lock, drop])
+      el('div', { class: 'btn-row agh-acts' }, [lock, drop]),
+      ask
     ]);
     function row(k, v) { dl.appendChild(el('div', null, [el('dt', { text: k }), el('dd', { text: v })])); }
     function draw() {

@@ -8,16 +8,19 @@
 
 /* ======== tokens */
 :root {
-  /* paper and ink: greys a little darker than app.css's, so small text keeps 4.5:1 on the strongest wash */
-  --canvas: #fbf9f4; --surface: #fffefb; --surface-2: #f3f0f6;
+  /* paper and ink: greys a little darker than app.css's, so small text keeps 4.5:1 on the strongest wash. The paper is
+     white (it was a cream): a panel or card on the page is told apart by its rim and its shadow (--shade), as before */
+  --canvas: #ffffff; --surface: #ffffff; --surface-2: #f3f0f6;
   --ink: #1c2135; --ink-2: #41485c; --ink-3: #555c6f; --line: #e9e4ec; --line-2: #cec8d8;
   --edge: #6b7285;          /* the thin dark edge of a control: 3:1 on paper and on the strongest wash */
+  --grip: var(--edge);      /* a sheet's grab handle: a control's edge (it can be dragged) */
   --scrim: rgba(30, 26, 52, .36);
-  --paper-a: rgba(255, 254, 251, .78);   /* paper laid over a wash */
+  --paper-a: rgba(255, 255, 255, .78);   /* paper laid over a wash */
   --star-edge: #946500;     /* a chosen star's outline: its yellow alone is too faint on paper */
   --shade: rgba(52, 40, 92, .2);   /* the shadow of paper lying on paper */
-  --m-bg: #efede6;          /* the map's ground round the building: paper, a touch warmer */
-  --glass-tint: rgba(255, 254, 251, .72);   /* the glass of the tab bar is tinted with the paper */
+  --m-bg: #d9dce1;          /* the map's ground round the building: a neutral cool grey, darker than the white walkways */
+  --glass-tint: rgba(232, 235, 241, .84);   /* the glass of the tab bar: a faint cool grey, so the open tab's white lens
+                                             stands off it on the white paper */
 
   /* the logo's paints as rgb triplets, so one token gives every strength: rgb(var(--sky) / .4) */
   --pink: 244 184 201; --yellow: 246 214 120; --sky: 168 199 242; --mint: 166 220 190;
@@ -74,10 +77,11 @@
     --slot-ink: var(--accent-ink);
   }
   /* warm paints with a rim (groups stage, food, deco; the warm panels, the callout, two tiles, the まもなく tag):
-     almost no wash, a brighter rim, so they glow as lines. Set on the elements, so they take the values from :root's
+     almost no wash, a brighter rim, so they glow as lines. Every section of the ご案内 tab takes it at night (round 6:
+     one format; the warm ones needed it, and a column of closed sections half in washes, half in lines looked mixed). Set on the elements, so they take the values from :root's
      --warm-* (which more contrast sets again) */
   :root:not([data-theme="light"]) :is(.g-stage, .g-food, .g-deco, .tag.soon, #stage-admission, #stage-notes, .callout,
-    #info-body > .panel:nth-child(1), #info-body > .panel:nth-child(5), .quick > [style*="vermilion"], .quick > [style*="orange"]) {
+    #info-body > .panel, .quick > [style*="vermilion"], .quick > [style*="orange"]) {
     --a-wash: var(--warm-wash); --a-tint: var(--warm-tint); --a-fill: var(--warm-fill); --a-rim: var(--warm-rim);
   }
   :root:not([data-theme="light"]) .sheet:has(.pj:is(.g-stage, .g-food, .g-deco)) { --a-wash: calc(var(--warm-wash) * 1.2); }
@@ -220,8 +224,8 @@
 
 /* ======== home */
 /* each home section sits in a wash of its colour that bleeds out to the screen's edges */
-#home-now, #home-fav, #home-fav + .sec, #home-foot { position: relative; isolation: isolate; }
-#home-now::before, #home-fav::before, #home-fav + .sec::before, #home-foot::before {
+#home-now, #home-fav, #home-fav + .sec { position: relative; isolation: isolate; }
+#home-now::before, #home-fav::before, #home-fav + .sec::before {
   content: ""; position: absolute; z-index: -1; inset: -20px -16px -16px; pointer-events: none;
   background: rgb(var(--sw) / var(--a-ground));
   -webkit-mask: var(--mask-wash); mask: var(--mask-wash);
@@ -230,16 +234,20 @@
 #home-fav { --sw: var(--d-yellow); --ul: var(--yellow); }
 #home-fav + .sec { --sw: var(--lilac); }
 #home-fav + .sec::before { transform: scaleX(-1); inset: -26px -16px -40px; }
-#home-foot { --sw: var(--mint); }
-#home-foot::before { inset: -18px -16px -26px; background: rgb(var(--sw) / var(--a-wash)); }   /* text lies right on it */
 #theme-title::after { background: linear-gradient(90deg, rgb(var(--pink) / var(--a-paint)), rgb(var(--yellow) / var(--a-paint)) 28%, rgb(var(--mint) / var(--a-paint)) 52%, rgb(var(--sky) / var(--a-paint)) 76%, rgb(var(--lilac) / var(--a-paint))); }
 
-/* the quick tiles: the paint of where each leads, edge and sign in its deep ink; keyed to the colour app.js gives the
-   tile, so a tile added or moved keeps its paint */
-.quick a, .quick button {
-  border: 1px solid var(--c, var(--edge)); border-radius: 16px 13px 17px 14px / 14px 17px 13px 16px;
-  background: radial-gradient(130% 120% at 0 0, rgb(var(--qw, var(--lilac)) / var(--a-fill)), rgb(var(--qw, var(--lilac)) / calc(var(--a-fill) * .6)) 55%, rgb(var(--qw, var(--lilac)) / calc(var(--a-fill) * .38))), var(--surface);
-}
+/* the quick buttons (app.css: a grid parted by hairlines, no boxes): each sign in its deep ink on a dab of the paint of
+   where it leads, keyed to the colour app.js gives the button, so a button added or moved keeps its paint. The
+   hairlines are the edge's ink thinned, the mark where they cross a dab of lilac with a rim, and a pressed cell takes
+   its own paint as a wash. */
+.quick { --q-line: rgb(107 114 133 / .45); --q-mark: radial-gradient(closest-side, rgb(var(--lilac) / .95), rgb(var(--lilac) / .7) 70%, rgb(var(--lilac) / 0)); }
+.quick a, .quick button { border-radius: 16px 13px 17px 14px / 14px 17px 13px 16px; }
+.quick a:active, .quick button:active { background: radial-gradient(closest-side, rgb(var(--qw, var(--lilac)) / var(--a-fill)), rgb(var(--qw, var(--lilac)) / calc(var(--a-fill) * .45))); }
+@media (hover: hover) { .quick a:hover, .quick button:hover { background: radial-gradient(closest-side, rgb(var(--qw, var(--lilac)) / calc(var(--a-fill) * .55)), rgb(var(--qw, var(--lilac)) / calc(var(--a-fill) * .25))); } }
+.quick svg { box-sizing: content-box; padding: 7px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--qw, var(--lilac)) / var(--a-fill)), rgb(var(--qw, var(--lilac)) / calc(var(--a-fill) * .55)) 72%, rgb(var(--qw, var(--lilac)) / 0)); }
+.quick::before, .quick::after { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .quick { --q-line: rgb(141 147 168 / .5); } }
 /* a long word breaks inside the tile; in English (lang="en") with a hyphen, a little smaller so that a word as long as
    "Information" keeps its line from 360 px */
 .quick span { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
@@ -321,12 +329,22 @@
 
 /* ======== info: each panel its own paint */
 #info-title { --ul: var(--sky); }
+/* keyed by the section, not its place: 注意事項 moved to the top in round 6 and keeps the sky of INFORMATION */
 #info-body > .panel { --pw: var(--sky); --pd: var(--g-class-d); }
-#info-body > .panel:nth-child(1) { --pw: var(--peach); --pd: var(--g-food-d); }
-#info-body > .panel:nth-child(2) { --pw: var(--mint); --pd: var(--g-bunren-d); }
-#info-body > .panel:nth-child(4) { --pw: var(--aqua); --pd: var(--g-volunteer-d); }
-#info-body > .panel:nth-child(5) { --pw: var(--coral); --pd: var(--g-stage-d); }
-#info-body > .panel:nth-child(6) { --pw: var(--lilac); --pd: var(--g-teacher-d); }
+#info-body > #panel-food { --pw: var(--peach); --pd: var(--g-food-d); }
+#info-body > #panel-shops { --pw: var(--mint); --pd: var(--g-bunren-d); }
+#info-body > #panel-access { --pw: var(--aqua); --pd: var(--g-volunteer-d); }
+#info-body > #panel-tickets { --pw: var(--coral); --pd: var(--g-stage-d); }
+#info-body > #panel-about { --pw: var(--lilac); --pd: var(--g-teacher-d); }
+/* a section's title: the stroke of its paint under the words (not under the whole row, which is the button) */
+.panel.acc .acc-h { width: auto; }
+.panel.acc .acc-h::after { content: none; }
+.acc-t { position: relative; z-index: 0; font-family: var(--font-display); font-weight: 400; }
+.acc-t::after {
+  content: ""; position: absolute; z-index: -1; left: -.3em; right: -.5em; bottom: -.16em; height: .62em; pointer-events: none;
+  background: rgb(var(--ul, var(--pink)) / var(--a-paint)); -webkit-mask: var(--mask-brush); mask: var(--mask-brush);
+}
+.acc-chev { color: var(--pd, var(--ink)); }
 .info-item .no { background: linear-gradient(rgb(var(--pw, var(--sky)) / var(--a-fill)), rgb(var(--pw, var(--sky)) / var(--a-fill))), var(--surface); border-color: var(--edge); border-radius: 52% 46% 55% 47% / 47% 55% 46% 52%; }
 
 /* ======== map chrome (plan, marks, floors and routes untouched) */
@@ -346,7 +364,7 @@
 .sheet:has(.pj.g-volunteer) { --shw: var(--g-volunteer-w); }
 .sheet:has(.pj.g-food) { --shw: var(--g-food-w); }
 .sheet:has(.pj.g-deco) { --shw: var(--g-deco-w); }
-.sheet-grip::before { width: 42px; height: 5px; border-radius: 3px 5px 4px 6px / 4px 3px 5px 4px; background: var(--line-2); }
+.sheet-grip::before { width: 42px; height: 5px; border-radius: 3px 5px 4px 6px / 4px 3px 5px 4px; background: var(--grip); }
 .route-step, select.route-from { border-color: var(--edge); }
 .notice { border-radius: 13px 11px 14px 12px / 12px 14px 11px 13px; }
 .map-hint { border-radius: 15px 13px 16px 12px / 14px 16px 12px 15px; }
@@ -358,7 +376,7 @@
 :root {
   --wash-1: 244, 184, 201; --wash-2: 246, 214, 120; --wash-3: 168, 199, 242; --wash-4: 166, 220, 190; --wash-5: 204, 189, 240;
   --wash-in: .34; --wash-mid: .4; --wash-rim: .48;
-  --glow: 255, 254, 251; --blend: normal; --hero-alpha: 1;
+  --glow: 255, 255, 255; --blend: normal; --hero-alpha: 1;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -455,18 +473,17 @@
 }
 
 /* the square of a card: until a picture comes, the card's own paint (a pool from the corner, a brush band under the
-   class code in ink, a bloom in the other corner); a picture keeps only a rim of that paint. The bloom is a layer of
+   class code in ink, a bloom in the other corner). It reaches the card's edges, where the card's painted rim runs
+   round it as round the rest of the card: no frame of its own, with or without a picture (round 6). The bloom is a layer of
    the square's own background, a drop with a darker edge where app.css puts it (top right; on every other card bottom
    left), not a masked layer of its own: 70 masked blooms made the list about a fifth dearer to paint while scrolling */
 .card-media {
   background: radial-gradient(farthest-side, rgb(var(--cw, var(--lilac)) / calc(var(--a-fill) * .36)) 72%, rgb(var(--cw, var(--lilac)) / calc(var(--a-fill) * .55)) 90%, rgb(var(--cw, var(--lilac)) / 0)) var(--bloom-at, 112% -15%) / 36% 32% no-repeat,
     radial-gradient(130% 120% at 0 0, rgb(var(--cw, var(--lilac)) / var(--a-fill)), rgb(var(--cw, var(--lilac)) / calc(var(--a-fill) * .45))), var(--surface);
-  box-shadow: inset 0 0 0 1px rgb(var(--cw, var(--lilac)) / var(--a-rim));
 }
 .card-media .ph::before { opacity: 1; border-radius: 0; background: rgb(var(--cw, var(--lilac)) / var(--a-paint)); -webkit-mask: var(--mask-brush); mask: var(--mask-brush); }
 .card-media .ph::after { content: none; }
 .card:nth-child(2n) .card-media { --bloom-at: -17% 118%; }
-.card-media.has-img { box-shadow: inset 0 0 0 1px rgb(var(--cw, var(--lilac)) / var(--a-rim)); }
 
 /* the admin view: calm paper under every field, and fields with the controls' dark edge (3:1), not a hairline */
 .adm-input { border: 1.5px solid var(--edge); }
@@ -499,8 +516,8 @@
 /* ======== more contrast, forced colours */
 @media (prefers-contrast: more), (forced-colors: active) {
   .view-pad::before, .view-pad::after, body::before, .paint, .list-head::after, .search::before, #list-body > .cards::before,
-  #home-now::before, #home-fav::before, #home-fav + .sec::before, #home-foot::before,
-  .sec-title::after, .panel h2::after, .group-h::after { display: none; }
+  #home-now::before, #home-fav::before, #home-fav + .sec::before,
+  .sec-title::after, .panel h2::after, .group-h::after, .acc-t::after { display: none; }
 }
 @media (prefers-contrast: more) {
   /* as specific as the night tokens and later, so it wins at night too */
@@ -508,11 +525,16 @@
     --edge: var(--ink); --line: var(--ink-3); --a-wash: 0; --a-tint: 0; --a-rim: 1; --a-line: 1; --shade: transparent;
     --warm-wash: 0; --warm-tint: 0; --warm-rim: 1;
   }
-  .card, .panel, .theme-card, .facility-hit, .quick a, .quick button { background: var(--surface); box-shadow: 0 0 0 1.5px var(--ink); }
+  .card, .panel, .theme-card, .facility-hit { background: var(--surface); box-shadow: 0 0 0 1.5px var(--ink); }
+  .quick { --q-line: var(--ink); --q-mark: var(--ink); }
   .hero .wordmark:not(.logo-box) { background: none; color: var(--ink); -webkit-text-stroke: 0; }
 }
 @media (forced-colors: active) {
-  .card, .panel, .theme-card, .facility-hit, .quick a, .quick button, .search::after { border: 1px solid CanvasText; }
+  .card, .panel, .theme-card, .facility-hit, .search::after { border: 1px solid CanvasText; }
+  /* the quick buttons' hairlines and marks would be forced away with the other backgrounds */
+  .quick > ::before, .quick > ::after, .quick::before, .quick::after { forced-color-adjust: none; background: CanvasText; }
+  /* the place sheet's grab handle: this file paints it with --grip after app.css's forced rule, so it is said again here */
+  .sheet-grip::before { forced-color-adjust: none; background: CanvasText; }
   .hero .wordmark:not(.logo-box) { background: none; color: CanvasText; -webkit-text-stroke: 0; }
   /* the chosen chip, day, map view and floor keep a mark when fills are forced away */
   .chip[aria-pressed="true"], .seg button[aria-pressed="true"], .floors button[aria-pressed="true"] {
@@ -533,7 +555,7 @@
    - --on-fav, the star in a badge's disc, is the colour of words on a deep ink (--on-deep).
    - --fav-edge, the rim that sets a badge off what lies under it, is the paper of cards and sheets (--surface).
    The band stays a line and gets no wash: a wash inside a room would change the colour of its group.
-   Day: #946500 / #ffffff / #fffefb; night (the phone's setting): #f2c644 / #13152a / #1c1f36. As specific as
+   Day: #946500 / #ffffff / #ffffff; night (the phone's setting): #f2c644 / #13152a / #1c1f36. As specific as
    app.css's night tokens and later, so these win at night too. A page set to data-theme="dark" keeps app.css's night
    values: the theme has no night block for it (no copy sets data-theme="dark"). */
 :root:not([data-theme="dark"]) { --fav: var(--star-edge); --on-fav: var(--on-deep); --fav-edge: var(--surface); }

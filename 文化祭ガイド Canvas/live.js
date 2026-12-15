@@ -500,16 +500,23 @@
     var st = state.status[p.id];
     if (meta && st) meta.appendChild(el('span', { class: 'lv tag lv-st lv-' + st.state, text: statusWords(st, true) }));
     if (meta && placeOf(p)) meta.appendChild(el('span', { class: 'lv tag lv-rain', text: '雨天会場' }));
-    // performances: the shifted time after the printed one
+    // performances: the shifted time (or 中止) after the printed start. The card is one line high, so a changed run
+    // takes the place of its printed end (still read out: .lv-chg hides it on screen only) and comes first, before
+    // the runs that print as planned; the runs go back to the printed order first, as a change may have been undone.
     var times = card.querySelector('.card-times');
     if (times) {
-      var slots = opts.slot ? [opts.slot] : (p.times || []), spans = $$('.card-times > span', card);
+      var slots = opts.slot ? [opts.slot] : (p.times || []), spans = $$('.card-times > span', card), changed = [];
+      spans.sort(function (a, b) { return (+a.getAttribute('data-i') || 0) - (+b.getAttribute('data-i') || 0); });
+      spans.forEach(function (sp) { sp.classList.remove('lv-chg'); times.appendChild(sp); });
       slots.forEach(function (tm, i) {
-        var sg = slotOf(p.id, tm.day, tm.start), sp = spans[i];
+        var sg = slotOf(p.id, tm.day, tm.start), sp = times.querySelector('[data-slot="' + tm.day + '_' + tm.start + '"]') || spans[i];
         if (!sg || !sp) return;
+        sp.classList.add('lv-chg');
         sp.appendChild(el('span', { class: 'lv lv-shift' + (sg.state === 'cancelled' ? ' off' : ''),
           text: sg.state === 'cancelled' ? '中止' : '→ ' + hhmm(G.toMin(tm.start) + sg.delay) + ' 頃' }));
+        changed.push(sp);
       });
+      for (var ci = changed.length - 1; ci >= 0; ci--) times.insertBefore(changed[ci], times.firstChild);
     }
     var media = card.querySelector('.card-media');
     if (media) setCardImage(media, p.id);

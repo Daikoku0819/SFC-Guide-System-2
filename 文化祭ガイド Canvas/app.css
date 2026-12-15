@@ -1,12 +1,14 @@
 :root {
-  /* Layout idea: a one-screen phone app. Canvas-white surfaces, blue-black ink, and eight pigments
-     that work as category swatches. Boldness lives in the hero paint and the map fills; the rest stays quiet. */
-  --canvas: #f7f7f3;
+  /* Layout idea: a one-screen phone app. White page and surfaces, blue-black ink, and eight pigments
+     that work as category swatches. Boldness lives in the hero paint and the map fills; the rest stays quiet.
+     The page is white, not a cream: surfaces on it are told apart by their hairline (--line) and shadow. */
+  --canvas: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f1f1ec;
+  --surface-2: #f1f2f4;
   --ink: #1b2030;
   --ink-2: #4a5164;
   --ink-3: #656c7f;
+  --grip: var(--ink-3);   /* a sheet's grab handle: drawn as a control (3:1 on the sheet), as it can be dragged */
   --line: #dcdfe6;
   --line-2: #c3c8d2;
   --scrim: rgba(20, 24, 36, .38);
@@ -40,23 +42,28 @@
   --on-pin: #ffffff;
   --pin-stage: #b9361d;  --pin-volunteer: #0b7285;
 
-  /* map */
-  --m-bg: #ecece6;
-  --m-ground: #f6f6f1;
+  /* map (the colours of rooms, toilets, stairs and pins: "Map colours" near the end of this file). Everything one
+     can walk on is white (--m-floor, --m-walk), on a ground darker than it (--m-bg, --m-ground): a neutral cool grey,
+     not a beige, so that the white page and the map's ground do not read as two papers */
+  --m-bg: #d9dce1;
+  --m-ground: #e6e8ec;
   --m-floor: #ffffff;
-  --m-room: #f4f4f0;
+  --m-room: #e5e7ed;
   --m-wall: #262b3b;
   --m-wall-2: #8b91a1;
-  --m-closed: #d9dbe0;
-  --m-closed-line: #b4b8c2;
+  /* a closed area: a neutral grey a step darker than the cool ground (2.0:1 on it, the hatch 3.3:1), its name in ink 5.7:1 */
+  --m-closed: #979ba2;
+  --m-closed-line: #727780;
+  --m-closed-ink: var(--m-label);
+  --m-water-ink: var(--m-label);       /* a closed area's name on water (the pool) */
   --m-lawn: #d4ebc6;
   --m-lawn-line: #9cc387;
   --m-water: #cfe6f5;
   --m-water-line: #8dbddb;
-  --m-walk: #e6e4dc;
-  --m-facility: #e9edf7;
+  --m-walk: #ffffff;
+  --m-facility: #d5d9e2;
   --m-label: #1b2030;
-  --m-label-2: #5b6274;
+  --m-label-2: #50576a;
   --m-ghost: #c9ccd4;
   --m-sel: #111522;
   --m-route: #1b4fd8;
@@ -89,6 +96,7 @@
     --ink: #eef0f4;
     --ink-2: #b9bfcc;
     --ink-3: #8d94a4;
+    --grip: var(--ink-3);
     --line: #333845;
     --line-2: #474d5c;
     --scrim: rgba(0, 0, 0, .55);
@@ -111,18 +119,20 @@
     --pin-stage: var(--p-vermilion);  --pin-volunteer: var(--p-turquoise);
     --m-bg: #101218;
     --m-ground: #171a21;
-    --m-floor: #242833;
-    --m-room: #2b303c;
+    --m-floor: #434e68;
+    --m-room: #262a35;
     --m-wall: #d5d9e3;
     --m-wall-2: #7d8494;
-    --m-closed: #383c47;
-    --m-closed-line: #555b69;
+    --m-closed: #9a9ea6;
+    --m-closed-line: #82868e;
+    --m-closed-ink: #10131c;
+    --m-water-ink: var(--m-label-2);
     --m-lawn: #1f3a26;
     --m-lawn-line: #3d6b47;
     --m-water: #1b3447;
     --m-water-line: #3a6686;
-    --m-walk: #20232c;
-    --m-facility: #2c3346;
+    --m-walk: #434e68;
+    --m-facility: #252a37;
     --m-label: #f1f3f7;
     --m-label-2: #a7aebd;
     --m-ghost: #3a3f4c;
@@ -149,6 +159,7 @@
   --ink: #eef0f4;
   --ink-2: #b9bfcc;
   --ink-3: #8d94a4;
+  --grip: var(--ink-3);
   --line: #333845;
   --line-2: #474d5c;
   --scrim: rgba(0, 0, 0, .55);
@@ -171,18 +182,20 @@
   --pin-stage: var(--p-vermilion);  --pin-volunteer: var(--p-turquoise);
   --m-bg: #101218;
   --m-ground: #171a21;
-  --m-floor: #242833;
-  --m-room: #2b303c;
+  --m-floor: #434e68;
+  --m-room: #262a35;
   --m-wall: #d5d9e3;
   --m-wall-2: #7d8494;
-  --m-closed: #383c47;
-  --m-closed-line: #555b69;
+  --m-closed: #9a9ea6;
+  --m-closed-line: #82868e;
+  --m-closed-ink: #10131c;
+  --m-water-ink: var(--m-label-2);
   --m-lawn: #1f3a26;
   --m-lawn-line: #3d6b47;
   --m-water: #1b3447;
   --m-water-line: #3a6686;
-  --m-walk: #20232c;
-  --m-facility: #2c3346;
+  --m-walk: #434e68;
+  --m-facility: #252a37;
   --m-label: #f1f3f7;
   --m-label-2: #a7aebd;
   --m-ghost: #3a3f4c;
@@ -371,16 +384,43 @@ h1, h2, h3 { text-wrap: balance; line-height: 1.3; }
 .search .clear svg { grid-area: 1 / 1; }
 .search .clear svg { width: 14px; height: 14px; }
 
-.quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+/* The quick buttons: a grid without boxes, its cells parted by hairlines between them (none round the outside), with
+   a small mark where the lines cross. Each cell is a button of 92 px or more: its sign in its colour over its word,
+   a wash when pressed or pointed at, and the focus ring inside it. Six buttons: three across and two down, or two
+   across and three down on a narrow screen (the rules below count on six). --q-line is the hairline, --q-mark the
+   mark at a crossing, --q-press the pressed cell (a theme sets them). */
+.quick { --q-line: var(--line-2); --q-mark: var(--line-2); --q-press: var(--surface-2);
+  position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
 .quick a, .quick button {
-  display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px;
-  min-height: 84px; padding: 12px; text-align: left; text-decoration: none;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m);
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  min-height: 92px; padding: 12px 6px; text-align: center; text-decoration: none; color: var(--ink);
+  background: none; border: 0; border-radius: 14px;
   font-weight: 700; font-size: 13.5px; line-height: 1.3;
 }
-.quick svg { width: 26px; height: 26px; fill: none; stroke: var(--c, currentColor); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 372px) { .quick a, .quick button { padding: 12px 9px; font-size: 13px; } }
-@media (max-width: 350px) { .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); } .quick a, .quick button { min-height: 72px; padding: 12px; font-size: 13.5px; } }
+.quick a:focus-visible, .quick button:focus-visible { outline-offset: -4px; border-radius: 14px; }
+.quick a:active, .quick button:active { background: var(--q-press); }
+@media (hover: hover) { .quick a:hover, .quick button:hover { background: var(--q-press); } }
+.quick svg { width: 28px; height: 28px; fill: none; stroke: var(--c, currentColor); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* the hairlines: on the right of a cell that is not the last of its row, under a cell that is not in the last row; they
+   stop 12 px short of a crossing, where the mark stands */
+.quick > ::before, .quick > ::after { content: none; position: absolute; background: var(--q-line); pointer-events: none; }
+.quick > :not(:nth-child(3n))::before { content: ""; right: -.5px; top: 12px; bottom: 12px; width: 1px; }
+.quick > :not(:nth-last-child(-n+3))::after { content: ""; bottom: -.5px; left: 12px; right: 12px; height: 1px; }
+.quick::before, .quick::after { content: ""; position: absolute; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--q-mark); pointer-events: none; }
+.quick::before { left: calc(100% / 3); }
+.quick::after { left: calc(200% / 3); }
+@media (max-width: 372px) { .quick a, .quick button { padding: 12px 4px; font-size: 13px; } }
+@media (max-width: 350px) {
+  .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quick a, .quick button { min-height: 84px; font-size: 13.5px; }
+  .quick > :not(:nth-child(3n))::before { content: none; }
+  .quick > :not(:nth-last-child(-n+3))::after { content: none; }
+  .quick > :nth-child(odd)::before { content: ""; right: -.5px; top: 12px; bottom: 12px; width: 1px; }
+  .quick > :not(:nth-last-child(-n+2))::after { content: ""; bottom: -.5px; left: 12px; right: 12px; height: 1px; }
+  .quick::before, .quick::after { left: 50%; }
+  .quick::before { top: calc(100% / 3); }
+  .quick::after { top: calc(200% / 3); }
+}
 
 .now-list { display: flex; flex-direction: column; gap: 8px; }
 .theme-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
@@ -396,9 +436,94 @@ details > summary::-webkit-details-marker { display: none; }
 
 /* ------------------------------------------------------------ list */
 .list-head { position: sticky; top: 0; z-index: 5; background: var(--canvas); padding: 12px 16px 10px; margin: 0 -16px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); }
-.list-count { font-size: 12.5px; color: var(--ink-2); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.list-count button { background: none; border: 0; color: var(--accent-ink); font-weight: 700; font-size: 12.5px; min-height: 32px; padding: 0 4px; position: relative; }
+.list-count { font-size: 12.5px; color: var(--ink-2); display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 32px; }
+.list-count button { flex: none; background: none; border: 0; color: var(--accent-ink); font-weight: 700; font-size: 12.5px; min-height: 32px; padding: 0 4px; position: relative; }
 .list-count button::after { content: ""; position: absolute; inset: -6px -8px; }
+/* what is chosen, in short, then the count: 「お気に入り・クラス 12件（全70件）」 */
+.list-sum { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+#list-filters { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+/* the list's field: a pill holding the magnifier, the words, the clear button, the favourites toggle and the filters */
+.search.pill { border-radius: 999px; padding: 0 2px 0 14px; gap: 0; }
+.search.pill > svg { margin-right: 8px; }
+/* the field's ring is for typing; a button inside it has its own ring */
+.search.pill:focus-within:not(:has(input:focus)) { outline: none; }
+.search .in-btn {
+  position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: none; color: var(--ink);
+}
+.search .in-btn svg { width: 22px; height: 22px; stroke-width: 1.8; stroke-linejoin: round; }
+.search .in-btn:focus-visible { outline-offset: -3px; }
+.search .in-btn.fav { color: var(--ink-2); }
+.search .in-btn.fav[aria-pressed="true"] { color: var(--star-edge, var(--p-yellow)); }
+.search .in-btn.fav[aria-pressed="true"] svg { fill: var(--p-yellow); }
+#list-filter[aria-expanded="true"], #list-filter.on { background: var(--surface-2); }
+/* the pressed star shows its state as the filter button does, on the same disc (and in its filled star) */
+.search .in-btn.fav[aria-pressed="true"] { background: var(--surface-2); }
+/* how many filters are on, on the filter button */
+.in-btn .badge {
+  position: absolute; top: 3px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: var(--accent-ink); color: var(--on-accent); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+  font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--surface);
+}
+.in-btn .badge[hidden] { display: none; }
+/* a narrow screen: the hint in the empty field stays whole beside the three buttons */
+@media (max-width: 400px) { .search.pill input::placeholder { font-size: 14px; } }
+@media (max-width: 360px) { .search.pill input::placeholder { font-size: 13px; } }
+
+/* the filter sheet (企画を絞り込む): a dialog at the foot of the guide's column, over a dimmed page */
+.fs-layer { position: fixed; inset: 0; z-index: 80; display: flex; justify-content: center; align-items: flex-end; }
+.fs-layer[hidden] { display: none; }
+.fs-scrim { position: absolute; inset: 0; background: var(--scrim); }
+.fsheet {
+  position: relative; width: 100%; max-width: 720px; max-height: 85%; display: flex; flex-direction: column;
+  background: var(--surface); color: var(--ink); border-radius: var(--r-l) var(--r-l) 0 0; box-shadow: var(--shadow);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.fsheet:focus { outline: none; }
+/* A grab handle can be dragged (the sheet closes), so it is drawn as a control: 3:1 at least on the sheet (--grip), and
+   in CanvasText where the system sets the colours (a background would be dropped there) */
+.fs-grip { flex: none; width: 40px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: var(--grip); }
+@media (forced-colors: active) { .fs-grip, .sheet-grip::before { forced-color-adjust: none; background: CanvasText; } }
+/* the handle and the title row can be dragged down to close the sheet (app.js); a tap on a button there still works */
+.fs-grip, .fs-head { touch-action: none; }
+.fs-grip { position: relative; }
+.fs-grip::after { content: ""; position: absolute; inset: -8px -40px -4px; }
+.fsheet.dragging { transition: none; }
+.fsheet.settle { transition: transform .2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .fsheet.settle { transition: none; } }
+.fs-head { flex: none; display: flex; align-items: center; gap: 4px; padding: 2px 6px 6px 20px; }
+.fs-head h2 { flex: 1 1 auto; min-width: 0; font-family: var(--font-display); font-weight: 400; font-size: 20px; }
+.fsheet .fs-clear { flex: none; padding: 0 8px; min-height: 44px; }
+.fsheet .fs-clear::after { inset: 0; }
+/* nothing chosen: nothing to clear (it stays in the Tab order, so the focus is not lost after a press) */
+.fsheet .fs-clear[aria-disabled="true"] { color: var(--ink-2); font-weight: 400; cursor: default; }
+.fs-close { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--ink); }
+.fs-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.fs-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 20px 16px; display: flex; flex-direction: column; gap: 20px; }
+.fs-sec { display: flex; flex-direction: column; gap: 12px; }
+.fs-sec h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+.fs-sec h3 svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* rows 10 px apart: the chips' taller touch areas (.chip::after, 46 px) do not overlap */
+.fs-chips { display: flex; flex-wrap: wrap; gap: 10px 8px; }
+.fs-chips .chip { min-height: 38px; }
+.fs-chips .chip::after { inset: -4px -1px; }
+/* the mark of a chosen chip; its state is in aria-pressed */
+.chip .ck { display: none; width: 15px; height: 15px; margin-right: -3px; stroke-width: 2.4; }
+.chip[aria-pressed="true"] .ck { display: block; }
+.fs-foot { flex: none; padding: 10px 20px 14px; border-top: 1px solid var(--line); }
+.fs-show { width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .fsheet { animation: fs-in .24s cubic-bezier(.2, .8, .2, 1); }
+  .fs-scrim { animation: dr-fade .2s ease-out; }
+  @keyframes fs-in { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+@media (forced-colors: active) {
+  .fsheet { border: 1px solid CanvasText; }
+  /* the kinds' colour dots would vanish and leave a gap: a ring keeps the mark */
+  .chip .dot { border: 1.5px solid CanvasText; }
+  .fsheet .fs-clear[aria-disabled="true"] { color: GrayText; }
+  .in-btn .badge { forced-color-adjust: none; background: Highlight; color: HighlightText; box-shadow: none; }
+}
 /* a phone held sideways: the head scrolls away with the list, or no card would fit under it */
 @media (max-height: 520px) { .list-head { position: static; } }
 .group-h { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 17px; margin: 22px 0 0; }
@@ -486,6 +611,28 @@ details > summary::-webkit-details-marker { display: none; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
 .panel h2 { font-family: var(--font-display); font-weight: 400; font-size: 18px; }
 .panel h3 { font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+/* the sections of the ご案内 tab: one format, the title only until the whole title row is tapped (app.js accPanel) */
+#info-body { gap: 10px; }
+.panel.acc { padding: 0; gap: 0; }
+.panel.acc .acc-h { font-size: 18px; }
+.acc-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 58px;
+  padding: 12px 12px 12px 16px; border: 0; border-radius: inherit; background: none; color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.acc-btn:focus-visible { outline-offset: -3px; }
+.acc-t { min-width: 0; overflow-wrap: anywhere; }
+.acc-chev { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.acc-btn[aria-expanded="true"] .acc-chev { transform: rotate(180deg); }
+.acc-body { display: flex; flex-direction: column; gap: 12px; padding: 2px 16px 16px; }
+.acc-body[hidden] { display: none; }
+/* in a section the sub-headings are headings, in ink like the words under them */
+#info-body .panel h3 { color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .acc-chev { transition: transform .2s ease; }
+  .panel.acc.open .acc-body { animation: acc-in .2s ease-out; }
+  @keyframes acc-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+}
 .kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; font-size: 13.5px; }
 .kv dt { font-weight: 700; white-space: nowrap; }
 .shop-list { display: flex; flex-direction: column; }
@@ -528,13 +675,10 @@ details > summary::-webkit-details-marker { display: none; }
 .map-row { display: flex; align-items: center; gap: 8px; flex: none; }
 .map-row .btn { min-height: 42px; padding: 0 14px; font-size: 13px; box-shadow: var(--shadow); border-color: transparent; white-space: nowrap; }
 .map-row .btn[aria-expanded="true"] { background: var(--ink); color: var(--canvas); }
-/* the button for the whole plan: a sign only */
-.map-row .btn.icon { width: 42px; padding: 0; flex: none; }
 /* less than 350 px for the top row (a very narrow screen, or the part beside a sheet): its buttons move together */
 .map-wrap.tight .map-row { gap: 6px; }
 .map-wrap.tight .map-top .seg button { padding: 0 10px; }
 .map-wrap.tight .map-row .btn { padding: 0 11px; }
-.map-wrap.tight .map-row .btn.icon { padding: 0; width: 40px; }
 .floors { position: absolute; right: 12px; bottom: 14px; display: flex; flex-direction: row; background: var(--surface); border-radius: var(--r-m); box-shadow: var(--shadow); overflow: hidden; z-index: 6; transition: transform .25s; }
 .floors button { position: relative; min-width: 50px; height: 46px; padding: 0 8px; border: 0; background: none; font-weight: 700; font-size: 13.5px; color: var(--ink-2); border-left: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .floors button:first-child { border-left: 0; }
@@ -547,6 +691,9 @@ details > summary::-webkit-details-marker { display: none; }
 .zoom button { width: 46px; height: 44px; border: 0; background: none; display: grid; place-items: center; border-top: 1px solid var(--line); }
 .zoom button:first-child { border-top: 0; }
 .zoom svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* 元の位置に戻す: the corners of a frame round a dot, set off from + and − by a wider rule */
+.zoom button.fit { border-top-width: 2px; }
+.zoom button.fit circle { fill: currentColor; stroke: none; }
 .legend { position: absolute; left: 12px; top: calc(60px + env(safe-area-inset-top)); z-index: 7; background: var(--surface); border-radius: var(--r-m); box-shadow: var(--shadow); padding: 12px 14px; display: grid; grid-template-columns: repeat(2, auto); gap: 7px 16px; font-size: 12px;
   /* on a small or short screen: no wider than the map and no lower than the room above a sheet (--map-free-h, set in
      app.js); what does not fit scrolls, and a long row wraps */
@@ -562,7 +709,6 @@ details > summary::-webkit-details-marker { display: none; }
 .legend svg.sym.drop circle { fill: var(--m-wall); }
 .legend i { width: 16px; height: 12px; border-radius: 2px; background: var(--ct, var(--m-closed)); border: 1.5px solid var(--c, var(--m-wall-2)); flex: none; }
 .legend i.hatch { background: repeating-linear-gradient(45deg, var(--m-closed) 0 3px, var(--m-closed-line) 3px 4px); }
-.legend i.pin { border-radius: 50%; width: 14px; height: 14px; }
 @media (prefers-reduced-motion: reduce) { .floors, .zoom { transition: none; } }
 .map-wrap.cramped .floors, .map-wrap.cramped .zoom { visibility: hidden; }
 /* Buttons in a box that clips (the floor and zoom buttons, a row of chips that scrolls) have their ring inside,
@@ -588,6 +734,42 @@ details > summary::-webkit-details-marker { display: none; }
 .map-wrap.wide.short .floors button:nth-child(-n+2) { border-bottom: 0; }
 .map-wrap.wide.short .floors button:nth-child(even) { border-right: 1px solid var(--line); }
 .map-hint { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: var(--ink); color: var(--canvas); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 5; pointer-events: none; white-space: nowrap; opacity: .92; }
+/* The first-time hint over the plan (app.js, showHint): a picture of a drag and a pinch with two short lines, in the dark
+   pill of the map's other hints. Below the controls (z-index 5), and it never takes a touch. Held sideways the picture
+   stands beside the words, so that it keeps to the middle of the low map, clear of the zoom and floor buttons. */
+.map-touch { position: absolute; z-index: 5; transform: translate(-50%, -50%); pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 4px; width: max-content; max-width: 300px; padding: 10px 16px 12px; border-radius: var(--r-m); background: var(--ink); color: var(--canvas); box-shadow: var(--shadow); opacity: .94; transition: opacity .3s; animation: mt-in .3s ease-out; }
+.map-touch.gone { opacity: 0; }
+.map-touch p { margin: 0; display: flex; flex-direction: column; align-items: center; font-size: 13px; font-weight: 700; line-height: 1.5; text-align: center; }
+.map-touch p span + span { font-weight: 400; font-size: 12.5px; }
+.map-touch .mt-pic { width: 112px; height: 65px; flex: none; overflow: visible; }
+.map-wrap.wide .map-touch { flex-direction: row; gap: 8px; padding: 6px 14px 6px 6px; }
+.map-wrap.wide .map-touch .mt-pic { width: 96px; height: 56px; }
+.map-wrap.wide .map-touch p { align-items: flex-start; text-align: left; }
+.map-touch .mt-hand { fill: var(--canvas); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.map-touch .mt-tip { fill: var(--accent); opacity: .8; }
+.map-touch .mt-way { fill: none; stroke: var(--canvas); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* drag the hand to and fro, then let two fingertips spread apart; twice in 7 s */
+.map-touch .mt-drag { animation: mt-drag 3.2s ease-in-out 2; }
+.map-touch .mt-pinch { opacity: 0; animation: mt-pinch 3.2s ease-in-out 2; }
+.map-touch .mt-l { animation: mt-l 3.2s ease-in-out 2; }
+.map-touch .mt-r { animation: mt-r 3.2s ease-in-out 2; }
+@keyframes mt-in { from { opacity: 0; } }
+@keyframes mt-drag { 0%, 8% { transform: translateX(-16px); opacity: 1; } 40% { transform: translateX(16px); opacity: 1; } 48%, 92% { transform: translateX(16px); opacity: 0; } 100% { transform: translateX(-16px); opacity: 1; } }
+@keyframes mt-pinch { 0%, 46% { opacity: 0; } 54%, 88% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes mt-l { 0%, 54% { transform: translateX(6px); } 84%, 100% { transform: translateX(-10px); } }
+@keyframes mt-r { 0%, 54% { transform: translateX(-6px); } 84%, 100% { transform: translateX(10px); } }
+/* less motion: a still picture, the hand on the plan with the arrows of a drag beside it */
+@media (prefers-reduced-motion: reduce) {
+  .map-touch, .map-touch .mt-drag, .map-touch .mt-pinch, .map-touch .mt-l, .map-touch .mt-r { animation: none; transition: none; }
+  .map-touch .mt-pinch { opacity: 1; }
+  .map-touch .mt-pinch .mt-tip { display: none; }
+}
+@media (forced-colors: active) {
+  .map-touch { border: 1px solid CanvasText; }
+  .map-touch .mt-hand { fill: Canvas; stroke: CanvasText; }
+  .map-touch .mt-tip { fill: Highlight; }
+  .map-touch .mt-way { stroke: CanvasText; }
+}
 .route-bar { position: absolute; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top)); z-index: 8; background: var(--surface); border-radius: var(--r-m); box-shadow: var(--shadow); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
 
 /* map drawing */
@@ -614,7 +796,7 @@ details > summary::-webkit-details-marker { display: none; }
 #map .k-opening.on-walk { stroke: var(--m-walk); }
 #map .k-opening.on-ground { stroke: var(--m-ground); }
 #map .ghost { fill: none; stroke: var(--m-ghost); stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
-#map .ghost-fill { fill: var(--m-ground); stroke: none; }
+#map .ghost-fill { fill: var(--m-ghost-fill); stroke: none; }
 #map [data-fid] { cursor: pointer; }
 #map .hit { fill: transparent; stroke: none; }
 /* The texts of the map are drawn as plain shapes. Without this the browser makes a font of its own for the size each
@@ -706,7 +888,7 @@ details > summary::-webkit-details-marker { display: none; }
   .sheet.peek .sheet-head { padding-top: 14px; }
 }
 .sheet-grip { flex: none; height: 22px; display: grid; place-items: center; cursor: grab; touch-action: none; }
-.sheet-grip::before { content: ""; width: 40px; height: 4px; border-radius: 2px; background: var(--line-2); }
+.sheet-grip::before { content: ""; width: 40px; height: 4px; border-radius: 2px; background: var(--grip); }
 .sheet-head { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 0 8px 10px 18px; }
 .sheet-head h2 { font-size: 18px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .sheet-head .where { font-size: 12.5px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; margin-top: 2px; position: relative; }
@@ -798,29 +980,73 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .legend i.steps { background: repeating-linear-gradient(90deg, var(--m-road) 0 2.5px, var(--m-wall-2) 2.5px 3.5px); border-color: var(--m-road-line); }
 
 /* detail inside the food hall, shown when zoomed in */
-#map .k-zone { fill: var(--surface); fill-opacity: .6; stroke: var(--m-wall-2); stroke-width: 1; stroke-dasharray: 4 3; pointer-events: none; }
+/* a zone is a lighter patch of the hall: white by day and by night (the dark surface of the night made heavy dark
+   blocks on the yellow hall) */
+#map .k-zone { fill: var(--m-zone); fill-opacity: .6; stroke: var(--m-wall-2); stroke-width: 1; stroke-dasharray: 4 3; pointer-events: none; }
 #map .k-zone.shut { fill: url(#hatch); fill-opacity: 1; stroke-dasharray: none; }
-#map .k-stall { fill: var(--g-food); stroke: var(--m-wall); stroke-width: 1; pointer-events: none; }
+/* a stall in the food kind's yellow with a dark rim: part of 飲食 in the legend, not a colour of its own */
+#map .k-stall { fill: var(--mk-food); stroke: var(--mk-wall); stroke-width: 1; pointer-events: none; }
 #map .k-stall.bin { fill: var(--m-facility); }
 #map .lbl.area.note { font-weight: 400; letter-spacing: 0; fill: var(--m-label); stroke: var(--surface); }
-#map .lbl.area.venue { letter-spacing: 0; fill: var(--m-label); stroke: none; }
+/* the hall's own name inside it (the only venue name the plan draws is the food hall's), on its white zone: in the
+   food kind's dark ink, by night too */
+#map .lbl.area.venue { letter-spacing: 0; fill: var(--mk-food-ink); stroke: none; }
+#map .lbl.zone, #map .lbl.zone .sub { fill: var(--mk-food-ink); }
 
 /* ------------------------------------------------------------ the square image of the project cards */
-/* Every card carries a square at its left: the picture the festival staff add in the admin view, or until then a swatch
-   in the group's colours with the class (or the group's mark) over a stroke of paint. The square takes over from the
-   stripe of colour the cards had; the star moves to the top right corner, so the lines under the title keep the width. */
+/* Every card is one size, whatever its words (round 6): --card-h high, the column's width. Its square fills the card's
+   left part edge to edge: the picture the festival staff add in the admin view, or until then a swatch in the group's
+   colours with the class (or the group's mark) over a stroke of paint. The card's own left corners round it
+   (border-radius: inherit), so the card need not clip, and the star's focus ring is never cut. The words beside it are
+   clamped to the height: the title on two lines (one when a fourth line, a show's times or a stall's menu, is there),
+   the other lines on one each; the button's name keeps all of them, the project's sheet the whole title. */
 .card {
-  --sq: clamp(54px, 16vw, 66px);
+  --card-h: 100px; --sq: var(--card-h);
   grid-template-columns: var(--sq) minmax(0, 1fr);
-  gap: 2px 12px; padding: 10px 6px 10px 10px; min-height: calc(var(--sq) + 22px);
+  gap: 0 12px; padding: 0 6px 0 0; height: var(--card-h); min-height: 0;
 }
 .card::before { content: none; }
-.card-main { grid-column: 2; grid-row: 1; align-self: center; }
-.card-title { padding-right: 34px; }
+/* a narrow phone: the picture a little narrower than high (cover still fills it), so the words get 16 px more */
+@media (max-width: 360px) { .card { --sq: 84px; } }
+.card-main { grid-column: 2; grid-row: 1; align-self: center; position: static; gap: 2px; padding: 6px 0; max-height: var(--card-h); overflow: hidden; }
+/* the whole card answers a tap: the button's area covers it, under the star */
+.card-main::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.card > .star { z-index: 1; }
+.card-title {
+  padding-right: 36px; line-height: 1.35;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.card:has(.card-main > :nth-child(4)) .card-title, .card.four .card-title { -webkit-line-clamp: 1; line-clamp: 1; }
+/* one line of 20 px: what does not fit wraps into a hidden second line, so a tag drops out whole instead of being cut;
+   a live state and 公演中 come before the kind's tag, so they are the last to go */
+.card-meta { flex-wrap: wrap; height: 20px; overflow: hidden; line-height: 20px; }
+.card-meta .org { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-meta > .tag { order: 2; }
+.card-meta > .tag.g { order: 3; }
+/* the live tags (混雑, 待ち, 雨天会場, …) come first of all, before the organiser and the kind, so that on a narrow card
+   it is never they that drop out */
+.card-meta > .lv { order: -1; }
+.card-where { min-width: 0; white-space: nowrap; overflow: hidden; flex-wrap: nowrap; }
+/* the times: one line that ends in an ellipsis. After the first, each performance is one block, so a performance that
+   does not fit gives way to the ellipsis whole instead of being cut in the middle of a time */
+.card-times { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-times > span + span { display: inline-block; margin-left: 12px; }
+/* a shifted or cancelled performance (live.js): its new time takes the place of the printed end, which a screen
+   reader still reads (the sheet shows both) */
+.card-times > .lv-chg .t-end { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.card-where > span, .card-where:not(:has(svg)) { overflow: hidden; text-overflow: ellipsis; }
+.card-where > span { min-width: 0; }
+.card-where:not(:has(svg)) { display: block; }
 .card > .star { position: absolute; top: 0; right: 0; margin: 0; }
+/* the focus ring goes round the whole card, as the whole card is the button's target */
+@supports selector(:has(*)) {
+  .card-main:focus-visible { outline: none; }
+  .card:has(> .card-main:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+}
 .card-media {
-  grid-column: 1; grid-row: 1; position: relative; width: var(--sq); height: var(--sq); overflow: hidden; cursor: pointer;
-  border-radius: 10px 12px 9px 13px / 12px 9px 13px 10px; background: var(--ct, var(--surface-2));
+  grid-column: 1; grid-row: 1; position: relative; width: var(--sq); height: var(--card-h); overflow: hidden; cursor: pointer;
+  align-self: stretch; margin: 0;
+  border-radius: inherit; border-top-right-radius: 0; border-bottom-right-radius: 0; background: var(--ct, var(--surface-2));
 }
 .card-media .ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink); }
 .card-media .ph::before {
@@ -831,12 +1057,11 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
   content: ""; position: absolute; right: -9%; top: -11%; width: 38%; height: 34%;
   background: var(--c, var(--ink-3)); opacity: .85; border-radius: 55% 45% 60% 40% / 50% 58% 42% 50%;
 }
-.ph-code { position: relative; font-family: var(--font-display); font-size: calc(var(--sq) * .36); line-height: 1; letter-spacing: .02em; }
-.ph-code.long { font-size: calc(var(--sq) * .27); letter-spacing: 0; }
-.card-media .ph svg { position: relative; width: 44%; height: 44%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-/* the picture covers the swatch; the box keeps its size while it loads, so nothing moves */
+.ph-code { position: relative; font-family: var(--font-display); font-size: calc(var(--sq) * .32); line-height: 1; letter-spacing: .02em; }
+.ph-code.long { font-size: calc(var(--sq) * .24); letter-spacing: 0; }
+.card-media .ph svg { position: relative; width: 40%; height: 40%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* the picture covers the swatch to the card's edges; the box keeps its size while it loads, so nothing moves */
 .card-media .lv-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--surface-2); }
-.card-media.has-img { box-shadow: inset 0 0 0 1px var(--line); }
 .card-media.has-img .ph { visibility: hidden; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .card-media .ph::before { opacity: .3; }
@@ -1485,17 +1710,27 @@ textarea.adm-input { resize: vertical; min-height: 5.5em; }
 #map .pin.k-wcp circle.bg, #map .pin.k-accp circle.bg { fill: var(--wc); }
 #map .pin.k-wcp .ico.pict { fill: var(--on-wc); stroke: none; }
 #map .pin.k-accp .ico { stroke: var(--on-wc); }
-#map .ringg.wc .ring { stroke: var(--wc); }
-#map .ringg.wc .ring-fill { fill: var(--wc); }
-#map .ringg.wc .ring-tag { fill: var(--wc); }
-.floors.wc button .badge { background: var(--wc); color: var(--on-wc); }
+/* The toilet filter (トイレ) marks in ink: the toilets are blue and red, and the teal now belongs to the accessible
+   toilet alone, so the filter of every toilet does not wear it; the filter バリアフリートイレ keeps the teal. */
+:root { --wc-mark: var(--ink); --on-wc-mark: var(--surface); }
+#map .ringg.wc .ring { stroke: var(--wc-mark); }
+#map .ringg.wc .ring-fill { fill: var(--wc-mark); }
+#map .ringg.wc .ring-tag { fill: var(--wc-mark); }
+#map .ringg.wc.acc .ring { stroke: var(--wc); }
+#map .ringg.wc.acc .ring-fill { fill: var(--wc); }
+#map .ringg.wc.acc .ring-tag { fill: var(--wc); }
+.floors.wc button .badge { background: var(--wc-mark); color: var(--on-wc-mark); }
+.floors.acc button .badge { background: var(--wc); color: var(--on-wc); }
+/* on the pressed floor button, which is in ink itself, the ink counter turns round */
+.floors.wc button[aria-pressed="true"] .badge { background: var(--canvas); color: var(--ink); }
 /* an icon drawn in filled shapes (icon() gives it the class pict) */
 svg.pict { fill: currentColor; stroke: none; }
 .quick svg.pict { fill: var(--c, currentColor); stroke: none; }
 .chip[data-key="wc"] svg.pict { fill: var(--wc); }
 .chip[data-key="wc_acc"] svg { stroke: var(--wc); }
-.chip[data-key="wc"][aria-pressed="true"], .chip[data-key="wc_acc"][aria-pressed="true"] { background: var(--wc); border-color: var(--wc); color: var(--on-wc); }
-.chip[data-key="wc"][aria-pressed="true"] svg.pict { fill: var(--on-wc); }
+.chip[data-key="wc_acc"][aria-pressed="true"] { background: var(--wc); border-color: var(--wc); color: var(--on-wc); }
+.chip[data-key="wc"][aria-pressed="true"] { background: var(--wc-mark); border-color: var(--wc-mark); color: var(--on-wc-mark); }
+.chip[data-key="wc"][aria-pressed="true"] svg.pict { fill: var(--on-wc-mark); }
 .chip[data-key="wc_acc"][aria-pressed="true"] svg { stroke: var(--on-wc); }
 .legend svg.sym.wc { width: 16px; height: 16px; }
 .legend svg.sym.wc rect { fill: var(--wc); }
@@ -1503,8 +1738,7 @@ svg.pict { fill: currentColor; stroke: none; }
 .legend svg.sym.wc .acc path, .legend svg.sym.wc .acc circle { fill: none; stroke: var(--on-wc); stroke-width: 1.3px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
 /* Floors have a colour each where a floor is a cue for the way: the floor badges of the steps (.route-step .fl), the
-   floor named between two steps (.fl-tag), the change-of-floor pins on the map (.rpin.link) and a short bar on each
-   floor button. Lightness rises from B1F to 3F and the hues alternate, so that the four stay apart also for red-green
+   floor named between two steps (.fl-tag), the change-of-floor pins on the map (.rpin.link) and the legend's key. Lightness rises from B1F to 3F and the hues alternate, so that the four stay apart also for red-green
    and blue-yellow colour blindness (smallest CIEDE2000 between two floors: light 23 normal, 16 protan, 20 deutan,
    15 tritan; dark 23, 18, 16, 14). Text on them (--fl-*-on): light B1F 11.6, 1F 7.2, 2F 4.8, 3F 5.1 : 1; dark B1F
    4.8, 1F 5.5, 2F 7.9, 3F 11.3 : 1. Each is at least 3 : 1 against the sheet and the floor buttons. */
@@ -1538,9 +1772,8 @@ svg.pict { fill: currentColor; stroke: none; }
 #map .rpin.link .pill { fill: var(--flc, var(--m-route)); }
 #map .rpin.link .arw { stroke: var(--flo, var(--surface)); }
 #map .rpin.link text { fill: var(--flo, var(--surface)); }
-/* the bar of the floor's colour on its button; on the pressed (dark) button a ring of the button's text colour keeps it apart */
-.floors button::before { content: ""; position: absolute; left: 6px; top: 6px; width: 16px; height: 4px; border-radius: 2px; background: var(--flc, transparent); }
-.floors button[aria-pressed="true"]::before { box-shadow: 0 0 0 1.5px var(--canvas); }
+/* The floor buttons themselves carry no floor colour (they had a short bar of it, which the commissioner found
+   needless): the legend explains the colours of the route (行き方の階の色). */
 
 /* No line to show (start and destination are the same place, or no way was found): the route sheet may be taller,
    up to 60 % of the map, so that its message under the start is seen without scrolling (at 320 x 568 it lay 84 px
@@ -1550,6 +1783,99 @@ svg.pict { fill: currentColor; stroke: none; }
 @media not all and (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
   .sheet.peek.route.noline { max-height: max(min(190px, calc(100% - var(--bar-clear) - 56px)), min(calc((100% - var(--bar-clear)) * .6), calc(100% - var(--bar-clear) - 200px))); }
 }
+
+/* ================================================================ Map colours: few kinds, strong colours
+   The plan paints a room by kind, in four kinds a visitor tells apart at a glance (app.js, mapKinds): every class
+   project (play and decoration too), the stage venues, the food hall, and the other projects (文連, 教員, 有志). The
+   colours are from the colour-universal set (カラーユニバーサルデザイン推奨配色セット ver.4) and keep apart for red-green
+   and blue-yellow colour blindness by hue and by lightness at once: sky blue (light), yellow (lightest), pink (middle)
+   and purple (darkest). The food hall and the stage venues are the two farthest apart: yellow and purple. Names are
+   in the ink of each colour (--mk-*-ink): dark on sky, yellow and pink (8.1, 13.9 and 6.6 : 1), white on purple
+   (8.3 : 1); the same fills by night, where the names stay dark, and the walls of a painted room turn dark too, so
+   that two rooms side by side stay apart (the light walls of the night plan would vanish on the bright fills).
+   The stairs are green with their tread lines in dark ink (5.7 : 1). A toilet is painted half blue and half red, the
+   man's and the woman's colours of a Japanese sign, with the pictogram in white on them: the data does not say which
+   toilet is for whom, so every toilet shows both, except the one the plan names 女子 (all red, a woman alone). The
+   accessible toilet keeps the toilet colour (--wc). The festival's information points are a dark disc (the black
+   "i" of the pamphlet), light at night, and no balloon has that colour. Closed areas are a mid grey with a darker
+   hatch, darker than the ground by day and lighter than it at night, with their names in ink. */
+:root {
+  --mk-class: #4dc4ff;  --mk-class-ink: #1b2030;
+  --mk-stage: #990099;  --mk-stage-ink: #ffffff;
+  --mk-food: #fff100;   --mk-food-ink: #1b2030;
+  --mk-other: #ff8082;  --mk-other-ink: #1b2030;
+  --mk-wall: var(--m-wall);
+  --m-stairs: #03af7a;  --m-tread: #1b2030;
+  --wc-man: #005aff;    --wc-woman: #ff4b00;   --on-wc-mw: #ffffff;
+  --m-info: #1b2030;    --on-m-info: #ffffff;
+  /* the outline of 1F under the other floors: nearer the ground than the white walkways, so that it is not taken for one */
+  --m-ghost-fill: #e1e3e7;
+  /* a zone inside the food hall: a white wash, the same at night */
+  --m-zone: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --mk-class-ink: #10131c; --mk-food-ink: #10131c; --mk-other-ink: #10131c;
+    --mk-stage: #b31fb3;
+    --mk-wall: #10131c;
+    --m-stairs: #19b886;  --m-tread: #10131c;
+    --wc-man: #2f6fff;    --wc-woman: #ff4b00;
+    --m-info: #eef0f4;    --on-m-info: #14161d;
+    --m-ghost-fill: var(--m-ground);
+  }
+}
+:root[data-theme="dark"] {
+  --mk-class-ink: #10131c; --mk-food-ink: #10131c; --mk-other-ink: #10131c;
+  --mk-stage: #b31fb3;
+  --mk-wall: #10131c;
+  --m-stairs: #19b886;  --m-tread: #10131c;
+  --wc-man: #2f6fff;    --wc-woman: #ff4b00;
+  --m-info: #eef0f4;    --on-m-info: #14161d;
+  --m-ghost-fill: var(--m-ground);
+}
+/* --c and --ct as the group classes give them: a marker's balloon and a favourite's name read them */
+.mk-class { --c: var(--mk-class); --ct: var(--mk-class); --pin-ink: var(--mk-class-ink); }
+.mk-stage { --c: var(--mk-stage); --ct: var(--mk-stage); --pin-ink: var(--mk-stage-ink); }
+.mk-food { --c: var(--mk-food); --ct: var(--mk-food); --pin-ink: var(--mk-food-ink); }
+.mk-other { --c: var(--mk-other); --ct: var(--mk-other); --pin-ink: var(--mk-other-ink); }
+#map .f.mk-class, #map .f.mk-stage, #map .f.mk-food, #map .f.mk-other { stroke: var(--mk-wall); }
+#map .lbl.mk-class, #map .lbl.mk-class .sub { fill: var(--mk-class-ink); }
+#map .lbl.mk-stage, #map .lbl.mk-stage .sub { fill: var(--mk-stage-ink); }
+#map .lbl.mk-food, #map .lbl.mk-food .sub { fill: var(--mk-food-ink); }
+#map .lbl.mk-other, #map .lbl.mk-other .sub { fill: var(--mk-other-ink); }
+#map .lbl.closed { fill: var(--m-closed-ink); }
+#map .lbl.closed.on-water { fill: var(--m-water-ink); }
+/* the open ground between the wings (build/yard.py) is walked on as the corridors are */
+#map .k-yard { fill: var(--m-walk); stroke: none; }
+#map .k-stairs:not(.grey) { fill: var(--m-stairs); }
+#map .k-stairs:not(.grey) + .tread { stroke: var(--m-tread); }
+#map .k-wc { fill: url(#wc-mw); }
+#map .k-wc.wc-w { fill: var(--wc-woman); }
+#map .lbl-ico.pict { fill: var(--on-wc-mw); }
+#map .pin.k-wcp circle.bg { fill: url(#wc-mw); }
+#map .pin.k-wcp.wc-w circle.bg { fill: var(--wc-woman); }
+#map .pin.k-wcp .ico.pict { fill: var(--on-wc-mw); }
+#map .pin.k-marker path.drop { fill: var(--c, var(--mk-class)); }
+/* a marker's letters in its kind's ink: '#map .pin.k-marker' (near the top) sets the white --on-pin and is more
+   specific than the kind classes above, which left white letters on the sky blue and the pink by day (2 : 1) */
+#map .pin.k-marker.mk-class { --pin-ink: var(--mk-class-ink); }
+#map .pin.k-marker.mk-stage { --pin-ink: var(--mk-stage-ink); }
+#map .pin.k-marker.mk-food { --pin-ink: var(--mk-food-ink); }
+#map .pin.k-marker.mk-other { --pin-ink: var(--mk-other-ink); }
+#map .pin.k-info circle.bg { fill: var(--m-info); stroke: var(--surface); }
+#map .pin.k-info text { fill: var(--on-m-info); }
+/* outside the map: the toilet pictogram of the chip and of the legend, a blue man and a red woman */
+.chip[data-key="wc"]:not([aria-pressed="true"]) svg.pict > :nth-child(-n+2), .quick svg.pict.mw > :nth-child(-n+2) { fill: var(--wc-man); }
+.chip[data-key="wc"]:not([aria-pressed="true"]) svg.pict > :nth-child(n+3), .quick svg.pict.mw > :nth-child(n+3) { fill: var(--wc-woman); }
+.legend i.mk-class, .legend i.mk-stage, .legend i.mk-food, .legend i.mk-other { background: var(--c); border-color: var(--m-wall); }
+.legend i.walk { background: var(--m-walk); border-color: var(--m-wall-2); }
+.legend i.stairs { background: repeating-linear-gradient(90deg, var(--m-stairs) 0 3px, var(--m-tread) 3px 4px); border-color: var(--m-wall-2); }
+.legend svg.sym.wc rect.mw { fill: url(#wc-mw); }
+.legend svg.sym.wc .pict path, .legend svg.sym.wc .pict circle { fill: var(--on-wc-mw); }
+.legend svg.sym.wc .acc path, .legend svg.sym.wc .acc circle { stroke: var(--on-wc); }
+.legend i.info { border-radius: 50%; width: 14px; height: 14px; background: var(--m-info); border-color: var(--surface); }
+.legend .fl-key { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.legend .fl-key span { padding: 0 5px; border-radius: 4px; background: var(--flc); color: var(--flo); font-size: 11px; font-weight: 700; line-height: 1.5; }
 
 /* ================================================================ Favourites on the map
    Every place that holds a project the visitor has starred is marked on the map (app.js, syncFavs): a room or a hall
@@ -1568,6 +1894,7 @@ svg.pict { fill: currentColor; stroke: none; }
 :root[data-theme="dark"] { --fav: #f2c644; --on-fav: #1b2030; --fav-edge: #14161d; }
 /* the stroke is twice the band's width and cut to the inside of the room (a clip path): 3.5 px of it is seen */
 #map .favband { fill: none; stroke: var(--fav); stroke-width: 7px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; pointer-events: none; }
+#map .favedge { fill: none; stroke: var(--fav-edge); stroke-width: 10px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; pointer-events: none; }
 #map .favbadge { pointer-events: none; }
 /* a name in a favourite room: a rim of the room's colour under its letters keeps the band off them */
 #map .favname .lbl { paint-order: stroke; stroke: var(--ct, var(--m-room)); stroke-width: 3px; stroke-linejoin: round; }
@@ -1576,13 +1903,12 @@ svg.pict { fill: currentColor; stroke: none; }
 /* a marker's outline: a copy of its balloon under it, whose stroke shows 2 px of the favourites' colour outside the
    balloon's own rim (1.2 px, half of it outside) */
 #map .pin.k-marker .favring { fill: none; stroke: var(--fav); stroke-width: 5.2; stroke-linejoin: round; pointer-events: none; }
-/* The badge on the button of a floor that holds favourites stands on the button's top row, right after the floor's
-   colour bar (6 to 22 px); while a facility's counters show (top right) it stands under the colour bar, clear of the
-   counter and of the floor's name (whose line then begins 23.4 px down: the badge ends at 23). Either way the button
-   keeps its width, so the switch keeps its size and place. On the pressed (dark) button its rim takes the button's
-   text colour, as the colour bar's ring does. */
-.floors .favmark { position: absolute; left: 24px; top: 2px; width: 12px; height: 12px; pointer-events: none; }
-.floors.counted .favmark { left: 5px; top: 12px; width: 11px; height: 11px; }
+/* The badge on the button of a floor that holds favourites stands in the button's top left corner, clear of the
+   floor's name and, while a facility's counters show, of the counter at the top right (the name then begins 23.4 px
+   down: the badge ends at 15). The button keeps its width, so the switch keeps its size and place. On the pressed
+   (dark) button its rim takes the button's text colour. */
+.floors .favmark { position: absolute; left: 5px; top: 3px; width: 12px; height: 12px; pointer-events: none; }
+.floors.counted .favmark { width: 11px; height: 11px; }
 .floors .favmark svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .floors button[aria-pressed="true"] .favmark .fb-disc { stroke: var(--canvas); }
 .legend svg.sym.fav { width: 32px; height: 18px; }
@@ -1604,18 +1930,20 @@ svg.pict { fill: currentColor; stroke: none; }
   --bar-bottom: max(10px, env(safe-area-inset-bottom) - 10px);
   --bar-clear: calc(var(--tab-h) + var(--bar-bottom) + 6px);
   /* the glass. Its tint is strong enough that the labels keep 4.5:1 over whatever lies under the bar. */
-  --glass-tint: rgba(250, 250, 247, .72);
+  /* a faint cool grey, not white: on the white page the open tab's white lens has to stand off the glass */
+  --glass-tint: rgba(232, 235, 241, .84);
   --glass-sheen: rgba(255, 255, 255, .55);
   --glass-rim: rgba(255, 255, 255, .95);
   --glass-rim-2: rgba(255, 255, 255, .4);
   --glass-edge: rgba(20, 24, 36, .10);
   --glass-shadow: 0 10px 30px -8px rgba(20, 24, 36, .30), 0 2px 8px rgba(20, 24, 36, .10);
   --glass-blur: blur(14px) saturate(1.8);
-  /* the lens under the open tab: a lighter glass with a rim of its own */
-  --lens: rgba(255, 255, 255, .8);
-  --lens-ring: inset 0 0 0 .5px #ffffff, inset 0 1px 0 #ffffff, 0 1px 2px rgba(20, 24, 36, .12), 0 3px 10px -2px rgba(20, 24, 36, .14);
+  /* the lens under the open tab: a white pill raised off the glass (its shadow gives it its shape), and the open tab
+     in the ink of the page: the highlight is white alone, no colour */
+  --lens: #ffffff;
+  --lens-ring: inset 0 0 0 .5px #ffffff, 0 0 0 .5px rgba(20, 24, 36, .16), 0 1px 3px rgba(20, 24, 36, .24), 0 4px 12px -3px rgba(20, 24, 36, .26);
   --bar-ink: var(--ink-2);
-  --bar-ink-on: var(--accent-ink);
+  --bar-ink-on: var(--ink);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -1627,11 +1955,10 @@ svg.pict { fill: currentColor; stroke: none; }
     --glass-rim-2: rgba(255, 255, 255, .10);
     --glass-edge: rgba(0, 0, 0, .5);
     --glass-shadow: 0 10px 30px -6px rgba(0, 0, 0, .6), 0 2px 8px rgba(0, 0, 0, .35);
-    --lens: rgba(255, 255, 255, .14);
-    --lens-ring: inset 0 0 0 .5px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .22), 0 1px 3px rgba(0, 0, 0, .35);
-    /* the lens is lighter than the bar, and the accent of the dark theme falls short of 4.5:1 on it: the open tab
-       takes a paler tone of the accent */
-    --bar-ink-on: #ffbdad;
+    /* at night the lens is a light pill of white over the glass, and the open tab white on it */
+    --lens: rgba(255, 255, 255, .24);
+    --lens-ring: inset 0 0 0 .5px rgba(255, 255, 255, .4), inset 0 1px 0 rgba(255, 255, 255, .3), 0 1px 3px rgba(0, 0, 0, .35);
+    --bar-ink-on: #ffffff;
   }
 }
 :root[data-theme="dark"] {
@@ -1641,9 +1968,9 @@ svg.pict { fill: currentColor; stroke: none; }
   --glass-rim-2: rgba(255, 255, 255, .10);
   --glass-edge: rgba(0, 0, 0, .5);
   --glass-shadow: 0 10px 30px -6px rgba(0, 0, 0, .6), 0 2px 8px rgba(0, 0, 0, .35);
-  --lens: rgba(255, 255, 255, .14);
-  --lens-ring: inset 0 0 0 .5px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .22), 0 1px 3px rgba(0, 0, 0, .35);
-  --bar-ink-on: #ffbdad;
+  --lens: rgba(255, 255, 255, .24);
+  --lens-ring: inset 0 0 0 .5px rgba(255, 255, 255, .4), inset 0 1px 0 rgba(255, 255, 255, .3), 0 1px 3px rgba(0, 0, 0, .35);
+  --bar-ink-on: #ffffff;
 }
 
 .tabbar {
@@ -1676,9 +2003,8 @@ svg.pict { fill: currentColor; stroke: none; }
 /* the whole height of the bar takes the tap, its padding included */
 .tab::after { content: ""; position: absolute; inset: -4px 0; }
 .tab svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-/* the open tab: the lens under it, the upper edge of the lens in the colour of the open tab (more than 5:1 against the
-   lens and the glass, so that the open tab can be told without telling its hue), its colour and a bolder sign. Only
-   the upper edge: a whole rim would come close to a long label where the tabs are narrow. */
+/* the open tab: the white lens under it, the ink of the page and a bolder sign. Its state is told by the shape of the
+   lens and by aria-current, not by a colour. */
 .tab[aria-current="page"] { color: var(--bar-ink-on); }
 .tab[aria-current="page"] svg { stroke-width: 2.1; }
 .tab:focus-visible { outline-offset: -2px; border-radius: 999px; }
@@ -1687,13 +2013,13 @@ svg.pict { fill: currentColor; stroke: none; }
   .tab[aria-current="page"]:hover { color: var(--bar-ink-on); }
 }
 /* without :has() the lens cannot follow the open tab: the open tab gets a pill of its own that does not move */
-.tab[aria-current="page"] { background: var(--lens); box-shadow: inset 0 2px 0 0 var(--bar-ink-on), var(--lens-ring); }
+.tab[aria-current="page"] { background: var(--lens); box-shadow: var(--lens-ring); }
 @supports selector(:has(a)) {
   .tab[aria-current="page"] { background: none; box-shadow: none; }
   .tabbar::before {
     content: ""; position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 5);
     border-radius: 999px;
-    background: var(--lens); box-shadow: inset 0 2px 0 0 var(--bar-ink-on), var(--lens-ring);
+    background: var(--lens); box-shadow: var(--lens-ring);
     transform: translateX(calc(var(--tab-i, 0) * 100%));
   }
   .tabbar:has(> :nth-child(2)[aria-current="page"]) { --tab-i: 1; }

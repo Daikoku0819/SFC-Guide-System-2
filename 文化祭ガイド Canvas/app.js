@@ -82,6 +82,10 @@
     stairs: ['M4 19h4v-4h4v-4h4V7h4'],
     target: [['circle', { cx: 12, cy: 12, r: 6.5 }], 'M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4'],
     x: ['M6 6l12 12M18 6L6 18'],
+    // the list's filter button (two sliders), the mark of a chosen filter chip, the turn of a ご案内 section's title
+    filter: ['M4 7h8.5M16.5 7H20M4 17h2.5M10.5 17H20', ['circle', { cx: 14.5, cy: 7, r: 2 }], ['circle', { cx: 8.5, cy: 17, r: 2 }]],
+    check: ['M5.5 12.5l4 4 9-9.5'],
+    chev: ['M6.5 9.5l5.5 5.5 5.5-5.5'],
     // the marks of the groups on a card that has no image (see cardMedia)
     palette: ['M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-1 1.4-2.1-.6-1.3.3-2.6 1.7-2.6h1.9a3.6 3.6 0 0 0 3.5-3.7C20.5 7.3 16.7 3.5 12 3.5z', ['circle', { cx: 7.8, cy: 11, r: 1.3 }], ['circle', { cx: 10.4, cy: 7.4, r: 1.3 }], ['circle', { cx: 14.8, cy: 7.6, r: 1.3 }]],
     mic: ['M12 3.5a3 3 0 0 0-3 3V12a3 3 0 0 0 6 0V6.5a3 3 0 0 0-3-3z', 'M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5M9 20.5h6'],
@@ -102,7 +106,6 @@
     projById[p.id] = p;
     (projsByPlace[p.place] = projsByPlace[p.place] || []).push(p);
   });
-  var VENUE_GROUP = { venue: 'g-stage', food: 'g-food' };
 
   /* ---------------------------------------------------------------- live data (live.js) */
   // live.js, loaded after this file, shows what the festival staff change during the event (window.LIVE). These calls
@@ -130,11 +133,16 @@
     }
     return 'g-' + p.group;
   }
-  function placeClass(place) {
+  /* The map paints a room in one of a few kinds a visitor tells apart at a glance (app.css, "Map colours"): every
+     class project (play and decoration too) one colour, the stage venues one, the food hall one, and the projects of
+     the clubs (文連), the teachers and the volunteers one more. The lists keep the six groups (gclass). */
+  var MAP_KIND = { 'class': 'mk-class', stage: 'mk-stage', food: 'mk-food', bunren: 'mk-other', teacher: 'mk-other', volunteer: 'mk-other' };
+  var VENUE_KIND = { venue: 'mk-stage', food: 'mk-food', deco: 'mk-class' };
+  function mapKinds(place) {
     if (!place) return null;
-    if (VENUE_GROUP[place.kind]) return [VENUE_GROUP[place.kind]];
-    var list = projsByPlace[place.id] || [], seen = [];
-    list.forEach(function (p) { var c = gclass(p); if (seen.indexOf(c) < 0) seen.push(c); });
+    if (VENUE_KIND[place.kind]) return [VENUE_KIND[place.kind]];
+    var seen = [];
+    (projsByPlace[place.id] || []).forEach(function (p) { var c = MAP_KIND[p.group] || 'mk-other'; if (seen.indexOf(c) < 0) seen.push(c); });
     return seen.length ? seen : null;
   }
   function where(place) {
@@ -300,11 +308,16 @@
   }
 
   /* ---------------------------------------------------------------- project card */
+  /* A card's times: one line, each performance a run of its own. The end time is a span of its own, so that live.js
+     can put a shifted or cancelled time in its place on the card (the sheet keeps both); data-slot ties the run to its
+     slot whatever order live.js puts the runs in, data-i keeps the printed order. */
+  function slotRun(t, i) {
+    return el('span', { data: { slot: t.day + '_' + t.start, i: String(i) } },
+      [el('b', { text: dayById(t.day).dow }), t.start + '〜', el('span', { class: 't-end', text: t.end })]);
+  }
   function timesInline(p) {
     if (!p.times || !p.times.length) return null;
-    return el('span', { class: 'card-times' }, p.times.map(function (t) {
-      return el('span', null, [el('b', { text: dayById(t.day).dow }), span(t)]);
-    }));
+    return el('span', { class: 'card-times' }, p.times.map(slotRun));
   }
   function projectCard(p, opts) {
     opts = opts || {};
@@ -317,13 +330,15 @@
       el('span', { class: 'card-title', text: p.title }),
       el('span', { class: 'card-meta', data: opts.slot ? slotData(opts.slot, opts.status) : null }, meta),
       el('span', { class: 'card-where' }, [icon('pin'), el('span', { text: where(pl) })]),
-      opts.slot ? el('span', { class: 'card-times' }, el('span', null, [el('b', { text: dayById(opts.slot.day).dow }), span(opts.slot)])) : timesInline(p),
+      opts.slot ? el('span', { class: 'card-times' }, slotRun(opts.slot, 0)) : timesInline(p),
       p.group === 'food' && p.desc ? el('span', { class: 'card-where', text: p.desc }) : null
     ]);
     main.addEventListener('click', function () { openProject(p.id, main); });
     var media = cardMedia(p);
     media.addEventListener('click', function () { main.click(); });
-    return liveHook('card', el('div', { class: 'card ' + gclass(p), data: { pid: p.id } }, [main, starButton(p), media]), p, opts);
+    // a fourth line (a show's times, a stall's menu) leaves the title one line, so every card keeps its height (app.css)
+    var four = main.children.length > 3 ? ' four' : '';
+    return liveHook('card', el('div', { class: 'card ' + gclass(p) + four, data: { pid: p.id } }, [main, starButton(p), media]), p, opts);
   }
   /* The square at the left of a card (it comes last in the card, so a screen reader hears the title first). It holds the
      image the festival staff add during the event (live.js puts it in); until then a placeholder in the group's colour
@@ -502,7 +517,7 @@
     try { window.history.go(-n); } catch (e) { /* the timer above takes over */ }
   }
   /* The X, Escape, a drag downwards, the back button and the map's tab pressed again close a sheet over the map and
-     bring back the overview of 全体を表示: the visitor is done with what the sheet showed. A tap on the map closes
+     bring back the overview of 元の位置に戻す: the visitor is done with what the sheet showed. A tap on the map closes
      it too but leaves the view, which the visitor is using at that scale; so do the floor, map and filter buttons,
      which set a view of their own, and a sheet that gives way to another one or to another tab. */
   function closeToOverview(restoreFocus) {
@@ -661,7 +676,7 @@
       });
       body.push(fh);
       body.push(el('p', { class: 'callout', text: '4A・4Bのクラス企画は、雨天時のみ芝生から第1体育館内西側に移動します。' }));
-      body.push(el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { leaveTo('info'); scrollToPanel('panel-food'); } } }, ['飲食の注意事項を見る', icon('arrow')])));
+      body.push(el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { leaveTo('info'); openPanel('panel-food'); scrollToPanel('food-notes'); } } }, ['飲食の注意事項を見る', icon('arrow')])));
     } else if (list.length) {
       list.forEach(function (p) { body.push(projectBlock(p, { heading: true })); });
     }
@@ -681,9 +696,7 @@
     var body = [];
     [].concat(f.d || []).forEach(function (t) { body.push(el('p', { class: 'pj-desc', text: t })); });
     if (f.k === 'info') body.push(el('p', { class: 'pj-desc', text: '腕章をつけた文化祭実行委員がご案内します。迷子・落とし物は事務室棟1階BC会議室の文化祭本部へ。' }));
-    // True of every closed area: the plan of p.8-9 paints them grey (立入禁止エリア in its legend), except a box on 2F that
-    // it prints white and the detail map of p.25 grey (build/overrides.py); so the sentence names no colour and no page.
-    if (f.k === 'closed') body.push(el('p', { class: 'pj-desc', text: 'パンフレットの地図にもとづき、立入禁止の区画として描いています。文化祭中は入れません。' }));
+    // a closed area says no more than its title (〜（立入禁止）): the commissioner asked for the explanation to go
     var frb = routeButton({ feat: f.i });
     if (frb) body.push(el('div', { class: 'btn-row acts' }, frb));
     openSheet({ kind: 'facility', id: f.i, title: title, hash: hashId(f.i) ? 'f-' + f.i : null, reopen: function () { openFacility(f, null); }, where: [el('span', { class: 'tag', text: FLOOR_JA[f._floor] || f._floor || '' })], body: body, keepFocus: keep !== false }, opener);
@@ -920,6 +933,8 @@
     if (TABS.indexOf(h) >= 0) return { tab: h };
     // one notice in full (topbar.js draws it)
     if (/^news-[a-z0-9-]+$/.test(h)) return { tab: 'news' };
+    // a section of the ご案内 tab, opened: #info-notes, #info-food, …
+    if ((m = /^info-([a-z]+)$/.exec(h)) && INFO_PARTS.indexOf(m[1]) >= 0) return { tab: 'info', part: m[1] };
     if ((m = /^p-([a-z0-9-]+)$/.exec(h)) && projById[m[1]]) return { tab: sheetTab('list'), proj: m[1] };
     if ((m = /^pl-([a-z0-9-]+)$/.exec(h)) && placeById[m[1]]) return { tab: sheetTab(placeById[m[1]].kind === 'venue' ? 'stage' : 'list'), venue: m[1] };
     if ((m = /^at-([a-z0-9-]+)$/.exec(h)) && placeById[m[1]] && map.hasPlace(m[1])) return { tab: 'map', place: m[1] };
@@ -1028,6 +1043,12 @@
       map.whenReady(function () { map.openFeature(r.feat); });
       return;
     }
+    if (r.part) {
+      if (!sheet.hidden) closeSheet(false);
+      showTab('info');
+      scrollToPanel('panel-' + r.part);
+      return;
+    }
     // back from a sheet over the map to the map itself: as the X (see closeToOverview)
     var toOverview = !sheet.hidden && currentTab === 'map' && r.tab === 'map';
     if (!sheet.hidden) closeSheet(false);
@@ -1049,7 +1070,7 @@
   // time, or the fonts themselves, arrive later, and text set in them takes more room. For a few seconds the panel
   // is put in its place again whenever fonts have come in, until the visitor scrolls or taps there.
   function scrollToPanel(id) {
-    var n = doc.getElementById(id);
+    var n = openPanel(id);
     if (!n || !n.scrollIntoView) return;
     var how = { block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' };
     n.scrollIntoView(how);
@@ -1105,10 +1126,11 @@
       { label: '企画をさがす', ic: 'grid', c: 'var(--p-viridian)', fn: function () { go('list'); } },
       { label: 'ステージ', ic: 'clock', c: 'var(--p-vermilion)', fn: function () { go('stage'); } },
       { label: '飲食エリア', ic: 'food', c: 'var(--p-orange)', fn: function () { showOnMap('gym1'); } },
-      { label: 'トイレ', ic: 'wc', c: 'var(--wc)', fn: function () { showFacilityOnMap('wc'); } },
+      // the toilets' sign as on the map: a blue man and a red woman (mw, app.css)
+      { label: 'トイレ', ic: 'wc', cls: 'mw', c: 'var(--wc)', fn: function () { showFacilityOnMap('wc'); } },
       { label: '案内所・本部', ic: 'info', c: 'var(--p-violet)', fn: function () { showFacilityOnMap('info'); } }
     ].forEach(function (q) {
-      var b = el('button', { type: 'button', style: '--c:' + q.c }, [icon(q.ic), el('span', { text: q.label })]);
+      var b = el('button', { type: 'button', style: '--c:' + q.c }, [icon(q.ic, q.cls), el('span', { text: q.label })]);
       b.addEventListener('click', q.fn);
       quick.appendChild(b);
     });
@@ -1121,9 +1143,6 @@
         el('p', { text: F.theme.poster })
       ]))
     ]));
-    var foot = clear($('#home-foot'));
-    append(foot, [F.meta.source + 'したガイドです。会場の掲示と係の案内を優先してください。',
-      el('button', { type: 'button', class: 'link-btn', style: 'margin-left:6px', on: { click: function () { go('info'); scrollToPanel('panel-about'); } } }, ['このガイドについて', icon('arrow')])]);
     onSearchKey($('#home-q'), $('#home-search'), function () {
       var q = $('#home-q').value;
       listState = { q: q, group: null, fav: false, area: null }; $('#list-q').value = q;
@@ -1196,30 +1215,181 @@
     b.addEventListener('click', onClick);
     return b;
   }
+  /* The search field holds the favourites toggle (the guide's star) and the filter button; the kinds and the places are
+     chips in a bottom sheet of their own (企画を絞り込む), one choice in each section, tapped again to let go. The list
+     follows every tap at once. The line under the field says in short what is chosen, with the count and 条件をクリア. */
   var listChips = [];
+  function kindName(gr) { return gr.name.replace(/企画$|販売$/, ''); }
+  function areaById(id) { for (var i = 0; i < AREAS.length; i++) if (AREAS[i].id === id) return AREAS[i]; return null; }
   function buildListChips() {
     function add(box, label, isOn, onClick, cls, dot) {
       var b = chip(label, false, function () { onClick(); renderList(true); }, cls, dot);
+      // the mark of a chosen chip (app.css shows it while it is pressed); its state is aria-pressed
+      b.appendChild(icon('check', 'ck'));
       listChips.push({ b: b, on: isOn });
       box.appendChild(b);
       return b;
     }
     var g = clear($('#list-groups')), a = clear($('#list-areas'));
     listChips = [];
-    add(g, 'すべて', function () { return !listState.group && !listState.fav; }, function () { listState.group = null; listState.fav = false; });
-    var favChip = add(g, 'お気に入り', function () { return listState.fav; }, function () { listState.fav = !listState.fav; });
-    favChip.insertBefore(icon('star'), favChip.firstChild);
     F.groups.forEach(function (gr) {
-      add(g, gr.name.replace(/企画$|販売$/, ''), function () { return listState.group === gr.id; }, function () { listState.group = listState.group === gr.id ? null : gr.id; }, 'g-' + gr.id, true);
+      add(g, kindName(gr), function () { return listState.group === gr.id; }, function () { listState.group = listState.group === gr.id ? null : gr.id; }, 'g-' + gr.id, true);
     });
-    add(a, 'すべての場所', function () { return !listState.area; }, function () { listState.area = null; });
     AREAS.forEach(function (ar) {
       add(a, ar.label, function () { return listState.area === ar.id; }, function () { listState.area = listState.area === ar.id ? null : ar.id; });
     });
   }
-  function syncListChips() {
+  function syncListChips(n) {
     listChips.forEach(function (c) { c.b.setAttribute('aria-pressed', c.on() ? 'true' : 'false'); });
+    var fav = $('#list-fav'), fb = $('#list-filter'), k = (listState.group ? 1 : 0) + (listState.area ? 1 : 0);
+    if (fav) { fav.setAttribute('aria-pressed', listState.fav ? 'true' : 'false'); fav.classList.toggle('on', listState.fav); }
+    if (fb) {
+      // its name: 絞り込み, and how many are on (in words; the badge shows the number)
+      $('.fb-n', fb).textContent = k ? '（' + k + '件選択中）' : '';
+      var badge = $('.badge', fb);
+      badge.textContent = k ? String(k) : '';
+      badge.hidden = !k;
+      fb.classList.toggle('on', !!k);
+    }
+    // what is chosen, in short, before the count: お気に入り・クラス・教室棟
+    var said = [];
+    if (listState.fav) said.push('お気に入り');
+    if (listState.group && groupById[listState.group]) said.push(kindName(groupById[listState.group]));
+    if (listState.area && areaById(listState.area)) said.push(areaById(listState.area).label);
+    var sum = $('#list-filters');
+    sum.textContent = said.join('・');
+    sum.hidden = !said.length;
+    var show = $('#list-fshow');
+    if (show && n != null) show.textContent = n + '件を表示';
+    // the sheet's 条件をクリア has something to clear only while a kind or a place is chosen
+    var fc = $('.fs-clear');
+    if (fc) fc.setAttribute('aria-disabled', k ? 'false' : 'true');
+    // the list's count (#list-count) is behind the inert page while the sheet is open: the sheet says it itself
+    var said2 = $('#list-fs-count');
+    if (said2 && n != null) said2.textContent = fs.open ? (said.length ? said.join('・') + ' ' : '') + n + '件' : '';
   }
+
+  /* ---------------------------------------------------------------- the filter sheet */
+  // A dialog at the foot of the screen over the list, in a layer of its own on the page (as the menu is): what lies
+  // behind it is inert while it is open. It has an entry of its own in the history (same address), so the back button
+  // closes it; closed on screen, the entry is taken back. The focus stays inside, and goes back to the filter button.
+  var fs = { layer: null, sheet: null, open: false, pushed: false, expectPop: 0, timer: 0 };
+  function buildFilterSheet() {
+    var close = el('button', { type: 'button', class: 'fs-close', 'aria-label': '閉じる' }, icon('x'));
+    var clr = el('button', { type: 'button', class: 'link-btn fs-clear' }, '条件をクリア');
+    var show = el('button', { type: 'button', class: 'btn primary fs-show', id: 'list-fshow' });
+    close.addEventListener('click', function () { closeFilters(); });
+    show.addEventListener('click', function () { closeFilters(); });
+    clr.addEventListener('click', function () {
+      if (clr.getAttribute('aria-disabled') === 'true') return;
+      listState.group = null; listState.area = null; renderList(true);
+    });
+    function section(id, ic, title, boxId) {
+      return el('section', { class: 'fs-sec', 'aria-labelledby': id }, [
+        el('h3', { id: id }, [icon(ic), el('span', { text: title })]),
+        el('div', { class: 'fs-chips', id: boxId, role: 'group', 'aria-labelledby': id })
+      ]);
+    }
+    fs.sheet = el('div', { class: 'fsheet', id: 'list-fsheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'list-fs-title', tabindex: '-1' }, [
+      el('div', { class: 'fs-grip', 'aria-hidden': 'true' }),
+      el('div', { class: 'fs-head' }, [el('h2', { id: 'list-fs-title', text: '企画を絞り込む' }), clr, close]),
+      el('div', { class: 'fs-body' }, [
+        section('list-fs-kinds', 'grid', '種類', 'list-groups'),
+        section('list-fs-areas', 'pin', '場所', 'list-areas')
+      ]),
+      el('div', { class: 'fs-foot' }, [show, el('span', { class: 'vh', role: 'status', id: 'list-fs-count' })])
+    ]);
+    var scr = el('div', { class: 'fs-scrim' });
+    scr.addEventListener('click', function () { closeFilters(); });
+    fs.layer = el('div', { class: 'fs-layer', hidden: true }, [scr, fs.sheet]);
+    doc.body.appendChild(fs.layer);
+    dragToClose($('.fs-grip', fs.sheet), $('.fs-head', fs.sheet));
+    fs.sheet.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeFilters(); return; }
+      if (e.key !== 'Tab') return;
+      var f = $$('button:not([disabled])', fs.sheet).filter(function (n) { return n.getClientRects().length > 0; });
+      if (!f.length) return;
+      var i = f.indexOf(doc.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    });
+  }
+  /* The handle invites a pull down: the sheet follows the finger (or the pen, or the mouse) from the handle or the
+     title row, and closes past 80 px; short of that it goes back. A press that starts on a button is the button's.
+     The keyboard has Escape and the X. */
+  function dragToClose(grip, head) {
+    var y0 = null, dy = 0, id = null;
+    function down(e) {
+      if (!fs.open || (e.button != null && e.button !== 0) || (e.target.closest && e.target.closest('button'))) return;
+      y0 = e.clientY; dy = 0; id = e.pointerId;
+      try { e.currentTarget.setPointerCapture(id); } catch (err) { /* not captured: moves still come while over it */ }
+      fs.sheet.classList.remove('settle');
+      fs.sheet.classList.add('dragging');
+    }
+    function move(e) {
+      if (y0 == null || e.pointerId !== id) return;
+      dy = Math.max(0, e.clientY - y0);
+      fs.sheet.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
+    }
+    function up(e) {
+      if (y0 == null || e.pointerId !== id) return;
+      y0 = null;
+      fs.sheet.classList.remove('dragging');
+      if (dy > 80 && e.type === 'pointerup') { fs.sheet.style.transform = ''; closeFilters(); return; }
+      fs.sheet.classList.add('settle');
+      fs.sheet.style.transform = '';
+    }
+    [grip, head].forEach(function (n) {
+      if (!n || !window.PointerEvent) return;
+      n.addEventListener('pointerdown', down);
+      n.addEventListener('pointermove', move);
+      n.addEventListener('pointerup', up);
+      n.addEventListener('pointercancel', up);
+    });
+  }
+  function openFilters() {
+    if (fs.open) return;
+    fs.open = true;
+    fs.layer.hidden = false;
+    $('#app').setAttribute('inert', '');
+    $('#list-filter').setAttribute('aria-expanded', 'true');
+    try { window.history.pushState({ listFilter: 1 }, ''); fs.pushed = true; } catch (e) { fs.pushed = false; }
+    $('.fs-body', fs.sheet).scrollTop = 0;
+    try { fs.sheet.focus({ preventScroll: true }); } catch (e) { fs.sheet.focus(); }
+  }
+  // fromHistory: the back button (or another move through the history) closed it, so there is no entry to take back
+  function closeFilters(fromHistory) {
+    if (!fs.open) return;
+    fs.open = false;
+    fs.layer.hidden = true;
+    fs.sheet.classList.remove('settle', 'dragging');
+    fs.sheet.style.transform = '';
+    $('#list-fs-count').textContent = '';
+    $('#app').removeAttribute('inert');
+    var fb = $('#list-filter');
+    fb.setAttribute('aria-expanded', 'false');
+    if (currentTab === 'list') { try { fb.focus({ preventScroll: true }); } catch (e) { fb.focus(); } }
+    if (fromHistory || !fs.pushed) { fs.pushed = false; return; }
+    fs.pushed = false;
+    fs.expectPop++;
+    window.clearTimeout(fs.timer);
+    // a frame may refuse the step back: then nothing is waited for after a moment
+    fs.timer = window.setTimeout(function () { fs.expectPop = 0; }, 600);
+    try { window.history.back(); } catch (e) { fs.expectPop = 0; }
+  }
+  window.addEventListener('popstate', function (e) {
+    if (fs.expectPop > 0) { fs.expectPop--; return; }
+    if (fs.open) { closeFilters(true); return; }
+    // the sheet's own entry, left behind when a typed address or a link closed the sheet: step over it, so the
+    // back button does not seem to do nothing
+    if (e.state && e.state.listFilter) { try { window.history.back(); } catch (err) { /* refused: it stays */ } }
+  });
+  // a link or a typed address closes it too
+  window.addEventListener('hashchange', function () { if (fs.open) closeFilters(true); });
+  // for browsers without inert: the focus may not leave the open sheet
+  doc.addEventListener('focusin', function (e) {
+    if (fs.open && !fs.sheet.contains(e.target)) { try { fs.sheet.focus({ preventScroll: true }); } catch (err) { fs.sheet.focus(); } }
+  });
   function filterProjects(toks) {
     var area = null;
     AREAS.forEach(function (a) { if (a.id === listState.area) area = a; });
@@ -1241,19 +1411,19 @@
   }
   // toTop: the set of results changed because of what the visitor typed or chose, so show it from its start
   function renderList(toTop) {
-    syncListChips();
     var toks = tokensOf(listState.q);
     $('#list-clear').hidden = !listState.q;
     var res = filterProjects(toks);
+    syncListChips(res.length);
     var active = !!(listState.q || listState.group || listState.fav || listState.area);
     $('#list-count').textContent = res.length + '件' + (active ? '（全' + F.projects.length + '件）' : '');
     var reset = $('#list-reset');
     if (!active && doc.activeElement === reset) {
-      // the button is about to go: with a keyboard, focus moves on to the first chip; after a tap it is just dropped
+      // the button is about to go: with a keyboard, focus moves on to the filter button; after a tap it is just dropped
       // (never into the text field, which would bring up the on-screen keyboard)
       var byKey = false;
       try { byKey = reset.matches(':focus-visible'); } catch (e) { /* older browsers */ }
-      if (byKey && listChips.length) listChips[0].b.focus(); else reset.blur();
+      if (byKey) $('#list-filter').focus(); else reset.blur();
     }
     reset.hidden = !active;
     var fbox = clear($('#list-facility'));
@@ -1317,6 +1487,14 @@
     onSearchKey(input, $('#list-search'), function () { input.blur(); });
     $('#list-clear').addEventListener('click', function () { listState.q = ''; input.value = ''; renderList(true); input.focus(); });
     $('#list-reset').addEventListener('click', function () { listState = { q: '', group: null, fav: false, area: null }; input.value = ''; renderList(true); });
+    // inside the field, after the clear button: only the favourites (the guide's star), and the filters
+    var fav = el('button', { type: 'button', class: 'in-btn fav', id: 'list-fav', 'aria-pressed': 'false', 'aria-label': 'お気に入りだけ表示' }, icon('star'));
+    fav.addEventListener('click', function () { listState.fav = !listState.fav; renderList(true); });
+    var fb = el('button', { type: 'button', class: 'in-btn', id: 'list-filter', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'list-fsheet' },
+      [icon('filter'), el('span', { class: 'vh', text: '絞り込み' }), el('span', { class: 'vh fb-n' }), el('span', { class: 'badge', 'aria-hidden': 'true', hidden: true })]);
+    fb.addEventListener('click', openFilters);
+    append($('#list-search'), [fav, fb]);
+    buildFilterSheet();
     buildListChips();
     renderList();
   }
@@ -1517,62 +1695,89 @@
     }
     openSheet({ kind: 'poi', id: f.i, title: f.t || '', hash: hashId(f.i) ? 'f-' + f.i : null, reopen: function () { openPoi(f, null); }, where: [el('span', { class: 'tag', text: 'キャンパス' })], body: body, keepFocus: keep !== false }, opener);
   }
+  /* The ご案内 tab is a column of sections of one format: each shows its title only and opens and closes on a tap of
+     the whole title row (a button with aria-expanded in the heading; several may be open). A link into a section opens
+     it: the menu's ご案内 items (topbar.js), scrollToPanel (a sheet's 飲食の注意事項を見る), an address #info-<part>. */
+  var INFO_PARTS = ['notes', 'food', 'shops', 'access', 'tickets', 'about'];
+  function setPanelOpen(sec, on) {
+    var b = $('.acc-btn', sec), body = $('.acc-body', sec);
+    if (!b || !body) return;
+    b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    body.hidden = !on;
+    sec.classList.toggle('open', on);
+  }
+  // open a section of the ご案内 tab (an id that is no such section is left alone); gives the section, or null
+  function openPanel(id) {
+    var sec = doc.getElementById(id);
+    if (sec && sec.classList.contains('acc')) setPanelOpen(sec, true);
+    return sec;
+  }
+  function accPanel(id, title, kids) {
+    var btn = el('button', { type: 'button', class: 'acc-btn', id: id + '-btn', 'aria-expanded': 'false', 'aria-controls': id + '-body' },
+      [el('span', { class: 'acc-t', text: title }), icon('chev', 'acc-chev')]);
+    var sec = el('section', { class: 'panel acc', id: id }, [
+      el('h2', { class: 'acc-h' }, btn),
+      el('div', { class: 'acc-body', id: id + '-body', hidden: true }, kids)
+    ]);
+    btn.addEventListener('click', function () { setPanelOpen(sec, btn.getAttribute('aria-expanded') !== 'true'); });
+    return sec;
+  }
   function renderInfo() {
     var box = clear($('#info-body'));
+    // 注意事項: the pamphlet's INFORMATION page, first. Its items in Japanese only: the pamphlet's English lines (it.en)
+    // stay in the data for the English version of the guide, which shows them there
+    var notes = [];
+    F.information.forEach(function (it, i) {
+      var lnk = null;
+      if (it.place && map.hasPlace(it.place)) lnk = el('button', { type: 'button', class: 'link-btn lnk', on: { click: function () { showOnMap(it.place); } } }, ['地図で見る', icon('arrow')]);
+      if (it.facility && map.hasFacility(it.facility)) lnk = el('button', { type: 'button', class: 'link-btn lnk', on: { click: function () { showFacilityOnMap(it.facility); } } }, ['地図で見る', icon('arrow')]);
+      notes.push(el('div', { class: 'info-item' }, [
+        el('span', { class: 'no', text: String(i + 1) }),
+        el('div', null, el('p', { text: it.ja })),
+        lnk
+      ]));
+    });
+    box.appendChild(accPanel('panel-notes', '注意事項', notes));
     var hours = el('dl', { class: 'kv num' });
     F.food.hours.forEach(function (t) {
       var d = dayById(t.day);
       hours.appendChild(el('dt', { text: d.label + '（' + d.dow + '）' }));
       hours.appendChild(el('dd', { text: span(t) + '（LO ' + t.lo + '）' }));
     });
-    box.appendChild(el('section', { class: 'panel', id: 'panel-food' }, [
-      el('h2', { text: '飲食販売（第1体育館）' }),
-      el('p', { class: 'small muted', text: '営業時間は' + F.food.hoursNote }),
+    // the pamphlet's word that the hours are those of every seller there names the hours (no note of its own)
+    var common = /^(.+?)で共通です。?$/.exec(F.food.hoursNote || '');
+    box.appendChild(accPanel('panel-food', '飲食販売（第1体育館）', [
+      el('h3', { text: '営業時間' + (common ? '（' + common[1] + 'で共通）' : '') }),
       hours,
+      common || !F.food.hoursNote ? null : el('p', { class: 'small', text: '営業時間は' + F.food.hoursNote }),
       el('div', { class: 'shop-list' }, F.projects.filter(function (p) { return p.group === 'food'; }).map(function (p) {
         return el('div', { class: 'shop' }, [el('span', { class: 'nm', text: p.title }), el('span'), el('span', { class: 'what', text: p.desc + (p.note ? '　※' + p.note : '') })]);
       })),
       el('p', { class: 'small', text: F.food.seats.join('　/　') }),
-      el('h3', { text: '飲食に関する注意事項' }),
+      el('h3', { id: 'food-notes', text: '飲食に関する注意事項' }),
       el('ul', { class: 'note-list' }, F.food.notes.map(function (t) { return el('li', { text: t }); })),
       el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { showOnMap('gym1'); } } }, [icon('map'), '飲食エリアを地図で見る']))
     ]));
-    box.appendChild(el('section', { class: 'panel' }, [
-      el('h2', { text: 'キャンパス内の店舗' }),
+    box.appendChild(accPanel('panel-shops', 'キャンパス内の店舗', [
       el('div', { class: 'shop-list' }, F.campusShops.map(shopRow)),
       map.hasCampus() ? el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { go('map'); map.whenReady(function () { map.setMode('campus'); }); } } }, [icon('map'), 'キャンパスマップを開く'])) : null
     ]));
-    var infoPanel = el('section', { class: 'panel' }, [el('h2', { text: 'INFORMATION' })]);
-    F.information.forEach(function (it, i) {
-      var lnk = null;
-      if (it.place && map.hasPlace(it.place)) lnk = el('button', { type: 'button', class: 'link-btn lnk', on: { click: function () { showOnMap(it.place); } } }, ['地図で見る', icon('arrow')]);
-      if (it.facility && map.hasFacility(it.facility)) lnk = el('button', { type: 'button', class: 'link-btn lnk', on: { click: function () { showFacilityOnMap(it.facility); } } }, ['地図で見る', icon('arrow')]);
-      infoPanel.appendChild(el('div', { class: 'info-item' }, [
-        el('span', { class: 'no', text: String(i + 1) }),
-        el('div', null, [el('p', { text: it.ja }), el('p', { class: 'en', lang: 'en', text: it.en })]),
-        lnk
-      ]));
-    });
-    infoPanel.appendChild(el('p', { class: 'small muted', lang: 'en', text: F.informationClosingEn }));
-    box.appendChild(infoPanel);
-    box.appendChild(el('section', { class: 'panel' }, [
-      el('h2', { text: 'バリアフリー' }),
+    box.appendChild(accPanel('panel-access', 'バリアフリー', [
       el('div', { class: 'btn-row' }, [
         map.hasFacility('wc_acc') ? el('button', { type: 'button', class: 'btn', on: { click: function () { showFacilityOnMap('wc_acc'); } } }, [icon('acc'), 'バリアフリートイレ']) : null,
         map.hasFacility('ev') ? el('button', { type: 'button', class: 'btn', on: { click: function () { showFacilityOnMap('ev'); } } }, [icon('ev'), 'エレベーター']) : null
       ])
     ]));
-    box.appendChild(el('section', { class: 'panel' }, [
-      el('h2', { text: 'ステージ公演の入場とチケット' }),
+    box.appendChild(accPanel('panel-tickets', 'ステージ公演の入場とチケット', [
       el('p', { class: 'small', text: '事前抽選チケット、当日券、自由席の3つの入場方法があります。' }),
       el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { go('stage'); scrollToPanel('stage-admission'); } } }, ['入場方法を見る', icon('arrow')]))
     ]));
-    box.appendChild(el('section', { class: 'panel', id: 'panel-about' }, [
-      el('h2', { text: 'このガイドについて' }),
-      el('p', { class: 'small', text: F.meta.school + ' ' + F.meta.title + '「' + F.meta.theme + '」の' + F.meta.source + 'しました。地図はパンフレットの平面図をもとに線を引き直したもので、寸法や位置は目安です。' }),
+    // where the guide comes from: the home page no longer says it (round 6), so it is said here in full
+    box.appendChild(accPanel('panel-about', 'このガイドについて', [
+      el('p', { class: 'small', text: F.meta.school + ' ' + F.meta.title + '「' + F.meta.theme + '」の' + F.meta.source + 'したガイドです。学校の公式サイトではありません。地図はパンフレットの平面図をもとに線を引き直したもので、寸法や位置は目安です。会場の掲示と係の案内を優先してください。' }),
       el('h3', { text: '収録内容についての注意' }),
       el('ul', { class: 'note-list' }, F.missing.map(function (t) { return el('li', { text: t }); })),
-      el('p', { class: 'small muted', id: 'fav-note', text: favNote() })
+      el('p', { class: 'small', id: 'fav-note', text: favNote() })
     ]));
   }
 
@@ -1820,7 +2025,6 @@
     var mode = 'building', floor = B.defaultFloor || '1F';
     var size = { w: 0, h: 0 };
     var view = { s: 1, x: 0, y: 0 };
-    var saved = { building: null, campus: null };
     var layers = {};
     var built = false, ready = false, readyQueue = [];
     var featIndex = Object.create(null);
@@ -1853,7 +2057,7 @@
       return { t: p.t, r: p.r + sheetInsetR, b: p.b + sheetInset, l: p.l };
     }
 
-    var Z = { ground: 0, lawn: 1, walkway: 2, steps: 3, floor: 4, closed: 5, water: 6, room: 6, venue: 6, facility: 6, wc: 7, wc_acc: 7, ev: 7, stairs: 7, zone: 8, stall: 8, bldg: 9, wall: 9, opening: 10 };
+    var Z = { ground: 0, yard: 0, lawn: 1, walkway: 2, steps: 3, floor: 4, closed: 5, water: 6, room: 6, venue: 6, facility: 6, wc: 7, wc_acc: 7, ev: 7, stairs: 7, zone: 8, stall: 8, bldg: 9, wall: 9, opening: 10 };
     // The campus is painted kind by kind from the ground up (czOf). Trees lie above the lawns, the field and the courts,
     // as the woods stand on them in the print, and below paving, roads, steps and buildings, which cut through the edges
     // of the woods. A shape whose data names a kind in 'over' (a row of trees that the print draws in front of a road or
@@ -1989,6 +2193,7 @@
          says 女子. Below 13 px the same in plain shapes (layoutLabel picks one); the room's colour says the rest. */
       if (f.k === 'wc') {
         var cw = f.c || centerOf(f), bw = bboxOf(f), women = facilityTag(f) === '女子';
+        // in white, the man on the blue half of the room and the woman on the red (app.css)
         var full = sv('g', null, iconShapes(women ? 'wcw' : 'wc')), plain = sv('g', null, iconShapes(women ? 'wcw' : 'wcs'));
         var pg = sv('g', { class: 'lbl-ico pict' }, [full, plain]);
         // data-lbl names the room, as on a text label, so that the checks of labels inside rooms still find the toilets
@@ -2047,10 +2252,14 @@
         var hc = $('.hit', g); hc.setAttribute('cx', (bx * 0.7).toFixed(1)); hc.setAttribute('cy', (by * 0.7).toFixed(1));
       } else if (f.k === 'wcp' || f.k === 'evp' || f.k === 'accp') {
         g.appendChild(sv('circle', { class: 'bg', r: 9.5 }));
-        // a toilet: the pictogram on the toilet colour (app.css), 15 px across
+        // a toilet: the pictogram on a disc painted blue and red as the toilet rooms are; an accessible toilet: the
+        // wheelchair on the toilet colour (app.css). 15 px across
         if (f.k === 'accp') g.appendChild(sv('g', { class: 'ico', transform: 'translate(-7.2 -7.4) scale(.6)' }, iconShapes('acc')));
-        else if (f.k === 'wcp') g.appendChild(sv('g', { class: 'ico pict', transform: 'translate(-7.5 -7.6) scale(.625)' }, iconShapes(facilityTag(f) === '女子' ? 'wcw' : 'wc')));
-        else g.appendChild(sv('text', { y: 3.4, text: 'EV', style: 'font-size:8.5px' }));
+        else if (f.k === 'wcp') {
+          var womenP = facilityTag(f) === '女子';
+          if (womenP) g.setAttribute('class', g.getAttribute('class') + ' wc-w');
+          g.appendChild(sv('g', { class: 'ico pict', transform: 'translate(-7.5 -7.6) scale(.625)' }, iconShapes(womenP ? 'wcw' : 'wc')));
+        } else g.appendChild(sv('text', { y: 3.4, text: 'EV', style: 'font-size:8.5px' }));
       } else {
         g.appendChild(sv('circle', { class: 'bg', r: 5 }));
       }
@@ -2108,10 +2317,18 @@
       }
       shapes.forEach(zOf);
       shapes.sort(function (a, b) { return zOf(a) - zOf(b); });
+      // A closed area whose name stands on water drawn over it (the pool) takes the water's ink, not the closed grey's:
+      // at night the closed ink is dark for the light grey and would be lost on the dark water (app.css --m-water-ink).
+      var waters = shapes.filter(function (o) { return o.k === 'water' && o.p; });
+      function onWater(f) {
+        var c = f.c || centerOf(f);
+        return waters.some(function (w) { return insideRings(w.p, c[0], c[1]); });
+      }
       shapes.forEach(function (f) {
         var pl = f.pl ? placeById[f.pl] : null;
-        var pc = placeClass(pl);
-        var cls = 'f k-' + f.k + (pc ? ' ' + pc[0] : '') + (f.g ? ' grey' : '') + (f.sub ? ' ' + f.sub : '');
+        var pc = mapKinds(pl);
+        // a toilet is painted blue and red, a man's and a woman's half; red alone where the plan says 女子 (app.css)
+        var cls = 'f k-' + f.k + (pc ? ' ' + pc[0] : '') + (f.g ? ' grey' : '') + (f.sub ? ' ' + f.sub : '') + (f.k === 'wc' && facilityTag(f) === '女子' ? ' wc-w' : '');
         var node = f.p ? sv('path', { class: cls, d: ringsToD(f.p), 'fill-rule': 'evenodd' }) : sv('path', { class: cls, d: lineToD(f.l) });
         if (pc && pc.length > 1 && f.p) node.style.fill = 'url(#' + mixGradient(pc[0], pc[1]) + ')';
         if (f.p && (TAPPABLE[f.k] && (pl || f.k !== 'lawn'))) {
@@ -2125,15 +2342,17 @@
         if (f.lod) L.lods.push({ node: node, min: f.lod });
         var tr = treadLines(f); if (tr) gShape.appendChild(tr);
         if (f.p && (f.n || pl || f.ic) && f.k !== 'floor' && f.k !== 'walkway' && f.k !== 'bldg') {
-          var lb = makeLabel(f, f.k === 'closed' ? 'closed' : '');
+          // the ink of a name follows the colour of its room (light or dark, app.css)
+          // (a zone's name stands on the white wash of the zone in the food hall: .lbl.zone in app.css)
+          var lb = makeLabel(f, f.k === 'closed' ? 'closed' + (onWater(f) ? ' on-water' : '') : f.k === 'zone' ? 'zone' : pc && pc.length === 1 ? pc[0] : '');
           if (lb) { L.labels.push(lb); gLabels.appendChild(lb.g); f._lb = lb; }
         }
       });
       feats.filter(function (f) { return f.a; }).forEach(function (f) {
         if (f.k === 'label') { var al = makeAreaLabel(f); L.labels.push(al); gLabels.appendChild(al.g); return; }
-        var pl = f.pl ? placeById[f.pl] : null, pc = placeClass(pl);
-        // a marker has the colour of the kind of its project, as a room has (yellow: decoration); the ink of its code follows in app.css
-        var pg = pinGlyph(f, pc ? pc[0] : (f.k === 'marker' ? 'g-deco' : ''));
+        var pl = f.pl ? placeById[f.pl] : null, pc = mapKinds(pl);
+        // a marker has the colour of the kind of its project, as a room has; the ink of its code follows in app.css
+        var pg = pinGlyph(f, pc ? pc[0] : (f.k === 'marker' ? 'mk-class' : ''));
         pg.setAttribute('data-fid', f.i);
         pg.setAttribute('tabindex', '0'); pg.setAttribute('role', 'button'); pg.setAttribute('aria-label', ariaFor(f));
         f._node = pg;
@@ -2500,7 +2719,9 @@
         items.push({ rank: lb.rank || 5, node: lb.g, lb: lb, x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 });
       }
       var ms = L.marks || [];
-      for (i = 0; i < ms.length; i++) if (ms[i].rect) items.push({ rank: RANK_TOP + 1, node: null, x0: ms[i].rect[0], y0: ms[i].rect[1], x1: ms[i].rect[2], y1: ms[i].rect[3] });
+      // a mark keeps 2 px round it free: a name's box is worked out from its letters' widths and can be a little short
+      // of what is drawn (図書室 touched the rain mark of 4A・4B at 320 x 640)
+      for (i = 0; i < ms.length; i++) if (ms[i].rect) items.push({ rank: RANK_TOP + 1, node: null, x0: ms[i].rect[0] - 2, y0: ms[i].rect[1] - 2, x1: ms[i].rect[2] + 2, y1: ms[i].rect[3] + 2 });
       items.sort(function (a, b) { return b.rank - a.rank; });
       var kept = [], inv = 1 / s;
       for (i = 0; i < items.length; i++) {
@@ -2548,8 +2769,9 @@
        or a turned room has corners on a neighbour or on open ground. A badge that is not wholly inside its room keeps
        off the other places (offOthers): it would be read as theirs. Where a badge finds no free place it is left out:
        the room keeps its band, a marker its outline.
-       FAV_R: a badge's radius with its edge, in px; FAV_IN: how far the band reaches into the room (app.css, .favband). */
-    var FAV_R = 8.5, FAV_IN = 3.5;
+       FAV_R: a badge's radius with its edge, in px; FAV_IN: how far the band and its rim reach into the room (app.css,
+       .favband and .favedge). */
+    var FAV_R = 8.5, FAV_IN = 5;
     function placeFavBadges(L, s, kept) {
       var inv = 1 / s, R = FAV_R, i, j;
       // the badges of pins first, beside the head of their pin
@@ -2651,7 +2873,7 @@
     }
     // the places a badge must keep off: rooms, halls, stairs and the like. Corridors, walkways and the ground are not,
     // nor the stalls and zones drawn inside the food hall (they are parts of it)
-    var NO_PLACE = { floor: 1, bldg: 1, walkway: 1, zone: 1, stall: 1 };
+    var NO_PLACE = { floor: 1, bldg: 1, walkway: 1, yard: 1, zone: 1, stall: 1 };
     // the places of the floor other than f whose box comes within m (units of the map) of f's
     function nearPlaces(L, f, m) {
       var fb = bboxOf(f), out = [];
@@ -2820,7 +3042,8 @@
     }
     function setView(v, animate) {
       v = clampView({ s: v.s, x: v.x, y: v.y });
-      stopAnim();
+      // a view the page sets wins over a glide left from a quick pan (it went on adding its speed after the switch)
+      stopAnim(); stopInertia();
       if (!animate || reduceMotion) { view = v; apply(); return; }
       var from = { s: view.s, x: view.x, y: view.y }, t0 = performance.now(), dur = 380;
       // interpolate around the screen centre so the motion reads as a zoom, not a slide
@@ -2845,14 +3068,70 @@
       var k = s / view.s;
       setView({ s: s, x: px - (px - view.x) * k, y: py - (py - view.y) * k }, animate);
     }
-    /* The overview that 全体を表示 shows: the whole plan. On a floor whose own drawing would be small in it (3F is one
-       wing, B1F one building) it is that drawing, by the rule of the floor buttons (see showFloorDrawing). */
+    /* The overview that 元の位置に戻す and the floor buttons show: the whole plan. On a floor whose own drawing would be small
+       in it (3F is one wing, B1F one building) it is that drawing, no closer than the whole plan's scale or 1.6. */
     function overviewView() {
       var all = fitView(modeBBox(), fitPad());
-      if (mode === 'campus') return all;
+      // the campus starts at the school (C.focus, as setMode first shows it): 元の位置に戻す goes back there
+      if (mode === 'campus') return C && C.focus ? fitView(C.focus, fitPad()) : all;
       var b = ownBox(curLayer()), fr = freeRect();
-      if (Math.max(b[2] - b[0], b[3] - b[1]) * all.s >= 0.45 * Math.min(fr.w, fr.h)) return all;
-      return fitView(b, fitPad(), Math.max(1.6, all.s));
+      if (Math.max(b[2] - b[0], b[3] - b[1]) * all.s >= 0.45 * Math.min(fr.w, fr.h)) return clearOfZoom(all, modeBBox(), wholeFloors());
+      return clearOfZoom(fitView(b, fitPad(), Math.max(1.6, all.s)), b, [curLayer()]);
+    }
+    /* Upright, the zoom buttons (+, − and 元の位置に戻す: 136 px high) stand over the lower left corner of the plan, where
+       on some floors a pin or a room's name lies at the overview (the 案内所 of 2F, 保健室 on 1F at 390 x 760). If one
+       does, the overview is made a little smaller and higher, or narrower beside the buttons, in steps, until none is
+       under them: the step that keeps the plan largest. The plan as a whole may still reach under them. */
+    // the floors whose overview is the whole plan (1F and 2F): they share one overview, so that the plan keeps its size
+    // and place from one of them to the other
+    function wholeFloors() {
+      var out = [], fr = freeRect(), all = fitView(modeBBox(), fitPad());
+      B.floors.forEach(function (k) {
+        var Lk = layers[k], b; if (!Lk) return;
+        b = ownBox(Lk);
+        if (Math.max(b[2] - b[0], b[3] - b[1]) * all.s >= 0.45 * Math.min(fr.w, fr.h)) out.push(Lk);
+      });
+      return out;
+    }
+    function clearOfZoom(v, bb, Ls) {
+      var zb = $('#zoom');
+      if (wide || mode !== 'building' || !zb || !zb.offsetHeight) return v;
+      var zr = zb.offsetLeft + zb.offsetWidth + 8, zt = zb.offsetTop - 6, pad = fitPad();
+      if (zt >= size.h - pad.b) return v;
+      function covered(w) {
+        for (var j = 0; j < Ls.length; j++) if (Ls[j] && coveredOn(Ls[j], w)) return true;
+        return false;
+      }
+      function coveredOn(L, w) {
+        var i, p, e, lb;
+        for (i = 0; i < L.pins.length; i++) {
+          p = L.pins[i];
+          if (p.f.k === 'door') continue;
+          e = p.ext || [-10, -10, 10, 10];
+          if (p.x * w.s + w.x + e[0] < zr && p.y * w.s + w.y + e[3] > zt) return true;
+        }
+        // a room's name: it stands in its room, so the room's box round its middle (no more than 30 px each way)
+        for (i = 0; i < L.labels.length; i++) {
+          lb = L.labels[i];
+          if (!lb.cands || lb.sides || lb.icon) continue;
+          if (lb.x * w.s + w.x - Math.min(lb.w * w.s / 2, 30) < zr && lb.y * w.s + w.y + Math.min(lb.h * w.s / 2, 30) > zt) return true;
+        }
+        return false;
+      }
+      if (!covered(v)) return v;
+      var best = null, n = 8, k, q, w;
+      for (k = 1; k <= n; k++) {
+        // above the buttons, and beside them
+        q = { t: pad.t, r: pad.r, b: pad.b + (size.h - pad.b - zt) * k / n, l: pad.l };
+        w = fitView(bb, q, v.s);
+        if (!covered(w)) { best = w; break; }
+      }
+      for (k = 1; k <= n; k++) {
+        q = { t: pad.t, r: pad.r, b: pad.b, l: pad.l + (zr - pad.l) * k / n };
+        w = fitView(bb, q, v.s);
+        if (!covered(w)) { if (!best || w.s > best.s) best = w; break; }
+      }
+      return best || v;
     }
     function fitAll(animate) {
       setView(overviewView(), animate);
@@ -3082,9 +3361,9 @@
       var cy = (size.h - sheetInset) / 2, cx = (size.w - sheetInsetR) / 2;
       if (z === 'in') zoomAt(cx, cy, 1.6, true);
       else if (z === 'out') zoomAt(cx, cy, 1 / 1.6, true);
+      // 元の位置に戻す, under the zoom buttons where the hand that zooms finds it: the start of the floor, as its button gives it
+      else if (z === 'fit') fitAll(true);
     });
-    // the button for the whole plan stands in the top row, so that the zoom buttons cover less of the plan
-    $('#fit-btn').addEventListener('click', function () { fitAll(true); });
 
     /* ---- selection, facilities */
     // can a tap open this feature? (the same rule as when the layers are built)
@@ -3129,9 +3408,10 @@
       }
     }
     function addRing(L, x, y, cls, r, f) {
-      // the rings of the toilet filter have the toilet colour
-      var wc = cls === 'facmark' && f && /^(wc|wc_acc|wcp|accp)$/.test(f.k);
-      var g = sv('g', { class: 'ringg ' + cls + (wc ? ' wc' : ''), 'data-x': x, 'data-y': y, 'data-pin': f && f._pin ? f.i : null, transform: 'translate(' + x + ' ' + y + ') scale(' + (1 / view.s) + ')' }, [
+      // the rings of the toilet filter are in ink (a toilet is blue and red itself); an accessible toilet's ring keeps
+      // its own teal, which marks nothing else
+      var wc = cls === 'facmark' && f && /^(wc|wcp)$/.test(f.k) ? ' wc' : cls === 'facmark' && f && /^(wc_acc|accp)$/.test(f.k) ? ' wc acc' : '';
+      var g = sv('g', { class: 'ringg ' + cls + wc, 'data-x': x, 'data-y': y, 'data-pin': f && f._pin ? f.i : null, transform: 'translate(' + x + ' ' + y + ') scale(' + (1 / view.s) + ')' }, [
         sv('circle', { class: 'ring-fill', r: r || 20 }), sv('circle', { class: 'ring', r: r || 20 })
       ]);
       // the HQ room's caption goes above its ring: below it lies the name of the office wing
@@ -3246,7 +3526,8 @@
       // The counter on a floor button is for the eye. The name of the button says it in words, and so does the
       // message below. While counters are shown, the names of the floors stand lower (.counted in app.css).
       $('#floors').classList.toggle('counted', !!facility);
-      $('#floors').classList.toggle('wc', facility === 'wc' || facility === 'wc_acc');
+      $('#floors').classList.toggle('wc', facility === 'wc');
+      $('#floors').classList.toggle('acc', facility === 'wc_acc');
       facWords = { name: name, counts: counts };
       $$('#floors button').forEach(function (b) {
         var k = b.getAttribute('data-floor'), n = counts[k] || 0;
@@ -3336,7 +3617,7 @@
           // the name of a favourite room stands on a rim of the room's own colour (.favname in app.css), which cuts the
           // band where a letter comes near the wall and is unseen elsewhere; a room of two colours has none
           if (f._lb && !f._lb.icon) {
-            var pc = on && f.p ? placeClass(placeById[f.pl]) : null;
+            var pc = on && f.p ? mapKinds(placeById[f.pl]) : null;
             if (pc && pc.length === 1) f._lb.g.setAttribute('class', 'favname ' + pc[0]); else f._lb.g.removeAttribute('class');
           }
           if (!on) return;
@@ -3344,6 +3625,9 @@
             // the band: a stroke on the outline, twice as wide as it is to be seen, cut to the inside of the room
             var d = ringsToD(f.p), cid = 'favclip-' + String(f.i).replace(/[^A-Za-z0-9_-]/g, '_');
             L.gFav.appendChild(sv('clipPath', { id: cid }, sv('path', { d: d, 'clip-rule': 'evenodd' })));
+            // under it a wider stroke of --fav-edge, seen as a thin rim along its inner side: it keeps the band apart
+            // from the strong colours of the rooms (the gold of the band is close to the yellow of the food hall)
+            L.gFav.appendChild(sv('path', { class: 'favedge', d: d, 'clip-path': 'url(#' + cid + ')' }));
             L.gFav.appendChild(sv('path', { class: 'favband', 'data-place': pid, d: d, 'clip-path': 'url(#' + cid + ')' }));
             var bg = sv('g', { class: 'favbadge', 'data-place': pid, style: 'display:none' }, badgeShapes());
             L.gFav.appendChild(bg);
@@ -3539,10 +3823,12 @@
       apply();
     }
     // the part of the route on the floor that is on screen: the one shown last, else the first one there
-    function routeSegOnScreen() {
+    function routeSegOnScreen() { return routeSegOn(floor); }
+    // the part of the route on a floor: the one shown last if it is there, else the first one there; -1 for none
+    function routeSegOn(fl) {
       if (!routeNow || mode !== 'building') return -1;
-      if (routeNow.segs[routeSeg] && routeNow.segs[routeSeg].floor === floor) return routeSeg;
-      for (var i = 0; i < routeNow.segs.length; i++) if (routeNow.segs[i].floor === floor) return i;
+      if (routeNow.segs[routeSeg] && routeNow.segs[routeSeg].floor === fl) return routeSeg;
+      for (var i = 0; i < routeNow.segs.length; i++) if (routeNow.segs[i].floor === fl) return i;
       return -1;
     }
     function pick(cb) {
@@ -3584,12 +3870,14 @@
     function setMode(m) {
       if (m === mode || (m === 'campus' && !C)) return;
       if (!sheet.hidden) closeSheet(false);
-      saved[mode] = { s: view.s, x: view.x, y: view.y };
       mode = m;
       showLayers();
-      stopAnim();
-      if (saved[m]) view = clampView(saved[m]);
-      else view = clampView(fitView(m === 'campus' && C.focus ? C.focus : modeBBox()));
+      stopAnim(); stopInertia();
+      /* Each map opens at its start, the view 元の位置に戻す gives it: the campus at the school, the building at the
+         floor's overview. Coming back to where the visitor left the other map (a view kept per mode) put the campus
+         wherever it was last panned or zoomed, and its very first view used other margins than 元の位置に戻す. Where
+         the page means a particular spot (a place, a route, a facility), it sets its own view right after. */
+      view = clampView(overviewView());
       apply();
     }
     // What a floor itself draws: everything on it except the outlines of the buildings. [x0, y0, x1, y1], worked out once.
@@ -3603,23 +3891,6 @@
       });
       return (L.own = b[0] < b[2] ? b : modeBBox());
     }
-    /* The visitor has pressed a floor button. 3F is one wing and B1F one building: where the drawing of the floor
-       lies mostly outside the free part of the map, or is small in it, the view moves to that drawing. Otherwise
-       it stays as it is. Not for a floor that the page itself changes to. */
-    function showFloorDrawing() {
-      var b = ownBox(curLayer()), fr = freeRect(), v = anim ? anim.to : view;
-      var x0 = b[0] * v.s + v.x, y0 = b[1] * v.s + v.y, x1 = b[2] * v.s + v.x, y1 = b[3] * v.s + v.y;
-      var ix = Math.min(x1, fr.l + fr.w) - Math.max(x0, fr.l), iy = Math.min(y1, fr.t + fr.h) - Math.max(y0, fr.t);
-      // how much of the drawing is in the free part or, of a drawing larger than that, how much of the free part it fills
-      var seen = ix > 0 && iy > 0 ? ix * iy / Math.min((x1 - x0) * (y1 - y0), fr.w * fr.h) : 0;
-      if (seen >= 0.5 && Math.max(x1 - x0, y1 - y0) >= 0.45 * Math.min(fr.w, fr.h)) return;
-      setView(fitView(b, fitPad(), 1.6), true);
-    }
-    // Do two floors lie over each other (1F and 2F)? Then what they share is at least a third of the larger drawing.
-    function sameGround(a, b) {
-      var ix = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), iy = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
-      return ix > 0 && iy > 0 && ix * iy * 3 >= Math.max((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]));
-    }
     function buildFloorButtons() {
       var box = clear($('#floors'));
       B.floors.forEach(function (k) {
@@ -3627,10 +3898,18 @@
         var b = el('button', { type: 'button', data: { floor: k }, text: FLOOR_JA[k] || k });
         b.addEventListener('click', function () {
           if (!sheet.hidden && !(sheetState && sheetState.kind === 'route')) dismissSheet(false);
-          var from = floor;
+          // While a route is shown, a floor it passes is shown at its part of the route, as the route sheet's own
+          // steps show it (the whole plan left that part a few dots beside the sheet); pressed again, it fits that
+          // part anew. Picking a start on the map, the visitor looks for a place, so the floor's start serves better.
+          var ri = picker ? -1 : routeSegOn(k);
+          if (ri >= 0) { showRouteSeg(ri); return; }
           setFloor(k);
-          // between floors that lie over each other the view stays, so that the same spot can be looked at on both
-          if (from === k || !sameGround(ownBox(layers[from]), ownBox(layers[k]))) showFloorDrawing();
+          // Otherwise a floor button always shows that floor from its start: the overview of 元の位置に戻す for it (the
+          // whole plan, or the floor's own drawing where that is small: 3F, B1F). Pressed on the floor that is shown, it
+          // brings it back the same way. Keeping the view between floors that lie over each other left 2F off centre
+          // after 3F, at 3F's close view of its one wing. The page's own changes of floor (a place, the favourites)
+          // set theirs.
+          fitAll(true);
         });
         box.appendChild(b);
       });
@@ -3638,7 +3917,13 @@
         if (b.getAttribute('data-mode') === 'campus' && !C) b.hidden = true;
         b.addEventListener('click', function () {
           var m = b.getAttribute('data-mode');
-          if (m !== mode && !sheet.hidden) dismissSheet(false);
+          // Pressed on the map that is shown, it brings that map back to its start, as a floor button does on its floor
+          if (m === mode) {
+            if (!sheet.hidden && !(sheetState && sheetState.kind === 'route')) dismissSheet(false);
+            fitAll(true);
+            return;
+          }
+          if (!sheet.hidden) dismissSheet(false);
           setMode(m);
         });
       });
@@ -3656,18 +3941,25 @@
     }
     function buildLegend() {
       var lg = clear($('#legend'));
-      [['g-class', 'クラス企画'], ['g-drama', 'クラス企画（劇）'], ['g-bunren', '文連企画'], ['g-stage', 'ステージ会場'], ['g-teacher', '教員企画'], ['g-volunteer', '有志企画'], ['g-food', '飲食エリア'], ['g-deco', '1年生 校舎装飾']].forEach(function (r) {
-        lg.appendChild(el('div', { class: r[0] }, [el('i'), r[1]]));
+      // the kinds of rooms as the map paints them (mapKinds); a balloon has the colour of its kind too
+      [['mk-class', 'クラス企画（劇・装飾も）'], ['mk-stage', 'ステージ会場'], ['mk-food', '飲食エリア'], ['mk-other', '文連・教員・有志の企画']].forEach(function (r) {
+        lg.appendChild(el('div', { class: r[0] === 'mk-other' ? 'wide' : null }, [el('i', { class: r[0] }), r[1]]));
       });
+      lg.appendChild(el('div', null, [el('i', { class: 'walk' }), '廊下・通路・中庭']));
+      lg.appendChild(el('div', null, [el('i', { class: 'stairs' }), '階段']));
       lg.appendChild(el('div', null, [el('i', { class: 'hatch' }), '立入禁止エリア']));
-      lg.appendChild(el('div', null, [el('i', { class: 'pin', style: 'background:var(--focus);border-color:var(--surface)' }), '文化祭案内所']));
-      // the toilets as the map draws them: the toilet colour with the pictogram, or with the wheelchair
-      lg.appendChild(el('div', null, [sv('svg', { class: 'sym wc', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, [sv('rect', { width: 24, height: 24, rx: 4 }), sv('g', { class: 'pict', transform: 'translate(3 3) scale(.75)' }, iconShapes('wc'))]), 'トイレ']));
+      lg.appendChild(el('div', null, [el('i', { class: 'info' }), '文化祭案内所']));
+      // the toilets as the map draws them: blue and red with the pictogram, or the toilet colour with the wheelchair
+      lg.appendChild(el('div', null, [sv('svg', { class: 'sym wc', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, [sv('rect', { class: 'mw', width: 24, height: 24, rx: 4 }), sv('g', { class: 'pict', transform: 'translate(3 3) scale(.75)' }, iconShapes('wc'))]), 'トイレ']));
       lg.appendChild(el('div', null, [sv('svg', { class: 'sym wc', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, [sv('rect', { width: 24, height: 24, rx: 4 }), sv('g', { class: 'acc', transform: 'translate(3 3) scale(.75)' }, iconShapes('acc'))]), 'バリアフリートイレ']));
       // the star and the balloon as the map draws them (pinGlyph); a balloon has the colour of its kind, given above
       lg.appendChild(el('div', null, [sv('svg', { class: 'sym star', viewBox: '-12 -13.5 24 23', 'aria-hidden': 'true' }, [sv('path', { d: STAR_D })]), '当日券配布ブース']));
       lg.appendChild(el('div', { class: 'wide' }, [sv('svg', { class: 'sym drop', viewBox: '-13 -33 26 34', 'aria-hidden': 'true' }, [sv('path', { d: DROP_D }), sv('circle', { cy: -20, r: 4 })]),
         'ピン：教室の外の企画・装飾']));
+      // the colours of the floors on a route (the line's change-of-floor pins and the steps of the route sheet)
+      lg.appendChild(el('div', { class: 'wide' }, ['行き方の階の色', el('span', { class: 'fl-key' }, ['B1F', '1F', '2F', '3F'].map(function (k) {
+        return el('span', { class: 'fl-' + k, text: FLOOR_JA[k] });
+      }))]));
       $$('div', lg).forEach(function (d) { d.setAttribute('data-for', 'building'); });
       if (C) {
         [['background:var(--m-school);border-color:var(--accent)', '湘南藤沢中・高等部'], ['background:var(--m-bldg);border-color:var(--m-bldg-line)', '大学の建物'],
@@ -3790,8 +4082,9 @@
     function syncWrap() {
       wrap.classList.toggle('wide', wide);
       wrap.classList.toggle('side', sheetInsetR > 0);
-      // the top row needs 330 px; with less beside a sheet, or on a very narrow screen, its buttons move together
-      wrap.classList.toggle('tight', size.w > 0 && size.w - sheetInsetR < 350);
+      // the top row (校舎・キャンパス and 凡例, since 全体を表示 moved to the zoom buttons) needs about 275 px; with less
+      // beside a sheet, or on a very narrow screen, its buttons move together
+      wrap.classList.toggle('tight', size.w > 0 && size.w - sheetInsetR < 290);
       // on a short screen (a phone held sideways) the lifted controls would land on the top bar: tuck them away while the sheet is up.
       // The height is read from the page, because this can run before the map has measured itself after a turn.
       wrap.classList.toggle('cramped', sheetInset > 0 && (wrap.clientHeight || size.h) - sheetInset < (wide ? 262 : 250));
@@ -3813,7 +4106,7 @@
       if (!ready) {
         ready = true;
         showLayers();
-        view = clampView(fitView(modeBBox()));
+        view = clampView(overviewView());
         apply();
         var q = readyQueue; readyQueue = [];
         q.forEach(function (fn) { fn(); });
@@ -3839,10 +4132,77 @@
         // the row of chips has another width now, or stands elsewhere: the chip that is on stays in view in it
         var chip = facility ? $('#map-chips .chip[aria-pressed="true"]') : null;
         if (chip) showChip(chip);
+        placeHint();
       }
+      if (currentTab === 'map') scheduleHint();
     }
     if (window.ResizeObserver) new ResizeObserver(function () { if (currentTab === 'map') activateMap(); }).observe(wrap);
     else window.addEventListener('resize', function () { if (currentTab === 'map') activateMap(); });
+
+    /* ---- the first-time hint: the map can be touched
+       The first time the map is opened on a device, a hand drags and two fingertips spread over the plan, with two short
+       lines. It is only a picture: no tap is taken from the map (pointer-events: none), it stands below every control
+       and in the middle of what they leave free, and it goes at the first touch, key or wheel, or after a few seconds.
+       It waits for the plain map: not over a sheet, a facility's rings, a route, the pick of a start or the favourites'
+       view (all of which open the map elsewhere than at its start); then it waits for the next time the map tab opens.
+       Once shown it is not shown again: kept in the browser where it may keep things, else for this visit only. */
+    var HINT_KEY = 'sfcfes35.maphint', hintDone = false, hintWait = 0, hintBox = null, hintEnd = 0;
+    function hintSeen() {
+      if (hintDone) return true;
+      try { return window.localStorage.getItem(HINT_KEY) === '1'; } catch (e) { return false; }
+    }
+    function scheduleHint() {
+      if (hintWait || hintBox || hintSeen()) return;
+      // a moment after the tab opens: a link to a place, a route or the favourites has set the view by then
+      hintWait = window.setTimeout(function () { hintWait = 0; showHint(); }, 600);
+    }
+    function showHint() {
+      if (currentTab !== 'map' || hintSeen() || !ready || !sheet.hidden || selected || facility || routeNow || picker || gesture || !atOverview()) return;
+      hintDone = true;
+      try { window.localStorage.setItem(HINT_KEY, '1'); } catch (e) { /* refused: once for this visit */ }
+      // with a mouse alone the plan is zoomed with the wheel and a room is clicked
+      var mouse = window.matchMedia && window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(any-pointer: coarse)').matches;
+      var l1 = mouse ? 'ドラッグで移動、ホイールで拡大' : 'ドラッグで移動、ピンチで拡大', l2 = mouse ? '部屋をクリックすると企画が出ます' : '部屋をタップすると企画が出ます';
+      var ns = 'http://www.w3.org/2000/svg', pic = doc.createElementNS(ns, 'svg');
+      pic.setAttribute('viewBox', '0 0 96 56'); pic.setAttribute('class', 'mt-pic'); pic.setAttribute('aria-hidden', 'true');
+      // a: the hand that drags, b: two fingertips that spread (a pinch), with the arrows of their way
+      pic.innerHTML = '<g class="mt-pinch"><path class="mt-way" d="M18 20l-7 0m3-3l-3 3 3 3M78 20l7 0m-3-3l3 3-3 3"/>' +
+        '<circle class="mt-tip mt-l" cx="40" cy="20" r="6"/><circle class="mt-tip mt-r" cx="56" cy="20" r="6"/></g>' +
+        '<g class="mt-drag"><circle class="mt-tip" cx="48" cy="20" r="6"/>' +
+        '<path class="mt-hand" d="M45 33V18.5a3 3 0 0 1 6 0V29h5.5a5 5 0 0 1 5 5v5.5c0 6-4.5 10.5-10.5 10.5h-3c-3 0-5.4-1.3-7.2-3.6l-6.2-8a2.9 2.9 0 0 1 4.4-3.8z"/></g>';
+      hintBox = el('div', { class: 'map-touch', 'aria-hidden': 'true' }, [pic, el('p', {}, [el('span', { text: l1 }), el('span', { text: l2 })])]);
+      wrap.appendChild(hintBox);
+      placeHint();
+      announce('地図は' + l1 + 'できます。' + l2 + '。');
+      window.addEventListener('pointerdown', endHint, true);
+      window.addEventListener('keydown', endHint, true);
+      window.addEventListener('wheel', endHint, { capture: true, passive: true });
+      window.addEventListener('hashchange', endHint);
+      hintEnd = window.setTimeout(endHint, 7000);
+    }
+    /* In the middle of the part of the map that the controls leave free: below the rows at the top and, upright, above
+       the zoom and floor buttons; held sideways, between the column of the zoom buttons and that of the floors. */
+    function placeHint() {
+      if (!hintBox) return;
+      var r = wrap.getBoundingClientRect(), z = $('#zoom').getBoundingClientRect(), f = $('#floors').getBoundingClientRect();
+      var l = 0, rt = size.w - sheetInsetR, t = $('#map-top').getBoundingClientRect().bottom - r.top, b = size.h - sheetInset;
+      if (wide) { l = z.right - r.left; if (f.width) rt = Math.min(rt, f.left - r.left); }
+      else b = Math.min(b, z.top - r.top, f.width ? f.top - r.top : b);
+      hintBox.style.left = Math.round((l + rt) / 2) + 'px';
+      hintBox.style.top = Math.round((t + b) / 2) + 'px';
+      hintBox.style.maxWidth = Math.max(160, Math.min(320, rt - l - 16)) + 'px';
+    }
+    function endHint() {
+      window.clearTimeout(hintEnd);
+      window.removeEventListener('pointerdown', endHint, true);
+      window.removeEventListener('keydown', endHint, true);
+      window.removeEventListener('wheel', endHint, { capture: true, passive: true });
+      window.removeEventListener('hashchange', endHint);
+      var box = hintBox; hintBox = null;
+      if (!box) return;
+      box.classList.add('gone');
+      window.setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, reduceMotion ? 0 : 320);
+    }
 
     // which places hold favourites is known before the map is first shown: home and the list ask it (hasFavs)
     syncFavs();
@@ -3906,7 +4266,7 @@
       relabel: relabel,
       state: function () { return { mode: mode, floor: floor, view: view, size: size, wide: wide, facility: facility, selected: selected ? selected.i : null, route: routeNow, routeSeg: routeSeg, picking: !!picker, limits: limits(), free: freeRect() }; },
       _targetAt: function (x, y) { var t = targetAt(x, y); return t.seg != null ? 'seg:' + t.seg : t.feat ? t.feat.i : null; },
-      // the overview of 全体を表示, with its motion (none where the visitor asks for less motion)
+      // the overview of 元の位置に戻す, with its motion (none where the visitor asks for less motion)
       overview: function () { fitAll(true); },
       _zoomAt: zoomAt, _fitAll: fitAll
     };
@@ -3959,6 +4319,8 @@
     closeSheet: function () { closeToOverview(); },
     favIds: favIds, isFav: isFav, onFav: function (fn) { favListeners.push(fn); },
     showFavs: function () { listState = { q: '', group: null, fav: true, area: null }; $('#list-q').value = ''; go('list'); renderList(true); },
+    // a section of the ご案内 tab opened (the menu's ご案内 items)
+    openPanel: openPanel,
     renderFavs: renderFavs, refreshNow: function () { nowShown = null; renderNow(); },
     renderStage: renderStage, stageDay: function () { return stageShown ? stageShown.day : null; },
     map: map, nav: nav

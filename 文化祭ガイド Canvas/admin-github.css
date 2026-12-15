@@ -22,3 +22,8 @@
 .agh-dl dt { color: var(--ink-2); }
 .agh-dl dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .agh-acts .btn { flex: 0 1 auto; }
+/* the question under 「トークンを削除」 (admin-github.js, panel): set off from the panel's rows by a line above it */
+.agh-ask { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.agh-ask[hidden] { display: none; }
+.agh-ask-t { font-weight: 700; font-size: 14px; }
+.agh-keep { margin-top: -4px; }

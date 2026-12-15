@@ -62,7 +62,6 @@
           <div class="theme-card" id="theme-card"></div>
         </section>
 
-        <p class="footnote" id="home-foot"></p>
       </div>
     </section>
 
@@ -74,6 +73,11 @@
               <rect width="6" height="6" style="fill: var(--m-closed)"/>
               <line x1="0" y1="0" x2="0" y2="6" style="stroke: var(--m-closed-line); stroke-width: 1.2"/>
             </pattern>
+            <!-- a toilet: the man's blue on the left half, the woman's red on the right (app.css, Map colours) -->
+            <linearGradient id="wc-mw" x1="0" y1="0" x2="1" y2="0">
+              <stop offset=".5" style="stop-color: var(--wc-man)"/>
+              <stop offset=".5" style="stop-color: var(--wc-woman)"/>
+            </linearGradient>
           </defs>
           <g id="vp"></g>
         </svg>
@@ -84,14 +88,14 @@
               <button type="button" data-mode="campus" aria-pressed="false">キャンパス</button>
             </div>
             <button type="button" class="btn" id="legend-btn" aria-expanded="false" aria-controls="legend">凡例</button>
-            <button type="button" class="btn icon" id="fit-btn" data-zoom="fit" aria-label="全体を表示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
           </div>
           <div class="legend" id="legend" hidden></div>
           <div class="chip-row" id="map-chips" role="group" aria-label="施設をさがす"></div>
         </div>
-        <div class="zoom" id="zoom" role="group" aria-label="拡大縮小">
+        <div class="zoom" id="zoom" role="group" aria-label="拡大縮小と元の位置">
           <button type="button" data-zoom="in" aria-label="拡大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           <button type="button" data-zoom="out" aria-label="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button type="button" class="fit" id="fit-btn" data-zoom="fit" aria-label="元の位置に戻す" title="元の位置に戻す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.2"/></svg></button>
         </div>
         <div class="floors" id="floors" role="group" aria-label="階の切り替え"></div>
       </div>
@@ -101,15 +105,15 @@
       <div class="view-pad">
         <div class="list-head">
           <h1 class="vh" id="list-title">企画一覧</h1>
-          <form class="search" id="list-search" role="search" autocomplete="off">
+          <form class="search pill" id="list-search" role="search" autocomplete="off">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
             <label class="vh" for="list-q">企画・団体・教室をさがす</label>
             <input id="list-q" type="search" enterkeyhint="search" placeholder="企画・団体・教室をさがす">
             <button type="button" class="clear" id="list-clear" aria-label="検索語を消す" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           </form>
-          <div class="chip-row" id="list-groups" role="group" aria-label="種類でしぼる"></div>
-          <div class="chip-row" id="list-areas" role="group" aria-label="場所でしぼる"></div>
-          <div class="list-count"><span id="list-count" role="status" aria-live="polite"></span><button type="button" id="list-reset" hidden>条件をリセット</button></div>
+          <!-- the field also holds the favourites toggle and the filter button (app.js initList); the filters are in a
+               bottom sheet of their own (#list-fsheet), and what is chosen is said in short on the line below -->
+          <div class="list-count"><span class="list-sum"><span id="list-filters" hidden></span><span id="list-count" role="status" aria-live="polite"></span></span><button type="button" id="list-reset" hidden>条件をクリア</button></div>
         </div>
         <div id="list-facility"></div>
         <div id="list-body"></div>

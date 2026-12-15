@@ -7,3 +7,4 @@ python3 campus_convert.py
 python3 integrate.py "$@" --report
 python3 navbuild.py
 python3 assemble.py
+python3 yard.py

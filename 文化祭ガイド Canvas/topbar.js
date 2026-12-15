@@ -326,13 +326,15 @@
     }
     G.go(tab);
   }
-  // a part of the ご案内 tab: it comes into view and its heading takes the focus, so that reading goes on from there
+  // a part of the ご案内 tab: it opens (the parts show their titles only until tapped), comes into view and its title
+  // takes the focus (the title's button, else the heading), so that reading goes on from there
   function showPart(sec) {
     if (G.tab() !== 'info') G.go('info'); else if (G.sheet()) G.closeSheet();
     if (!sec || !doc.contains(sec)) return;
+    if (sec.id && typeof G.openPanel === 'function') G.openPanel(sec.id);
     try { sec.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' }); } catch (e) { sec.scrollIntoView(true); }
-    var h = $('h2', sec);
-    if (h) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); focus(h); }
+    var h = $('h2 button', sec) || $('h2', sec);
+    if (h) { if (h.tagName !== 'BUTTON' && !h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); focus(h); }
   }
   function renderDrawer() {
     var had = doc.activeElement && drawer.contains(doc.activeElement) ? doc.activeElement.getAttribute('data-key') : null;

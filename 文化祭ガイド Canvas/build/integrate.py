@@ -236,6 +236,7 @@ for k in T:
 NAME_PLACE = {'150番教室': 'r150', '第1体育館': 'gym1', '第2体育館': 'gym2', '第3体育館': 'gym3', '茶道部': 'kokusai', '理科部': 'rikab',
               'コンピューター部': 'avca', 'コンピュータ部': 'avca', 'クッキング部': 'hifuku', '電子工学研究部': 'gijutsu', '文化祭本部': 'bc',
               '事務室': 'jimu', '受付': 'uketsuke', '同窓会': 'r406'}
+# (the marker of lobby2, 情報科 生徒会 体連, is taken off again by lobby.py, which draws the place as a rectangle)
 MARKER_PLACE = {'1A': 'deco-1a', '1B': 'deco-1b', '1C': 'deco-1c', '1D': 'deco-1d', '1EF': 'deco-1ef', '5D': 'foyer150', '4A': 'lawn-a', '4B': 'lawn-b',
                 '情報科 生徒会 体連': 'lobby2', '書道展示': 'jimu2f'}
 festival = json.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'festival.js'), encoding='utf-8').read().split('window.FESTIVAL = ', 1)[1].rsplit(';', 1)[0])

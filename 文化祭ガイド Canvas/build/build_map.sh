@@ -8,3 +8,4 @@ python3 integrate.py "$@" --report
 python3 navbuild.py
 python3 assemble.py
 python3 yard.py
+python3 lobby.py

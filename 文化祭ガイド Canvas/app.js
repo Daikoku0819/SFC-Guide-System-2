@@ -2274,16 +2274,29 @@
       var pl = f.pl ? placeById[f.pl] : null;
       var projs = pl ? (projsByPlace[pl.id] || []) : [];
       var lines = f.n ? f.n.slice() : null;
+      // (a shape named with nf for the groups of its place says nothing once no project is left there: the place's name)
+      if (f.nf && !projs.length) lines = null;
       if (pl && projs.length && !pl.kind) {
         var orgs = [];
         projs.forEach(function (p) { if (orgs.indexOf(p.org) < 0) orgs.push(p.org); });
         var num = pl.short || pl.name;
+        // nf: the shape's own name lines come first, as one name (教員室前ロビー: 情報科 / 生徒会・体連, the words of the
+        // pamphlet's mark there, which build/lobby.py writes); the names of its projects follow where they do not fit.
+        // Only while those words still name the groups of its projects (each word the start of one group's name, every
+        // group named): otherwise the place is named from its projects, as a room is.
+        if (lines && f.nf) {
+          var words = lines.join('・').split('・'), starts = function (o, w) { return o.indexOf(w) === 0; };
+          if (orgs.every(function (o) { return words.some(function (w) { return starts(o, w); }); }) &&
+              words.every(function (w) { return orgs.some(function (o) { return starts(o, w); }); })) cands.push({ lines: lines, sub: [] });
+          else lines = null;
+        }
         if (projs.length === 1) cands.push({ lines: [orgs[0], projs[0].title, num], sub: [1, 2], minW: 150 });
         cands.push({ lines: orgs.concat([num]), sub: [orgs.length] });
         if (orgs.length > 1) cands.push({ lines: [orgs.join('・'), num], sub: [1] });
         if (lines) cands.push({ lines: lines, sub: lines.length > 1 ? [lines.length - 1] : [] });
         cands.push({ lines: [orgs[0] + (orgs.length > 1 ? ' 他' : ''), num], sub: [1] });
-        cands.push({ lines: [/^\d+$/.test(num) ? num : orgs[0]], sub: [] });
+        // one name alone for several groups says that there are others (教員室前ロビー: 情報科 他)
+        cands.push({ lines: [/^\d+$/.test(num) ? num : orgs[0] + (orgs.length > 1 ? ' 他' : '')], sub: [] });
       } else if (lines) {
         cands.push({ lines: lines, sub: [] });
         if (lines.length > 1) cands.push({ lines: [lines[0]], sub: [] });

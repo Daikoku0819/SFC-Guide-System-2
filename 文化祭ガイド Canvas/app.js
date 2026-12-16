@@ -4002,6 +4002,35 @@
         b.addEventListener('click', function () { if (!sheet.hidden) dismissSheet(false); setFacility(facility === d[0] ? null : d[0], true); });
         box.appendChild(b);
       });
+      chipBar();
+    }
+    /* The row of facility chips is wider than a phone: a thin bar under it shows that there is more and where the row
+       stands, all the time (a phone's own scroll bar shows only while the row is being moved). It is only a sign: the
+       row is moved by the finger, the wheel or the keys, as before. Not shown when the whole row is in view. */
+    var chipTrack = null, chipThumb = null;
+    function chipBar() {
+      var row = $('#map-chips');
+      if (!chipTrack) {
+        chipThumb = el('i');
+        chipTrack = el('div', { class: 'chip-bar', 'aria-hidden': 'true', hidden: true }, [chipThumb]);
+        row.parentNode.insertBefore(chipTrack, row.nextSibling);
+        row.addEventListener('scroll', chipBar, { passive: true });
+        window.addEventListener('resize', chipBar);
+        if (window.ResizeObserver) new ResizeObserver(chipBar).observe(row);
+        // the web font makes the chips a little wider or narrower when it arrives
+        try { if (doc.fonts && doc.fonts.ready && doc.fonts.ready.then) doc.fonts.ready.then(function () { chipBar(); }); } catch (e) { /* measured again on the next resize or scroll */ }
+        window.addEventListener('load', function () { chipBar(); });
+      }
+      var w = row.clientWidth, all = row.scrollWidth;
+      if (!w || all <= w + 1) { chipTrack.hidden = true; return; }
+      var st = window.getComputedStyle(row), pl = parseFloat(st.paddingLeft) || 0, pr = parseFloat(st.paddingRight) || 0;
+      var tw = Math.max(40, w - pl - pr), th = Math.max(24, Math.round(tw * w / all)), max = all - w;
+      chipTrack.hidden = false;
+      chipTrack.style.left = (row.offsetLeft + pl) + 'px';
+      chipTrack.style.top = (row.offsetTop + row.offsetHeight - 4) + 'px';
+      chipTrack.style.width = tw + 'px';
+      chipThumb.style.width = th + 'px';
+      chipThumb.style.transform = 'translateX(' + Math.round((tw - th) * Math.max(0, Math.min(1, row.scrollLeft / max))) + 'px)';
     }
     function buildLegend() {
       var lg = clear($('#legend'));
@@ -4198,7 +4227,7 @@
         if (chip) showChip(chip);
         placeHint();
       }
-      if (currentTab === 'map') scheduleHint();
+      if (currentTab === 'map') { scheduleHint(); if (chipTrack) chipBar(); }
     }
     if (window.ResizeObserver) new ResizeObserver(function () { if (currentTab === 'map') activateMap(); }).observe(wrap);
     else window.addEventListener('resize', function () { if (currentTab === 'map') activateMap(); });

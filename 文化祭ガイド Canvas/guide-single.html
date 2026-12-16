@@ -683,7 +683,12 @@ details > summary::-webkit-details-marker { display: none; }
 .map-top .seg { box-shadow: var(--shadow); background: var(--surface); }
 .map-top .seg button { min-height: 36px; padding: 0 14px; font-size: 13px; white-space: nowrap; }
 .map-top .seg button[aria-pressed="true"] { background: var(--ink); color: var(--canvas); box-shadow: none; }
-.map-top .chip-row { margin: -3px -12px 0; padding: 5px 12px 6px; }
+.map-top .chip-row { margin: -3px -12px 0; padding: 5px 12px 10px; }
+/* the bar under the facility chips (app.js chipBar): where the row stands and that it goes on; a sign only */
+.map-top > .chip-bar { position: absolute; height: 3px; border-radius: 2px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(20, 24, 36, .16); pointer-events: none; overflow: hidden; }
+.chip-bar[hidden] { display: none; }
+.chip-bar i { display: block; height: 100%; border-radius: 2px; background: var(--ink-2); }
+@media (forced-colors: active) { .map-top > .chip-bar { forced-color-adjust: none; background: Canvas; box-shadow: 0 0 0 1px CanvasText; } .chip-bar i { background: CanvasText; } }
 .map-top .chip { box-shadow: 0 1px 4px rgba(20, 24, 36, .18); border-color: transparent; min-height: 34px; font-size: 12.5px; }
 .map-top .chip::after { inset: -6px -1px; }
 .map-row { display: flex; align-items: center; gap: 8px; flex: none; }
@@ -737,7 +742,7 @@ details > summary::-webkit-details-marker { display: none; }
    Beside a sheet at the right (--sheet-r is its width) the bar ends where the sheet begins, and the facility
    buttons, for which no room is left there, are put away. */
 .map-wrap.wide .map-top { flex-direction: row; align-items: center; gap: 0; right: var(--sheet-r, 0px); }
-.map-wrap.wide .map-top .chip-row { flex: 1 1 0; min-width: 0; margin: 0 -12px 0 0; padding: 5px 12px 6px 10px; -webkit-mask-image: linear-gradient(to right, transparent, #000 10px); mask-image: linear-gradient(to right, transparent, #000 10px); }
+.map-wrap.wide .map-top .chip-row { flex: 1 1 0; min-width: 0; margin: 0 -12px 0 0; padding: 5px 12px 10px 10px; -webkit-mask-image: linear-gradient(to right, transparent, #000 10px); mask-image: linear-gradient(to right, transparent, #000 10px); }
 .map-wrap.wide.side #map-chips { display: none; }
 .map-wrap.wide .floors { flex-direction: column-reverse; }
 .map-wrap.wide .floors button { width: 58px; min-width: 0; padding-left: 2px; padding-right: 2px; border-left: 0; border-bottom: 1px solid var(--line); }
@@ -8740,6 +8745,35 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         b.addEventListener('click', function () { if (!sheet.hidden) dismissSheet(false); setFacility(facility === d[0] ? null : d[0], true); });
         box.appendChild(b);
       });
+      chipBar();
+    }
+    /* The row of facility chips is wider than a phone: a thin bar under it shows that there is more and where the row
+       stands, all the time (a phone's own scroll bar shows only while the row is being moved). It is only a sign: the
+       row is moved by the finger, the wheel or the keys, as before. Not shown when the whole row is in view. */
+    var chipTrack = null, chipThumb = null;
+    function chipBar() {
+      var row = $('#map-chips');
+      if (!chipTrack) {
+        chipThumb = el('i');
+        chipTrack = el('div', { class: 'chip-bar', 'aria-hidden': 'true', hidden: true }, [chipThumb]);
+        row.parentNode.insertBefore(chipTrack, row.nextSibling);
+        row.addEventListener('scroll', chipBar, { passive: true });
+        window.addEventListener('resize', chipBar);
+        if (window.ResizeObserver) new ResizeObserver(chipBar).observe(row);
+        // the web font makes the chips a little wider or narrower when it arrives
+        try { if (doc.fonts && doc.fonts.ready && doc.fonts.ready.then) doc.fonts.ready.then(function () { chipBar(); }); } catch (e) { /* measured again on the next resize or scroll */ }
+        window.addEventListener('load', function () { chipBar(); });
+      }
+      var w = row.clientWidth, all = row.scrollWidth;
+      if (!w || all <= w + 1) { chipTrack.hidden = true; return; }
+      var st = window.getComputedStyle(row), pl = parseFloat(st.paddingLeft) || 0, pr = parseFloat(st.paddingRight) || 0;
+      var tw = Math.max(40, w - pl - pr), th = Math.max(24, Math.round(tw * w / all)), max = all - w;
+      chipTrack.hidden = false;
+      chipTrack.style.left = (row.offsetLeft + pl) + 'px';
+      chipTrack.style.top = (row.offsetTop + row.offsetHeight - 4) + 'px';
+      chipTrack.style.width = tw + 'px';
+      chipThumb.style.width = th + 'px';
+      chipThumb.style.transform = 'translateX(' + Math.round((tw - th) * Math.max(0, Math.min(1, row.scrollLeft / max))) + 'px)';
     }
     function buildLegend() {
       var lg = clear($('#legend'));
@@ -8936,7 +8970,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         if (chip) showChip(chip);
         placeHint();
       }
-      if (currentTab === 'map') scheduleHint();
+      if (currentTab === 'map') { scheduleHint(); if (chipTrack) chipBar(); }
     }
     if (window.ResizeObserver) new ResizeObserver(function () { if (currentTab === 'map') activateMap(); }).observe(wrap);
     else window.addEventListener('resize', function () { if (currentTab === 'map') activateMap(); });

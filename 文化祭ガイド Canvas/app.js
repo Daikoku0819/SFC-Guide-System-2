@@ -536,8 +536,8 @@
   scrim.addEventListener('click', function () { dismissSheet(); });
   doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) { e.preventDefault(); closeToOverview(); } });
   /* A sheet can be pulled up to the top of the page (under the top bar), also when what it holds is short: the rest of
-     it is then empty. Pulled down again it goes back to its first height, and from there a pull downwards closes it,
-     as before. For those who cannot drag, the handle is a button that does the same (a tap, Enter or the space bar).
+     it is then empty. A pull downwards closes it, from the top as from its first height, in one go; a tap on the handle
+     brings it back from the top to its first height. For those who cannot drag, the handle is a button that does the same (a tap, Enter or the space bar).
      Over the map a sheet at the top covers the plan, so the plan behind it is out of reach until the sheet is lower
      again. Not on a phone held sideways, where the map's sheet is a panel at the side. */
   var sheetGrip = $('#sheet-grip'), fullTimer = 0;
@@ -596,7 +596,8 @@
       startY = null;
       sheet.style.transform = '';
       if (tap) { setSheetFull(!wasFull); return; }
-      if (wasFull) { setSheetFull(!(d > 90 || (d > 0 && fast))); return; }
+      // from the top one pull downwards closes it: no stop at the first height on the way (the handle's tap gives that)
+      if (wasFull) { if (d > 90 || (d > 0 && fast)) closeToOverview(); else setSheetFull(true); return; }
       if (d < -48 || (d < 0 && fast)) { setSheetFull(true); return; }
       sheet.style.height = ''; sheet.style.maxHeight = '';
       if (d > 90 || (d > 0 && fast)) closeToOverview();

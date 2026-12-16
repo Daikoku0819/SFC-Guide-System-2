@@ -292,6 +292,8 @@ h1, h2, h3 { text-wrap: balance; line-height: 1.3; }
 .chip .dot { width: 10px; height: 10px; border-radius: 3px 5px 4px 6px; background: var(--c, var(--ink-3)); }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
 .chip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* the foot of 回ったかどうか: 20 px, not 16, so that its toes stay apart and it reads as a foot (app.js, ICONS.step) */
+.chip svg.foot { width: 20px; height: 20px; margin-left: -3px; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -1030,7 +1032,7 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
   padding-right: 36px; line-height: 1.35;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
-.card:has(.card-main > :nth-child(4)) .card-title, .card.four .card-title { -webkit-line-clamp: 1; line-clamp: 1; }
+.card:has(.card-main > :nth-child(4):not(.vmark)) .card-title, .card.four .card-title { -webkit-line-clamp: 1; line-clamp: 1; }
 /* one line of 20 px: what does not fit wraps into a hidden second line, so a tag drops out whole instead of being cut;
    a live state and 公演中 come before the kind's tag, so they are the last to go */
 .card-meta { flex-wrap: wrap; height: 20px; overflow: hidden; line-height: 20px; }
@@ -2165,3 +2167,44 @@ svg.pict { fill: currentColor; stroke: none; }
   #sheet.full.peek { height: auto; z-index: 20; }
 }
 .notice { bottom: calc(14px + var(--bar-clear)); }
+
+/* ------------------------------------------------------------ visited (回った): the foot beside the star (app.js, visited) */
+/* A project's foot stands right under its star, at the right, on a line of its own: the star keeps its place at the end
+   of the first line, and the place its width (beside the star, a long place wrapped in the middle of 206-207 at 320 px).
+   The pill's right edge lines up with the star's. The row starts 6 px below the place line, where the star's 44 px
+   end, and keeps the 12 px the button hangs below its pill clear of what follows (over the map, ここへの行き方). */
+.visit-row { display: flex; justify-content: flex-end; }
+.sheet-head .where > .visit-row { flex-basis: calc(100% + 35px); margin: 6px -35px 0 0; }
+.pj-head > .visit-row { grid-column: 1 / -1; justify-self: end; margin: -8px -5px -4px 0; }
+/* the button is 44 px high to touch; its pill is 32 px (::before), plain with an edge while not visited, ink with the
+   page's colour for its word once visited and a ✓ after the word, as a chosen filter chip. The foot is drawn as a line
+   or filled in (two svgs). The pill sits at the top of the button and the 12 px more to touch hang below it (into
+   the text under it, which has nothing to press): above it is the star's own 44 px, and the two must not overlap, or
+   a tap at the foot of the star would mark the project visited. */
+.visit {
+  position: relative; height: 44px; margin: 0 0 -12px; padding: 0 13px 12px 9px; display: inline-flex; align-items: center; gap: 4px;
+  border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 700; line-height: 1;
+  white-space: nowrap; cursor: pointer;
+}
+.visit::before { content: ""; position: absolute; inset: 0 0 12px; border-radius: 999px; border: 1.5px solid var(--edge, var(--ink-3)); background: var(--surface); }
+.visit > * { position: relative; }
+.visit svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.visit.on { color: var(--canvas); padding-right: 9px; }
+.visit .ck { display: none; width: 15px; height: 15px; margin-left: -1px; stroke-width: 2.4; }
+.visit.on .ck { display: block; }
+.visit.on::before { background: var(--ink); border-color: var(--ink); }
+/* the ring goes round the pill, clear of it, so it shows on the inverted pill and on the sheet alike */
+.visit:focus-visible { outline: none; }
+.visit:focus-visible::before { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* a card's mark: on the lower left corner of its square, on paper of its own so that it reads over any picture */
+.vmark {
+  position: absolute; left: 6px; bottom: 6px; z-index: 1; display: inline-flex; align-items: center; gap: 2px;
+  padding: 1px 7px 1px 4px; border-radius: 999px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line-2);
+  font-size: 11.5px; font-weight: 700; line-height: 18px; white-space: nowrap; pointer-events: none;
+}
+.vmark svg { width: 20px; height: 20px; margin: -1px 0; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (forced-colors: active) {
+  .visit::before, .vmark { border: 1px solid ButtonText; }
+  .visit.on::before { background: Highlight; border-color: Highlight; forced-color-adjust: none; }
+  .visit.on { color: HighlightText; forced-color-adjust: none; }
+}

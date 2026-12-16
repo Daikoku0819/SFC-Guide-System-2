@@ -147,9 +147,15 @@
     </section>
 
     <section class="view" id="v-info" aria-labelledby="info-title" hidden>
-      <div class="view-pad" style="padding-top:14px">
-        <h1 class="sec-title" id="info-title">ご案内</h1>
-        <div id="info-body" class="sec" style="gap:14px"></div>
+      <!-- one open page to read (app.js renderInfo): the strip of section names that stays at the top, the title and
+           the index, the sections -->
+      <div class="view-pad gd">
+        <nav class="gd-jump" id="info-jump"></nav>
+        <header class="gd-head">
+          <h1 class="sec-title" id="info-title">ご案内</h1>
+          <nav class="gd-index" id="info-index"></nav>
+        </header>
+        <div id="info-body"></div>
       </div>
     </section>
 

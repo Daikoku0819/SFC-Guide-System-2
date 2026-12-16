@@ -96,10 +96,24 @@
     stairs: ['M4 19h4v-4h4v-4h4V7h4'],
     target: [['circle', { cx: 12, cy: 12, r: 6.5 }], 'M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4'],
     x: ['M6 6l12 12M18 6L6 18'],
-    // the list's filter button (two sliders), the mark of a chosen filter chip, the turn of a ご案内 section's title
+    // the list's filter button (two sliders), the mark of a chosen filter chip
     filter: ['M4 7h8.5M16.5 7H20M4 17h2.5M10.5 17H20', ['circle', { cx: 14.5, cy: 7, r: 2 }], ['circle', { cx: 8.5, cy: 17, r: 2 }]],
     check: ['M5.5 12.5l4 4 9-9.5'],
-    chev: ['M6.5 9.5l5.5 5.5 5.5-5.5'],
+    /* the ご案内 page: the signs of its sections (a megaphone for the notes, a shop, a sheet of paper), the arrows of
+       its strip and pointers, the stops of the way through the food area (in, on in one direction, out, a bin), and
+       the marks of the kinds of a note: a ring with a stroke (禁止), a triangle (きまり), a raised hand (お願い) */
+    notes: ['M4 10v4h3l7 4V6l-7 4z', 'M17.5 9.3a3.6 3.6 0 0 1 0 5.4'],
+    shop: ['M5.2 4.5h13.6L20.5 9a2.75 2.75 0 0 1-5.5.4 3 3 0 0 1-6 0A2.75 2.75 0 0 1 3.5 9z', 'M5.5 12.4V20h13v-7.6', 'M10 20v-4.4h4V20'],
+    doc: ['M6.5 3.5h7.5l3.5 3.5v13.5h-11z', 'M14 3.5V7h3.5M9.5 11.5h5M9.5 15h5'],
+    up: ['M12 19V5M6 11l6-6 6 6'],
+    down: ['M12 5v14M6 13l6 6 6-6'],
+    'in': ['M13.5 4.5H19v15h-5.5M4 12h10M10.5 8.5L14 12l-3.5 3.5'],
+    oneway: ['M7 5.5l5 5 5-5M7 13l5 5 5-5'],
+    out: ['M10.5 4.5H5v15h5.5M10 12h10M16.5 8.5L20 12l-3.5 3.5'],
+    bin: ['M5 7h14M10 7V5h4v2M7 7l.9 13h8.2L17 7M10 11v5.5M14 11v5.5'],
+    ban: [['circle', { cx: 12, cy: 12, r: 9 }], 'M5.7 5.7l12.6 12.6'],
+    must: ['M12 3.4l9.2 16.2H2.8z', 'M12 9.8v4.4', ['circle', { cx: 12, cy: 16.9, r: 1.2, fill: 'currentColor', stroke: 'none' }]],
+    ask: [['path', { 'stroke-width': 1.9, d: 'M7.6 12.6V7.3a1.35 1.35 0 0 1 2.7 0v3.9M10.3 11.2V4.9a1.35 1.35 0 0 1 2.7 0v6.1M13 11V5.7a1.35 1.35 0 0 1 2.7 0v5.7M15.7 11.4V8.3a1.35 1.35 0 0 1 2.7 0V15c0 3.6-2.3 6-5.7 6-2.5 0-4.1-1.2-5.5-3.3L4.6 14.2a1.45 1.45 0 0 1 2.4-1.6l.6.8' }]],
     // the marks of the groups on a card that has no image (see cardMedia)
     palette: ['M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-1 1.4-2.1-.6-1.3.3-2.6 1.7-2.6h1.9a3.6 3.6 0 0 0 3.5-3.7C20.5 7.3 16.7 3.5 12 3.5z', ['circle', { cx: 7.8, cy: 11, r: 1.3 }], ['circle', { cx: 10.4, cy: 7.4, r: 1.3 }], ['circle', { cx: 14.8, cy: 7.6, r: 1.3 }]],
     mic: ['M12 3.5a3 3 0 0 0-3 3V12a3 3 0 0 0 6 0V6.5a3 3 0 0 0-3-3z', 'M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5M9 20.5h6'],
@@ -618,9 +632,10 @@
     var st = entryState(), chain = st && Array.isArray(st.chain) ? st.chain : [], i = tabEntry(chain, tab);
     if (i >= 0) stepBack(chain.length - i); else setHash(tab, true);
   }
-  // the last entry of `tab` in a chain; a notice in full (#news-<id>) is an entry of #news
+  // the last entry of `tab` in a chain; a notice in full (#news-<id>) is an entry of #news, a section of ご案内
+  // (#info-<part>, which the address shows while one reads there) an entry of #info
   function tabEntry(chain, tab) {
-    for (var i = chain.length - 1; i >= 0; i--) if (chain[i] === '#' + tab || (tab === 'news' && /^#news-/.test(chain[i]))) return i;
+    for (var i = chain.length - 1; i >= 0; i--) if (chain[i] === '#' + tab || ((tab === 'news' || tab === 'info') && chain[i].indexOf('#' + tab + '-') === 0)) return i;
     return -1;
   }
   // Leave whatever sheet is open and show a tab.
@@ -908,7 +923,7 @@
       });
       body.push(fh);
       body.push(el('p', { class: 'callout', text: '4A・4Bのクラス企画は、雨天時のみ芝生から第1体育館内西側に移動します。' }));
-      body.push(el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { leaveTo('info'); openPanel('panel-food'); scrollToPanel('food-notes'); } } }, ['飲食の注意事項を見る', icon('arrow')])));
+      body.push(el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { leaveTo('info'); scrollToPanel('food-notes'); } } }, ['飲食の注意事項を見る', icon('arrow')])));
     } else if (list.length) {
       list.forEach(function (p) { body.push(projectBlock(p, { heading: true })); });
     }
@@ -1173,6 +1188,8 @@
   // (the way there). #news (the notices) and #admin (the staff's page) are views without a tab of their own.
   var TABS = ['home', 'map', 'list', 'stage', 'info', 'news', 'admin'];
   var tabListeners = [];
+  // the ご案内 tab's strip of names is measured when the tab shows (see infoSpy)
+  tabListeners.push(function (tab) { if (tab === 'info') infoSpy(); });
   var SHEET_HASH = /^#(p|pl|at|f|to|tf)-/;
   var currentTab = null;
   function hashId(id) { return /^[a-z0-9-]+$/.test(String(id == null ? '' : id)); }
@@ -1193,8 +1210,9 @@
     if (TABS.indexOf(h) >= 0) return { tab: h };
     // one notice in full (topbar.js draws it)
     if (/^news-[a-z0-9-]+$/.test(h)) return { tab: 'news' };
-    // a section of the ご案内 tab, opened: #info-notes, #info-food, …
-    if ((m = /^info-([a-z]+)$/.exec(h)) && INFO_PARTS.indexOf(m[1]) >= 0) return { tab: 'info', part: m[1] };
+    // a section of the ご案内 tab: #info-notes, #info-food, … (#panel-<part>, the section's own id, is what a link of
+    // the page's index holds, should one be copied and opened)
+    if ((m = /^(?:info|panel)-([a-z]+)$/.exec(h)) && INFO_PARTS.indexOf(m[1]) >= 0) return { tab: 'info', part: m[1] };
     if ((m = /^p-([a-z0-9-]+)$/.exec(h)) && projById[m[1]]) return { tab: sheetTab('list'), proj: m[1] };
     if ((m = /^pl-([a-z0-9-]+)$/.exec(h)) && placeById[m[1]]) return { tab: sheetTab(placeById[m[1]].kind === 'venue' ? 'stage' : 'list'), venue: m[1] };
     if ((m = /^at-([a-z0-9-]+)$/.exec(h)) && placeById[m[1]] && map.hasPlace(m[1])) return { tab: 'map', place: m[1] };
@@ -1242,10 +1260,13 @@
       // the tab that is open already: no second entry for it in the history. Close the sheet, or go to the top.
       e.preventDefault();
       if (!sheet.hidden) closeToOverview(false);
-      else if (currentTab !== 'map') { try { $('#v-' + currentTab).scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); } catch (err) { $('#v-' + currentTab).scrollTop = 0; } }
+      else if (currentTab !== 'map') { panelLeave(); try { $('#v-' + currentTab).scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); } catch (err) { $('#v-' + currentTab).scrollTop = 0; } }
     });
   });
+  // the address as the page knows it: as the last hashchange found it, or as the page rewrote it itself (infoAddress)
+  var seenHash = location.hash;
   function onHashChange() {
+    seenHash = location.hash;
     if (backWait) {
       // the step back that closed a sheet has arrived; what was opened in the meantime gets its name now
       var w = backWait;
@@ -1306,7 +1327,11 @@
     if (r.part) {
       if (!sheet.hidden) closeSheet(false);
       showTab('info');
+      // an entry the visitor has been on already (back from the map, forward again): the page is where they left
+      // it, and they are not sent to the section's heading a second time (see infoAddress)
+      if (infoShown()) return;
       scrollToPanel('panel-' + r.part);
+      infoMark();
       return;
     }
     // back from a sheet over the map to the map itself: as the X (see closeToOverview)
@@ -1329,20 +1354,44 @@
   // A tab can still grow a moment after the scroll has begun: web fonts for the characters it shows for the first
   // time, or the fonts themselves, arrive later, and text set in them takes more room. For a few seconds the panel
   // is put in its place again whenever fonts have come in, until the visitor scrolls or taps there.
+  // Only one thing moves the page at a time. While the page loads, the fonts change the page's length (and a browser
+  // follows the address itself where an element has its name: none has in ご案内, see infoSection); a glide begun
+  // then was cut short and begun again, and ended a screen or more past the heading. So the landing of the address
+  // the page was opened with is a jump, and so is every putting right after fonts: a correction is not a movement. It also waits until the page
+  // stands still: a jump made in the middle of a glide and the rest of the glide add up, and the page ends too far.
+  // The putting right belongs to the last landing only: when the app moves the page elsewhere (the next landing, the
+  // open tab tapped again, the arrow to the top, a section asked for by the menu), it ends, or a font that came in
+  // just before would bring the old target back a moment later. It also ends at the visitor's first tap or key
+  // anywhere on the page: the menu and the tab bar are outside the view, and what they do must stay done.
+  var booted = false, panelSettled = null;
+  function panelLeave() { if (panelSettled) panelSettled(); }
   function scrollToPanel(id) {
+    panelLeave();
     var n = openPanel(id);
     if (!n || !n.scrollIntoView) return;
-    var how = { block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' };
-    n.scrollIntoView(how);
+    n.scrollIntoView({ block: 'start', behavior: reduceMotion || !booted ? 'auto' : 'smooth' });
+    // its heading takes the focus (without a scroll of its own), so that a keyboard or a screen reader goes on from there
+    var h = /^H[1-6]$/.test(n.tagName) ? n : $('h2', n);
+    if (h) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) { /* the focus stays where it was */ } }
     var v = n.closest ? n.closest('.view') : null, evs = ['touchstart', 'wheel', 'pointerdown', 'keydown'];
     if (!v || !doc.fonts || !doc.fonts.addEventListener) return;
-    function again() { if (v.hidden) stop(); else n.scrollIntoView(how); }
+    var quiet = 0;
+    function put() { quiet = 0; if (v.hidden) stop(); else n.scrollIntoView({ block: 'start', behavior: 'auto' }); }
+    function wait() { window.clearTimeout(quiet); quiet = window.setTimeout(put, 160); }
+    function again() { if (v.hidden) stop(); else wait(); }
+    function moving() { if (quiet) wait(); }
     function stop() {
+      window.clearTimeout(quiet);
+      quiet = 0;
+      if (panelSettled === stop) panelSettled = null;
       doc.fonts.removeEventListener('loadingdone', again);
-      evs.forEach(function (t) { v.removeEventListener(t, stop, { passive: true }); });
+      v.removeEventListener('scroll', moving, { passive: true });
+      evs.forEach(function (t) { doc.removeEventListener(t, stop, { passive: true, capture: true }); });
     }
     doc.fonts.addEventListener('loadingdone', again);
-    evs.forEach(function (t) { v.addEventListener(t, stop, { passive: true }); });
+    v.addEventListener('scroll', moving, { passive: true });
+    evs.forEach(function (t) { doc.addEventListener(t, stop, { passive: true, capture: true }); });
+    panelSettled = stop;
     window.setTimeout(stop, 4000);
   }
   // A search box acts on its own Enter key: in a frame that may not submit forms (a sandbox without allow-forms)
@@ -1958,102 +2007,359 @@
     }
     openSheet({ kind: 'poi', id: f.i, title: f.t || '', hash: hashId(f.i) ? 'f-' + f.i : null, reopen: function () { openPoi(f, null); }, where: [el('span', { class: 'tag', text: 'キャンパス' })], body: body, keepFocus: keep !== false }, opener);
   }
-  /* The ご案内 tab is a column of sections of one format: each shows its title only and opens and closes on a tap of
-     the whole title row (a button with aria-expanded in the heading; several may be open). A link into a section opens
-     it: the menu's ご案内 items (topbar.js), scrollToPanel (a sheet's 飲食の注意事項を見る), an address #info-<part>. */
+  /* The ご案内 tab is one open page to read (round 9; before, a column of sections of one shape that opened on a tap):
+     the title, an index of its sections, and the sections one under the other, each in a form made for what it tells
+     and none in a box. Its words are the page's own wording (F.info; build/make_data.py: info_page), written for
+     reading on a phone; hours, names and goods are read from the data the map's sheets show too, so nothing is written
+     twice. A link into a section brings it into view and gives its heading the focus: the index (#info-index), the
+     strip of names that stays at the top while one reads (#info-jump), the menu's ご案内 items (topbar.js),
+     scrollToPanel (a sheet's 飲食の注意事項を見る), an address #info-<part>. */
   var INFO_PARTS = ['notes', 'food', 'shops', 'access', 'tickets', 'theme', 'about'];
-  function setPanelOpen(sec, on) {
-    var b = $('.acc-btn', sec), body = $('.acc-body', sec);
-    if (!b || !body) return;
-    b.setAttribute('aria-expanded', on ? 'true' : 'false');
-    body.hidden = !on;
-    sec.classList.toggle('open', on);
+  // a section of the ご案内 tab, or a heading in it, by its id; gives the element, or null. Nothing has to be opened
+  // any more: the name stays because the menu (topbar.js: GUIDE.openPanel) and scrollToPanel ask through it
+  function openPanel(id) { return doc.getElementById(id); }
+  // a sentence of the page's wording: {…} marks the words set in bold (a few characters of them stay on one line:
+  // 休業 is not cut in two), | a place between two phrases where a headline may break (app.css: .gd-say)
+  function rich(text) {
+    var out = [], re = /\{([^}]*)\}|\|/g, at = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > at) out.push(text.slice(at, m.index));
+      out.push(m[0] === '|' ? el('wbr') : el('strong', { class: m[1].length <= 6 ? 'nb' : null, text: m[1] }));
+      at = re.lastIndex;
+    }
+    if (at < text.length) out.push(text.slice(at));
+    return out;
   }
-  // open a section of the ご案内 tab (an id that is no such section is left alone); gives the section, or null
-  function openPanel(id) {
-    var sec = doc.getElementById(id);
-    if (sec && sec.classList.contains('acc')) setPanelOpen(sec, true);
-    return sec;
+  // a sentence in which a few words stay on one line (the festival's name: 第35回文化祭 is not cut after 第)
+  function keepWhole(text, words) {
+    var out = [], at = 0, i = text.indexOf(words);
+    for (; words && i >= 0; i = text.indexOf(words, at)) {
+      if (i > at) out.push(text.slice(at, i));
+      out.push(el('span', { class: 'nb', text: words }));
+      at = i + words.length;
+    }
+    if (at < text.length) out.push(text.slice(at));
+    return out;
   }
-  function accPanel(id, title, kids) {
-    var btn = el('button', { type: 'button', class: 'acc-btn', id: id + '-btn', 'aria-expanded': 'false', 'aria-controls': id + '-body' },
-      [el('span', { class: 'acc-t', text: title }), icon('chev', 'acc-chev')]);
-    var sec = el('section', { class: 'panel acc', id: id }, [
-      el('h2', { class: 'acc-h' }, btn),
-      el('div', { class: 'acc-body', id: id + '-body', hidden: true }, kids)
+  /* The pictograms of the page, drawn for this guide on a grid of 32 (the icons above are on 24): what a rule is
+     about (a camera, a cigarette) and whom or what a line of help is about. */
+  var INFO_PICTS = {
+    camera: ['M5 12a2 2 0 0 1 2-2h3.4l1.7-2.6h7.8l1.7 2.6H25a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z', ['circle', { cx: 16, cy: 16.6, r: 4.3 }]],
+    smoke: [['rect', { x: 2.5, y: 17.5, width: 21.5, height: 6, rx: 1 }], 'M17.5 17.5v6M27.6 17.5v6M24.5 13.2c2.4-1.9-2.2-3.6.2-6'],
+    // a person with an armband: the committee members and the headquarters
+    help: [['circle', { cx: 16, cy: 8.2, r: 3.9 }], 'M6.5 27.5v-8.9a3.6 3.6 0 0 1 3.6-3.6h11.8a3.6 3.6 0 0 1 3.6 3.6v8.9', 'M11.6 27.5V21M20.4 27.5v-4', ['path', { d: 'M20.4 18.2h5.1v4h-5.1z', fill: 'currentColor', 'stroke-width': 1 }]],
+    // a plaster
+    aid: [['rect', { x: 3, y: 11.5, width: 26, height: 9, rx: 4.5, transform: 'rotate(-38 16 16)' }], ['rect', { x: 12.2, y: 11.5, width: 7.6, height: 9, transform: 'rotate(-38 16 16)' }]],
+    phone: ['M10.4 5.6l3.2-.6 2 5.2-2.6 1.9c1.2 2.9 3.2 5.2 6.3 6.9l2.2-2.4 5 2.4-.9 3.4c-.4 1.5-1.8 2.4-3.3 2.1C13.5 22.8 7.7 16 7.3 8.8c-.1-1.5 1.5-2.9 3.1-3.2z'],
+    baby: [['circle', { cx: 16, cy: 17.4, r: 9 }], 'M15.4 8.4c-.5-2.7 2.5-4.2 4.1-2.2', 'M12.8 20.2c1.9 1.9 4.5 1.9 6.4 0', ['circle', { cx: 12.5, cy: 15.8, r: 1.15, fill: 'currentColor', stroke: 'none' }], ['circle', { cx: 19.5, cy: 15.8, r: 1.15, fill: 'currentColor', stroke: 'none' }]]
+  };
+  function shapesOf(list) { return list.map(function (p) { return typeof p === 'string' ? sv('path', { d: p }) : sv(p[0], p[1]); }); }
+  // one of them, or (a name they do not have: the wheelchair) an icon of the set above, on its own grid of 24
+  function pict(name) {
+    var p = own(INFO_PICTS, name);
+    return sv('svg', { viewBox: p ? '0 0 32 32' : '0 0 24 24', 'aria-hidden': 'true', class: 'gd-pict' + (p ? '' : ' s24') }, shapesOf(p || ICONS[name] || []));
+  }
+  /* The sign of a rule: its pictogram in a ring with a stroke through it. The ring says the kind (a ban's is full and
+     heavy, a request's thin and dashed; app.css), the kind's word stands beside it. The pale stroke under the coloured
+     one keeps the pictogram's lines from running into it. */
+  function ruleSign(name) {
+    return sv('svg', { viewBox: '0 0 64 64', 'aria-hidden': 'true', class: 'gd-sign' }, [
+      sv('circle', { class: 'sg-ring', cx: 32, cy: 32, r: 28.5 }),
+      sv('g', { class: 'sg-i', transform: 'translate(8.8 8.4) scale(1.45)' }, shapesOf(INFO_PICTS[name] || [])),
+      sv('path', { class: 'sg-cut', d: 'M13 13l38 38' }),
+      sv('path', { class: 'sg-slash', d: 'M12 12l40 40' })
     ]);
-    btn.addEventListener('click', function () { setPanelOpen(sec, btn.getAttribute('aria-expanded') !== 'true'); });
-    return sec;
+  }
+  // the word of a note's kind (禁止, きまり, お願い) with the kind's mark before it: colour never says it alone
+  function kindWord(kind) { return el('span', { class: 'gd-kind' }, [icon(kind), F.info.kinds[kind]]); }
+  // a link in the text of the page: to a place on the map, or (part) down to another section
+  // a link's words and its arrow: the arrow stays on the line of the last two characters when the words wrap
+  function linkKids(text, arrow) { return [text.slice(0, -2), el('span', { class: 'nb' }, [text.slice(-2), icon(arrow)])]; }
+  function infoLink(text, run) { return el('button', { type: 'button', class: 'gd-link', on: { click: run } }, linkKids(text, 'arrow')); }
+  function infoSection(part, sign, title, kids) {
+    var id = 'panel-' + part;
+    // No element has the name a section's address carries (#info-<part>): a browser that follows an address itself
+    // (while the page loads, on a step back through the history) then finds nothing to scroll to, and the router
+    // alone moves the page. The links of the index and of the strip point at the section's own id, which exists.
+    return el('section', { class: 'gd-sec', id: id, 'aria-labelledby': id + '-h' }, [
+      el('div', { class: 'gd-h' }, [el('span', { class: 'gd-blot', 'aria-hidden': 'true' }, icon(sign)), el('h2', { id: id + '-h', tabindex: '-1', text: title })]),
+      kids
+    ]);
+  }
+  /* The address of the ご案内 tab follows what is read: #info at the top, #info-<part> once the index has left the
+     screen (a reload, or the address passed on, then opens the section one was reading). It is rewritten in place:
+     no new entry in the history and no hashchange. The entry is marked as one this page has shown, so that coming back to
+     it (back from the map) finds the page where it was left: the router sends only a new arrival to the section's
+     heading. The mark holds for this load of the page; after a reload the address lands on its section again. */
+  var infoLoad = String(Date.now()) + Math.random(), infoFollowTimer = 0;
+  function infoEntry() { try { return window.history.state; } catch (e) { return null; } }
+  function infoShown() { var st = infoEntry(); return !!st && st.info === infoLoad; }
+  // an entry that carries the note of another part of the page (a sheet, the menu, the list's filter) is left alone
+  function infoOwn() { var st = infoEntry(); return !st || st.info !== undefined; }
+  function infoMark() {
+    if (!infoOwn()) return;
+    try { window.history.replaceState({ info: infoLoad }, ''); } catch (e) { /* coming back then lands on the heading */ }
+  }
+  // h: 'info' or 'info-<part>'. Says whether the address is h now.
+  function infoAddress(h) {
+    if (!infoOwn()) return false;
+    try { window.history.replaceState({ info: infoLoad }, '', '#' + h); } catch (e) { /* a frame may refuse an address */ }
+    seenHash = location.hash;
+    return location.hash === '#' + h;
+  }
+  // a moment after the page has come to rest (see infoSpy): the address says what is on screen
+  var infoUnseen = false;
+  function infoFollow() {
+    infoFollowTimer = 0;
+    if (currentTab !== 'info' || backWait || !/^#(info(-[a-z]+)?|panel-[a-z]+)$/.test(location.hash)) return;
+    // An address set a moment ago from outside (a link, the menu, a typed address) is the router's: its hashchange
+    // has not come yet (a timer that is due runs before it), and rewriting the address now, or marking its entry as
+    // shown, would lose the visit. Look again in a moment; an address that then still was not announced (nothing in
+    // the app changes one that way) is taken as it is.
+    if (location.hash !== seenHash) {
+      if (!infoUnseen) { infoUnseen = true; infoFollowTimer = window.setTimeout(infoFollow, 300); return; }
+      seenHash = location.hash;
+    }
+    infoUnseen = false;
+    var want = infoAtTop ? 'info' : 'info-' + infoNow;
+    if (location.hash === '#' + want) { infoMark(); return; }
+    // where the address cannot be rewritten in place, the top is still named (no element has that name, so nothing jumps)
+    if (!infoAddress(want) && infoAtTop) { setHash('info', true); infoMark(); }
+  }
+  // go to a section from the page itself (the index, the strip, a pointer in the text): the address names it, too
+  function goInfoPart(part) {
+    if (INFO_PARTS.indexOf(part) < 0) return;
+    if (!infoAddress('info-' + part)) { setHash('info-' + part, true); infoMark(); }
+    scrollToPanel('panel-' + part);
   }
   function renderInfo() {
-    var box = clear($('#info-body'));
-    // 注意事項: the pamphlet's INFORMATION page, first. Its items in Japanese only: the pamphlet's English lines (it.en)
-    // stay in the data for the English version of the guide, which shows them there
-    var notes = [];
-    F.information.forEach(function (it, i) {
+    var I = F.info, box = clear($('#info-body'));
+    var days = F.meta.days.map(function (d) { return d.label + '（' + d.dow + '）'; });
+
+    /* ---- 注意事項: the two rules that bind everyone, large, each with its sign and the word of its kind; then what
+       to do in which case, each line led by its answer */
+    var rules = el('ul', { class: 'gd-key' }, I.notes.rules.map(function (r) {
+      return el('li', { class: 'k-' + r.kind }, [
+        ruleSign(r.sign),
+        el('div', { class: 'gd-key-t' }, [kindWord(r.kind), el('p', { class: 'gd-say' }, rich(r.say))]),
+        r.more ? el('p', { class: 'gd-more' }, rich(r.more)) : null
+      ]);
+    }));
+    var help = el('ul', { class: 'gd-help' }, I.notes.help.map(function (h) {
       var lnk = null;
-      if (it.place && map.hasPlace(it.place)) lnk = el('button', { type: 'button', class: 'link-btn lnk', on: { click: function () { showOnMap(it.place); } } }, ['地図で見る', icon('arrow')]);
-      if (it.facility && map.hasFacility(it.facility)) lnk = el('button', { type: 'button', class: 'link-btn lnk', on: { click: function () { showFacilityOnMap(it.facility); } } }, ['地図で見る', icon('arrow')]);
-      notes.push(el('div', { class: 'info-item' }, [
-        el('span', { class: 'no', text: String(i + 1) }),
-        el('div', null, el('p', { text: it.ja })),
-        lnk
-      ]));
+      if (h.place && map.hasPlace(h.place)) lnk = infoLink(h.link, function () { showOnMap(h.place); });
+      if (h.part) lnk = el('a', { class: 'gd-link', href: '#panel-' + h.part, 'data-part': h.part }, linkKids(h.link, 'down'));
+      return el('li', null, [pict(h.sign), el('div', null, [el('p', { class: 'gd-say' }, rich(h.say)), el('p', null, rich(h.more)), lnk])]);
+    }));
+    box.appendChild(infoSection('notes', 'notes', '注意事項', [rules, el('h3', { text: I.notes.helpTitle }), help]));
+
+    /* ---- 飲食販売: the hours as a line of time (the last order has a stop of its own), the sellers as a table without
+       a frame, the seats as two numbers, the notes as the way through the food area */
+    var fo = I.food, hs = F.food.hours;
+    var sameHours = hs.every(function (t) { return t.start === hs[0].start && t.end === hs[0].end && t.lo === hs[0].lo; });
+    function timeLine(t) {
+      return el('ol', { class: 'gd-time', 'aria-label': fo.timeLabel }, [
+        el('li', null, [el('span', { class: 'tm', text: t.start }), el('span', { class: 'wd', text: fo.open })]),
+        el('li', { class: 'lo' }, [el('span', { class: 'tm', text: t.lo }), el('span', { class: 'wd', text: fo.lo })]),
+        el('li', { class: 'end' }, [el('span', { class: 'tm', text: t.end }), el('span', { class: 'wd', text: fo.close })])
+      ]);
+    }
+    // one line for both days when they have the same hours, else a line a day under its date
+    var hours = sameHours
+      ? [el('p', { class: 'gd-days' }, [days.join('・'), hs.length > 1 ? el('span', { text: fo.bothDays }) : null]), timeLine(hs[0])]
+      : hs.map(function (t) { var d = dayById(t.day); return [el('p', { class: 'gd-days', text: d.label + '（' + d.dow + '）' }), timeLine(t)]; });
+    var sellers = el('table', { class: 'gd-table' }, [
+      el('thead', { class: 'vh' }, el('tr', null, [el('th', { scope: 'col', text: fo.colShop }), el('th', { scope: 'col', text: fo.colWhat })])),
+      el('tbody', null, F.projects.filter(function (p) { return p.group === 'food'; }).map(function (p) {
+        var note = own(fo.sellerNotes, p.id) || p.note;
+        return el('tr', null, [el('th', { scope: 'row', text: p.title }), el('td', null, [p.desc, note ? el('small', { text: note }) : null])]);
+      }))
+    ]);
+    var route = el('ol', { class: 'gd-route' }, fo.route.map(function (s) {
+      return el('li', { class: s.kind ? 'k-' + s.kind : null }, [
+        el('span', { class: 'stop', 'aria-hidden': 'true' }, icon(s.sign)),
+        el('div', null, [
+          s.kind ? kindWord(s.kind) : el('span', { class: 'gd-label', text: s.label }),
+          el('p', null, rich(s.say)),
+          s.list ? el('ul', { class: 'gd-inline' }, s.list.map(function (t) { return el('li', { text: t }); })) : null,
+          s.ask ? el('div', { class: 'k-ask' }, [kindWord('ask'), el('p', null, rich(s.ask))]) : null
+        ])
+      ]);
+    }));
+    box.appendChild(infoSection('food', 'food', '飲食販売（第1体育館）', [
+      el('h3', { text: fo.hoursTitle }), hours, el('p', { text: fo.hoursNote }),
+      el('h3', { text: fo.sellersTitle }), sellers,
+      el('h3', { text: fo.seatsTitle }), el('ul', { class: 'gd-seats' }, fo.seats.map(function (t) { return el('li', null, rich(t)); })),
+      el('h3', { id: 'food-notes', tabindex: '-1', text: fo.notesTitle }), route, el('p', { class: 'gd-after' }, rich(fo.other)),
+      el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { showOnMap('gym1'); } } }, [icon('map'), fo.map]))
+    ]));
+
+    /* ---- キャンパス内の店舗: by place; a shop is one line (name, hours), what it sells under it. The open shops
+       first, a closed one with the word 休業 */
+    var areas = [], byArea = {};
+    F.campusShops.forEach(function (s) {
+      if (!byArea[s.area]) { byArea[s.area] = []; areas.push(s.area); }
+      byArea[s.area].push(s);
     });
-    box.appendChild(accPanel('panel-notes', '注意事項', notes));
-    var hours = el('dl', { class: 'kv num' });
-    F.food.hours.forEach(function (t) {
-      var d = dayById(t.day);
-      hours.appendChild(el('dt', { text: d.label + '（' + d.dow + '）' }));
-      hours.appendChild(el('dd', { text: span(t) + '（LO ' + t.lo + '）' }));
+    var shops = [el('p', { class: 'gd-lead' }, rich(I.shops.lead))];
+    areas.forEach(function (a, i) {
+      var list = byArea[a].filter(function (s) { return !s.status; }).concat(byArea[a].filter(function (s) { return !!s.status; }));
+      shops.push(el('h3', { class: 'place', id: 'shops-at-' + i, text: a }));
+      shops.push(el('ul', { 'aria-labelledby': 'shops-at-' + i }, list.map(function (s) {
+        // a note of two sentences (what holds on which day) is set a sentence a line: a date is not cut off its day
+        var note = own(I.shops.notes, s.name) || s.note, lines = note ? note.match(/[^。]+。?/g) : null;
+        return el('li', { class: s.status ? 'shut' : null }, [
+          el('span', { class: 'nm', text: s.name }),
+          s.status ? el('strong', { class: 'hrs', text: s.status }) : el('span', { class: 'hrs', text: s.hours }),
+          s.what ? el('span', { class: 'what', text: s.what }) : null,
+          note ? el('span', { class: 'nt' }, lines && lines.length > 1 ? lines.map(function (t) { return el('span', null, rich(t)); }) : rich(note)) : null
+        ]);
+      })));
     });
-    // the pamphlet's word that the hours are those of every seller there names the hours (no note of its own)
-    var common = /^(.+?)で共通です。?$/.exec(F.food.hoursNote || '');
-    box.appendChild(accPanel('panel-food', '飲食販売（第1体育館）', [
-      el('h3', { text: '営業時間' + (common ? '（' + common[1] + 'で共通）' : '') }),
-      hours,
-      common || !F.food.hoursNote ? null : el('p', { class: 'small', text: '営業時間は' + F.food.hoursNote }),
-      el('div', { class: 'shop-list' }, F.projects.filter(function (p) { return p.group === 'food'; }).map(function (p) {
-        return el('div', { class: 'shop' }, [el('span', { class: 'nm', text: p.title }), el('span'), el('span', { class: 'what', text: p.desc + (p.note ? '　※' + p.note : '') })]);
+    box.appendChild(infoSection('shops', 'shop', 'キャンパス内の店舗', [
+      el('div', { class: 'gd-shops' }, shops),
+      map.hasCampus() ? el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { go('map'); map.whenReady(function () { map.setMode('campus'); }); } } }, [icon('map'), I.shops.map])) : null
+    ]));
+
+    /* ---- バリアフリー: two facts, each with its pictogram, the places as building and floor */
+    function accFact(a, sign, fac) {
+      return el('div', null, [
+        el('span', { class: 'gd-fig', 'aria-hidden': 'true' }, icon(sign)),
+        el('div', null, [
+          el('h3', null, [a.title, a.count ? el('span', { class: 'count' }, rich(a.count)) : null]),
+          a.say ? el('p', { text: a.say }) : null,
+          el('ul', { class: 'gd-where' }, a.where.map(function (w) { return el('li', null, [el('b', { text: w[0] }), el('span', { text: w[1] })]); })),
+          map.hasFacility(fac) ? infoLink(a.link, function () { showFacilityOnMap(fac); }) : null
+        ])
+      ]);
+    }
+    box.appendChild(infoSection('access', 'acc', 'バリアフリー', [
+      el('p', { class: 'gd-lead' }, rich(I.access.lead)),
+      el('div', { class: 'gd-acc' }, [accFact(I.access.wc, 'acc', 'wc_acc'), accFact(I.access.ev, 'ev', 'ev')])
+    ]));
+
+    /* ---- 入場とチケット: the three ways as stops on a line down the page, each under the time one has to act by */
+    var tk = I.tickets;
+    var booths = el('table', { class: 'gd-table' }, [
+      el('thead', { class: 'vh' }, el('tr', null, [el('th', { scope: 'col', text: tk.colBooth }), el('th', { scope: 'col', text: tk.colShows })])),
+      el('tbody', null, tk.booths.map(function (b) { return el('tr', null, [el('th', { scope: 'row', text: b[0] }), el('td', null, [icon('arrow', 'to'), b[1]])]); }))
+    ]);
+    box.appendChild(infoSection('tickets', 'ticket', 'ステージ公演の入場とチケット', [
+      el('p', { class: 'gd-lead' }, rich(tk.lead)),
+      el('ol', { class: 'gd-ways' }, tk.ways.map(function (w, i) {
+        return el('li', null, [
+          el('p', { class: 'gd-when', text: w.when }),
+          el('h3', { text: F.admission[i].title }),
+          el('p', null, rich(w.say)),
+          w.booths ? booths : null,
+          w.booths && map.hasFacility('ticket') ? infoLink(tk.boothsMap, function () { showFacilityOnMap('ticket'); }) : null,
+          w.must ? el('div', { class: 'gd-must k-must' }, [kindWord('must'), el('p', null, rich(w.must))]) : null
+        ]);
       })),
-      el('p', { class: 'small', text: F.food.seats.join('　/　') }),
-      el('h3', { id: 'food-notes', text: '飲食に関する注意事項' }),
-      el('ul', { class: 'note-list' }, F.food.notes.map(function (t) { return el('li', { text: t }); })),
-      el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { showOnMap('gym1'); } } }, [icon('map'), '飲食エリアを地図で見る']))
+      // the stage tab: the button names what one sees there first, the link goes down that tab to its notes
+      el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { go('stage'); } } }, [icon('clock'), tk.stage])),
+      infoLink(tk.stageNotes, function () { go('stage'); scrollToPanel('stage-notes'); })
     ]));
-    box.appendChild(accPanel('panel-shops', 'キャンパス内の店舗', [
-      el('div', { class: 'shop-list' }, F.campusShops.map(shopRow)),
-      map.hasCampus() ? el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { go('map'); map.whenReady(function () { map.setMode('campus'); }); } } }, [icon('map'), 'キャンパスマップを開く'])) : null
-    ]));
-    box.appendChild(accPanel('panel-access', 'バリアフリー', [
-      el('div', { class: 'btn-row' }, [
-        map.hasFacility('wc_acc') ? el('button', { type: 'button', class: 'btn', on: { click: function () { showFacilityOnMap('wc_acc'); } } }, [icon('acc'), 'バリアフリートイレ']) : null,
-        map.hasFacility('ev') ? el('button', { type: 'button', class: 'btn', on: { click: function () { showFacilityOnMap('ev'); } } }, [icon('ev'), 'エレベーター']) : null
-      ])
-    ]));
-    box.appendChild(accPanel('panel-tickets', 'ステージ公演の入場とチケット', [
-      el('p', { class: 'small', text: '事前抽選チケット、当日券、自由席の3つの入場方法があります。' }),
-      el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { go('stage'); scrollToPanel('stage-admission'); } } }, ['入場方法を見る', icon('arrow')]))
-    ]));
-    // the theme's words, on the home until round 8: the lead, then the whole text and the poster's comment (the panel
-    // already shows its title only until it is tapped, so nothing more is folded away inside it)
-    box.appendChild(accPanel('panel-theme', 'テーマ「' + F.meta.theme + '」について', [
-      el('p', { class: 'lead', text: F.theme.lead })
-    ].concat(F.theme.body.map(function (t) { return el('p', { text: t }); }), [
-      el('h3', { text: F.theme.posterTitle }),
-      el('p', { text: F.theme.poster })
+
+    /* ---- テーマ: the festival's own words as printed, set as a text to read, the logo above them (its picture is the
+       home's: the single file then holds it once) */
+    var logo = $('#hero-logo');
+    box.appendChild(infoSection('theme', 'palette', 'テーマ「' + F.meta.theme + '」について', el('div', { class: 'gd-theme' }, [
+      logo ? el('img', { class: 'gd-logo', src: logo.getAttribute('src'), width: logo.getAttribute('width'), height: logo.getAttribute('height'), alt: '' }) : null,
+      el('p', { class: 'gd-theme-lead', text: F.theme.lead }),
+      F.theme.body.map(function (t) { return el('p', { text: t }); }),
+      el('div', { class: 'gd-poster' }, [el('h3', { text: F.theme.posterTitle }), el('p', { text: F.theme.poster })])
     ])));
-    // where the guide comes from: the home page no longer says it (round 6), so it is said here in full
-    box.appendChild(accPanel('panel-about', 'このガイドについて', [
-      el('p', { class: 'small', text: F.meta.school + ' ' + F.meta.title + '「' + F.meta.theme + '」の' + F.meta.source + 'したガイドです。学校の公式サイトではありません。地図はパンフレットの平面図をもとに線を引き直したもので、寸法や位置は目安です。会場の掲示と係の案内を優先してください。' }),
-      el('h3', { text: '収録内容についての注意' }),
-      el('ul', { class: 'note-list' }, F.missing.map(function (t) { return el('li', { text: t }); })),
-      el('p', { class: 'small', id: 'fav-note', text: favNote() }),
-      el('p', { class: 'small', id: 'visit-note', text: visitNote() }),
+
+    /* ---- このガイドについて: a colophon. Where the guide comes from (the home no longer says it), what it leaves out,
+       where the favourites are kept */
+    var ab = I.about;
+    box.appendChild(infoSection('about', 'doc', 'このガイドについて', el('div', { class: 'gd-colophon' }, [
+      el('p', { class: 'gd-first' }, ab.first.map(function (t) { return el('span', { text: t }); })),
+      el('dl', null, ab.rows.map(function (r) { return el('div', null, [el('dt', { text: r[0] }), el('dd', null, keepWhole(r[1], F.meta.title))]); })),
+      el('h3', { text: ab.missingTitle }),
+      el('ul', { class: 'gd-list' }, ab.missing.map(function (t) { return el('li', { text: t }); })),
+      el('p', { class: 'gd-fav', id: 'fav-note', text: favNote() }),
+      el('p', { id: 'visit-note', text: visitNote() }),
       // the home's opening once more (opening.js shows the button and plays it; without that file it stays hidden)
       el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', id: 'replay-opening', hidden: true }, [icon('palette'), 'オープニングをもう一度見る']))
+    ])));
+
+    /* ---- the index under the title and the strip that stays at the top: the same short names, in the same order */
+    function partLinks() {
+      return el('ol', null, INFO_PARTS.map(function (p) {
+        return el('li', null, el('a', { href: '#panel-' + p, 'data-part': p }, el('span', { text: I.index.names[p] })));
+      }));
+    }
+    var index = clear($('#info-index')), jump = clear($('#info-jump'));
+    index.setAttribute('aria-label', I.index.label);
+    index.appendChild(partLinks());
+    jump.setAttribute('aria-label', I.index.jump);
+    jump.appendChild(el('div', { class: 'gd-jump-in' }, [
+      el('button', { type: 'button', class: 'gd-top', 'aria-label': I.index.top, on: { click: infoToTop } }, icon('up')),
+      partLinks()
     ]));
+    infoSpy();
   }
+  // back to the top of the page from the strip: the title takes the focus, so reading goes on from there
+  function infoToTop() {
+    var v = $('#v-info'), t = $('#info-title');
+    panelLeave();
+    try { v.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); } catch (e) { v.scrollTop = 0; }
+    t.setAttribute('tabindex', '-1');
+    try { t.focus({ preventScroll: true }); } catch (e2) { t.focus(); }
+  }
+  /* The strip shows once the index has left the screen, and marks the section one is reading (the last whose top has
+     passed a line a little under the strip; at the page's foot the last section, which may never reach that line). */
+  var infoNow = null, infoAtTop = true;
+  function infoSpy() {
+    var v = $('#v-info'), jump = $('#info-jump'), index = $('#info-index');
+    if (v.hidden || !jump.firstChild) return;
+    var top = v.getBoundingClientRect().top;
+    infoAtTop = index.getBoundingClientRect().bottom - top >= 8;
+    jump.classList.toggle('on', !infoAtTop);
+    var now = INFO_PARTS[0];
+    INFO_PARTS.forEach(function (p) { var s = doc.getElementById('panel-' + p); if (s && s.getBoundingClientRect().top - top < 120) now = p; });
+    if (v.scrollTop + v.clientHeight >= v.scrollHeight - 4) now = INFO_PARTS[INFO_PARTS.length - 1];
+    // the address follows once the page has stood still for a moment (a glide passes other sections on its way)
+    if (location.hash !== '#' + (infoAtTop ? 'info' : 'info-' + now) || !infoShown()) {
+      window.clearTimeout(infoFollowTimer);
+      infoFollowTimer = window.setTimeout(infoFollow, 300);
+    }
+    if (now === infoNow) return;
+    infoNow = now;
+    $$('a', jump).forEach(function (a) {
+      if (a.getAttribute('data-part') !== now) { a.removeAttribute('aria-current'); return; }
+      a.setAttribute('aria-current', 'location');
+      // the strip scrolls sideways by itself, so that the marked name stands clear of the fade at the list's left
+      // edge and the end of the name before it shows (both are measured from the bar, which holds the arrow too)
+      var ol = a.parentNode.parentNode;
+      ol.scrollLeft = a.parentNode.offsetLeft - ol.offsetLeft - 40;
+    });
+  }
+  (function () {
+    var v = $('#v-info'), waiting = false;
+    function later() { if (waiting) return; waiting = true; window.requestAnimationFrame(function () { waiting = false; infoSpy(); }); }
+    v.addEventListener('scroll', later, { passive: true });
+    window.addEventListener('resize', later);
+    // a tap on a name in the index or the strip, or on a pointer in the text: a second tap on the same name has to
+    // work as well, and the address does not change then
+    v.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('a[data-part]') : null;
+      if (!a) return;
+      e.preventDefault();
+      goInfoPart(a.getAttribute('data-part'));
+    });
+    // a name that takes the focus is brought into its row, clear of the row's faded ends: the strip, and on a low
+    // screen the index, are one row that moves sideways (the browser does not always move it for the keyboard)
+    v.addEventListener('focusin', function (e) {
+      var a = e.target.closest ? e.target.closest('#info-index a, #info-jump a') : null;
+      if (!a) return;
+      var ol = a.parentNode.parentNode, r = a.getBoundingClientRect(), o = ol.getBoundingClientRect();
+      if (r.left < o.left + 12) ol.scrollLeft -= o.left + 12 - r.left;
+      else if (r.right > o.right - 30) ol.scrollLeft += r.right - o.right + 30;
+    });
+  })();
 
   /* ---------------------------------------------------------------- route guidance */
   // An approximate walking route found on a coarse grid of the redrawn plans.
@@ -3664,6 +3970,7 @@
        apart by where the finger went down. */
     var overlays = [sheet, $('#zoom'), $('#floors'), $('#map-top')], pressedOver = null, tapEnd = 0;
     function overlayOf(n) {
+      if (!n || !n.nodeType) return null;   // an event sent to the window itself (a script's, never a finger's)
       for (var i = 0; i < overlays.length; i++) if (overlays[i] && overlays[i].contains(n)) return overlays[i];
       return null;
     }
@@ -4729,6 +5036,7 @@
     showTab('home');
     setHash('home', true);
   }
+  booted = true;
   // What follows the clock: every 30 seconds, and at once when the page is seen again (a phone woken up,
   // a tab brought back), because timers are held back while it is hidden. A sheet that is open keeps its place.
   var clockDate = nowJST().date;
@@ -4766,8 +5074,9 @@
     favIds: favIds, isFav: isFav, onFav: function (fn) { favListeners.push(fn); },
     visitedIds: visitedIds, isVisited: isVisited, onVisit: function (fn) { visitListeners.push(fn); },
     showFavs: function () { listState = { q: '', group: null, fav: true, area: null, seen: null }; $('#list-q').value = ''; go('list'); renderList(true); },
-    // a section of the ご案内 tab opened (the menu's ご案内 items)
-    openPanel: openPanel,
+    // a section of the ご案内 tab by its id (the menu's ご案内 items)
+    // the menu asks for a section and scrolls to it itself: an earlier landing's putting right ends here
+    openPanel: function (id) { panelLeave(); return openPanel(id); },
     renderFavs: renderFavs, refreshNow: function () { nowShown = null; renderNow(); },
     renderStage: renderStage, stageDay: function () { return stageShown ? stageShown.day : null; },
     map: map, nav: nav

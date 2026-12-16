@@ -25,6 +25,12 @@
   --accent-ink: #b5321a;
   --on-accent: #ffffff;
   --focus: #1b4fd8;
+  /* the kinds of a note on the ご案内 page: a ban (禁止), a rule to follow (きまり), a request (お願い). As text on the
+     page 6.5, 6.7 and 6.6:1 (night 8.4, 10.2, 9.5); never alone: the kind's word and a mark of its own outline go with
+     each. Plain information is ink. */
+  --rule-ban: #b3261e;
+  --rule-must: #8f4a00;
+  --rule-ask: #1d56c4;
   --blend: multiply;
   --hero-alpha: .82;
 
@@ -114,6 +120,9 @@
     --accent-ink: #ff8a70;
     --on-accent: #1a0d09;
     --focus: #9db8ff;
+    --rule-ban: #ff9482;
+    --rule-must: #ffb35c;
+    --rule-ask: #9dbcff;
     --blend: screen;
     --hero-alpha: .5;
     --g-class-t: #23335c;   --g-drama-t: #552341;  --g-bunren-t: #173f35;  --g-stage-t: #5a271c;
@@ -177,6 +186,9 @@
   --accent-ink: #ff8a70;
   --on-accent: #1a0d09;
   --focus: #9db8ff;
+  --rule-ban: #ff9482;
+  --rule-must: #ffb35c;
+  --rule-ask: #9dbcff;
   --blend: screen;
   --hero-alpha: .5;
   --g-class-t: #23335c;   --g-drama-t: #552341;  --g-bunren-t: #173f35;  --g-stage-t: #5a271c;
@@ -615,33 +627,6 @@ details > summary::-webkit-details-marker { display: none; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
 .panel h2 { font-family: var(--font-display); font-weight: var(--fw-display); font-size: 18px; }
 .panel h3 { font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
-/* the sections of the ご案内 tab: one format, the title only until the whole title row is tapped (app.js accPanel) */
-#info-body { gap: 10px; }
-.panel.acc { padding: 0; gap: 0; }
-.panel.acc .acc-h { font-size: 18px; }
-.acc-btn {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 58px;
-  padding: 12px 12px 12px 16px; border: 0; border-radius: inherit; background: none; color: var(--ink);
-  font: inherit; text-align: left; cursor: pointer;
-}
-.acc-btn:focus-visible { outline-offset: -3px; }
-.acc-t { min-width: 0; overflow-wrap: anywhere; }
-.acc-chev { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.acc-btn[aria-expanded="true"] .acc-chev { transform: rotate(180deg); }
-.acc-body { display: flex; flex-direction: column; gap: 12px; padding: 2px 16px 16px; }
-.acc-body[hidden] { display: none; }
-/* テーマ「Canvas」について (on the home until round 8): the lead in the display face, the text at reading size */
-#panel-theme .lead { font-family: var(--font-display); font-weight: 400; font-size: 17px; line-height: 1.7; }
-#panel-theme p { font-size: 14px; max-width: 34em; }
-/* in a section the sub-headings are headings, in ink like the words under them */
-#info-body .panel h3 { color: var(--ink); }
-@media (prefers-reduced-motion: no-preference) {
-  .acc-chev { transition: transform .2s ease; }
-  .panel.acc.open .acc-body { animation: acc-in .2s ease-out; }
-  @keyframes acc-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-}
-.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; font-size: 13.5px; }
-.kv dt { font-weight: 700; white-space: nowrap; }
 .shop-list { display: flex; flex-direction: column; }
 .shop { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
 .shop:first-child { border-top: 0; }
@@ -649,14 +634,317 @@ details > summary::-webkit-details-marker { display: none; }
 .shop .what { grid-column: 1 / -1; color: var(--ink-2); font-size: 12.5px; }
 .shop .hrs { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .shop .closed { color: var(--ink-3); }
-.info-item { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
-.info-item:first-of-type { border-top: 0; }
-.info-item .no { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }
-.info-item .en { color: var(--ink-2); font-size: 13px; }
-.info-item .lnk { grid-column: 2; }
 .link-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--accent-ink); font-weight: 700; font-size: 13px; position: relative; }
 .link-btn::after { content: ""; position: absolute; inset: -6px -8px; }
 .link-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The ご案内 tab: one open page to read. Nothing is a box: a section is parted from the one before by whitespace and a
+   hairline, each has a form made for what it tells (rules with signs, a line of time, quiet tables, a way with
+   stops, a colophon), and colour is kept for one thing: the kind of a note (--rule-ban, --rule-must, --rule-ask),
+   which a word and a mark of its own outline always say too. Built by renderInfo (app.js) from F.info. */
+#v-info { --gd-jump-h: 44px; --gd-clear: calc(var(--gd-jump-h) + 10px); scroll-padding-top: 0; }
+/* what comes into view stays clear of the strip: a section a link lands on, a control the keyboard reaches. It is a
+   margin of those, not a padding of the view: with a padding the browser also took the strip's own names, which
+   stand in that band, for out of view, and the page jumped when the keyboard reached one of them. */
+#info-body .gd-sec, #info-body h3, #info-body a, #info-body button { scroll-margin-top: var(--gd-clear); }
+#v-info .view-pad { display: block; padding-top: 0; font-size: 15.5px; line-height: 1.8; }
+.gd p, .gd li, .gd dd { max-width: 35em; }     /* the longest line of running text */
+.gd strong { font-weight: 700; }
+.gd .nb { white-space: nowrap; }      /* a few characters that stay together: a short bold word, a link's last word and its arrow */
+/* no line starts with a small kana or a long-vowel mark (スマートフ｜ォン) */
+.gd { line-break: strict; overflow-wrap: anywhere; }     /* and a phrase longer than its line breaks rather than leave the screen */
+/* headings and the short sentences that tell what to do break between phrases where the browser can; no line ends on a lone word */
+.gd h2, .gd h3, .gd-more, .gd-help p, .gd-route p, .gd-ways p, .gd-acc p, .gd-lead, .gd-first, .gd-theme-lead, .gd-link, .gd-table td, .gd-shops .nt, .gd-colophon dd { word-break: auto-phrase; }
+.gd p, .gd-table td, .gd li, .gd dd { text-wrap: pretty; }
+/* the headlines (the two rules, the answers of こんなときは) do not leave that to the browser: their phrases are marked
+   in the wording (rich() in app.js puts a <wbr> between two), and a line breaks only there or after a comma. A
+   phrase longer than the line (very large text) may still break anywhere rather than run off the screen. */
+.gd .gd-say { word-break: keep-all; }
+.gd svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+/* a link in the text: ink with a line under it and an arrow (red and blue say the kind of a note on this page) */
+.gd-link {
+  display: inline-block; margin-top: 6px; padding: 5px 0; border: 0; background: none;
+  color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; line-height: 1.5; text-align: left; text-wrap: balance; cursor: pointer; position: relative;
+  text-decoration: underline; text-decoration-color: var(--edge, var(--ink-3)); text-decoration-thickness: 1.5px; text-underline-offset: 5px;
+}
+.gd-link::after { content: ""; position: absolute; inset: -6px -8px; }   /* 44 px to tap */
+.gd-link svg { display: inline-block; width: 16px; height: 16px; margin-left: 6px; vertical-align: -3px; }
+.gd .btn-row { margin-top: 24px; justify-content: flex-start; }
+.gd .btn-row .btn { flex: 0 1 auto; }
+
+/* the head: the title, then the index, the sections' short names as words in one or two rows */
+.gd-head { padding-top: 12px; }
+.gd-head h1 { font-size: 26px; }
+.gd-index { margin-top: 6px; }
+.gd-index ol { display: flex; flex-wrap: wrap; column-gap: 16px; }
+.gd-index li, .gd-jump li { max-width: none; }
+.gd-index a {
+  display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--ink); font-size: 14.5px; font-weight: 700; line-height: 1.3; white-space: nowrap;
+  text-decoration: underline; text-decoration-color: var(--edge, var(--ink-3)); text-decoration-thickness: 1.5px; text-underline-offset: 6px;
+}
+.gd-index :focus-visible, .gd-jump :focus-visible { outline-offset: -3px; }
+/* A heading takes the focus by script when a link lands on its section (and the title when the strip's arrow goes
+   back to the top). It is where reading goes on, not a control: no frame is drawn round it, also not on a page
+   opened at a section's address. A line under its words in the ink shows a keyboard where the focus is. */
+#info-title:focus-visible, .gd-sec h2:focus-visible, #food-notes:focus-visible {
+  outline: none; text-decoration: underline; text-decoration-color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 6px;
+}
+@media (max-width: 359px) { .gd-index ol { column-gap: 12px; } .gd-index a { font-size: 13.5px; } }
+
+/* the strip: the same names in one line that stays at the top once the index has scrolled away, the section one is
+   reading marked; an arrow goes back to the top. It takes no room in the page (a sticky element without height,
+   its bar laid over the text). While it is off, the whole of it is hidden, the nav too: it cannot be reached, and a
+   screen reader's list of landmarks does not show a navigation with nothing in it. */
+.gd-jump { position: sticky; top: 0; z-index: 6; height: 0; margin: 0 -16px; visibility: hidden; }
+.gd-jump.on { visibility: visible; }
+.gd-jump-in {
+  position: absolute; left: 0; right: 0; top: 0; height: var(--gd-jump-h); display: flex; align-items: stretch;
+  background: var(--canvas); box-shadow: inset 0 -1px 0 var(--line-2), 0 8px 14px -14px var(--scrim);
+  opacity: 0;
+}
+.gd-jump.on .gd-jump-in { opacity: 1; }
+.gd-top { flex: none; width: 46px; display: grid; place-items: center; border: 0; background: none; color: var(--ink); box-shadow: inset -1px 0 0 var(--line); }
+.gd-top svg { width: 20px; height: 20px; }
+.gd-jump ol {
+  flex: 1 1 auto; min-width: 0; display: flex; overflow-x: auto; scrollbar-width: none; padding: 0 22px 0 4px;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 30px), transparent); mask: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 30px), transparent);
+}
+.gd-jump ol::-webkit-scrollbar { display: none; }
+.gd-jump li { flex: none; }
+.gd-jump a { display: flex; align-items: center; height: var(--gd-jump-h); padding: 0 11px; color: var(--ink-2); font-size: 14px; white-space: nowrap; text-decoration: none; position: relative; }
+.gd-jump a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
+@media (prefers-reduced-motion: no-preference) { .gd-jump { transition: visibility .16s; } .gd-jump-in { transition: opacity .16s ease-out; } }
+
+/* a section: whitespace, a hairline, its sign and its heading */
+#info-body { display: block; }
+.gd-sec { margin-top: 44px; padding-top: 36px; border-top: 1px solid var(--line-2); }
+.gd-sec:first-child { margin-top: 10px; padding-top: 0; border-top: 0; }
+.gd-h { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+.gd-sec:first-child .gd-h { margin-bottom: 10px; }
+.gd-blot { flex: none; position: relative; z-index: 0; width: 44px; height: 42px; display: grid; place-items: center; color: var(--ink); }
+.gd-blot svg { width: 25px; height: 25px; }
+.gd-sec h2 { font-family: var(--font-display); font-weight: var(--fw-display); font-size: 22px; line-height: 1.35; }
+.gd-sec h3 { margin: 34px 0 12px; font-size: 16.5px; font-weight: 700; line-height: 1.4; }
+.gd-h + h3 { margin-top: 0; }
+.gd-lead { font-size: 16.5px; }
+@media (max-width: 420px) { .gd-sec h2 { font-size: 21px; } }
+
+/* the kinds of a note: the word in the kind's colour with its mark before it; in a ban and in a rule the bold
+   words of the sentence take the colour too */
+.k-ban { --k: var(--rule-ban); } .k-must { --k: var(--rule-must); } .k-ask { --k: var(--rule-ask); }
+.gd-kind { display: flex; align-items: center; gap: 5px; color: var(--k); font-size: 14px; font-weight: 700; letter-spacing: .08em; line-height: 1.5; }
+.gd-kind svg { width: 17px; height: 17px; stroke-width: 2.3; }
+.k-ban strong, .k-must strong { color: var(--k); }
+/* under a rule's headline the bold words are ink: 「許可された方だけ」 is the exception to the ban, not the ban */
+.gd-key .gd-more strong { color: inherit; }
+
+/* 注意事項, the two rules that bind everyone: a sign (the pictogram of what the rule is about in a ring with a
+   stroke through it), the kind's word, one bold line, then the rest. A ban's ring is full and heavy, a request's
+   thin and dashed. Beside the ban a bar of its colour runs down the page's margin. */
+.gd-key > li { position: relative; display: grid; grid-template-columns: 54px minmax(0, 1fr); column-gap: 12px; align-items: start; padding: 14px 0; max-width: none; }
+.gd-key > li + li { border-top: 1px solid var(--line); }
+.gd-key > li:first-child { padding-top: 6px; }
+/* the last rule already ends on its own padding: the heading after it stands a little closer */
+.gd-key + h3 { margin-top: 20px; }
+.gd-sign { display: block; width: 54px; height: 54px; overflow: visible; }
+.gd svg.gd-sign { stroke-width: 2.2; }
+.gd-sign .sg-ring { fill: var(--canvas); stroke: var(--k); stroke-width: 4.6; }
+.gd-sign .sg-i { stroke: var(--ink); }
+.gd-sign .sg-cut { stroke: var(--canvas); stroke-width: 7.6; }
+.gd-sign .sg-slash { stroke: var(--k); stroke-width: 4.6; }
+.k-ask .gd-sign .sg-ring { stroke-width: 2.6; stroke-dasharray: 6 5.19; }
+.k-ask .gd-sign .sg-slash { stroke-width: 3; }
+.k-ask .gd-sign .sg-cut { stroke-width: 6.4; }
+.gd-say { font-size: 19.5px; font-weight: 700; line-height: 1.45; text-wrap: pretty; }
+.gd-key .gd-say { margin-top: 1px; }
+.gd-more { grid-column: 2; margin-top: 6px; }
+.gd-key > .k-ban::after { content: ""; position: absolute; left: -11px; top: 4px; bottom: 12px; width: 5px; border-radius: 3px; background: var(--rule-ban); }
+/* on a phone the rest of the rule runs under the sign too: a line holds more and the two rules stay on the first screen */
+@media (max-width: 480px) { .gd-more { grid-column: 1 / -1; margin-top: 8px; } }
+@media (max-width: 359px) { .gd-say { font-size: 18.5px; } }
+
+/* what to do in which case: a pictogram, the answer in bold, the full sentence under it */
+.gd-help > li { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); max-width: none; }
+.gd-help > li:first-child { border-top: 0; padding-top: 2px; }
+.gd-pict { width: 30px; height: 30px; margin-top: 1px; color: var(--ink); }
+.gd svg.gd-pict { stroke-width: 2; }
+.gd svg.gd-pict.s24 { stroke-width: 1.55; }
+.gd-help .gd-say { font-size: 16.5px; line-height: 1.5; }
+.gd-help p + p { margin-top: 3px; }
+
+/* hours as a line of time: three stops, each a time over the line and a word under it; the line full while food is
+   sold and dashed after the last order, the end a filled dot. All of it is in the flow and measured in em of the
+   times' size, and a column is at least as wide as its words: larger text makes the form larger, nothing runs
+   into its neighbour. Where the three stops do not fit side by side they stand down the page (the narrow page,
+   below). */
+.gd-days { font-weight: 700; font-variant-numeric: tabular-nums; }
+.gd-days span { font-weight: 400; margin-left: .6em; }
+.gd-time {
+  --gap: .75em; display: grid; grid-template-columns: minmax(max-content, 62fr) minmax(max-content, 38fr) max-content; column-gap: var(--gap);
+  margin: 8px 0 8px; max-width: 460px; font-size: 21px; line-height: 1.3;
+}
+.gd-time > li { grid-row: 1; position: relative; max-width: none; }
+.gd-time > li:first-child { grid-column: 1; } .gd-time > .lo { grid-column: 2; } .gd-time > .end { grid-column: 3; text-align: right; }
+.gd-time .tm { display: block; margin-bottom: .99em; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gd-time .wd { display: block; font-size: 14.5px; line-height: 1.4; white-space: nowrap; }
+/* the line, laid in the grid over the stops' row: full from the first stop to the second, dashed from there to the end */
+.gd-time::before, .gd-time::after { content: ""; grid-row: 1; align-self: start; }
+.gd-time::before { grid-column: 1; height: 4px; margin: calc(1.81em - 2px) calc(-1 * var(--gap)) 0 0; border-radius: 2px; background: var(--ink); }
+.gd-time::after { grid-column: 2 / 4; margin: calc(1.81em - 1px) 17px 0; border-top: 2px dashed var(--ink-2); }
+/* the stops: a ring at the first two, a full dot at the end */
+.gd-time > li::after { content: ""; position: absolute; left: 0; top: calc(1.81em - 7px); width: 14px; height: 14px; border-radius: 50%; background: var(--canvas); border: 3px solid var(--ink); box-sizing: border-box; }
+.gd-time > .end::after { left: auto; right: 0; background: var(--ink); }
+@media (max-width: 359px) { .gd-time { font-size: 19px; } .gd-time .wd { letter-spacing: -.02em; } }
+
+/* a quiet table: words on hairlines, no frame */
+.gd-table { width: 100%; border-collapse: collapse; }
+.gd-table th, .gd-table td { padding: 11px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 400; }
+.gd-table tbody tr:first-child > * { border-top: 0; padding-top: 2px; }
+.gd-table th[scope="row"] { font-weight: 700; font-size: 16.5px; line-height: 1.7; padding-right: 16px; white-space: nowrap; width: 1%; }
+.gd-table td small { display: block; font-size: 15px; color: var(--ink-2); margin-top: 2px; }
+.gd-table svg.to { width: 15px; height: 15px; margin-right: 10px; vertical-align: -2px; color: var(--ink-2); }
+/* on a narrow phone the booths' row keeps 「…の公演」 in one piece */
+@media (max-width: 359px) { .gd-ways .gd-table th[scope="row"] { padding-right: 8px; } .gd-ways .gd-table svg.to { margin-right: 5px; } }
+.gd-seats { display: flex; flex-wrap: wrap; gap: 4px 26px; }
+.gd-seats strong { font-size: 22px; font-variant-numeric: tabular-nums; margin-right: 1px; }
+
+/* the way through the food area: its stops down a dotted line (in, one direction, out, the bins), each with a small
+   sign and a word that says where one is */
+.gd-route > li { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 14px; padding-bottom: 20px; max-width: none; }
+.gd-route > li:last-child { padding-bottom: 0; }
+.gd-route > li::before { content: ""; position: absolute; left: 12px; top: 30px; bottom: 2px; border-left: 2px dotted var(--ink-3); }
+.gd-route > li:last-child::before { display: none; }
+.gd-route .stop { width: 26px; height: 26px; display: grid; place-items: center; color: var(--ink); }
+.gd-route .stop svg { width: 23px; height: 23px; }
+.gd-label { display: block; font-size: 14px; font-weight: 700; letter-spacing: .06em; line-height: 1.5; color: var(--ink-2); }
+.gd-route .k-ask { margin-top: 8px; }
+.gd-inline { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 2px; }
+.gd-inline li { position: relative; padding-left: 14px; }
+.gd-inline li::before { content: ""; position: absolute; left: 2px; top: .78em; width: 5px; height: 5px; border-radius: 50%; background: var(--ink-3); }
+.gd-after { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+/* the shops: the place as a small heading, then a shop a line (name left, hours right), what it sells under it; a
+   closed shop in the second ink with a dash and the word 休業 */
+.gd-shops h3.place, .gd-shops ul { max-width: 34rem; }
+.gd-shops h3.place { margin: 26px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--line-2); font-size: 14px; font-weight: 700; color: var(--ink-2); letter-spacing: .06em; }
+.gd-lead + h3.place { margin-top: 18px; }
+/* name and hours share a line while both fit; with larger text or on a narrower page the hours go under the name */
+.gd-shops li { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 14px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--line); max-width: none; }
+.gd-shops .nm { font-weight: 700; font-size: 16.5px; }
+.gd-shops .hrs { flex: none; font-weight: 700; font-size: 16.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gd-shops .what, .gd-shops .nt { flex: 0 0 100%; font-size: 15px; line-height: 1.7; }
+.gd-shops .nt { color: var(--ink-2); }
+.gd-shops .nt > span { display: block; }
+.gd-shops .nt strong { color: var(--ink); }
+.gd-shops .shut .nm { font-weight: 400; color: var(--ink-2); }
+.gd-shops .shut .hrs { color: var(--ink-2); }
+.gd-shops .shut .hrs::before { content: ""; display: inline-block; width: 12px; height: 2px; margin-right: 7px; vertical-align: .3em; background: currentColor; }
+
+/* barrier-free: two facts, each with its pictogram large; side by side on a wide screen */
+.gd-acc { display: grid; gap: 30px; margin-top: 22px; }
+@media (min-width: 600px) { .gd-acc { grid-template-columns: 1fr 1fr; gap: 28px; } }
+.gd-acc > div { display: grid; grid-template-columns: 50px minmax(0, 1fr); column-gap: 14px; }
+.gd-fig { position: relative; z-index: 0; width: 50px; height: 48px; display: grid; place-items: center; color: var(--ink); }
+.gd-fig svg { width: 38px; height: 38px; stroke-width: 1.5; }
+.gd-acc h3 { margin: 0; }
+.gd-acc .count { font-size: 15px; margin-left: 10px; }
+.gd-acc .count strong { font-size: 21px; margin: 0 1px; }
+.gd-where { margin-top: 8px; }
+.gd-where li { display: flex; flex-wrap: wrap; column-gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
+.gd-where b { flex: 0 0 4.6em; }
+.gd-where span { flex: 1 1 7em; }     /* under its building when less than this is left beside it */
+.gd-where li:first-child { border-top: 0; }
+
+/* the three ways in: stops on a line down the page, each under the time one has to act by */
+.gd-ways { position: relative; margin-top: 18px; }
+.gd-ways > li { position: relative; padding: 0 0 30px 30px; max-width: none; }
+.gd-ways > li:last-child { padding-bottom: 0; }
+.gd-ways > li::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: -8px; width: 3px; border-radius: 2px; background: var(--ink); }
+.gd-ways > li:last-child::before { display: none; }
+.gd-ways > li::after { content: ""; position: absolute; left: 0; top: 5px; width: 15px; height: 15px; border-radius: 50%; background: var(--canvas); border: 3px solid var(--ink); box-sizing: border-box; }
+.gd-when { font-size: 14px; font-weight: 700; letter-spacing: .06em; line-height: 1.7; color: var(--ink-2); }
+.gd-ways h3 { margin: 0 0 6px; font-size: 19px; }
+.gd-ways .gd-table { margin: 10px 0 2px; max-width: 26em; }
+.gd-ways .gd-table th[scope="row"] { font-size: 15.5px; line-height: 1.8; }
+.gd-must { margin-top: 12px; }
+
+/* the theme: the festival's own words, set as a text to read, the logo above them; the lead large but in the
+   regular weight (a sentence, not a heading: bold stays for few words) */
+.gd-logo { display: block; width: min(250px, 64%); height: auto; margin: -6px auto 12px; }
+.gd-theme-lead { font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 1.75; text-wrap: pretty; }
+.gd-theme p { margin-top: 16px; line-height: 1.95; }
+.gd-theme p.gd-theme-lead { margin-top: 0; line-height: 1.75; }
+.gd-poster { margin-top: 30px; padding-left: 16px; position: relative; }
+.gd-poster::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 4px; border-radius: 2px; background: var(--line-2); }
+.gd-poster h3 { margin: 0 0 6px; font-size: 15px; }
+.gd-poster p { margin-top: 0; font-size: 15px; line-height: 1.9; }
+
+/* about: a colophon; the two lines that matter first and large */
+.gd-colophon { font-size: 15px; }
+.gd-first { font-size: 16.5px; font-weight: 700; line-height: 1.65; }
+.gd-first span { display: block; }
+.gd-colophon dl { margin-top: 16px; }
+.gd-colophon dl > div { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); column-gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+.gd-colophon dt { font-weight: 700; color: var(--ink-2); }
+.gd-colophon h3 { font-size: 15.5px; margin-top: 28px; }
+.gd-list { display: grid; gap: 9px; }
+.gd-list li { position: relative; padding-left: 16px; }
+.gd-list li::before { content: ""; position: absolute; left: 2px; top: .72em; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
+.gd-fav { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+/* The narrow page: the column holds fewer than about 17 characters of the text (a small window, a page zoomed in,
+   much larger text). The forms that stand side by side give way instead of colliding or leaving the screen: the
+   hours stand down the page on a line of their own, a table's cell goes under its row's name, a fact's sign above
+   it. Measured against the page's own text size (em of #info-body), so larger text counts as a narrower page. */
+#info-body { container: gd-page / inline-size; }
+@container gd-page (max-width: 17.5em) {
+  .gd-time { display: block; }
+  .gd-time::before, .gd-time::after { display: none; }
+  .gd-time > li, .gd-time > .end { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5em; padding: 0 0 .75em 1.3em; text-align: left; }
+  .gd-time > .end { padding-bottom: 0; }
+  .gd-time .tm { margin-bottom: 0; }
+  .gd-time .wd { white-space: normal; }
+  .gd-time > li::after, .gd-time > .end::after { left: 0; right: auto; top: calc(.65em - 7px); }
+  .gd-time > li::before { content: ""; position: absolute; left: 5px; top: calc(.65em + 8px); bottom: calc(-.65em + 8px); width: 4px; border-radius: 2px; background: var(--ink); }
+  .gd-time > .lo::before { left: 6px; width: 0; border-radius: 0; background: none; border-left: 2px dashed var(--ink-2); }
+  .gd-time > .end::before { display: none; }
+  .gd-table, .gd-table tbody, .gd-table tr, .gd-table th[scope="row"], .gd-table td { display: block; width: auto; }
+  .gd-table th[scope="row"] { white-space: normal; padding: 11px 0 0; }
+  .gd-table td, .gd-table tbody tr:first-child > td { border-top: 0; padding-top: 2px; }
+  .gd-acc > div, .gd-colophon dl > div { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  .gd-key > li { grid-template-columns: 40px minmax(0, 1fr); column-gap: 10px; }
+  .gd-sign { width: 40px; height: 40px; }
+}
+
+/* a low screen (a phone held sideways) keeps its lines for the text: the index stands beside the title in one row
+   (names that find no room there are reached by moving the row sideways; it fades at its end), and the strip does
+   not show (the ご案内 tab, tapped again, goes back to the top and its index) */
+@media (max-height: 480px) {
+  #v-info { --gd-clear: 8px; }
+  .gd-jump { display: none; }
+  .gd-head { display: flex; align-items: center; column-gap: 18px; padding-top: 4px; }
+  .gd-head h1 { flex: none; font-size: 22px; }
+  .gd-index { flex: 1 1 auto; min-width: 0; margin-top: 0; }
+  .gd-index ol {
+    flex-wrap: nowrap; column-gap: 12px; overflow-x: auto; scrollbar-width: none; padding-right: 24px;
+    -webkit-mask: linear-gradient(90deg, #000 calc(100% - 30px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 30px), transparent);
+  }
+  .gd-index ol::-webkit-scrollbar { display: none; }
+  .gd-index li { flex: none; }
+  .gd-sec:first-child { margin-top: 0; }
+  .gd-sec:first-child .gd-h { margin-bottom: 4px; }
+}
+@media (forced-colors: active) {
+  .gd-jump-in { border-bottom: 1px solid CanvasText; }
+  .gd-kind, .k-ban strong, .k-must strong { color: CanvasText; }
+  .gd-sign .sg-ring, .gd-sign .sg-slash, .gd-sign .sg-i { stroke: CanvasText; }
+  .gd-sign .sg-ring { fill: Canvas; } .gd-sign .sg-cut { stroke: Canvas; }
+  /* lines and dots drawn as backgrounds would be forced away */
+  .gd-key > .k-ban::after, .gd-time::before, .gd-time > li::before, .gd-ways > li::before, .gd-poster::before, .gd-shops .shut .hrs::before { forced-color-adjust: none; background: CanvasText; }
+  .gd-time::after, .gd-time > .lo::before { forced-color-adjust: none; background: none; border-color: CanvasText; }
+  .gd-time > li::after, .gd-ways > li::after { forced-color-adjust: none; border-color: CanvasText; background: Canvas; }
+  .gd-time > .end::after, .gd-list li::before, .gd-inline li::before { forced-color-adjust: none; background: CanvasText; }
+}
 
 /* ------------------------------------------------------------ map */
 #v-map { overflow: hidden; padding-top: 0; }

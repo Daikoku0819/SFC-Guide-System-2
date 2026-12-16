@@ -12,7 +12,8 @@ meta = {
         {"id": "sat", "date": "2026-11-14", "label": "11/14", "dow": "土"},
         {"id": "sun", "date": "2026-11-15", "label": "11/15", "dow": "日"},
     ],
-    # read by the app as "…したガイドです。" and "…の…しました。"; the notes on p.24 below speak of the same photographs
+    # where the guide comes from, in one phrase. The page itself says it in full sentences (info_page: about, rows);
+    # the key stays for the English data, which mirrors it
     "source": "配布パンフレットを撮影した写真をもとに作成",
 }
 
@@ -378,12 +379,137 @@ missing = [
     "文化祭全体の開場・閉場時刻は、収録したページに記載がないため掲載していません。",
 ]
 
+# ---------------------------------------------------------------- ご案内 (the wording of the info page)
+# The ご案内 page tells the notes, the food area, the shops, the barrier-free places and the ways of admission in a
+# wording written anew for reading on a phone: short sentences, the important thing first, one word for one thing
+# (か所, ラストオーダー, 〜ページ, 載せていません). No fact differs from the transcribed texts above (information, food,
+# campus_shops, admission, missing); those stay as printed, because the stage tab, the map's sheets and the English
+# version read them. Whoever corrects a fact corrects it in both places.
+# In a sentence, {…} marks the words the page sets in bold: few, so that they stand out (under a bold headline at
+# most one thing the headline does not say). In a headline (say), | stands between two phrases: the line may break
+# there and nowhere else inside the words, in every browser. kind: ban (禁止), must (きまり), ask (お願い); a line without
+# a kind is plain information. sign names a pictogram of the page, place a place of the building map, part a section.
+# Left as printed and read from the data above: the theme's texts, the sellers' and shops' names and goods, hours,
+# the three titles of admission.
+info_page = {
+    "index": {
+        "label": "目次",                     # the list of sections under the title (its name for a screen reader)
+        "jump": "ご案内の項目へ移動",          # the same list as a strip that stays at the top while one reads
+        "top": "ページの先頭へ",
+        # one short name per section, in the index and in the strip
+        "names": {"notes": "注意事項", "food": "飲食販売", "shops": "店舗", "access": "バリアフリー",
+                  "tickets": "入場とチケット", "theme": "テーマ", "about": "このガイドについて"},
+    },
+    "kinds": {"ban": "禁止", "must": "きまり", "ask": "お願い"},
+    "notes": {
+        # information[0] and [3]: the two rules that bind everyone
+        "rules": [
+            {"kind": "ban", "sign": "camera", "say": "学校内での|{撮影は禁止}です",
+             "more": "カメラ、ビデオ、携帯電話などでの撮影はできません。{許可された方だけ}、撮影できます。ご理解ください。"},
+            {"kind": "ask", "sign": "smoke", "say": "中高等部の|敷地内では、|喫煙をご遠慮ください"},
+        ],
+        # information[1], [2], [6], [5], and a pointer to the section that tells [4]
+        "helpTitle": "こんなときは",
+        "help": [
+            {"sign": "help", "say": "迷子・落とし物・|そのほか|困ったときは、|本部か委員、|教員へ",
+             "more": "文化祭本部（{事務室棟1階}のBC会議室）か、近くの腕章をつけた文化祭実行委員、または教員にお尋ねください。",
+             "place": "bc", "link": "文化祭本部を地図で見る"},
+            {"sign": "aid", "say": "ケガをしたら、|委員か教員へ",
+             "more": "{腕章}をつけた文化祭実行委員や教員に、伝えてください。"},
+            {"sign": "baby", "say": "ベビールームを|使うときは、|委員へ",
+             "more": "赤ちゃんのお世話でベビールームの利用が必要な方は、近くの{腕章}をつけた文化祭実行委員に声をかけてください。"},
+            {"sign": "phone", "say": "公衆電話は、|事務室棟1階に|あります",
+             "more": "事務室棟の1階を入ると、{事務室の正面}にあります。",
+             "place": "jimu", "link": "事務室を地図で見る"},
+            {"sign": "acc", "say": "バリアフリートイレと|エレベーター",
+             "more": "場所は「バリアフリー」にまとめました。",
+             "part": "access", "link": "「バリアフリー」へ進む"},
+        ],
+    },
+    "food": {
+        "hoursTitle": "営業時間",
+        "bothDays": "両日とも",               # after the two dates, when both days have the same hours
+        "timeLabel": "営業時間の流れ",          # the line of time's name for a screen reader
+        "open": "開始", "lo": "ラストオーダー", "close": "終了",
+        "hoursNote": "第1体育館の飲食販売は、すべてこの時間です。",
+        "sellersTitle": "販売するお店", "colShop": "お店", "colWhat": "販売するもの",
+        "sellerNotes": {"f-subway": "SUBWAYは、大学構内でも営業しています。"},
+        "seatsTitle": "座席",
+        "seats": ["{210}席", "{78}席（晴天時のみ）"],
+        # food["notes"] as the way through the food area: in, through, out, the bins; then whom to ask
+        "notesTitle": "飲食の注意事項",
+        "route": [
+            {"sign": "in", "label": "入るとき", "say": "第1体育館の{中央にある飲食出入口}にお並びください。"},
+            {"sign": "oneway", "kind": "ask", "say": "{一方通行}にご協力をお願いします。"},
+            {"sign": "out", "label": "出るとき", "say": "出口は{3か所}です。",
+             "list": ["飲食出入口", "芝生側出口", "第2体育館側出口"]},
+            {"sign": "bin", "label": "ゴミ箱", "say": "{2か所}、出口の近くにあります。",
+             "ask": "ゴミの{分別}にご協力をお願いします。"},
+        ],
+        "other": "ほかに何かあれば、{胸章または腕章}をつけた文化祭実行委員にお尋ねください。",
+        "map": "飲食エリアを地図で見る",
+    },
+    "shops": {
+        "lead": "厚生棟と大学構内のお店です。{休業}のお店もあります。",
+        # a shop's note in the page's wording, by the shop's name; the other notes are shown as printed
+        "notes": {"レディーバード": "11/14（土）のラストオーダーは14:00です。11/15（日）は{休業}です。"},
+        "map": "キャンパスマップを開く",
+    },
+    # information[4]
+    "access": {
+        "lead": "バリアフリートイレが{3か所}と、エレベーターがあります。",
+        "wc": {"title": "バリアフリートイレ", "count": "計{3}か所",
+               "where": [["共用棟", "2階　教員室の横"], ["南校舎", "地下1階"], ["南校舎", "1階"]],
+               "link": "バリアフリートイレを地図で見る"},
+        "ev": {"title": "エレベーター", "say": "お身体の不自由な方は、ご利用ください。",
+               "where": [["共用棟", "階段の手前"], ["南校舎", ""]],
+               "link": "エレベーターを地図で見る"},
+    },
+    # admission, in its order; the titles are admission[i]["title"]
+    "tickets": {
+        "lead": "入場の方法は{3つ}あります。",
+        "ways": [
+            {"when": "事前に配布",
+             "say": "生徒と保護者の方で、事前に配布したチケットをお持ちの方は、チケットを持って会場にお越しください。",
+             "must": "チケットの{再発行はできません}。なくしたとき、忘れたときは、当日券または自由席をご利用ください。"},
+            {"when": "開演15分前まで",
+             "say": "すべての来場者の方に、校内3か所の{当日券配布ブース}で配布します。",
+             "booths": True, "must": "配布は、{開演15分前}に終わります。"},
+            {"when": "開演5分前から",
+             "say": "{開演5分前}から、すべての空席を自由席としてご案内します。チケットをお持ちでない方も入場できます。"},
+        ],
+        "colBooth": "配布する場所", "colShows": "配布するチケット",
+        # where which show's tickets are handed out: the venues' booths
+        "booths": [[v["ticket"], v["name"] + "の公演"] for v in venues],
+        "boothsMap": "当日券配布ブースを地図で見る",
+        # to the stage tab: its timetable (a button), and its notes further down that tab (a link in the text)
+        "stage": "タイムテーブルを見る",
+        "stageNotes": "ステージ企画注意事項を見る",
+    },
+    "about": {
+        "first": ["会場の掲示と係の案内を優先してください。", "このガイドは、学校の公式サイトではありません。"],
+        "rows": [
+            ["もとの資料", meta["school"] + " " + meta["title"] + "「" + meta["theme"] + "」の配布パンフレットです。パンフレットを撮影した写真をもとに作成しました。"],
+            ["文章", "ご案内の文章は、スマートフォンで読みやすいように書き直しました。内容は変えていません。テーマの文章と販売品目は、パンフレットのままです。"],
+            ["地図", "パンフレットの平面図をもとに、線を引き直しました。寸法や位置は目安です。"],
+        ],
+        # missing, in its order
+        "missingTitle": "載せていないこと、不確かなこと",
+        "missing": [
+            "パンフレット24ページ（共用棟）は、撮影した写真がぶれていました。茶道部・理科部・情報科の紹介文は、読み取れた範囲で載せています。時刻や細かい表記が、実際と違う場合があります。",
+            "御挨拶（4〜5ページ）は載せていません。",
+            "パンフレットの30ページ以降は載せていません。生徒へのアンケート・ポスター応募作品集、バス時刻表、SNS・来場者アンケートQRコードのページです。",
+            "文化祭全体の開場・閉場時刻は載せていません。収録したページに記載がないためです。",
+        ],
+    },
+}
+
 data = {
     "meta": meta, "theme": theme, "groups": groups, "places": P, "projects": J,
     "venues": venues, "stageNotes": stage_notes, "admission": admission,
     "timetableNotes": timetable_notes, "food": food, "campusShops": campus_shops,
     "information": information, "informationClosingEn": information_closing_en,
-    "missing": missing,
+    "missing": missing, "info": info_page,
 }
 
 # sanity checks
@@ -395,6 +521,12 @@ for j in J:
     assert j["place"] in ids, j
     if "rain" in j: assert j["rain"] in ids
 for v in venues: assert v["place"] in ids
+for h in info_page["notes"]["help"]:
+    if "place" in h: assert h["place"] in ids, h
+assert len(info_page["tickets"]["ways"]) == len(admission)
+assert len(info_page["about"]["missing"]) == len(missing)
+for k in info_page["food"]["sellerNotes"]: assert k in jids, k
+for k in info_page["shops"]["notes"]: assert k in [c["name"] for c in campus_shops], k
 
 # The header names the place to edit: this file is written out again at every run, a change made in it by hand is lost.
 js = "/* 第35回文化祭ガイド: 掲載データ。パンフレットから転記。build/make_data.py が書き出すファイル。直すときは build/make_data.py を編集して実行する。 */\nwindow.FESTIVAL = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n"

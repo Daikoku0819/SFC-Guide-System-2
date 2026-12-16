@@ -55,6 +55,12 @@
   --accent-ink: #b5321a;
   --on-accent: #ffffff;
   --focus: #1b4fd8;
+  /* the kinds of a note on the ご案内 page: a ban (禁止), a rule to follow (きまり), a request (お願い). As text on the
+     page 6.5, 6.7 and 6.6:1 (night 8.4, 10.2, 9.5); never alone: the kind's word and a mark of its own outline go with
+     each. Plain information is ink. */
+  --rule-ban: #b3261e;
+  --rule-must: #8f4a00;
+  --rule-ask: #1d56c4;
   --blend: multiply;
   --hero-alpha: .82;
 
@@ -144,6 +150,9 @@
     --accent-ink: #ff8a70;
     --on-accent: #1a0d09;
     --focus: #9db8ff;
+    --rule-ban: #ff9482;
+    --rule-must: #ffb35c;
+    --rule-ask: #9dbcff;
     --blend: screen;
     --hero-alpha: .5;
     --g-class-t: #23335c;   --g-drama-t: #552341;  --g-bunren-t: #173f35;  --g-stage-t: #5a271c;
@@ -207,6 +216,9 @@
   --accent-ink: #ff8a70;
   --on-accent: #1a0d09;
   --focus: #9db8ff;
+  --rule-ban: #ff9482;
+  --rule-must: #ffb35c;
+  --rule-ask: #9dbcff;
   --blend: screen;
   --hero-alpha: .5;
   --g-class-t: #23335c;   --g-drama-t: #552341;  --g-bunren-t: #173f35;  --g-stage-t: #5a271c;
@@ -645,33 +657,6 @@ details > summary::-webkit-details-marker { display: none; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
 .panel h2 { font-family: var(--font-display); font-weight: var(--fw-display); font-size: 18px; }
 .panel h3 { font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
-/* the sections of the ご案内 tab: one format, the title only until the whole title row is tapped (app.js accPanel) */
-#info-body { gap: 10px; }
-.panel.acc { padding: 0; gap: 0; }
-.panel.acc .acc-h { font-size: 18px; }
-.acc-btn {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 58px;
-  padding: 12px 12px 12px 16px; border: 0; border-radius: inherit; background: none; color: var(--ink);
-  font: inherit; text-align: left; cursor: pointer;
-}
-.acc-btn:focus-visible { outline-offset: -3px; }
-.acc-t { min-width: 0; overflow-wrap: anywhere; }
-.acc-chev { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.acc-btn[aria-expanded="true"] .acc-chev { transform: rotate(180deg); }
-.acc-body { display: flex; flex-direction: column; gap: 12px; padding: 2px 16px 16px; }
-.acc-body[hidden] { display: none; }
-/* テーマ「Canvas」について (on the home until round 8): the lead in the display face, the text at reading size */
-#panel-theme .lead { font-family: var(--font-display); font-weight: 400; font-size: 17px; line-height: 1.7; }
-#panel-theme p { font-size: 14px; max-width: 34em; }
-/* in a section the sub-headings are headings, in ink like the words under them */
-#info-body .panel h3 { color: var(--ink); }
-@media (prefers-reduced-motion: no-preference) {
-  .acc-chev { transition: transform .2s ease; }
-  .panel.acc.open .acc-body { animation: acc-in .2s ease-out; }
-  @keyframes acc-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-}
-.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; font-size: 13.5px; }
-.kv dt { font-weight: 700; white-space: nowrap; }
 .shop-list { display: flex; flex-direction: column; }
 .shop { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
 .shop:first-child { border-top: 0; }
@@ -679,14 +664,317 @@ details > summary::-webkit-details-marker { display: none; }
 .shop .what { grid-column: 1 / -1; color: var(--ink-2); font-size: 12.5px; }
 .shop .hrs { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .shop .closed { color: var(--ink-3); }
-.info-item { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
-.info-item:first-of-type { border-top: 0; }
-.info-item .no { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }
-.info-item .en { color: var(--ink-2); font-size: 13px; }
-.info-item .lnk { grid-column: 2; }
 .link-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--accent-ink); font-weight: 700; font-size: 13px; position: relative; }
 .link-btn::after { content: ""; position: absolute; inset: -6px -8px; }
 .link-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The ご案内 tab: one open page to read. Nothing is a box: a section is parted from the one before by whitespace and a
+   hairline, each has a form made for what it tells (rules with signs, a line of time, quiet tables, a way with
+   stops, a colophon), and colour is kept for one thing: the kind of a note (--rule-ban, --rule-must, --rule-ask),
+   which a word and a mark of its own outline always say too. Built by renderInfo (app.js) from F.info. */
+#v-info { --gd-jump-h: 44px; --gd-clear: calc(var(--gd-jump-h) + 10px); scroll-padding-top: 0; }
+/* what comes into view stays clear of the strip: a section a link lands on, a control the keyboard reaches. It is a
+   margin of those, not a padding of the view: with a padding the browser also took the strip's own names, which
+   stand in that band, for out of view, and the page jumped when the keyboard reached one of them. */
+#info-body .gd-sec, #info-body h3, #info-body a, #info-body button { scroll-margin-top: var(--gd-clear); }
+#v-info .view-pad { display: block; padding-top: 0; font-size: 15.5px; line-height: 1.8; }
+.gd p, .gd li, .gd dd { max-width: 35em; }     /* the longest line of running text */
+.gd strong { font-weight: 700; }
+.gd .nb { white-space: nowrap; }      /* a few characters that stay together: a short bold word, a link's last word and its arrow */
+/* no line starts with a small kana or a long-vowel mark (スマートフ｜ォン) */
+.gd { line-break: strict; overflow-wrap: anywhere; }     /* and a phrase longer than its line breaks rather than leave the screen */
+/* headings and the short sentences that tell what to do break between phrases where the browser can; no line ends on a lone word */
+.gd h2, .gd h3, .gd-more, .gd-help p, .gd-route p, .gd-ways p, .gd-acc p, .gd-lead, .gd-first, .gd-theme-lead, .gd-link, .gd-table td, .gd-shops .nt, .gd-colophon dd { word-break: auto-phrase; }
+.gd p, .gd-table td, .gd li, .gd dd { text-wrap: pretty; }
+/* the headlines (the two rules, the answers of こんなときは) do not leave that to the browser: their phrases are marked
+   in the wording (rich() in app.js puts a <wbr> between two), and a line breaks only there or after a comma. A
+   phrase longer than the line (very large text) may still break anywhere rather than run off the screen. */
+.gd .gd-say { word-break: keep-all; }
+.gd svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+/* a link in the text: ink with a line under it and an arrow (red and blue say the kind of a note on this page) */
+.gd-link {
+  display: inline-block; margin-top: 6px; padding: 5px 0; border: 0; background: none;
+  color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; line-height: 1.5; text-align: left; text-wrap: balance; cursor: pointer; position: relative;
+  text-decoration: underline; text-decoration-color: var(--edge, var(--ink-3)); text-decoration-thickness: 1.5px; text-underline-offset: 5px;
+}
+.gd-link::after { content: ""; position: absolute; inset: -6px -8px; }   /* 44 px to tap */
+.gd-link svg { display: inline-block; width: 16px; height: 16px; margin-left: 6px; vertical-align: -3px; }
+.gd .btn-row { margin-top: 24px; justify-content: flex-start; }
+.gd .btn-row .btn { flex: 0 1 auto; }
+
+/* the head: the title, then the index, the sections' short names as words in one or two rows */
+.gd-head { padding-top: 12px; }
+.gd-head h1 { font-size: 26px; }
+.gd-index { margin-top: 6px; }
+.gd-index ol { display: flex; flex-wrap: wrap; column-gap: 16px; }
+.gd-index li, .gd-jump li { max-width: none; }
+.gd-index a {
+  display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--ink); font-size: 14.5px; font-weight: 700; line-height: 1.3; white-space: nowrap;
+  text-decoration: underline; text-decoration-color: var(--edge, var(--ink-3)); text-decoration-thickness: 1.5px; text-underline-offset: 6px;
+}
+.gd-index :focus-visible, .gd-jump :focus-visible { outline-offset: -3px; }
+/* A heading takes the focus by script when a link lands on its section (and the title when the strip's arrow goes
+   back to the top). It is where reading goes on, not a control: no frame is drawn round it, also not on a page
+   opened at a section's address. A line under its words in the ink shows a keyboard where the focus is. */
+#info-title:focus-visible, .gd-sec h2:focus-visible, #food-notes:focus-visible {
+  outline: none; text-decoration: underline; text-decoration-color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 6px;
+}
+@media (max-width: 359px) { .gd-index ol { column-gap: 12px; } .gd-index a { font-size: 13.5px; } }
+
+/* the strip: the same names in one line that stays at the top once the index has scrolled away, the section one is
+   reading marked; an arrow goes back to the top. It takes no room in the page (a sticky element without height,
+   its bar laid over the text). While it is off, the whole of it is hidden, the nav too: it cannot be reached, and a
+   screen reader's list of landmarks does not show a navigation with nothing in it. */
+.gd-jump { position: sticky; top: 0; z-index: 6; height: 0; margin: 0 -16px; visibility: hidden; }
+.gd-jump.on { visibility: visible; }
+.gd-jump-in {
+  position: absolute; left: 0; right: 0; top: 0; height: var(--gd-jump-h); display: flex; align-items: stretch;
+  background: var(--canvas); box-shadow: inset 0 -1px 0 var(--line-2), 0 8px 14px -14px var(--scrim);
+  opacity: 0;
+}
+.gd-jump.on .gd-jump-in { opacity: 1; }
+.gd-top { flex: none; width: 46px; display: grid; place-items: center; border: 0; background: none; color: var(--ink); box-shadow: inset -1px 0 0 var(--line); }
+.gd-top svg { width: 20px; height: 20px; }
+.gd-jump ol {
+  flex: 1 1 auto; min-width: 0; display: flex; overflow-x: auto; scrollbar-width: none; padding: 0 22px 0 4px;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 30px), transparent); mask: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 30px), transparent);
+}
+.gd-jump ol::-webkit-scrollbar { display: none; }
+.gd-jump li { flex: none; }
+.gd-jump a { display: flex; align-items: center; height: var(--gd-jump-h); padding: 0 11px; color: var(--ink-2); font-size: 14px; white-space: nowrap; text-decoration: none; position: relative; }
+.gd-jump a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
+@media (prefers-reduced-motion: no-preference) { .gd-jump { transition: visibility .16s; } .gd-jump-in { transition: opacity .16s ease-out; } }
+
+/* a section: whitespace, a hairline, its sign and its heading */
+#info-body { display: block; }
+.gd-sec { margin-top: 44px; padding-top: 36px; border-top: 1px solid var(--line-2); }
+.gd-sec:first-child { margin-top: 10px; padding-top: 0; border-top: 0; }
+.gd-h { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+.gd-sec:first-child .gd-h { margin-bottom: 10px; }
+.gd-blot { flex: none; position: relative; z-index: 0; width: 44px; height: 42px; display: grid; place-items: center; color: var(--ink); }
+.gd-blot svg { width: 25px; height: 25px; }
+.gd-sec h2 { font-family: var(--font-display); font-weight: var(--fw-display); font-size: 22px; line-height: 1.35; }
+.gd-sec h3 { margin: 34px 0 12px; font-size: 16.5px; font-weight: 700; line-height: 1.4; }
+.gd-h + h3 { margin-top: 0; }
+.gd-lead { font-size: 16.5px; }
+@media (max-width: 420px) { .gd-sec h2 { font-size: 21px; } }
+
+/* the kinds of a note: the word in the kind's colour with its mark before it; in a ban and in a rule the bold
+   words of the sentence take the colour too */
+.k-ban { --k: var(--rule-ban); } .k-must { --k: var(--rule-must); } .k-ask { --k: var(--rule-ask); }
+.gd-kind { display: flex; align-items: center; gap: 5px; color: var(--k); font-size: 14px; font-weight: 700; letter-spacing: .08em; line-height: 1.5; }
+.gd-kind svg { width: 17px; height: 17px; stroke-width: 2.3; }
+.k-ban strong, .k-must strong { color: var(--k); }
+/* under a rule's headline the bold words are ink: 「許可された方だけ」 is the exception to the ban, not the ban */
+.gd-key .gd-more strong { color: inherit; }
+
+/* 注意事項, the two rules that bind everyone: a sign (the pictogram of what the rule is about in a ring with a
+   stroke through it), the kind's word, one bold line, then the rest. A ban's ring is full and heavy, a request's
+   thin and dashed. Beside the ban a bar of its colour runs down the page's margin. */
+.gd-key > li { position: relative; display: grid; grid-template-columns: 54px minmax(0, 1fr); column-gap: 12px; align-items: start; padding: 14px 0; max-width: none; }
+.gd-key > li + li { border-top: 1px solid var(--line); }
+.gd-key > li:first-child { padding-top: 6px; }
+/* the last rule already ends on its own padding: the heading after it stands a little closer */
+.gd-key + h3 { margin-top: 20px; }
+.gd-sign { display: block; width: 54px; height: 54px; overflow: visible; }
+.gd svg.gd-sign { stroke-width: 2.2; }
+.gd-sign .sg-ring { fill: var(--canvas); stroke: var(--k); stroke-width: 4.6; }
+.gd-sign .sg-i { stroke: var(--ink); }
+.gd-sign .sg-cut { stroke: var(--canvas); stroke-width: 7.6; }
+.gd-sign .sg-slash { stroke: var(--k); stroke-width: 4.6; }
+.k-ask .gd-sign .sg-ring { stroke-width: 2.6; stroke-dasharray: 6 5.19; }
+.k-ask .gd-sign .sg-slash { stroke-width: 3; }
+.k-ask .gd-sign .sg-cut { stroke-width: 6.4; }
+.gd-say { font-size: 19.5px; font-weight: 700; line-height: 1.45; text-wrap: pretty; }
+.gd-key .gd-say { margin-top: 1px; }
+.gd-more { grid-column: 2; margin-top: 6px; }
+.gd-key > .k-ban::after { content: ""; position: absolute; left: -11px; top: 4px; bottom: 12px; width: 5px; border-radius: 3px; background: var(--rule-ban); }
+/* on a phone the rest of the rule runs under the sign too: a line holds more and the two rules stay on the first screen */
+@media (max-width: 480px) { .gd-more { grid-column: 1 / -1; margin-top: 8px; } }
+@media (max-width: 359px) { .gd-say { font-size: 18.5px; } }
+
+/* what to do in which case: a pictogram, the answer in bold, the full sentence under it */
+.gd-help > li { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); max-width: none; }
+.gd-help > li:first-child { border-top: 0; padding-top: 2px; }
+.gd-pict { width: 30px; height: 30px; margin-top: 1px; color: var(--ink); }
+.gd svg.gd-pict { stroke-width: 2; }
+.gd svg.gd-pict.s24 { stroke-width: 1.55; }
+.gd-help .gd-say { font-size: 16.5px; line-height: 1.5; }
+.gd-help p + p { margin-top: 3px; }
+
+/* hours as a line of time: three stops, each a time over the line and a word under it; the line full while food is
+   sold and dashed after the last order, the end a filled dot. All of it is in the flow and measured in em of the
+   times' size, and a column is at least as wide as its words: larger text makes the form larger, nothing runs
+   into its neighbour. Where the three stops do not fit side by side they stand down the page (the narrow page,
+   below). */
+.gd-days { font-weight: 700; font-variant-numeric: tabular-nums; }
+.gd-days span { font-weight: 400; margin-left: .6em; }
+.gd-time {
+  --gap: .75em; display: grid; grid-template-columns: minmax(max-content, 62fr) minmax(max-content, 38fr) max-content; column-gap: var(--gap);
+  margin: 8px 0 8px; max-width: 460px; font-size: 21px; line-height: 1.3;
+}
+.gd-time > li { grid-row: 1; position: relative; max-width: none; }
+.gd-time > li:first-child { grid-column: 1; } .gd-time > .lo { grid-column: 2; } .gd-time > .end { grid-column: 3; text-align: right; }
+.gd-time .tm { display: block; margin-bottom: .99em; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gd-time .wd { display: block; font-size: 14.5px; line-height: 1.4; white-space: nowrap; }
+/* the line, laid in the grid over the stops' row: full from the first stop to the second, dashed from there to the end */
+.gd-time::before, .gd-time::after { content: ""; grid-row: 1; align-self: start; }
+.gd-time::before { grid-column: 1; height: 4px; margin: calc(1.81em - 2px) calc(-1 * var(--gap)) 0 0; border-radius: 2px; background: var(--ink); }
+.gd-time::after { grid-column: 2 / 4; margin: calc(1.81em - 1px) 17px 0; border-top: 2px dashed var(--ink-2); }
+/* the stops: a ring at the first two, a full dot at the end */
+.gd-time > li::after { content: ""; position: absolute; left: 0; top: calc(1.81em - 7px); width: 14px; height: 14px; border-radius: 50%; background: var(--canvas); border: 3px solid var(--ink); box-sizing: border-box; }
+.gd-time > .end::after { left: auto; right: 0; background: var(--ink); }
+@media (max-width: 359px) { .gd-time { font-size: 19px; } .gd-time .wd { letter-spacing: -.02em; } }
+
+/* a quiet table: words on hairlines, no frame */
+.gd-table { width: 100%; border-collapse: collapse; }
+.gd-table th, .gd-table td { padding: 11px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 400; }
+.gd-table tbody tr:first-child > * { border-top: 0; padding-top: 2px; }
+.gd-table th[scope="row"] { font-weight: 700; font-size: 16.5px; line-height: 1.7; padding-right: 16px; white-space: nowrap; width: 1%; }
+.gd-table td small { display: block; font-size: 15px; color: var(--ink-2); margin-top: 2px; }
+.gd-table svg.to { width: 15px; height: 15px; margin-right: 10px; vertical-align: -2px; color: var(--ink-2); }
+/* on a narrow phone the booths' row keeps 「…の公演」 in one piece */
+@media (max-width: 359px) { .gd-ways .gd-table th[scope="row"] { padding-right: 8px; } .gd-ways .gd-table svg.to { margin-right: 5px; } }
+.gd-seats { display: flex; flex-wrap: wrap; gap: 4px 26px; }
+.gd-seats strong { font-size: 22px; font-variant-numeric: tabular-nums; margin-right: 1px; }
+
+/* the way through the food area: its stops down a dotted line (in, one direction, out, the bins), each with a small
+   sign and a word that says where one is */
+.gd-route > li { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 14px; padding-bottom: 20px; max-width: none; }
+.gd-route > li:last-child { padding-bottom: 0; }
+.gd-route > li::before { content: ""; position: absolute; left: 12px; top: 30px; bottom: 2px; border-left: 2px dotted var(--ink-3); }
+.gd-route > li:last-child::before { display: none; }
+.gd-route .stop { width: 26px; height: 26px; display: grid; place-items: center; color: var(--ink); }
+.gd-route .stop svg { width: 23px; height: 23px; }
+.gd-label { display: block; font-size: 14px; font-weight: 700; letter-spacing: .06em; line-height: 1.5; color: var(--ink-2); }
+.gd-route .k-ask { margin-top: 8px; }
+.gd-inline { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 2px; }
+.gd-inline li { position: relative; padding-left: 14px; }
+.gd-inline li::before { content: ""; position: absolute; left: 2px; top: .78em; width: 5px; height: 5px; border-radius: 50%; background: var(--ink-3); }
+.gd-after { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+/* the shops: the place as a small heading, then a shop a line (name left, hours right), what it sells under it; a
+   closed shop in the second ink with a dash and the word 休業 */
+.gd-shops h3.place, .gd-shops ul { max-width: 34rem; }
+.gd-shops h3.place { margin: 26px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--line-2); font-size: 14px; font-weight: 700; color: var(--ink-2); letter-spacing: .06em; }
+.gd-lead + h3.place { margin-top: 18px; }
+/* name and hours share a line while both fit; with larger text or on a narrower page the hours go under the name */
+.gd-shops li { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 14px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--line); max-width: none; }
+.gd-shops .nm { font-weight: 700; font-size: 16.5px; }
+.gd-shops .hrs { flex: none; font-weight: 700; font-size: 16.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gd-shops .what, .gd-shops .nt { flex: 0 0 100%; font-size: 15px; line-height: 1.7; }
+.gd-shops .nt { color: var(--ink-2); }
+.gd-shops .nt > span { display: block; }
+.gd-shops .nt strong { color: var(--ink); }
+.gd-shops .shut .nm { font-weight: 400; color: var(--ink-2); }
+.gd-shops .shut .hrs { color: var(--ink-2); }
+.gd-shops .shut .hrs::before { content: ""; display: inline-block; width: 12px; height: 2px; margin-right: 7px; vertical-align: .3em; background: currentColor; }
+
+/* barrier-free: two facts, each with its pictogram large; side by side on a wide screen */
+.gd-acc { display: grid; gap: 30px; margin-top: 22px; }
+@media (min-width: 600px) { .gd-acc { grid-template-columns: 1fr 1fr; gap: 28px; } }
+.gd-acc > div { display: grid; grid-template-columns: 50px minmax(0, 1fr); column-gap: 14px; }
+.gd-fig { position: relative; z-index: 0; width: 50px; height: 48px; display: grid; place-items: center; color: var(--ink); }
+.gd-fig svg { width: 38px; height: 38px; stroke-width: 1.5; }
+.gd-acc h3 { margin: 0; }
+.gd-acc .count { font-size: 15px; margin-left: 10px; }
+.gd-acc .count strong { font-size: 21px; margin: 0 1px; }
+.gd-where { margin-top: 8px; }
+.gd-where li { display: flex; flex-wrap: wrap; column-gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
+.gd-where b { flex: 0 0 4.6em; }
+.gd-where span { flex: 1 1 7em; }     /* under its building when less than this is left beside it */
+.gd-where li:first-child { border-top: 0; }
+
+/* the three ways in: stops on a line down the page, each under the time one has to act by */
+.gd-ways { position: relative; margin-top: 18px; }
+.gd-ways > li { position: relative; padding: 0 0 30px 30px; max-width: none; }
+.gd-ways > li:last-child { padding-bottom: 0; }
+.gd-ways > li::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: -8px; width: 3px; border-radius: 2px; background: var(--ink); }
+.gd-ways > li:last-child::before { display: none; }
+.gd-ways > li::after { content: ""; position: absolute; left: 0; top: 5px; width: 15px; height: 15px; border-radius: 50%; background: var(--canvas); border: 3px solid var(--ink); box-sizing: border-box; }
+.gd-when { font-size: 14px; font-weight: 700; letter-spacing: .06em; line-height: 1.7; color: var(--ink-2); }
+.gd-ways h3 { margin: 0 0 6px; font-size: 19px; }
+.gd-ways .gd-table { margin: 10px 0 2px; max-width: 26em; }
+.gd-ways .gd-table th[scope="row"] { font-size: 15.5px; line-height: 1.8; }
+.gd-must { margin-top: 12px; }
+
+/* the theme: the festival's own words, set as a text to read, the logo above them; the lead large but in the
+   regular weight (a sentence, not a heading: bold stays for few words) */
+.gd-logo { display: block; width: min(250px, 64%); height: auto; margin: -6px auto 12px; }
+.gd-theme-lead { font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 1.75; text-wrap: pretty; }
+.gd-theme p { margin-top: 16px; line-height: 1.95; }
+.gd-theme p.gd-theme-lead { margin-top: 0; line-height: 1.75; }
+.gd-poster { margin-top: 30px; padding-left: 16px; position: relative; }
+.gd-poster::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 4px; border-radius: 2px; background: var(--line-2); }
+.gd-poster h3 { margin: 0 0 6px; font-size: 15px; }
+.gd-poster p { margin-top: 0; font-size: 15px; line-height: 1.9; }
+
+/* about: a colophon; the two lines that matter first and large */
+.gd-colophon { font-size: 15px; }
+.gd-first { font-size: 16.5px; font-weight: 700; line-height: 1.65; }
+.gd-first span { display: block; }
+.gd-colophon dl { margin-top: 16px; }
+.gd-colophon dl > div { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); column-gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+.gd-colophon dt { font-weight: 700; color: var(--ink-2); }
+.gd-colophon h3 { font-size: 15.5px; margin-top: 28px; }
+.gd-list { display: grid; gap: 9px; }
+.gd-list li { position: relative; padding-left: 16px; }
+.gd-list li::before { content: ""; position: absolute; left: 2px; top: .72em; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
+.gd-fav { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+/* The narrow page: the column holds fewer than about 17 characters of the text (a small window, a page zoomed in,
+   much larger text). The forms that stand side by side give way instead of colliding or leaving the screen: the
+   hours stand down the page on a line of their own, a table's cell goes under its row's name, a fact's sign above
+   it. Measured against the page's own text size (em of #info-body), so larger text counts as a narrower page. */
+#info-body { container: gd-page / inline-size; }
+@container gd-page (max-width: 17.5em) {
+  .gd-time { display: block; }
+  .gd-time::before, .gd-time::after { display: none; }
+  .gd-time > li, .gd-time > .end { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5em; padding: 0 0 .75em 1.3em; text-align: left; }
+  .gd-time > .end { padding-bottom: 0; }
+  .gd-time .tm { margin-bottom: 0; }
+  .gd-time .wd { white-space: normal; }
+  .gd-time > li::after, .gd-time > .end::after { left: 0; right: auto; top: calc(.65em - 7px); }
+  .gd-time > li::before { content: ""; position: absolute; left: 5px; top: calc(.65em + 8px); bottom: calc(-.65em + 8px); width: 4px; border-radius: 2px; background: var(--ink); }
+  .gd-time > .lo::before { left: 6px; width: 0; border-radius: 0; background: none; border-left: 2px dashed var(--ink-2); }
+  .gd-time > .end::before { display: none; }
+  .gd-table, .gd-table tbody, .gd-table tr, .gd-table th[scope="row"], .gd-table td { display: block; width: auto; }
+  .gd-table th[scope="row"] { white-space: normal; padding: 11px 0 0; }
+  .gd-table td, .gd-table tbody tr:first-child > td { border-top: 0; padding-top: 2px; }
+  .gd-acc > div, .gd-colophon dl > div { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  .gd-key > li { grid-template-columns: 40px minmax(0, 1fr); column-gap: 10px; }
+  .gd-sign { width: 40px; height: 40px; }
+}
+
+/* a low screen (a phone held sideways) keeps its lines for the text: the index stands beside the title in one row
+   (names that find no room there are reached by moving the row sideways; it fades at its end), and the strip does
+   not show (the ご案内 tab, tapped again, goes back to the top and its index) */
+@media (max-height: 480px) {
+  #v-info { --gd-clear: 8px; }
+  .gd-jump { display: none; }
+  .gd-head { display: flex; align-items: center; column-gap: 18px; padding-top: 4px; }
+  .gd-head h1 { flex: none; font-size: 22px; }
+  .gd-index { flex: 1 1 auto; min-width: 0; margin-top: 0; }
+  .gd-index ol {
+    flex-wrap: nowrap; column-gap: 12px; overflow-x: auto; scrollbar-width: none; padding-right: 24px;
+    -webkit-mask: linear-gradient(90deg, #000 calc(100% - 30px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 30px), transparent);
+  }
+  .gd-index ol::-webkit-scrollbar { display: none; }
+  .gd-index li { flex: none; }
+  .gd-sec:first-child { margin-top: 0; }
+  .gd-sec:first-child .gd-h { margin-bottom: 4px; }
+}
+@media (forced-colors: active) {
+  .gd-jump-in { border-bottom: 1px solid CanvasText; }
+  .gd-kind, .k-ban strong, .k-must strong { color: CanvasText; }
+  .gd-sign .sg-ring, .gd-sign .sg-slash, .gd-sign .sg-i { stroke: CanvasText; }
+  .gd-sign .sg-ring { fill: Canvas; } .gd-sign .sg-cut { stroke: Canvas; }
+  /* lines and dots drawn as backgrounds would be forced away */
+  .gd-key > .k-ban::after, .gd-time::before, .gd-time > li::before, .gd-ways > li::before, .gd-poster::before, .gd-shops .shut .hrs::before { forced-color-adjust: none; background: CanvasText; }
+  .gd-time::after, .gd-time > .lo::before { forced-color-adjust: none; background: none; border-color: CanvasText; }
+  .gd-time > li::after, .gd-ways > li::after { forced-color-adjust: none; border-color: CanvasText; background: Canvas; }
+  .gd-time > .end::after, .gd-list li::before, .gd-inline li::before { forced-color-adjust: none; background: CanvasText; }
+}
 
 /* ------------------------------------------------------------ map */
 #v-map { overflow: hidden; padding-top: 0; }
@@ -2537,7 +2825,7 @@ svg.pict { fill: currentColor; stroke: none; }
   box-shadow: 0 0 0 1px rgb(var(--pr, var(--indigo)) / var(--a-rim)), 0 4px 14px -8px var(--shade);
 }
 .note-list li::before { width: 6px; height: 6px; top: .66em; border-radius: 52% 44% 56% 46% / 46% 56% 44% 52%; background: var(--pd, var(--ink-3)); }
-.panel :is(.shop, .info-item) { border-top-color: rgb(var(--pw, var(--indigo-lift)) / var(--a-rim)); }
+.panel .shop { border-top-color: rgb(var(--pw, var(--indigo-lift)) / var(--a-rim)); }
 
 /* ======== home */
 /* each home section sits in a wash of its colour that bleeds out to the screen's edges */
@@ -2630,26 +2918,57 @@ svg.pict { fill: currentColor; stroke: none; }
 .steps li:nth-child(2) { --sn: var(--prussian); }
 .steps li:nth-child(3) { --sn: var(--indigo); }
 
-/* ======== info: each panel its own paint */
-#info-title { --ul: var(--prussian-lift); }
-/* keyed by the section, not its place: 注意事項 moved to the top in round 6 and keeps the sky of INFORMATION */
-#info-body > .panel { --pw: var(--prussian-lift); --pd: var(--g-class-d); }
-#info-body > #panel-food { --pw: var(--indigo-lift); --pd: var(--g-food-d); }
-#info-body > #panel-shops { --pw: var(--viridian-lift); --pd: var(--g-bunren-d); }
-#info-body > #panel-access { --pw: var(--teal-lift); --pd: var(--g-volunteer-d); }
-#info-body > #panel-tickets { --pw: var(--prussian-lift); --pd: var(--g-stage-d); }
-#info-body > #panel-theme { --pw: var(--indigo-lift); --pd: var(--g-drama-d); }
-#info-body > #panel-about { --pw: var(--viridian-lift); --pd: var(--g-teacher-d); }
-/* a section's title: the stroke of its paint under the words (not under the whole row, which is the button) */
-.panel.acc .acc-h { width: auto; }
-.panel.acc .acc-h::after { content: none; }
-.acc-t { position: relative; z-index: 0; font-family: var(--font-display); font-weight: var(--fw-display); }
-.acc-t::after {
-  content: ""; position: absolute; z-index: -1; left: -.3em; right: -.5em; bottom: -.16em; height: .62em; pointer-events: none;
-  background: rgb(var(--ul, var(--pw, var(--prussian-lift))) / var(--a-paint)); -webkit-mask: var(--mask-brush); mask: var(--mask-brush);
+/* ======== info: one open page to read. Each section has its own paint (a lifted tone), as accents only: a wash under
+   its sign, a stroke under its heading, a dab before a sub-heading. Nothing is a container; the rules' colours are
+   app.css's. */
+/* the index: each name on a stroke of its section's paint, as the section's heading is */
+.gd-index a { text-decoration: none; }
+.gd-index a span { position: relative; z-index: 0; }
+.gd-index a span::after {
+  content: ""; position: absolute; z-index: -1; left: -.25em; right: -.35em; bottom: -.2em; height: .6em; pointer-events: none;
+  background: rgb(var(--pw) / var(--a-paint)); -webkit-mask: var(--mask-brush); mask: var(--mask-brush);
 }
-.acc-chev { color: var(--pd, var(--ink)); }
-.info-item .no { background: linear-gradient(rgb(var(--pw, var(--sky)) / var(--a-fill)), rgb(var(--pw, var(--sky)) / var(--a-fill))), var(--surface); border-color: var(--edge); border-radius: 52% 46% 55% 47% / 47% 55% 46% 52%; }
+/* keyed by the section, the four blues and greens in turn down the index */
+.gd-sec, .gd [data-part] { --pw: var(--prussian-lift); }
+#panel-food, .gd [data-part="food"] { --pw: var(--indigo-lift); }
+#panel-shops, .gd [data-part="shops"] { --pw: var(--viridian-lift); }
+#panel-access, .gd [data-part="access"] { --pw: var(--teal-lift); }
+#panel-tickets, .gd [data-part="tickets"] { --pw: var(--prussian-lift); }
+#panel-theme, .gd [data-part="theme"] { --pw: var(--indigo-lift); }
+#panel-about, .gd [data-part="about"] { --pw: var(--viridian-lift); }
+.gd-blot::before, .gd-fig::before {
+  content: ""; position: absolute; z-index: -1; inset: -7px -14px -7px -11px; pointer-events: none;
+  background: rgb(var(--pw) / var(--a-sign)); -webkit-mask: var(--mask-wash); mask: var(--mask-wash);
+}
+.gd-sec h2 { position: relative; z-index: 0; width: fit-content; max-width: 100%; }
+.gd-sec h2::after {
+  content: ""; position: absolute; z-index: -1; left: -.3em; right: -.5em; bottom: -.14em; height: .58em; pointer-events: none;
+  background: rgb(var(--pw) / var(--a-paint)); -webkit-mask: var(--mask-brush); mask: var(--mask-brush);
+}
+.gd-sec > h3 { display: flex; align-items: center; gap: 9px; }
+.gd-sec > h3::before { content: ""; flex: none; width: 15px; height: 6px; background: rgb(var(--pw) / 1); border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%; }
+/* the strip marks the section one is reading with a stroke of its paint, under app.css's line in the ink */
+.gd-jump-in { box-shadow: inset 0 -1px 0 var(--line-2), 0 8px 14px -14px var(--shade); }
+.gd-jump a[aria-current]::after {
+  content: ""; position: absolute; left: 6px; right: 6px; bottom: 8px; height: 7px; z-index: -1;
+  background: rgb(var(--pw) / var(--a-paint)); -webkit-mask: var(--mask-brush); mask: var(--mask-brush);
+}
+/* a faint wash behind the sign of a ban (coral) and of a request (sky), so the rules read red and blue: part of the
+   rules' emphasis by colour, so the watercolour washes they had stay; the bar beside the ban a brush stroke */
+.gd-key > li { isolation: isolate; }
+.gd-key > li::before {
+  content: ""; position: absolute; z-index: -1; left: -16px; top: 6px; width: 80px; height: 60px; pointer-events: none;
+  background: rgb(var(--kw) / var(--a-sign)); -webkit-mask: var(--mask-wash); mask: var(--mask-wash);
+}
+.gd-key > li:first-child::before { top: -2px; }
+.gd-key > .k-ban { --kw: var(--k-coral); } .gd-key > .k-ask { --kw: var(--k-sky); }
+.gd-key > .k-ban::after { width: 6px; left: -12px; border-radius: 0; -webkit-mask: var(--shape-stroke) 0 0 / 100% 100% no-repeat; mask: var(--shape-stroke) 0 0 / 100% 100% no-repeat; }
+.gd-poster::before { width: 6px; border-radius: 0; background: rgb(var(--pw) / 1); -webkit-mask: var(--shape-stroke) 0 0 / 100% 100% no-repeat; mask: var(--shape-stroke) 0 0 / 100% 100% no-repeat; }
+.gd-list li::before, .gd-inline li::before { border-radius: 52% 44% 56% 46% / 46% 56% 44% 52%; }
+/* at night the rules' signs stand on the paper alone */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .gd-key > li::before { display: none; }
+}
 
 /* ======== map chrome (plan, marks, floors and routes untouched) */
 .map-top .seg { box-shadow: 0 0 0 1px var(--edge), var(--shadow); background: var(--surface); }
@@ -2839,11 +3158,14 @@ svg.pict { fill: currentColor; stroke: none; }
 @media (prefers-contrast: more), (forced-colors: active) {
   #stage-title::before, #info-title::before, body::before, .paint, .list-head::after, .search::before,
   #home-now::before, #home-fav::before,
-  .sec-title::after, .panel h2::after, .group-h::after, .acc-t::after { display: none; }
+  .sec-title::after, .panel h2::after, .group-h::after,
+  .gd-blot::before, .gd-fig::before, .gd-sec h2::after, .gd-sec > h3::before, .gd-key > li::before, .gd-jump a[aria-current]::after, .gd-index a span::after { display: none; }
+  .gd-jump a[aria-current], .gd-index a { text-decoration: underline; }
   /* the hero's painted ground goes with its glazes, and so does the shade of the ground behind the logo (a dark halo
      on the white paper): the words in ink on the paper again */
   .hero .wordmark.logo-box::before { display: none; }
   :root, :root:not([data-theme="light"]) { --hero-ground: none; --hero-ink: var(--ink); --hero-ink-2: var(--ink-2); --hero-disc: var(--ink); --hero-disc-ink: var(--canvas); }
+  .gd-poster::before { background: var(--ink-2); }
 }
 @media (prefers-contrast: more) {
   /* as specific as the night tokens and later, so it wins at night too */
@@ -3252,10 +3574,10 @@ svg.pict { fill: currentColor; stroke: none; }
   /* the white canvas takes its dark ground (theme-canvas.css): one broad stroke laid from the left as the first drops
      fall, at its full depth from the first frame */
   #v-home.op-play .hero::before { animation: op-lay .42s cubic-bezier(.3, .6, .3, 1) both; }
-  /* the hero's words come up as the first drops fall */
-  #v-home.op-play .hero .school { animation: op-rise .45s cubic-bezier(.2, .8, .2, 1) both; }
-  #v-home.op-play .hero #hero-title { animation: op-rise .45s .06s cubic-bezier(.2, .8, .2, 1) both; }
-  #v-home.op-play .hero .dates { animation: op-rise .45s .12s cubic-bezier(.2, .8, .2, 1) both; }
+  /* the hero's words come up on the ground as it is laid (white words wait for their dark ground) */
+  #v-home.op-play .hero .school { animation: op-rise .45s .12s cubic-bezier(.2, .8, .2, 1) both; }
+  #v-home.op-play .hero #hero-title { animation: op-rise .45s .18s cubic-bezier(.2, .8, .2, 1) both; }
+  #v-home.op-play .hero .dates { animation: op-rise .45s .24s cubic-bezier(.2, .8, .2, 1) both; }
 
   /* five drops fall one after another (as under gravity), splash flat and are gone into their washes */
   #v-home.op-play .op-drop { animation: op-drop .34s cubic-bezier(.5, 0, .9, .6) both; }
@@ -3519,9 +3841,15 @@ svg.pict { fill: currentColor; stroke: none; }
     </section>
 
     <section class="view" id="v-info" aria-labelledby="info-title" hidden>
-      <div class="view-pad" style="padding-top:14px">
-        <h1 class="sec-title" id="info-title">ご案内</h1>
-        <div id="info-body" class="sec" style="gap:14px"></div>
+      <!-- one open page to read (app.js renderInfo): the strip of section names that stays at the top, the title and
+           the index, the sections -->
+      <div class="view-pad gd">
+        <nav class="gd-jump" id="info-jump"></nav>
+        <header class="gd-head">
+          <h1 class="sec-title" id="info-title">ご案内</h1>
+          <nav class="gd-index" id="info-index"></nav>
+        </header>
+        <div id="info-body"></div>
       </div>
     </section>
 
@@ -5113,7 +5441,238 @@ window.FESTIVAL = {
   "御挨拶（p.4〜5）は収録していません。",
   "パンフレット p.30以降（生徒へのアンケート・ポスター応募作品集、バス時刻表、SNS・来場者アンケートQRコード）は収録していません。",
   "文化祭全体の開場・閉場時刻は、収録したページに記載がないため掲載していません。"
- ]
+ ],
+ "info": {
+  "index": {
+   "label": "目次",
+   "jump": "ご案内の項目へ移動",
+   "top": "ページの先頭へ",
+   "names": {
+    "notes": "注意事項",
+    "food": "飲食販売",
+    "shops": "店舗",
+    "access": "バリアフリー",
+    "tickets": "入場とチケット",
+    "theme": "テーマ",
+    "about": "このガイドについて"
+   }
+  },
+  "kinds": {
+   "ban": "禁止",
+   "must": "きまり",
+   "ask": "お願い"
+  },
+  "notes": {
+   "rules": [
+    {
+     "kind": "ban",
+     "sign": "camera",
+     "say": "学校内での|{撮影は禁止}です",
+     "more": "カメラ、ビデオ、携帯電話などでの撮影はできません。{許可された方だけ}、撮影できます。ご理解ください。"
+    },
+    {
+     "kind": "ask",
+     "sign": "smoke",
+     "say": "中高等部の|敷地内では、|喫煙をご遠慮ください"
+    }
+   ],
+   "helpTitle": "こんなときは",
+   "help": [
+    {
+     "sign": "help",
+     "say": "迷子・落とし物・|そのほか|困ったときは、|本部か委員、|教員へ",
+     "more": "文化祭本部（{事務室棟1階}のBC会議室）か、近くの腕章をつけた文化祭実行委員、または教員にお尋ねください。",
+     "place": "bc",
+     "link": "文化祭本部を地図で見る"
+    },
+    {
+     "sign": "aid",
+     "say": "ケガをしたら、|委員か教員へ",
+     "more": "{腕章}をつけた文化祭実行委員や教員に、伝えてください。"
+    },
+    {
+     "sign": "baby",
+     "say": "ベビールームを|使うときは、|委員へ",
+     "more": "赤ちゃんのお世話でベビールームの利用が必要な方は、近くの{腕章}をつけた文化祭実行委員に声をかけてください。"
+    },
+    {
+     "sign": "phone",
+     "say": "公衆電話は、|事務室棟1階に|あります",
+     "more": "事務室棟の1階を入ると、{事務室の正面}にあります。",
+     "place": "jimu",
+     "link": "事務室を地図で見る"
+    },
+    {
+     "sign": "acc",
+     "say": "バリアフリートイレと|エレベーター",
+     "more": "場所は「バリアフリー」にまとめました。",
+     "part": "access",
+     "link": "「バリアフリー」へ進む"
+    }
+   ]
+  },
+  "food": {
+   "hoursTitle": "営業時間",
+   "bothDays": "両日とも",
+   "timeLabel": "営業時間の流れ",
+   "open": "開始",
+   "lo": "ラストオーダー",
+   "close": "終了",
+   "hoursNote": "第1体育館の飲食販売は、すべてこの時間です。",
+   "sellersTitle": "販売するお店",
+   "colShop": "お店",
+   "colWhat": "販売するもの",
+   "sellerNotes": {
+    "f-subway": "SUBWAYは、大学構内でも営業しています。"
+   },
+   "seatsTitle": "座席",
+   "seats": [
+    "{210}席",
+    "{78}席（晴天時のみ）"
+   ],
+   "notesTitle": "飲食の注意事項",
+   "route": [
+    {
+     "sign": "in",
+     "label": "入るとき",
+     "say": "第1体育館の{中央にある飲食出入口}にお並びください。"
+    },
+    {
+     "sign": "oneway",
+     "kind": "ask",
+     "say": "{一方通行}にご協力をお願いします。"
+    },
+    {
+     "sign": "out",
+     "label": "出るとき",
+     "say": "出口は{3か所}です。",
+     "list": [
+      "飲食出入口",
+      "芝生側出口",
+      "第2体育館側出口"
+     ]
+    },
+    {
+     "sign": "bin",
+     "label": "ゴミ箱",
+     "say": "{2か所}、出口の近くにあります。",
+     "ask": "ゴミの{分別}にご協力をお願いします。"
+    }
+   ],
+   "other": "ほかに何かあれば、{胸章または腕章}をつけた文化祭実行委員にお尋ねください。",
+   "map": "飲食エリアを地図で見る"
+  },
+  "shops": {
+   "lead": "厚生棟と大学構内のお店です。{休業}のお店もあります。",
+   "notes": {
+    "レディーバード": "11/14（土）のラストオーダーは14:00です。11/15（日）は{休業}です。"
+   },
+   "map": "キャンパスマップを開く"
+  },
+  "access": {
+   "lead": "バリアフリートイレが{3か所}と、エレベーターがあります。",
+   "wc": {
+    "title": "バリアフリートイレ",
+    "count": "計{3}か所",
+    "where": [
+     [
+      "共用棟",
+      "2階　教員室の横"
+     ],
+     [
+      "南校舎",
+      "地下1階"
+     ],
+     [
+      "南校舎",
+      "1階"
+     ]
+    ],
+    "link": "バリアフリートイレを地図で見る"
+   },
+   "ev": {
+    "title": "エレベーター",
+    "say": "お身体の不自由な方は、ご利用ください。",
+    "where": [
+     [
+      "共用棟",
+      "階段の手前"
+     ],
+     [
+      "南校舎",
+      ""
+     ]
+    ],
+    "link": "エレベーターを地図で見る"
+   }
+  },
+  "tickets": {
+   "lead": "入場の方法は{3つ}あります。",
+   "ways": [
+    {
+     "when": "事前に配布",
+     "say": "生徒と保護者の方で、事前に配布したチケットをお持ちの方は、チケットを持って会場にお越しください。",
+     "must": "チケットの{再発行はできません}。なくしたとき、忘れたときは、当日券または自由席をご利用ください。"
+    },
+    {
+     "when": "開演15分前まで",
+     "say": "すべての来場者の方に、校内3か所の{当日券配布ブース}で配布します。",
+     "booths": true,
+     "must": "配布は、{開演15分前}に終わります。"
+    },
+    {
+     "when": "開演5分前から",
+     "say": "{開演5分前}から、すべての空席を自由席としてご案内します。チケットをお持ちでない方も入場できます。"
+    }
+   ],
+   "colBooth": "配布する場所",
+   "colShows": "配布するチケット",
+   "booths": [
+    [
+     "第1体育館前",
+     "第2体育館の公演"
+    ],
+    [
+     "第3体育館前",
+     "第3体育館の公演"
+    ],
+    [
+     "150番教室前",
+     "150番教室の公演"
+    ]
+   ],
+   "boothsMap": "当日券配布ブースを地図で見る",
+   "stage": "タイムテーブルを見る",
+   "stageNotes": "ステージ企画注意事項を見る"
+  },
+  "about": {
+   "first": [
+    "会場の掲示と係の案内を優先してください。",
+    "このガイドは、学校の公式サイトではありません。"
+   ],
+   "rows": [
+    [
+     "もとの資料",
+     "慶應義塾湘南藤沢中等部・高等部 第35回文化祭「Canvas」の配布パンフレットです。パンフレットを撮影した写真をもとに作成しました。"
+    ],
+    [
+     "文章",
+     "ご案内の文章は、スマートフォンで読みやすいように書き直しました。内容は変えていません。テーマの文章と販売品目は、パンフレットのままです。"
+    ],
+    [
+     "地図",
+     "パンフレットの平面図をもとに、線を引き直しました。寸法や位置は目安です。"
+    ]
+   ],
+   "missingTitle": "載せていないこと、不確かなこと",
+   "missing": [
+    "パンフレット24ページ（共用棟）は、撮影した写真がぶれていました。茶道部・理科部・情報科の紹介文は、読み取れた範囲で載せています。時刻や細かい表記が、実際と違う場合があります。",
+    "御挨拶（4〜5ページ）は載せていません。",
+    "パンフレットの30ページ以降は載せていません。生徒へのアンケート・ポスター応募作品集、バス時刻表、SNS・来場者アンケートQRコードのページです。",
+    "文化祭全体の開場・閉場時刻は載せていません。収録したページに記載がないためです。"
+   ]
+  }
+ }
 };
 
 </script>
@@ -5221,10 +5780,24 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     stairs: ['M4 19h4v-4h4v-4h4V7h4'],
     target: [['circle', { cx: 12, cy: 12, r: 6.5 }], 'M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4'],
     x: ['M6 6l12 12M18 6L6 18'],
-    // the list's filter button (two sliders), the mark of a chosen filter chip, the turn of a ご案内 section's title
+    // the list's filter button (two sliders), the mark of a chosen filter chip
     filter: ['M4 7h8.5M16.5 7H20M4 17h2.5M10.5 17H20', ['circle', { cx: 14.5, cy: 7, r: 2 }], ['circle', { cx: 8.5, cy: 17, r: 2 }]],
     check: ['M5.5 12.5l4 4 9-9.5'],
-    chev: ['M6.5 9.5l5.5 5.5 5.5-5.5'],
+    /* the ご案内 page: the signs of its sections (a megaphone for the notes, a shop, a sheet of paper), the arrows of
+       its strip and pointers, the stops of the way through the food area (in, on in one direction, out, a bin), and
+       the marks of the kinds of a note: a ring with a stroke (禁止), a triangle (きまり), a raised hand (お願い) */
+    notes: ['M4 10v4h3l7 4V6l-7 4z', 'M17.5 9.3a3.6 3.6 0 0 1 0 5.4'],
+    shop: ['M5.2 4.5h13.6L20.5 9a2.75 2.75 0 0 1-5.5.4 3 3 0 0 1-6 0A2.75 2.75 0 0 1 3.5 9z', 'M5.5 12.4V20h13v-7.6', 'M10 20v-4.4h4V20'],
+    doc: ['M6.5 3.5h7.5l3.5 3.5v13.5h-11z', 'M14 3.5V7h3.5M9.5 11.5h5M9.5 15h5'],
+    up: ['M12 19V5M6 11l6-6 6 6'],
+    down: ['M12 5v14M6 13l6 6 6-6'],
+    'in': ['M13.5 4.5H19v15h-5.5M4 12h10M10.5 8.5L14 12l-3.5 3.5'],
+    oneway: ['M7 5.5l5 5 5-5M7 13l5 5 5-5'],
+    out: ['M10.5 4.5H5v15h5.5M10 12h10M16.5 8.5L20 12l-3.5 3.5'],
+    bin: ['M5 7h14M10 7V5h4v2M7 7l.9 13h8.2L17 7M10 11v5.5M14 11v5.5'],
+    ban: [['circle', { cx: 12, cy: 12, r: 9 }], 'M5.7 5.7l12.6 12.6'],
+    must: ['M12 3.4l9.2 16.2H2.8z', 'M12 9.8v4.4', ['circle', { cx: 12, cy: 16.9, r: 1.2, fill: 'currentColor', stroke: 'none' }]],
+    ask: [['path', { 'stroke-width': 1.9, d: 'M7.6 12.6V7.3a1.35 1.35 0 0 1 2.7 0v3.9M10.3 11.2V4.9a1.35 1.35 0 0 1 2.7 0v6.1M13 11V5.7a1.35 1.35 0 0 1 2.7 0v5.7M15.7 11.4V8.3a1.35 1.35 0 0 1 2.7 0V15c0 3.6-2.3 6-5.7 6-2.5 0-4.1-1.2-5.5-3.3L4.6 14.2a1.45 1.45 0 0 1 2.4-1.6l.6.8' }]],
     // the marks of the groups on a card that has no image (see cardMedia)
     palette: ['M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-1 1.4-2.1-.6-1.3.3-2.6 1.7-2.6h1.9a3.6 3.6 0 0 0 3.5-3.7C20.5 7.3 16.7 3.5 12 3.5z', ['circle', { cx: 7.8, cy: 11, r: 1.3 }], ['circle', { cx: 10.4, cy: 7.4, r: 1.3 }], ['circle', { cx: 14.8, cy: 7.6, r: 1.3 }]],
     mic: ['M12 3.5a3 3 0 0 0-3 3V12a3 3 0 0 0 6 0V6.5a3 3 0 0 0-3-3z', 'M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5M9 20.5h6'],
@@ -5743,9 +6316,10 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     var st = entryState(), chain = st && Array.isArray(st.chain) ? st.chain : [], i = tabEntry(chain, tab);
     if (i >= 0) stepBack(chain.length - i); else setHash(tab, true);
   }
-  // the last entry of `tab` in a chain; a notice in full (#news-<id>) is an entry of #news
+  // the last entry of `tab` in a chain; a notice in full (#news-<id>) is an entry of #news, a section of ご案内
+  // (#info-<part>, which the address shows while one reads there) an entry of #info
   function tabEntry(chain, tab) {
-    for (var i = chain.length - 1; i >= 0; i--) if (chain[i] === '#' + tab || (tab === 'news' && /^#news-/.test(chain[i]))) return i;
+    for (var i = chain.length - 1; i >= 0; i--) if (chain[i] === '#' + tab || ((tab === 'news' || tab === 'info') && chain[i].indexOf('#' + tab + '-') === 0)) return i;
     return -1;
   }
   // Leave whatever sheet is open and show a tab.
@@ -6033,7 +6607,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       });
       body.push(fh);
       body.push(el('p', { class: 'callout', text: '4A・4Bのクラス企画は、雨天時のみ芝生から第1体育館内西側に移動します。' }));
-      body.push(el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { leaveTo('info'); openPanel('panel-food'); scrollToPanel('food-notes'); } } }, ['飲食の注意事項を見る', icon('arrow')])));
+      body.push(el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { leaveTo('info'); scrollToPanel('food-notes'); } } }, ['飲食の注意事項を見る', icon('arrow')])));
     } else if (list.length) {
       list.forEach(function (p) { body.push(projectBlock(p, { heading: true })); });
     }
@@ -6298,6 +6872,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   // (the way there). #news (the notices) and #admin (the staff's page) are views without a tab of their own.
   var TABS = ['home', 'map', 'list', 'stage', 'info', 'news', 'admin'];
   var tabListeners = [];
+  // the ご案内 tab's strip of names is measured when the tab shows (see infoSpy)
+  tabListeners.push(function (tab) { if (tab === 'info') infoSpy(); });
   var SHEET_HASH = /^#(p|pl|at|f|to|tf)-/;
   var currentTab = null;
   function hashId(id) { return /^[a-z0-9-]+$/.test(String(id == null ? '' : id)); }
@@ -6318,8 +6894,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (TABS.indexOf(h) >= 0) return { tab: h };
     // one notice in full (topbar.js draws it)
     if (/^news-[a-z0-9-]+$/.test(h)) return { tab: 'news' };
-    // a section of the ご案内 tab, opened: #info-notes, #info-food, …
-    if ((m = /^info-([a-z]+)$/.exec(h)) && INFO_PARTS.indexOf(m[1]) >= 0) return { tab: 'info', part: m[1] };
+    // a section of the ご案内 tab: #info-notes, #info-food, … (#panel-<part>, the section's own id, is what a link of
+    // the page's index holds, should one be copied and opened)
+    if ((m = /^(?:info|panel)-([a-z]+)$/.exec(h)) && INFO_PARTS.indexOf(m[1]) >= 0) return { tab: 'info', part: m[1] };
     if ((m = /^p-([a-z0-9-]+)$/.exec(h)) && projById[m[1]]) return { tab: sheetTab('list'), proj: m[1] };
     if ((m = /^pl-([a-z0-9-]+)$/.exec(h)) && placeById[m[1]]) return { tab: sheetTab(placeById[m[1]].kind === 'venue' ? 'stage' : 'list'), venue: m[1] };
     if ((m = /^at-([a-z0-9-]+)$/.exec(h)) && placeById[m[1]] && map.hasPlace(m[1])) return { tab: 'map', place: m[1] };
@@ -6367,10 +6944,13 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       // the tab that is open already: no second entry for it in the history. Close the sheet, or go to the top.
       e.preventDefault();
       if (!sheet.hidden) closeToOverview(false);
-      else if (currentTab !== 'map') { try { $('#v-' + currentTab).scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); } catch (err) { $('#v-' + currentTab).scrollTop = 0; } }
+      else if (currentTab !== 'map') { panelLeave(); try { $('#v-' + currentTab).scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); } catch (err) { $('#v-' + currentTab).scrollTop = 0; } }
     });
   });
+  // the address as the page knows it: as the last hashchange found it, or as the page rewrote it itself (infoAddress)
+  var seenHash = location.hash;
   function onHashChange() {
+    seenHash = location.hash;
     if (backWait) {
       // the step back that closed a sheet has arrived; what was opened in the meantime gets its name now
       var w = backWait;
@@ -6431,7 +7011,11 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (r.part) {
       if (!sheet.hidden) closeSheet(false);
       showTab('info');
+      // an entry the visitor has been on already (back from the map, forward again): the page is where they left
+      // it, and they are not sent to the section's heading a second time (see infoAddress)
+      if (infoShown()) return;
       scrollToPanel('panel-' + r.part);
+      infoMark();
       return;
     }
     // back from a sheet over the map to the map itself: as the X (see closeToOverview)
@@ -6454,20 +7038,44 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   // A tab can still grow a moment after the scroll has begun: web fonts for the characters it shows for the first
   // time, or the fonts themselves, arrive later, and text set in them takes more room. For a few seconds the panel
   // is put in its place again whenever fonts have come in, until the visitor scrolls or taps there.
+  // Only one thing moves the page at a time. While the page loads, the fonts change the page's length (and a browser
+  // follows the address itself where an element has its name: none has in ご案内, see infoSection); a glide begun
+  // then was cut short and begun again, and ended a screen or more past the heading. So the landing of the address
+  // the page was opened with is a jump, and so is every putting right after fonts: a correction is not a movement. It also waits until the page
+  // stands still: a jump made in the middle of a glide and the rest of the glide add up, and the page ends too far.
+  // The putting right belongs to the last landing only: when the app moves the page elsewhere (the next landing, the
+  // open tab tapped again, the arrow to the top, a section asked for by the menu), it ends, or a font that came in
+  // just before would bring the old target back a moment later. It also ends at the visitor's first tap or key
+  // anywhere on the page: the menu and the tab bar are outside the view, and what they do must stay done.
+  var booted = false, panelSettled = null;
+  function panelLeave() { if (panelSettled) panelSettled(); }
   function scrollToPanel(id) {
+    panelLeave();
     var n = openPanel(id);
     if (!n || !n.scrollIntoView) return;
-    var how = { block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' };
-    n.scrollIntoView(how);
+    n.scrollIntoView({ block: 'start', behavior: reduceMotion || !booted ? 'auto' : 'smooth' });
+    // its heading takes the focus (without a scroll of its own), so that a keyboard or a screen reader goes on from there
+    var h = /^H[1-6]$/.test(n.tagName) ? n : $('h2', n);
+    if (h) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) { /* the focus stays where it was */ } }
     var v = n.closest ? n.closest('.view') : null, evs = ['touchstart', 'wheel', 'pointerdown', 'keydown'];
     if (!v || !doc.fonts || !doc.fonts.addEventListener) return;
-    function again() { if (v.hidden) stop(); else n.scrollIntoView(how); }
+    var quiet = 0;
+    function put() { quiet = 0; if (v.hidden) stop(); else n.scrollIntoView({ block: 'start', behavior: 'auto' }); }
+    function wait() { window.clearTimeout(quiet); quiet = window.setTimeout(put, 160); }
+    function again() { if (v.hidden) stop(); else wait(); }
+    function moving() { if (quiet) wait(); }
     function stop() {
+      window.clearTimeout(quiet);
+      quiet = 0;
+      if (panelSettled === stop) panelSettled = null;
       doc.fonts.removeEventListener('loadingdone', again);
-      evs.forEach(function (t) { v.removeEventListener(t, stop, { passive: true }); });
+      v.removeEventListener('scroll', moving, { passive: true });
+      evs.forEach(function (t) { doc.removeEventListener(t, stop, { passive: true, capture: true }); });
     }
     doc.fonts.addEventListener('loadingdone', again);
-    evs.forEach(function (t) { v.addEventListener(t, stop, { passive: true }); });
+    v.addEventListener('scroll', moving, { passive: true });
+    evs.forEach(function (t) { doc.addEventListener(t, stop, { passive: true, capture: true }); });
+    panelSettled = stop;
     window.setTimeout(stop, 4000);
   }
   // A search box acts on its own Enter key: in a frame that may not submit forms (a sandbox without allow-forms)
@@ -7083,102 +7691,359 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     }
     openSheet({ kind: 'poi', id: f.i, title: f.t || '', hash: hashId(f.i) ? 'f-' + f.i : null, reopen: function () { openPoi(f, null); }, where: [el('span', { class: 'tag', text: 'キャンパス' })], body: body, keepFocus: keep !== false }, opener);
   }
-  /* The ご案内 tab is a column of sections of one format: each shows its title only and opens and closes on a tap of
-     the whole title row (a button with aria-expanded in the heading; several may be open). A link into a section opens
-     it: the menu's ご案内 items (topbar.js), scrollToPanel (a sheet's 飲食の注意事項を見る), an address #info-<part>. */
+  /* The ご案内 tab is one open page to read (round 9; before, a column of sections of one shape that opened on a tap):
+     the title, an index of its sections, and the sections one under the other, each in a form made for what it tells
+     and none in a box. Its words are the page's own wording (F.info; build/make_data.py: info_page), written for
+     reading on a phone; hours, names and goods are read from the data the map's sheets show too, so nothing is written
+     twice. A link into a section brings it into view and gives its heading the focus: the index (#info-index), the
+     strip of names that stays at the top while one reads (#info-jump), the menu's ご案内 items (topbar.js),
+     scrollToPanel (a sheet's 飲食の注意事項を見る), an address #info-<part>. */
   var INFO_PARTS = ['notes', 'food', 'shops', 'access', 'tickets', 'theme', 'about'];
-  function setPanelOpen(sec, on) {
-    var b = $('.acc-btn', sec), body = $('.acc-body', sec);
-    if (!b || !body) return;
-    b.setAttribute('aria-expanded', on ? 'true' : 'false');
-    body.hidden = !on;
-    sec.classList.toggle('open', on);
+  // a section of the ご案内 tab, or a heading in it, by its id; gives the element, or null. Nothing has to be opened
+  // any more: the name stays because the menu (topbar.js: GUIDE.openPanel) and scrollToPanel ask through it
+  function openPanel(id) { return doc.getElementById(id); }
+  // a sentence of the page's wording: {…} marks the words set in bold (a few characters of them stay on one line:
+  // 休業 is not cut in two), | a place between two phrases where a headline may break (app.css: .gd-say)
+  function rich(text) {
+    var out = [], re = /\{([^}]*)\}|\|/g, at = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > at) out.push(text.slice(at, m.index));
+      out.push(m[0] === '|' ? el('wbr') : el('strong', { class: m[1].length <= 6 ? 'nb' : null, text: m[1] }));
+      at = re.lastIndex;
+    }
+    if (at < text.length) out.push(text.slice(at));
+    return out;
   }
-  // open a section of the ご案内 tab (an id that is no such section is left alone); gives the section, or null
-  function openPanel(id) {
-    var sec = doc.getElementById(id);
-    if (sec && sec.classList.contains('acc')) setPanelOpen(sec, true);
-    return sec;
+  // a sentence in which a few words stay on one line (the festival's name: 第35回文化祭 is not cut after 第)
+  function keepWhole(text, words) {
+    var out = [], at = 0, i = text.indexOf(words);
+    for (; words && i >= 0; i = text.indexOf(words, at)) {
+      if (i > at) out.push(text.slice(at, i));
+      out.push(el('span', { class: 'nb', text: words }));
+      at = i + words.length;
+    }
+    if (at < text.length) out.push(text.slice(at));
+    return out;
   }
-  function accPanel(id, title, kids) {
-    var btn = el('button', { type: 'button', class: 'acc-btn', id: id + '-btn', 'aria-expanded': 'false', 'aria-controls': id + '-body' },
-      [el('span', { class: 'acc-t', text: title }), icon('chev', 'acc-chev')]);
-    var sec = el('section', { class: 'panel acc', id: id }, [
-      el('h2', { class: 'acc-h' }, btn),
-      el('div', { class: 'acc-body', id: id + '-body', hidden: true }, kids)
+  /* The pictograms of the page, drawn for this guide on a grid of 32 (the icons above are on 24): what a rule is
+     about (a camera, a cigarette) and whom or what a line of help is about. */
+  var INFO_PICTS = {
+    camera: ['M5 12a2 2 0 0 1 2-2h3.4l1.7-2.6h7.8l1.7 2.6H25a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z', ['circle', { cx: 16, cy: 16.6, r: 4.3 }]],
+    smoke: [['rect', { x: 2.5, y: 17.5, width: 21.5, height: 6, rx: 1 }], 'M17.5 17.5v6M27.6 17.5v6M24.5 13.2c2.4-1.9-2.2-3.6.2-6'],
+    // a person with an armband: the committee members and the headquarters
+    help: [['circle', { cx: 16, cy: 8.2, r: 3.9 }], 'M6.5 27.5v-8.9a3.6 3.6 0 0 1 3.6-3.6h11.8a3.6 3.6 0 0 1 3.6 3.6v8.9', 'M11.6 27.5V21M20.4 27.5v-4', ['path', { d: 'M20.4 18.2h5.1v4h-5.1z', fill: 'currentColor', 'stroke-width': 1 }]],
+    // a plaster
+    aid: [['rect', { x: 3, y: 11.5, width: 26, height: 9, rx: 4.5, transform: 'rotate(-38 16 16)' }], ['rect', { x: 12.2, y: 11.5, width: 7.6, height: 9, transform: 'rotate(-38 16 16)' }]],
+    phone: ['M10.4 5.6l3.2-.6 2 5.2-2.6 1.9c1.2 2.9 3.2 5.2 6.3 6.9l2.2-2.4 5 2.4-.9 3.4c-.4 1.5-1.8 2.4-3.3 2.1C13.5 22.8 7.7 16 7.3 8.8c-.1-1.5 1.5-2.9 3.1-3.2z'],
+    baby: [['circle', { cx: 16, cy: 17.4, r: 9 }], 'M15.4 8.4c-.5-2.7 2.5-4.2 4.1-2.2', 'M12.8 20.2c1.9 1.9 4.5 1.9 6.4 0', ['circle', { cx: 12.5, cy: 15.8, r: 1.15, fill: 'currentColor', stroke: 'none' }], ['circle', { cx: 19.5, cy: 15.8, r: 1.15, fill: 'currentColor', stroke: 'none' }]]
+  };
+  function shapesOf(list) { return list.map(function (p) { return typeof p === 'string' ? sv('path', { d: p }) : sv(p[0], p[1]); }); }
+  // one of them, or (a name they do not have: the wheelchair) an icon of the set above, on its own grid of 24
+  function pict(name) {
+    var p = own(INFO_PICTS, name);
+    return sv('svg', { viewBox: p ? '0 0 32 32' : '0 0 24 24', 'aria-hidden': 'true', class: 'gd-pict' + (p ? '' : ' s24') }, shapesOf(p || ICONS[name] || []));
+  }
+  /* The sign of a rule: its pictogram in a ring with a stroke through it. The ring says the kind (a ban's is full and
+     heavy, a request's thin and dashed; app.css), the kind's word stands beside it. The pale stroke under the coloured
+     one keeps the pictogram's lines from running into it. */
+  function ruleSign(name) {
+    return sv('svg', { viewBox: '0 0 64 64', 'aria-hidden': 'true', class: 'gd-sign' }, [
+      sv('circle', { class: 'sg-ring', cx: 32, cy: 32, r: 28.5 }),
+      sv('g', { class: 'sg-i', transform: 'translate(8.8 8.4) scale(1.45)' }, shapesOf(INFO_PICTS[name] || [])),
+      sv('path', { class: 'sg-cut', d: 'M13 13l38 38' }),
+      sv('path', { class: 'sg-slash', d: 'M12 12l40 40' })
     ]);
-    btn.addEventListener('click', function () { setPanelOpen(sec, btn.getAttribute('aria-expanded') !== 'true'); });
-    return sec;
+  }
+  // the word of a note's kind (禁止, きまり, お願い) with the kind's mark before it: colour never says it alone
+  function kindWord(kind) { return el('span', { class: 'gd-kind' }, [icon(kind), F.info.kinds[kind]]); }
+  // a link in the text of the page: to a place on the map, or (part) down to another section
+  // a link's words and its arrow: the arrow stays on the line of the last two characters when the words wrap
+  function linkKids(text, arrow) { return [text.slice(0, -2), el('span', { class: 'nb' }, [text.slice(-2), icon(arrow)])]; }
+  function infoLink(text, run) { return el('button', { type: 'button', class: 'gd-link', on: { click: run } }, linkKids(text, 'arrow')); }
+  function infoSection(part, sign, title, kids) {
+    var id = 'panel-' + part;
+    // No element has the name a section's address carries (#info-<part>): a browser that follows an address itself
+    // (while the page loads, on a step back through the history) then finds nothing to scroll to, and the router
+    // alone moves the page. The links of the index and of the strip point at the section's own id, which exists.
+    return el('section', { class: 'gd-sec', id: id, 'aria-labelledby': id + '-h' }, [
+      el('div', { class: 'gd-h' }, [el('span', { class: 'gd-blot', 'aria-hidden': 'true' }, icon(sign)), el('h2', { id: id + '-h', tabindex: '-1', text: title })]),
+      kids
+    ]);
+  }
+  /* The address of the ご案内 tab follows what is read: #info at the top, #info-<part> once the index has left the
+     screen (a reload, or the address passed on, then opens the section one was reading). It is rewritten in place:
+     no new entry in the history and no hashchange. The entry is marked as one this page has shown, so that coming back to
+     it (back from the map) finds the page where it was left: the router sends only a new arrival to the section's
+     heading. The mark holds for this load of the page; after a reload the address lands on its section again. */
+  var infoLoad = String(Date.now()) + Math.random(), infoFollowTimer = 0;
+  function infoEntry() { try { return window.history.state; } catch (e) { return null; } }
+  function infoShown() { var st = infoEntry(); return !!st && st.info === infoLoad; }
+  // an entry that carries the note of another part of the page (a sheet, the menu, the list's filter) is left alone
+  function infoOwn() { var st = infoEntry(); return !st || st.info !== undefined; }
+  function infoMark() {
+    if (!infoOwn()) return;
+    try { window.history.replaceState({ info: infoLoad }, ''); } catch (e) { /* coming back then lands on the heading */ }
+  }
+  // h: 'info' or 'info-<part>'. Says whether the address is h now.
+  function infoAddress(h) {
+    if (!infoOwn()) return false;
+    try { window.history.replaceState({ info: infoLoad }, '', '#' + h); } catch (e) { /* a frame may refuse an address */ }
+    seenHash = location.hash;
+    return location.hash === '#' + h;
+  }
+  // a moment after the page has come to rest (see infoSpy): the address says what is on screen
+  var infoUnseen = false;
+  function infoFollow() {
+    infoFollowTimer = 0;
+    if (currentTab !== 'info' || backWait || !/^#(info(-[a-z]+)?|panel-[a-z]+)$/.test(location.hash)) return;
+    // An address set a moment ago from outside (a link, the menu, a typed address) is the router's: its hashchange
+    // has not come yet (a timer that is due runs before it), and rewriting the address now, or marking its entry as
+    // shown, would lose the visit. Look again in a moment; an address that then still was not announced (nothing in
+    // the app changes one that way) is taken as it is.
+    if (location.hash !== seenHash) {
+      if (!infoUnseen) { infoUnseen = true; infoFollowTimer = window.setTimeout(infoFollow, 300); return; }
+      seenHash = location.hash;
+    }
+    infoUnseen = false;
+    var want = infoAtTop ? 'info' : 'info-' + infoNow;
+    if (location.hash === '#' + want) { infoMark(); return; }
+    // where the address cannot be rewritten in place, the top is still named (no element has that name, so nothing jumps)
+    if (!infoAddress(want) && infoAtTop) { setHash('info', true); infoMark(); }
+  }
+  // go to a section from the page itself (the index, the strip, a pointer in the text): the address names it, too
+  function goInfoPart(part) {
+    if (INFO_PARTS.indexOf(part) < 0) return;
+    if (!infoAddress('info-' + part)) { setHash('info-' + part, true); infoMark(); }
+    scrollToPanel('panel-' + part);
   }
   function renderInfo() {
-    var box = clear($('#info-body'));
-    // 注意事項: the pamphlet's INFORMATION page, first. Its items in Japanese only: the pamphlet's English lines (it.en)
-    // stay in the data for the English version of the guide, which shows them there
-    var notes = [];
-    F.information.forEach(function (it, i) {
+    var I = F.info, box = clear($('#info-body'));
+    var days = F.meta.days.map(function (d) { return d.label + '（' + d.dow + '）'; });
+
+    /* ---- 注意事項: the two rules that bind everyone, large, each with its sign and the word of its kind; then what
+       to do in which case, each line led by its answer */
+    var rules = el('ul', { class: 'gd-key' }, I.notes.rules.map(function (r) {
+      return el('li', { class: 'k-' + r.kind }, [
+        ruleSign(r.sign),
+        el('div', { class: 'gd-key-t' }, [kindWord(r.kind), el('p', { class: 'gd-say' }, rich(r.say))]),
+        r.more ? el('p', { class: 'gd-more' }, rich(r.more)) : null
+      ]);
+    }));
+    var help = el('ul', { class: 'gd-help' }, I.notes.help.map(function (h) {
       var lnk = null;
-      if (it.place && map.hasPlace(it.place)) lnk = el('button', { type: 'button', class: 'link-btn lnk', on: { click: function () { showOnMap(it.place); } } }, ['地図で見る', icon('arrow')]);
-      if (it.facility && map.hasFacility(it.facility)) lnk = el('button', { type: 'button', class: 'link-btn lnk', on: { click: function () { showFacilityOnMap(it.facility); } } }, ['地図で見る', icon('arrow')]);
-      notes.push(el('div', { class: 'info-item' }, [
-        el('span', { class: 'no', text: String(i + 1) }),
-        el('div', null, el('p', { text: it.ja })),
-        lnk
-      ]));
+      if (h.place && map.hasPlace(h.place)) lnk = infoLink(h.link, function () { showOnMap(h.place); });
+      if (h.part) lnk = el('a', { class: 'gd-link', href: '#panel-' + h.part, 'data-part': h.part }, linkKids(h.link, 'down'));
+      return el('li', null, [pict(h.sign), el('div', null, [el('p', { class: 'gd-say' }, rich(h.say)), el('p', null, rich(h.more)), lnk])]);
+    }));
+    box.appendChild(infoSection('notes', 'notes', '注意事項', [rules, el('h3', { text: I.notes.helpTitle }), help]));
+
+    /* ---- 飲食販売: the hours as a line of time (the last order has a stop of its own), the sellers as a table without
+       a frame, the seats as two numbers, the notes as the way through the food area */
+    var fo = I.food, hs = F.food.hours;
+    var sameHours = hs.every(function (t) { return t.start === hs[0].start && t.end === hs[0].end && t.lo === hs[0].lo; });
+    function timeLine(t) {
+      return el('ol', { class: 'gd-time', 'aria-label': fo.timeLabel }, [
+        el('li', null, [el('span', { class: 'tm', text: t.start }), el('span', { class: 'wd', text: fo.open })]),
+        el('li', { class: 'lo' }, [el('span', { class: 'tm', text: t.lo }), el('span', { class: 'wd', text: fo.lo })]),
+        el('li', { class: 'end' }, [el('span', { class: 'tm', text: t.end }), el('span', { class: 'wd', text: fo.close })])
+      ]);
+    }
+    // one line for both days when they have the same hours, else a line a day under its date
+    var hours = sameHours
+      ? [el('p', { class: 'gd-days' }, [days.join('・'), hs.length > 1 ? el('span', { text: fo.bothDays }) : null]), timeLine(hs[0])]
+      : hs.map(function (t) { var d = dayById(t.day); return [el('p', { class: 'gd-days', text: d.label + '（' + d.dow + '）' }), timeLine(t)]; });
+    var sellers = el('table', { class: 'gd-table' }, [
+      el('thead', { class: 'vh' }, el('tr', null, [el('th', { scope: 'col', text: fo.colShop }), el('th', { scope: 'col', text: fo.colWhat })])),
+      el('tbody', null, F.projects.filter(function (p) { return p.group === 'food'; }).map(function (p) {
+        var note = own(fo.sellerNotes, p.id) || p.note;
+        return el('tr', null, [el('th', { scope: 'row', text: p.title }), el('td', null, [p.desc, note ? el('small', { text: note }) : null])]);
+      }))
+    ]);
+    var route = el('ol', { class: 'gd-route' }, fo.route.map(function (s) {
+      return el('li', { class: s.kind ? 'k-' + s.kind : null }, [
+        el('span', { class: 'stop', 'aria-hidden': 'true' }, icon(s.sign)),
+        el('div', null, [
+          s.kind ? kindWord(s.kind) : el('span', { class: 'gd-label', text: s.label }),
+          el('p', null, rich(s.say)),
+          s.list ? el('ul', { class: 'gd-inline' }, s.list.map(function (t) { return el('li', { text: t }); })) : null,
+          s.ask ? el('div', { class: 'k-ask' }, [kindWord('ask'), el('p', null, rich(s.ask))]) : null
+        ])
+      ]);
+    }));
+    box.appendChild(infoSection('food', 'food', '飲食販売（第1体育館）', [
+      el('h3', { text: fo.hoursTitle }), hours, el('p', { text: fo.hoursNote }),
+      el('h3', { text: fo.sellersTitle }), sellers,
+      el('h3', { text: fo.seatsTitle }), el('ul', { class: 'gd-seats' }, fo.seats.map(function (t) { return el('li', null, rich(t)); })),
+      el('h3', { id: 'food-notes', tabindex: '-1', text: fo.notesTitle }), route, el('p', { class: 'gd-after' }, rich(fo.other)),
+      el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { showOnMap('gym1'); } } }, [icon('map'), fo.map]))
+    ]));
+
+    /* ---- キャンパス内の店舗: by place; a shop is one line (name, hours), what it sells under it. The open shops
+       first, a closed one with the word 休業 */
+    var areas = [], byArea = {};
+    F.campusShops.forEach(function (s) {
+      if (!byArea[s.area]) { byArea[s.area] = []; areas.push(s.area); }
+      byArea[s.area].push(s);
     });
-    box.appendChild(accPanel('panel-notes', '注意事項', notes));
-    var hours = el('dl', { class: 'kv num' });
-    F.food.hours.forEach(function (t) {
-      var d = dayById(t.day);
-      hours.appendChild(el('dt', { text: d.label + '（' + d.dow + '）' }));
-      hours.appendChild(el('dd', { text: span(t) + '（LO ' + t.lo + '）' }));
+    var shops = [el('p', { class: 'gd-lead' }, rich(I.shops.lead))];
+    areas.forEach(function (a, i) {
+      var list = byArea[a].filter(function (s) { return !s.status; }).concat(byArea[a].filter(function (s) { return !!s.status; }));
+      shops.push(el('h3', { class: 'place', id: 'shops-at-' + i, text: a }));
+      shops.push(el('ul', { 'aria-labelledby': 'shops-at-' + i }, list.map(function (s) {
+        // a note of two sentences (what holds on which day) is set a sentence a line: a date is not cut off its day
+        var note = own(I.shops.notes, s.name) || s.note, lines = note ? note.match(/[^。]+。?/g) : null;
+        return el('li', { class: s.status ? 'shut' : null }, [
+          el('span', { class: 'nm', text: s.name }),
+          s.status ? el('strong', { class: 'hrs', text: s.status }) : el('span', { class: 'hrs', text: s.hours }),
+          s.what ? el('span', { class: 'what', text: s.what }) : null,
+          note ? el('span', { class: 'nt' }, lines && lines.length > 1 ? lines.map(function (t) { return el('span', null, rich(t)); }) : rich(note)) : null
+        ]);
+      })));
     });
-    // the pamphlet's word that the hours are those of every seller there names the hours (no note of its own)
-    var common = /^(.+?)で共通です。?$/.exec(F.food.hoursNote || '');
-    box.appendChild(accPanel('panel-food', '飲食販売（第1体育館）', [
-      el('h3', { text: '営業時間' + (common ? '（' + common[1] + 'で共通）' : '') }),
-      hours,
-      common || !F.food.hoursNote ? null : el('p', { class: 'small', text: '営業時間は' + F.food.hoursNote }),
-      el('div', { class: 'shop-list' }, F.projects.filter(function (p) { return p.group === 'food'; }).map(function (p) {
-        return el('div', { class: 'shop' }, [el('span', { class: 'nm', text: p.title }), el('span'), el('span', { class: 'what', text: p.desc + (p.note ? '　※' + p.note : '') })]);
+    box.appendChild(infoSection('shops', 'shop', 'キャンパス内の店舗', [
+      el('div', { class: 'gd-shops' }, shops),
+      map.hasCampus() ? el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { go('map'); map.whenReady(function () { map.setMode('campus'); }); } } }, [icon('map'), I.shops.map])) : null
+    ]));
+
+    /* ---- バリアフリー: two facts, each with its pictogram, the places as building and floor */
+    function accFact(a, sign, fac) {
+      return el('div', null, [
+        el('span', { class: 'gd-fig', 'aria-hidden': 'true' }, icon(sign)),
+        el('div', null, [
+          el('h3', null, [a.title, a.count ? el('span', { class: 'count' }, rich(a.count)) : null]),
+          a.say ? el('p', { text: a.say }) : null,
+          el('ul', { class: 'gd-where' }, a.where.map(function (w) { return el('li', null, [el('b', { text: w[0] }), el('span', { text: w[1] })]); })),
+          map.hasFacility(fac) ? infoLink(a.link, function () { showFacilityOnMap(fac); }) : null
+        ])
+      ]);
+    }
+    box.appendChild(infoSection('access', 'acc', 'バリアフリー', [
+      el('p', { class: 'gd-lead' }, rich(I.access.lead)),
+      el('div', { class: 'gd-acc' }, [accFact(I.access.wc, 'acc', 'wc_acc'), accFact(I.access.ev, 'ev', 'ev')])
+    ]));
+
+    /* ---- 入場とチケット: the three ways as stops on a line down the page, each under the time one has to act by */
+    var tk = I.tickets;
+    var booths = el('table', { class: 'gd-table' }, [
+      el('thead', { class: 'vh' }, el('tr', null, [el('th', { scope: 'col', text: tk.colBooth }), el('th', { scope: 'col', text: tk.colShows })])),
+      el('tbody', null, tk.booths.map(function (b) { return el('tr', null, [el('th', { scope: 'row', text: b[0] }), el('td', null, [icon('arrow', 'to'), b[1]])]); }))
+    ]);
+    box.appendChild(infoSection('tickets', 'ticket', 'ステージ公演の入場とチケット', [
+      el('p', { class: 'gd-lead' }, rich(tk.lead)),
+      el('ol', { class: 'gd-ways' }, tk.ways.map(function (w, i) {
+        return el('li', null, [
+          el('p', { class: 'gd-when', text: w.when }),
+          el('h3', { text: F.admission[i].title }),
+          el('p', null, rich(w.say)),
+          w.booths ? booths : null,
+          w.booths && map.hasFacility('ticket') ? infoLink(tk.boothsMap, function () { showFacilityOnMap('ticket'); }) : null,
+          w.must ? el('div', { class: 'gd-must k-must' }, [kindWord('must'), el('p', null, rich(w.must))]) : null
+        ]);
       })),
-      el('p', { class: 'small', text: F.food.seats.join('　/　') }),
-      el('h3', { id: 'food-notes', text: '飲食に関する注意事項' }),
-      el('ul', { class: 'note-list' }, F.food.notes.map(function (t) { return el('li', { text: t }); })),
-      el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { showOnMap('gym1'); } } }, [icon('map'), '飲食エリアを地図で見る']))
+      // the stage tab: the button names what one sees there first, the link goes down that tab to its notes
+      el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { go('stage'); } } }, [icon('clock'), tk.stage])),
+      infoLink(tk.stageNotes, function () { go('stage'); scrollToPanel('stage-notes'); })
     ]));
-    box.appendChild(accPanel('panel-shops', 'キャンパス内の店舗', [
-      el('div', { class: 'shop-list' }, F.campusShops.map(shopRow)),
-      map.hasCampus() ? el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { go('map'); map.whenReady(function () { map.setMode('campus'); }); } } }, [icon('map'), 'キャンパスマップを開く'])) : null
-    ]));
-    box.appendChild(accPanel('panel-access', 'バリアフリー', [
-      el('div', { class: 'btn-row' }, [
-        map.hasFacility('wc_acc') ? el('button', { type: 'button', class: 'btn', on: { click: function () { showFacilityOnMap('wc_acc'); } } }, [icon('acc'), 'バリアフリートイレ']) : null,
-        map.hasFacility('ev') ? el('button', { type: 'button', class: 'btn', on: { click: function () { showFacilityOnMap('ev'); } } }, [icon('ev'), 'エレベーター']) : null
-      ])
-    ]));
-    box.appendChild(accPanel('panel-tickets', 'ステージ公演の入場とチケット', [
-      el('p', { class: 'small', text: '事前抽選チケット、当日券、自由席の3つの入場方法があります。' }),
-      el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { go('stage'); scrollToPanel('stage-admission'); } } }, ['入場方法を見る', icon('arrow')]))
-    ]));
-    // the theme's words, on the home until round 8: the lead, then the whole text and the poster's comment (the panel
-    // already shows its title only until it is tapped, so nothing more is folded away inside it)
-    box.appendChild(accPanel('panel-theme', 'テーマ「' + F.meta.theme + '」について', [
-      el('p', { class: 'lead', text: F.theme.lead })
-    ].concat(F.theme.body.map(function (t) { return el('p', { text: t }); }), [
-      el('h3', { text: F.theme.posterTitle }),
-      el('p', { text: F.theme.poster })
+
+    /* ---- テーマ: the festival's own words as printed, set as a text to read, the logo above them (its picture is the
+       home's: the single file then holds it once) */
+    var logo = $('#hero-logo');
+    box.appendChild(infoSection('theme', 'palette', 'テーマ「' + F.meta.theme + '」について', el('div', { class: 'gd-theme' }, [
+      logo ? el('img', { class: 'gd-logo', src: logo.getAttribute('src'), width: logo.getAttribute('width'), height: logo.getAttribute('height'), alt: '' }) : null,
+      el('p', { class: 'gd-theme-lead', text: F.theme.lead }),
+      F.theme.body.map(function (t) { return el('p', { text: t }); }),
+      el('div', { class: 'gd-poster' }, [el('h3', { text: F.theme.posterTitle }), el('p', { text: F.theme.poster })])
     ])));
-    // where the guide comes from: the home page no longer says it (round 6), so it is said here in full
-    box.appendChild(accPanel('panel-about', 'このガイドについて', [
-      el('p', { class: 'small', text: F.meta.school + ' ' + F.meta.title + '「' + F.meta.theme + '」の' + F.meta.source + 'したガイドです。学校の公式サイトではありません。地図はパンフレットの平面図をもとに線を引き直したもので、寸法や位置は目安です。会場の掲示と係の案内を優先してください。' }),
-      el('h3', { text: '収録内容についての注意' }),
-      el('ul', { class: 'note-list' }, F.missing.map(function (t) { return el('li', { text: t }); })),
-      el('p', { class: 'small', id: 'fav-note', text: favNote() }),
-      el('p', { class: 'small', id: 'visit-note', text: visitNote() }),
+
+    /* ---- このガイドについて: a colophon. Where the guide comes from (the home no longer says it), what it leaves out,
+       where the favourites are kept */
+    var ab = I.about;
+    box.appendChild(infoSection('about', 'doc', 'このガイドについて', el('div', { class: 'gd-colophon' }, [
+      el('p', { class: 'gd-first' }, ab.first.map(function (t) { return el('span', { text: t }); })),
+      el('dl', null, ab.rows.map(function (r) { return el('div', null, [el('dt', { text: r[0] }), el('dd', null, keepWhole(r[1], F.meta.title))]); })),
+      el('h3', { text: ab.missingTitle }),
+      el('ul', { class: 'gd-list' }, ab.missing.map(function (t) { return el('li', { text: t }); })),
+      el('p', { class: 'gd-fav', id: 'fav-note', text: favNote() }),
+      el('p', { id: 'visit-note', text: visitNote() }),
       // the home's opening once more (opening.js shows the button and plays it; without that file it stays hidden)
       el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', id: 'replay-opening', hidden: true }, [icon('palette'), 'オープニングをもう一度見る']))
+    ])));
+
+    /* ---- the index under the title and the strip that stays at the top: the same short names, in the same order */
+    function partLinks() {
+      return el('ol', null, INFO_PARTS.map(function (p) {
+        return el('li', null, el('a', { href: '#panel-' + p, 'data-part': p }, el('span', { text: I.index.names[p] })));
+      }));
+    }
+    var index = clear($('#info-index')), jump = clear($('#info-jump'));
+    index.setAttribute('aria-label', I.index.label);
+    index.appendChild(partLinks());
+    jump.setAttribute('aria-label', I.index.jump);
+    jump.appendChild(el('div', { class: 'gd-jump-in' }, [
+      el('button', { type: 'button', class: 'gd-top', 'aria-label': I.index.top, on: { click: infoToTop } }, icon('up')),
+      partLinks()
     ]));
+    infoSpy();
   }
+  // back to the top of the page from the strip: the title takes the focus, so reading goes on from there
+  function infoToTop() {
+    var v = $('#v-info'), t = $('#info-title');
+    panelLeave();
+    try { v.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); } catch (e) { v.scrollTop = 0; }
+    t.setAttribute('tabindex', '-1');
+    try { t.focus({ preventScroll: true }); } catch (e2) { t.focus(); }
+  }
+  /* The strip shows once the index has left the screen, and marks the section one is reading (the last whose top has
+     passed a line a little under the strip; at the page's foot the last section, which may never reach that line). */
+  var infoNow = null, infoAtTop = true;
+  function infoSpy() {
+    var v = $('#v-info'), jump = $('#info-jump'), index = $('#info-index');
+    if (v.hidden || !jump.firstChild) return;
+    var top = v.getBoundingClientRect().top;
+    infoAtTop = index.getBoundingClientRect().bottom - top >= 8;
+    jump.classList.toggle('on', !infoAtTop);
+    var now = INFO_PARTS[0];
+    INFO_PARTS.forEach(function (p) { var s = doc.getElementById('panel-' + p); if (s && s.getBoundingClientRect().top - top < 120) now = p; });
+    if (v.scrollTop + v.clientHeight >= v.scrollHeight - 4) now = INFO_PARTS[INFO_PARTS.length - 1];
+    // the address follows once the page has stood still for a moment (a glide passes other sections on its way)
+    if (location.hash !== '#' + (infoAtTop ? 'info' : 'info-' + now) || !infoShown()) {
+      window.clearTimeout(infoFollowTimer);
+      infoFollowTimer = window.setTimeout(infoFollow, 300);
+    }
+    if (now === infoNow) return;
+    infoNow = now;
+    $$('a', jump).forEach(function (a) {
+      if (a.getAttribute('data-part') !== now) { a.removeAttribute('aria-current'); return; }
+      a.setAttribute('aria-current', 'location');
+      // the strip scrolls sideways by itself, so that the marked name stands clear of the fade at the list's left
+      // edge and the end of the name before it shows (both are measured from the bar, which holds the arrow too)
+      var ol = a.parentNode.parentNode;
+      ol.scrollLeft = a.parentNode.offsetLeft - ol.offsetLeft - 40;
+    });
+  }
+  (function () {
+    var v = $('#v-info'), waiting = false;
+    function later() { if (waiting) return; waiting = true; window.requestAnimationFrame(function () { waiting = false; infoSpy(); }); }
+    v.addEventListener('scroll', later, { passive: true });
+    window.addEventListener('resize', later);
+    // a tap on a name in the index or the strip, or on a pointer in the text: a second tap on the same name has to
+    // work as well, and the address does not change then
+    v.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('a[data-part]') : null;
+      if (!a) return;
+      e.preventDefault();
+      goInfoPart(a.getAttribute('data-part'));
+    });
+    // a name that takes the focus is brought into its row, clear of the row's faded ends: the strip, and on a low
+    // screen the index, are one row that moves sideways (the browser does not always move it for the keyboard)
+    v.addEventListener('focusin', function (e) {
+      var a = e.target.closest ? e.target.closest('#info-index a, #info-jump a') : null;
+      if (!a) return;
+      var ol = a.parentNode.parentNode, r = a.getBoundingClientRect(), o = ol.getBoundingClientRect();
+      if (r.left < o.left + 12) ol.scrollLeft -= o.left + 12 - r.left;
+      else if (r.right > o.right - 30) ol.scrollLeft += r.right - o.right + 30;
+    });
+  })();
 
   /* ---------------------------------------------------------------- route guidance */
   // An approximate walking route found on a coarse grid of the redrawn plans.
@@ -8789,6 +9654,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
        apart by where the finger went down. */
     var overlays = [sheet, $('#zoom'), $('#floors'), $('#map-top')], pressedOver = null, tapEnd = 0;
     function overlayOf(n) {
+      if (!n || !n.nodeType) return null;   // an event sent to the window itself (a script's, never a finger's)
       for (var i = 0; i < overlays.length; i++) if (overlays[i] && overlays[i].contains(n)) return overlays[i];
       return null;
     }
@@ -9854,6 +10720,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     showTab('home');
     setHash('home', true);
   }
+  booted = true;
   // What follows the clock: every 30 seconds, and at once when the page is seen again (a phone woken up,
   // a tab brought back), because timers are held back while it is hidden. A sheet that is open keeps its place.
   var clockDate = nowJST().date;
@@ -9891,8 +10758,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     favIds: favIds, isFav: isFav, onFav: function (fn) { favListeners.push(fn); },
     visitedIds: visitedIds, isVisited: isVisited, onVisit: function (fn) { visitListeners.push(fn); },
     showFavs: function () { listState = { q: '', group: null, fav: true, area: null, seen: null }; $('#list-q').value = ''; go('list'); renderList(true); },
-    // a section of the ご案内 tab opened (the menu's ご案内 items)
-    openPanel: openPanel,
+    // a section of the ご案内 tab by its id (the menu's ご案内 items)
+    // the menu asks for a section and scrolls to it itself: an earlier landing's putting right ends here
+    openPanel: function (id) { panelLeave(); return openPanel(id); },
     renderFavs: renderFavs, refreshNow: function () { nowShown = null; renderNow(); },
     renderStage: renderStage, stageDay: function () { return stageShown ? stageShown.day : null; },
     map: map, nav: nav

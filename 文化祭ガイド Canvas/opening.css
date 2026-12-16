@@ -103,10 +103,10 @@
   /* the white canvas takes its dark ground (theme-canvas.css): one broad stroke laid from the left as the first drops
      fall, at its full depth from the first frame */
   #v-home.op-play .hero::before { animation: op-lay .42s cubic-bezier(.3, .6, .3, 1) both; }
-  /* the hero's words come up as the first drops fall */
-  #v-home.op-play .hero .school { animation: op-rise .45s cubic-bezier(.2, .8, .2, 1) both; }
-  #v-home.op-play .hero #hero-title { animation: op-rise .45s .06s cubic-bezier(.2, .8, .2, 1) both; }
-  #v-home.op-play .hero .dates { animation: op-rise .45s .12s cubic-bezier(.2, .8, .2, 1) both; }
+  /* the hero's words come up on the ground as it is laid (white words wait for their dark ground) */
+  #v-home.op-play .hero .school { animation: op-rise .45s .12s cubic-bezier(.2, .8, .2, 1) both; }
+  #v-home.op-play .hero #hero-title { animation: op-rise .45s .18s cubic-bezier(.2, .8, .2, 1) both; }
+  #v-home.op-play .hero .dates { animation: op-rise .45s .24s cubic-bezier(.2, .8, .2, 1) both; }
 
   /* five drops fall one after another (as under gravity), splash flat and are gone into their washes */
   #v-home.op-play .op-drop { animation: op-drop .34s cubic-bezier(.5, 0, .9, .6) both; }

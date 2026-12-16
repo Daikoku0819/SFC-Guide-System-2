@@ -287,7 +287,7 @@
   box-shadow: 0 0 0 1px rgb(var(--pr, var(--indigo)) / var(--a-rim)), 0 4px 14px -8px var(--shade);
 }
 .note-list li::before { width: 6px; height: 6px; top: .66em; border-radius: 52% 44% 56% 46% / 46% 56% 44% 52%; background: var(--pd, var(--ink-3)); }
-.panel :is(.shop, .info-item) { border-top-color: rgb(var(--pw, var(--indigo-lift)) / var(--a-rim)); }
+.panel .shop { border-top-color: rgb(var(--pw, var(--indigo-lift)) / var(--a-rim)); }
 
 /* ======== home */
 /* each home section sits in a wash of its colour that bleeds out to the screen's edges */
@@ -380,26 +380,57 @@
 .steps li:nth-child(2) { --sn: var(--prussian); }
 .steps li:nth-child(3) { --sn: var(--indigo); }
 
-/* ======== info: each panel its own paint */
-#info-title { --ul: var(--prussian-lift); }
-/* keyed by the section, not its place: 注意事項 moved to the top in round 6 and keeps the sky of INFORMATION */
-#info-body > .panel { --pw: var(--prussian-lift); --pd: var(--g-class-d); }
-#info-body > #panel-food { --pw: var(--indigo-lift); --pd: var(--g-food-d); }
-#info-body > #panel-shops { --pw: var(--viridian-lift); --pd: var(--g-bunren-d); }
-#info-body > #panel-access { --pw: var(--teal-lift); --pd: var(--g-volunteer-d); }
-#info-body > #panel-tickets { --pw: var(--prussian-lift); --pd: var(--g-stage-d); }
-#info-body > #panel-theme { --pw: var(--indigo-lift); --pd: var(--g-drama-d); }
-#info-body > #panel-about { --pw: var(--viridian-lift); --pd: var(--g-teacher-d); }
-/* a section's title: the stroke of its paint under the words (not under the whole row, which is the button) */
-.panel.acc .acc-h { width: auto; }
-.panel.acc .acc-h::after { content: none; }
-.acc-t { position: relative; z-index: 0; font-family: var(--font-display); font-weight: var(--fw-display); }
-.acc-t::after {
-  content: ""; position: absolute; z-index: -1; left: -.3em; right: -.5em; bottom: -.16em; height: .62em; pointer-events: none;
-  background: rgb(var(--ul, var(--pw, var(--prussian-lift))) / var(--a-paint)); -webkit-mask: var(--mask-brush); mask: var(--mask-brush);
+/* ======== info: one open page to read. Each section has its own paint (a lifted tone), as accents only: a wash under
+   its sign, a stroke under its heading, a dab before a sub-heading. Nothing is a container; the rules' colours are
+   app.css's. */
+/* the index: each name on a stroke of its section's paint, as the section's heading is */
+.gd-index a { text-decoration: none; }
+.gd-index a span { position: relative; z-index: 0; }
+.gd-index a span::after {
+  content: ""; position: absolute; z-index: -1; left: -.25em; right: -.35em; bottom: -.2em; height: .6em; pointer-events: none;
+  background: rgb(var(--pw) / var(--a-paint)); -webkit-mask: var(--mask-brush); mask: var(--mask-brush);
 }
-.acc-chev { color: var(--pd, var(--ink)); }
-.info-item .no { background: linear-gradient(rgb(var(--pw, var(--sky)) / var(--a-fill)), rgb(var(--pw, var(--sky)) / var(--a-fill))), var(--surface); border-color: var(--edge); border-radius: 52% 46% 55% 47% / 47% 55% 46% 52%; }
+/* keyed by the section, the four blues and greens in turn down the index */
+.gd-sec, .gd [data-part] { --pw: var(--prussian-lift); }
+#panel-food, .gd [data-part="food"] { --pw: var(--indigo-lift); }
+#panel-shops, .gd [data-part="shops"] { --pw: var(--viridian-lift); }
+#panel-access, .gd [data-part="access"] { --pw: var(--teal-lift); }
+#panel-tickets, .gd [data-part="tickets"] { --pw: var(--prussian-lift); }
+#panel-theme, .gd [data-part="theme"] { --pw: var(--indigo-lift); }
+#panel-about, .gd [data-part="about"] { --pw: var(--viridian-lift); }
+.gd-blot::before, .gd-fig::before {
+  content: ""; position: absolute; z-index: -1; inset: -7px -14px -7px -11px; pointer-events: none;
+  background: rgb(var(--pw) / var(--a-sign)); -webkit-mask: var(--mask-wash); mask: var(--mask-wash);
+}
+.gd-sec h2 { position: relative; z-index: 0; width: fit-content; max-width: 100%; }
+.gd-sec h2::after {
+  content: ""; position: absolute; z-index: -1; left: -.3em; right: -.5em; bottom: -.14em; height: .58em; pointer-events: none;
+  background: rgb(var(--pw) / var(--a-paint)); -webkit-mask: var(--mask-brush); mask: var(--mask-brush);
+}
+.gd-sec > h3 { display: flex; align-items: center; gap: 9px; }
+.gd-sec > h3::before { content: ""; flex: none; width: 15px; height: 6px; background: rgb(var(--pw) / 1); border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%; }
+/* the strip marks the section one is reading with a stroke of its paint, under app.css's line in the ink */
+.gd-jump-in { box-shadow: inset 0 -1px 0 var(--line-2), 0 8px 14px -14px var(--shade); }
+.gd-jump a[aria-current]::after {
+  content: ""; position: absolute; left: 6px; right: 6px; bottom: 8px; height: 7px; z-index: -1;
+  background: rgb(var(--pw) / var(--a-paint)); -webkit-mask: var(--mask-brush); mask: var(--mask-brush);
+}
+/* a faint wash behind the sign of a ban (coral) and of a request (sky), so the rules read red and blue: part of the
+   rules' emphasis by colour, so the watercolour washes they had stay; the bar beside the ban a brush stroke */
+.gd-key > li { isolation: isolate; }
+.gd-key > li::before {
+  content: ""; position: absolute; z-index: -1; left: -16px; top: 6px; width: 80px; height: 60px; pointer-events: none;
+  background: rgb(var(--kw) / var(--a-sign)); -webkit-mask: var(--mask-wash); mask: var(--mask-wash);
+}
+.gd-key > li:first-child::before { top: -2px; }
+.gd-key > .k-ban { --kw: var(--k-coral); } .gd-key > .k-ask { --kw: var(--k-sky); }
+.gd-key > .k-ban::after { width: 6px; left: -12px; border-radius: 0; -webkit-mask: var(--shape-stroke) 0 0 / 100% 100% no-repeat; mask: var(--shape-stroke) 0 0 / 100% 100% no-repeat; }
+.gd-poster::before { width: 6px; border-radius: 0; background: rgb(var(--pw) / 1); -webkit-mask: var(--shape-stroke) 0 0 / 100% 100% no-repeat; mask: var(--shape-stroke) 0 0 / 100% 100% no-repeat; }
+.gd-list li::before, .gd-inline li::before { border-radius: 52% 44% 56% 46% / 46% 56% 44% 52%; }
+/* at night the rules' signs stand on the paper alone */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .gd-key > li::before { display: none; }
+}
 
 /* ======== map chrome (plan, marks, floors and routes untouched) */
 .map-top .seg { box-shadow: 0 0 0 1px var(--edge), var(--shadow); background: var(--surface); }
@@ -589,11 +620,14 @@
 @media (prefers-contrast: more), (forced-colors: active) {
   #stage-title::before, #info-title::before, body::before, .paint, .list-head::after, .search::before,
   #home-now::before, #home-fav::before,
-  .sec-title::after, .panel h2::after, .group-h::after, .acc-t::after { display: none; }
+  .sec-title::after, .panel h2::after, .group-h::after,
+  .gd-blot::before, .gd-fig::before, .gd-sec h2::after, .gd-sec > h3::before, .gd-key > li::before, .gd-jump a[aria-current]::after, .gd-index a span::after { display: none; }
+  .gd-jump a[aria-current], .gd-index a { text-decoration: underline; }
   /* the hero's painted ground goes with its glazes, and so does the shade of the ground behind the logo (a dark halo
      on the white paper): the words in ink on the paper again */
   .hero .wordmark.logo-box::before { display: none; }
   :root, :root:not([data-theme="light"]) { --hero-ground: none; --hero-ink: var(--ink); --hero-ink-2: var(--ink-2); --hero-disc: var(--ink); --hero-disc-ink: var(--canvas); }
+  .gd-poster::before { background: var(--ink-2); }
 }
 @media (prefers-contrast: more) {
   /* as specific as the night tokens and later, so it wins at night too */

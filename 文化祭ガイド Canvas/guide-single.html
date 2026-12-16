@@ -2163,6 +2163,9 @@ svg.pict { fill: currentColor; stroke: none; }
    holds; over the map it then lies above the map's buttons too. Not the side panel of a phone held sideways. */
 #sheet.full { height: calc(100% - var(--bar-clear) - 6px); max-height: none; z-index: 41; }
 #sheet.sizing { transition: height .24s cubic-bezier(.2, .8, .2, 1); }
+/* let go below its smallest height (app.js sheetDrag): it slides back up, with the height when that changes too */
+#sheet.sliding { transition: transform .24s cubic-bezier(.2, .8, .2, 1); }
+#sheet.sizing.sliding { transition: height .24s cubic-bezier(.2, .8, .2, 1), transform .24s cubic-bezier(.2, .8, .2, 1); }
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
   #sheet.full.peek { height: auto; z-index: 20; }
 }
@@ -5279,8 +5282,10 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   scrim.addEventListener('click', function () { dismissSheet(); });
   doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) { e.preventDefault(); closeToOverview(); } });
   /* A sheet can be pulled up to the top of the page (under the top bar), also when what it holds is short: the rest of
-     it is then empty. A pull downwards closes it, from the top as from its first height, in one go; a tap on the handle
-     brings it back from the top to its first height. For those who cannot drag, the handle is a button that does the same (a tap, Enter or the space bar).
+     it is then empty. Pulled down from the top it goes where the hand leaves it: a quick flick downwards closes it in one
+     go, a slow pull that stops near the first height settles there, one that stops further down closes it, and one that
+     stops near the top springs back. What counts is the speed when the finger leaves, not the average of the pull. A tap on
+     the handle brings it back from the top to its first height. For those who cannot drag, the handle is a button that does the same (a tap, Enter or the space bar).
      Over the map a sheet at the top covers the plan, so the plan behind it is out of reach until the sheet is lower
      again. Not on a phone held sideways, where the map's sheet is a panel at the side. */
   var sheetGrip = $('#sheet-grip'), fullTimer = 0;
@@ -5310,37 +5315,78 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     fullTimer = window.setTimeout(function () { sheet.classList.remove('sizing'); sheet.style.height = ''; sheet.style.maxHeight = ''; }, 260);
   }
   (function sheetDrag() {
-    var startY = null, d = 0, t0 = 0, startH = 0, wasFull = false, onGrip = false;
+    var startY = null, d = 0, t0 = 0, startH = 0, baseH = 0, wasFull = false, onGrip = false, trail = [], slideTimer = 0;
+    // the first height, measured while the sheet is at the top (the class off and on again before anything is drawn)
+    function firstHeight() {
+      var h = sheet.style.height, m = sheet.style.maxHeight;
+      sheet.style.height = ''; sheet.style.maxHeight = '';
+      sheet.classList.remove('full');
+      var b = sheet.offsetHeight;
+      sheet.classList.add('full');
+      sheet.style.height = h; sheet.style.maxHeight = m;
+      return b;
+    }
+    // the speed downwards (px per ms) over the last tenth of a second before the finger left: about 0 when it stopped
+    function releaseSpeed(e) {
+      var now = e.timeStamp, y = e.clientY, i = trail.length - 1;
+      while (i > 0 && now - trail[i - 1].t <= 100) i--;
+      if (i < 0 || now - trail[i].t < 8) return 0;
+      if (now - trail[trail.length - 1].t > 100) return 0;
+      return (y - trail[i].y) / (now - trail[i].t);
+    }
     function down(e) {
       if ((e.target.closest('button') && e.currentTarget !== sheetGrip) || sheetIsSide()) return;
       startY = e.clientY; d = 0; t0 = e.timeStamp; onGrip = e.currentTarget === sheetGrip;
-      window.clearTimeout(fullTimer); sheet.classList.remove('sizing');
+      trail = [{ t: e.timeStamp, y: e.clientY }];
+      window.clearTimeout(fullTimer); window.clearTimeout(slideTimer); sheet.classList.remove('sizing', 'sliding');
       startH = sheet.offsetHeight; wasFull = sheet.classList.contains('full');
+      baseH = wasFull ? firstHeight() : startH;
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     }
     function move(e) {
       if (startY == null) return;
       d = e.clientY - startY;
+      trail.push({ t: e.timeStamp, y: e.clientY });
+      if (trail.length > 24) trail.shift();
       var full = sheetFullHeight();
       if (d < 0 || wasFull) {
-        // upwards the sheet grows with the finger; from the top it shrinks with it
-        sheet.style.transform = '';
+        // upwards the sheet grows with the finger; from the top it shrinks with it, and below its smallest height it slides
+        var h = Math.min(full, startH - d), low = Math.min(120, baseH);
         sheet.style.maxHeight = 'none';
-        sheet.style.height = Math.max(120, Math.min(full, startH - d)) + 'px';
+        sheet.style.height = Math.max(low, h) + 'px';
+        sheet.style.transform = h < low ? 'translateY(' + (low - h) + 'px)' : '';
       } else {
         sheet.style.height = ''; sheet.style.maxHeight = '';
         sheet.style.transform = 'translateY(' + d + 'px)';
       }
     }
+    // let go while it slid below its smallest height and settling higher: it slides back up as it grows, not in one jump
+    function slideBack(t) {
+      sheet.style.transform = t;
+      void sheet.offsetHeight;
+      sheet.classList.add('sliding');
+      sheet.style.transform = '';
+      slideTimer = window.setTimeout(function () { sheet.classList.remove('sliding'); }, 260);
+    }
     function up(e) {
       if (startY == null) return;
       var dt = Math.max(1, e.timeStamp - t0), speed = Math.abs(d) / dt, fast = Math.abs(d) > 24 && speed > 0.6;
       var tap = onGrip && Math.abs(d) < 6 && e.type === 'pointerup';
+      var vEnd = e.type === 'pointerup' ? releaseSpeed(e) : 0, slid = sheet.style.transform;
       startY = null;
       sheet.style.transform = '';
       if (tap) { setSheetFull(!wasFull); return; }
-      // from the top one pull downwards closes it: no stop at the first height on the way (the handle's tap gives that)
-      if (wasFull) { if (d > 90 || (d > 0 && fast)) closeToOverview(); else setSheetFull(true); return; }
+      if (wasFull) {
+        // from the top: a flick downwards closes it; otherwise the nearest of the top, the first height and closed,
+        // nudged a little the way the finger was still going
+        if (d > 24 && vEnd > 0.45) { closeToOverview(); return; }
+        var top = sheetFullHeight(), at = startH - d - vEnd * 120;
+        if (at < baseH / 2) { closeToOverview(); return; }
+        var toTop = top - at < at - baseH;
+        setSheetFull(toTop);
+        if (slid && !toTop && !reduceMotion) slideBack(slid);
+        return;
+      }
       if (d < -48 || (d < 0 && fast)) { setSheetFull(true); return; }
       sheet.style.height = ''; sheet.style.maxHeight = '';
       if (d > 90 || (d > 0 && fast)) closeToOverview();

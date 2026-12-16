@@ -2152,6 +2152,9 @@ svg.pict { fill: currentColor; stroke: none; }
    holds; over the map it then lies above the map's buttons too. Not the side panel of a phone held sideways. */
 #sheet.full { height: calc(100% - var(--bar-clear) - 6px); max-height: none; z-index: 41; }
 #sheet.sizing { transition: height .24s cubic-bezier(.2, .8, .2, 1); }
+/* let go below its smallest height (app.js sheetDrag): it slides back up, with the height when that changes too */
+#sheet.sliding { transition: transform .24s cubic-bezier(.2, .8, .2, 1); }
+#sheet.sizing.sliding { transition: height .24s cubic-bezier(.2, .8, .2, 1), transform .24s cubic-bezier(.2, .8, .2, 1); }
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
   #sheet.full.peek { height: auto; z-index: 20; }
 }

@@ -901,7 +901,11 @@ details > summary::-webkit-details-marker { display: none; }
   .sheet.peek .sheet-grip { display: none; }
   .sheet.peek .sheet-head { padding-top: 14px; }
 }
-.sheet-grip { flex: none; height: 22px; display: grid; place-items: center; cursor: grab; touch-action: none; }
+.sheet-grip { position: relative; flex: none; height: 28px; display: grid; place-items: center; cursor: grab; touch-action: none; border-radius: var(--r-l) var(--r-l) 0 0; }
+/* the handle is a button (上まで広げる / 元の高さに戻す): 44 px to touch, reaching a little above the sheet's edge */
+.sheet-grip::after { content: ""; position: absolute; left: 20%; right: 20%; top: -16px; height: 44px; }
+.sheet-grip:focus { outline: none; }
+.sheet-grip:focus-visible { outline: 3px solid var(--focus, var(--accent)); outline-offset: -4px; }
 .sheet-grip::before { content: ""; width: 40px; height: 4px; border-radius: 2px; background: var(--grip); }
 .sheet-head { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 0 8px 10px 18px; }
 .sheet-head h2 { font-size: 18px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
@@ -2149,6 +2153,13 @@ svg.pict { fill: currentColor; stroke: none; }
 }
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
   .sheet.peek, .sheet.peek.route { max-height: none; }
+}
+/* A sheet pulled up to the top (app.js setSheetFull): as high as the page under the top bar but 6 px, whatever it
+   holds; over the map it then lies above the map's buttons too. Not the side panel of a phone held sideways. */
+#sheet.full { height: calc(100% - var(--bar-clear) - 6px); max-height: none; z-index: 41; }
+#sheet.sizing { transition: height .24s cubic-bezier(.2, .8, .2, 1); }
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
+  #sheet.full.peek { height: auto; z-index: 20; }
 }
 .notice { bottom: calc(14px + var(--bar-clear)); }
 
@@ -5084,12 +5095,16 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   function sheetIsSide() { return !sheet.hidden && sheet.classList.contains('peek') && sheet.offsetTop <= 0 && sheet.offsetWidth < sheet.parentNode.clientWidth - 40; }
   function syncSheetInset() {
     var peek = !sheet.hidden && sheet.classList.contains('peek');
+    // pulled up to the top it covers the map: the map keeps the view it had under the sheet at its first height
+    if (peek && sheet.classList.contains('full')) return;
     if (peek && sheetIsSide()) map.setSheetInset(0, sheet.offsetWidth);
     else map.setSheetInset(peek ? sheet.offsetHeight : 0, 0);
   }
   window.addEventListener('resize', function () {
     // the map measures itself first: what the sheet leaves free depends on the new size
     if (currentTab === 'map') map.activate();
+    // turned sideways the map's sheet is a panel at the side: it has one height only
+    if (!sheet.hidden && sheet.classList.contains('full') && sheetIsSide()) setSheetFull(false, true);
     if (!sheet.hidden) syncSheetInset();
   });
   // While a sheet covers the page, what lies behind it is out of reach for the keyboard and for screen readers too.
@@ -5125,9 +5140,10 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     placeActs(true);
     sheet.classList.toggle('route', cfg.kind === 'route');
     sheet.style.transform = '';
+    if (sheet.hidden) setSheetFull(false, true);
     sheet.hidden = false;
     scrim.hidden = peek;
-    setModal(!peek);
+    setModal(!peek || sheet.classList.contains('full'));
     sheetBody.scrollTop = 0;
     syncSheetInset();
     if (!cfg.keepFocus) { try { sheet.focus({ preventScroll: true }); } catch (e) { sheet.focus(); } }
@@ -5180,6 +5196,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (sheet.hidden) return;
     var closing = sheetState;
     sheet.hidden = true;
+    setSheetFull(false, true);
     scrim.hidden = true;
     setModal(false);
     sheetState = null;
@@ -5256,30 +5273,88 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   $('#sheet-close').addEventListener('click', function () { closeToOverview(); });
   scrim.addEventListener('click', function () { dismissSheet(); });
   doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) { e.preventDefault(); closeToOverview(); } });
+  /* A sheet can be pulled up to the top of the page (under the top bar), also when what it holds is short: the rest of
+     it is then empty. Pulled down again it goes back to its first height, and from there a pull downwards closes it,
+     as before. For those who cannot drag, the handle is a button that does the same (a tap, Enter or the space bar).
+     Over the map a sheet at the top covers the plan, so the plan behind it is out of reach until the sheet is lower
+     again. Not on a phone held sideways, where the map's sheet is a panel at the side. */
+  var sheetGrip = $('#sheet-grip'), fullTimer = 0;
+  function sheetFullHeight() { return Math.max(0, sheet.parentNode.clientHeight - (parseFloat(window.getComputedStyle(sheet).bottom) || 0) - 6); }
+  function gripState() {
+    var full = sheet.classList.contains('full');
+    sheetGrip.setAttribute('aria-expanded', full ? 'true' : 'false');
+    sheetGrip.setAttribute('aria-label', full ? '元の高さに戻す' : '上まで広げる');
+  }
+  function setSheetFull(on, instant) {
+    var was = sheet.classList.contains('full'), from = sheet.offsetHeight;
+    window.clearTimeout(fullTimer);
+    sheet.classList.remove('sizing');
+    sheet.style.height = ''; sheet.style.maxHeight = '';
+    sheet.classList.toggle('full', !!on);
+    gripState();
+    if (sheet.hidden) return;
+    if (sheet.classList.contains('peek')) { setModal(!!on); if (!on && was) syncSheetInset(); }
+    if (instant || reduceMotion) return;
+    // from the height it had to the new one, then the style sheet's own rule again
+    var to = sheet.offsetHeight;
+    if (Math.abs(to - from) < 2) return;
+    sheet.style.maxHeight = 'none'; sheet.style.height = from + 'px';
+    void sheet.offsetHeight;
+    sheet.classList.add('sizing');
+    sheet.style.height = to + 'px';
+    fullTimer = window.setTimeout(function () { sheet.classList.remove('sizing'); sheet.style.height = ''; sheet.style.maxHeight = ''; }, 260);
+  }
   (function sheetDrag() {
-    var startY = null, dy = 0, t0 = 0;
+    var startY = null, d = 0, t0 = 0, startH = 0, wasFull = false, onGrip = false;
     function down(e) {
-      if (e.target.closest('button') || sheetIsSide()) return;
-      startY = e.clientY; dy = 0; t0 = e.timeStamp;
+      if ((e.target.closest('button') && e.currentTarget !== sheetGrip) || sheetIsSide()) return;
+      startY = e.clientY; d = 0; t0 = e.timeStamp; onGrip = e.currentTarget === sheetGrip;
+      window.clearTimeout(fullTimer); sheet.classList.remove('sizing');
+      startH = sheet.offsetHeight; wasFull = sheet.classList.contains('full');
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     }
     function move(e) {
       if (startY == null) return;
-      dy = Math.max(0, e.clientY - startY);
-      sheet.style.transform = 'translateY(' + dy + 'px)';
+      d = e.clientY - startY;
+      var full = sheetFullHeight();
+      if (d < 0 || wasFull) {
+        // upwards the sheet grows with the finger; from the top it shrinks with it
+        sheet.style.transform = '';
+        sheet.style.maxHeight = 'none';
+        sheet.style.height = Math.max(120, Math.min(full, startH - d)) + 'px';
+      } else {
+        sheet.style.height = ''; sheet.style.maxHeight = '';
+        sheet.style.transform = 'translateY(' + d + 'px)';
+      }
     }
     function up(e) {
       if (startY == null) return;
-      var fast = dy > 24 && (dy / Math.max(1, e.timeStamp - t0)) > 0.6;
+      var dt = Math.max(1, e.timeStamp - t0), speed = Math.abs(d) / dt, fast = Math.abs(d) > 24 && speed > 0.6;
+      var tap = onGrip && Math.abs(d) < 6 && e.type === 'pointerup';
       startY = null;
-      if (dy > 90 || fast) closeToOverview(); else sheet.style.transform = '';
+      sheet.style.transform = '';
+      if (tap) { setSheetFull(!wasFull); return; }
+      if (wasFull) { setSheetFull(!(d > 90 || (d > 0 && fast))); return; }
+      if (d < -48 || (d < 0 && fast)) { setSheetFull(true); return; }
+      sheet.style.height = ''; sheet.style.maxHeight = '';
+      if (d > 90 || (d > 0 && fast)) closeToOverview();
     }
-    [$('#sheet-grip'), $('.sheet-head', sheet)].forEach(function (h) {
+    [sheetGrip, $('.sheet-head', sheet)].forEach(function (h) {
       h.style.touchAction = 'none';
       h.addEventListener('pointerdown', down);
       h.addEventListener('pointermove', move);
       h.addEventListener('pointerup', up);
       h.addEventListener('pointercancel', up);
+    });
+    // the handle as a button: the same without a drag
+    sheetGrip.removeAttribute('aria-hidden');
+    sheetGrip.setAttribute('role', 'button');
+    sheetGrip.setAttribute('tabindex', '0');
+    gripState();
+    sheetGrip.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+      e.preventDefault();
+      if (!sheetIsSide()) setSheetFull(!sheet.classList.contains('full'));
     });
   })();
 
@@ -8873,11 +8948,11 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
        It waits for the plain map: not over a sheet, a facility's rings, a route, the pick of a start or the favourites'
        view (all of which open the map elsewhere than at its start); then it waits for the next time the map tab opens.
        Once shown it is not shown again on opening: kept in the browser where it may keep things, else for this visit only.
-       After that it comes back when the map is left alone: 3 seconds on the map without a touch, a key or the wheel
+       After that it comes back when the map is left alone: 2 seconds on the map without a touch, a key or the wheel
        (and nothing over the plan: no sheet, legend, route, menu). It comes once for each such pause: only a new touch
        (or opening the map again) lets it come once more, so a map left on the table does not keep flashing it. */
     var HINT_KEY = 'sfcfes35.maphint', hintDone = false, hintWait = 0, hintBox = null, hintEnd = 0;
-    var IDLE_MS = 3000, idleWait = 0, idleArmed = true;
+    var IDLE_MS = 2000, idleWait = 0, idleArmed = true;
     function hintSeen() {
       if (hintDone) return true;
       try { return window.localStorage.getItem(HINT_KEY) === '1'; } catch (e) { return false; }

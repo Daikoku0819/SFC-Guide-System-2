@@ -876,6 +876,13 @@ details > summary::-webkit-details-marker { display: none; }
 #map .route { fill: none; stroke: var(--m-route); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 #map .route-bg { fill: none; stroke: var(--surface); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 #map .dim .f:not(.hl), #map .dim .pin:not(.hl) { opacity: .45; }
+/* A marker shown only from near by (app.js nearPins: the projects out of doors and the decorations) fades out as the
+   map is zoomed out, and is then out of reach of taps, the keyboard and screen readers until it comes back. */
+#map .pin.far { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  #map .pin.nearonly { transition: opacity .2s ease-out, visibility 0s; }
+  #map .pin.nearonly.far { transition: opacity .2s ease-out, visibility 0s .2s; }
+}
 @media (prefers-reduced-motion: no-preference) {
   /* A ring pulses three times and then stands (ringin brings it in at its own size). The dashes of a route move
      for about five seconds; app.js starts them again for another part of the route. Motion without end would keep
@@ -5644,6 +5651,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     setModal(!peek || sheet.classList.contains('full'));
     sheetBody.scrollTop = 0;
     syncSheetInset();
+    // the pin of the sheet's place stays on the map, however far out it is zoomed
+    if (peek) map.sheetOpened();
     if (!cfg.keepFocus) { try { sheet.focus({ preventScroll: true }); } catch (e) { sheet.focus(); } }
     whenSettled(function () { if (sheetState === cfg && !sheet.hidden) nameSheet(cfg); });
   }
@@ -5699,14 +5708,17 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     setModal(false);
     sheetState = null;
     map.setSheetInset(0, 0);
-    map.clearSelection();
-    if (closing && closing.onClose) closing.onClose();
+    // The focus goes back before the map lets go of the selection: a pin shown from afar only for this sheet (nearPins)
+    // then stays for the focus instead of being hidden first, which would refuse the focus at once without a fade.
     if (restoreFocus !== false && sheetOpener && sheetOpener.focus) {
       if (doc.contains(sheetOpener)) { try { sheetOpener.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
       // a place on a floor that is not on screen any more is not in the document: the map takes the focus for it
       else if (map.owns(sheetOpener)) map.focus();
     }
     sheetOpener = null;
+    map.clearSelection();
+    map.sheetClosed();
+    if (closing && closing.onClose) closing.onClose();
   }
   // Closing on screen: the X, the dimmed background, Escape, a drag downwards, a tap on the map.
   function dismissSheet(restoreFocus) {
@@ -5718,7 +5730,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     // the fragment). A room or pin that had the focus back gets it again once the address has settled.
     if (back) {
       var refocus = function () {
-        if (doc.activeElement === $('#map') && doc.contains(back)) { try { back.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+        if (doc.activeElement === $('#map') && doc.contains(back)) map.focusBack(back);
       };
       // (a rewritten address may be scrolled to a moment later)
       whenSettled(function () { refocus(); window.setTimeout(refocus, 60); });
@@ -6191,7 +6203,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         clear(stepsBox);
         // with no line to show, the sheet may be taller (.noline in app.css): its message is seen at once
         sheet.classList.toggle('noline', !rt || !!rt.same);
-        map.drawRoute(rt && !rt.same ? rt : null);
+        // the places at its two ends: their pins stay on the map at any scale (nearPins)
+        map.drawRoute(rt && !rt.same ? rt : null, [from && from.place, dest.place]);
         if (destPlace) map.showPlace(dest.place, true); else if (destFeat) map.selectFeature(destFeat);
         if (!rt || rt.same) {
           stepsBox.appendChild(el('p', { class: 'callout', text: rt ? '出発地と目的地が同じ場所です。' : '経路を求められませんでした。出発地を変えてお試しください。' }));
@@ -7755,7 +7768,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         pg.setAttribute('data-fid', f.i);
         pg.setAttribute('tabindex', '0'); pg.setAttribute('role', 'button'); pg.setAttribute('aria-label', ariaFor(f));
         f._node = pg;
-        var pinObj = { g: pg, x: f.a[0], y: f.a[1], f: f, rank: pinRank(f), ext: pinExtent(f), body: pinBody(f), ox: 0, oy: 0 };
+        var pinObj = { g: pg, x: f.a[0], y: f.a[1], f: f, rank: pinRank(f), ext: pinExtent(f), body: pinBody(f), ox: 0, oy: 0, near: nearOnly(f, feats) };
+        // (it starts away: the map opens at its overview, and it is not to fade out there on the first view)
+        if (pinObj.near) { pinObj.far = true; pg.setAttribute('class', pg.getAttribute('class') + ' nearonly far'); }
         f._pin = pinObj;
         L.pins.push(pinObj);
         gPins.appendChild(pg);
@@ -7926,12 +7941,15 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       if (!dirty) return;
       dirty = false;
       vp.setAttribute('transform', 'matrix(' + view.s + ' 0 0 ' + view.s + ' ' + view.x + ' ' + view.y + ')');
-      if (Math.abs(view.s - lodScale) > lodScale * 0.015) relayout();
+      // (also where the pins shown only from near by come or go: the last step of a zoom that ends just past their
+      // threshold may be smaller than 1.5 %, as the + key's zoom by 1.5 ends right on it)
+      if (Math.abs(view.s - lodScale) > lodScale * 0.015 || nearFlips(view.s)) relayout();
     }
     function relayout() {
       var L = curLayer(); if (!L) return;
       lodScale = view.s;
       var s = view.s, inv = 1 / s, i;
+      nearPins(L, s);
       spreadTops(L, s);
       for (i = 0; i < L.labels.length; i++) layoutLabel(L.labels[i], s, inv);
       for (i = 0; i < L.pins.length; i++) {
@@ -7954,6 +7972,51 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       placeMarks(L, s);
       declutter(L, s);
     }
+    /* The pins that are shown only from near by (nearOnly). They come in once the map is zoomed in to NEAR_IN times the
+       scale of the floor's overview (元の位置に戻す, the start view: one press of + zooms by 1.6, a double tap by 2), and
+       go again below NEAR_OUT times: the gap keeps a pinch that stops right at the threshold from making them blink.
+       Relative to the overview, so that it takes the same step on every screen; but never below NEAR_MIN (and NEAR_MIN
+       times NEAR_OUT / NEAR_IN going out): where the overview is very small (a phone held sideways, 0.087 at 760 x 360),
+       1.5 times it still crowds them (the lawn's two touch and push its name off), and there they wait for about a
+       double tap. Away, they fade out (.pin.far in app.css), take no tap and no focus, and the layout of the others
+       does not count them (spreadTops, declutter, placeMarks). A pin stays whatever the scale while the visitor is on
+       it: selected, its sheet open, an end of the route, a favourite (its badge says where the favourite is), or
+       holding the focus. */
+    var NEAR_IN = 1.5, NEAR_OUT = 1.3, NEAR_MIN = 0.17, nearNow = false, routeEnds = null, nearRef = { key: '', s: 0 }, nearHeld = null;
+    /* The overview's scale without a sheet (a sheet makes the overview smaller, and opening one must not bring the pins
+       in), kept for this screen, floor and mode. Where a sheet is up when it is worked out (the screen turned or resized
+       under one), it is worked out as if there were none, so the threshold is the same either way. */
+    function overviewScale() {
+      var key = size.w + 'x' + size.h + mode + floor, h = sheetInset, w = sheetInsetR;
+      if (nearRef.key !== key) {
+        sheetInset = 0; sheetInsetR = 0;
+        nearRef = { key: key, s: overviewView().s };
+        sheetInset = h; sheetInsetR = w;
+      }
+      return nearRef.s;
+    }
+    // are those pins near at scale s? (with a hair of slack, so that a zoom by exactly 1.5 from the overview, the + key,
+    // is not kept below it by a rounding of the last digit)
+    function nearAt(s) { var k = nearNow ? NEAR_OUT : NEAR_IN; return s * (1 + 1e-6) >= Math.max(overviewScale(), NEAR_MIN / NEAR_IN) * k; }
+    // would they come or go at scale s?
+    function nearFlips(s) { return ready && mode === 'building' && !!curLayer() && nearAt(s) !== nearNow; }
+    function nearPins(L, s) {
+      nearNow = nearAt(s);
+      var open = sheetPlace(), act = doc.activeElement;
+      for (var i = 0; i < L.pins.length; i++) {
+        var p = L.pins[i], pl = p.f.pl;
+        if (!p.near) continue;
+        var far = !nearNow && !(selected && selected.pl === pl) && pl !== open && !(routeEnds && routeEnds.indexOf(pl) >= 0) && !favAt[pl] && act !== p.g && nearHeld !== p.g;
+        if (far !== !!p.far) { p.far = far; p.g.classList.toggle('far', far); }
+      }
+    }
+    // the place whose sheet is open on the map (a place, a project, the way to a place), or null
+    function sheetPlace() {
+      var st = sheet.hidden ? null : sheetState;
+      if (!st) return null;
+      if (st.kind === 'project') return projById[st.id] ? placeIdOf(projById[st.id]) : null;
+      return (st.kind === 'place' || st.kind === 'route') && placeById[st.id] ? st.id : null;
+    }
     /* A mark (drawMarks) points at its spot from just above it. Where its place is smaller on screen than a fingertip
        (the whole school seen on a phone held sideways), the box shows its icon alone. When the box would cover a pin
        that always stays (an information desk, a ticket booth), it rises on a longer pointer until it clears them, by up
@@ -7972,7 +8035,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       if (!ms.length) return;
       for (i = 0; i < L.pins.length; i++) {
         var p = L.pins[i];
-        if (p.rank !== RANK_TOP || p.g.style.display === 'none') continue;
+        if (p.rank !== RANK_TOP || p.far || p.g.style.display === 'none') continue;
         var e = p.ext || (p.ext = pinExtent(p.f)), qx = p.x * s + (p.ox || 0), qy = p.y * s + (p.oy || 0);
         tops.push([qx + e[0], qy + e[1], qx + e[2], qy + e[3]]);
       }
@@ -8006,7 +8069,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     var SPREAD_MAX = 12;
     function spreadTops(L, s) {
       var tops = [], rp = L.routePins || [], i, j, round, d;
-      for (i = 0; i < L.pins.length; i++) { L.pins[i].ox = 0; L.pins[i].oy = 0; if (L.pins[i].rank === RANK_TOP) tops.push(L.pins[i]); }
+      for (i = 0; i < L.pins.length; i++) { L.pins[i].ox = 0; L.pins[i].oy = 0; if (L.pins[i].rank === RANK_TOP && !L.pins[i].far) tops.push(L.pins[i]); }
       for (round = 0; round < 6; round++) {
         var moved = false;
         for (i = 0; i < tops.length; i++) {
@@ -8057,6 +8120,19 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     }
     // the middle of the round part of a pin, in px from its point (the balloon of a marker keeps its printed side)
     function pinBody(f) { return f.k === 'marker' ? [20 * (f.dv ? f.dv[0] : 0), 20 * (f.dv ? f.dv[1] : -1)] : [0, 0]; }
+    /* The markers that are only shown once the map is zoomed in (nearPins): the projects out of doors and the
+       decorations. At the overview they crowd the plan (two on the lawn, decorations in corridors and on glass walls
+       next to rooms) with things a visitor does not look for from afar; the other markers (projects in a foyer or a
+       corridor) stay, and a project drawn as a room (the 2F lobby, build/lobby.py) is no marker. Told from the data,
+       not by their codes: a decoration is a place of kind 'deco', or one whose projects are all of type 装飾; a place
+       out of doors is one whose marker stands on an open area without walls (a lawn, OPEN_AREA) of its floor. */
+    function nearOnly(f, feats) {
+      var pl = f.k === 'marker' && f.pl ? placeById[f.pl] : null;
+      if (!pl) return false;
+      var projs = projsByPlace[pl.id] || [];
+      if (pl.kind === 'deco' || (projs.length && projs.every(function (p) { return p.type === '装飾'; }))) return true;
+      return feats.some(function (o) { return OPEN_AREA[o.k] && o.p && insideRings(o.p, f.a[0], f.a[1]); });
+    }
     // Where the caption of a pin stands on one side of it: the middle of its box, w x h, in px from the pin's point.
     function captionAt(lb, side, w, h) {
       var e = lb.pin.ext, b = lb.pin.body || [0, 0];
@@ -8086,7 +8162,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       }
       for (i = 0; i < L.pins.length; i++) {
         var p = L.pins[i];
-        p.hidden = p.g.style.display === 'none';
+        p.hidden = p.g.style.display === 'none' || !!p.far;
         if (p.hidden) continue;
         var e = p.ext || (p.ext = pinExtent(p.f));
         var qx = p.x * s + (p.ox || 0), qy = p.y * s + (p.oy || 0);
@@ -8457,7 +8533,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         var mx = fm.x + (tm.x - fm.x) * e, my = fm.y + (tm.y - fm.y) * e;
         view = { s: s, x: cx - mx * s, y: cy - my * s };
         apply();
-        if (t < 1) requestAnimationFrame(step); else { view = v; apply(); anim = null; }
+        // the end of the zoom is always laid out (lodScale = 0): the last relayout on the way may have been up to 1.5 %
+        // short of it, by the timing of the frames, and a room's name chosen there could differ from run to run
+        if (t < 1) requestAnimationFrame(step); else { view = v; lodScale = 0; apply(); anim = null; }
       })(t0);
     }
     function stopAnim() { if (anim) { anim.cancel = true; anim = null; } }
@@ -8649,7 +8727,23 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         if (d < dn) { dn = d; near = pins[i]; }
         if (d < di && px >= ax + e[0] - slop && px <= ax + e[2] + slop && py >= ay + e[1] - slop && py <= ay + e[3] + slop) { di = d; inside = pins[i]; }
       }
-      return { feat: inside || shape || near || null };
+      // nothing there: on an open area (the lawn) whose pins are away from afar (nearPins), the nearest of them, so that
+      // what stands there opens from the overview too
+      return { feat: inside || shape || near || awayPinAt(px, py) };
+    }
+    /* The pin of the open area under the tap that stands nearest to it, if that pin is away (nearPins). The nearest is
+       sought among all of the area's pins, shown or not: where one of them is shown (a favourite, the selection) and the
+       tap just missed it, the tap means that one and opens nothing (as before), not the other one, hidden further off. */
+    function awayPinAt(px, py) {
+      var L = curLayer(), x = (px - view.x) / view.s, y = (py - view.y) / view.s, best = null, bd = Infinity;
+      (L && L.feats || []).forEach(function (o) {
+        if (!OPEN_AREA[o.k] || !o.p || !insideRings(o.p, x, y)) return;
+        L.pins.forEach(function (p) {
+          var d = Math.hypot(p.x - x, p.y - y);
+          if (p.near && d < bd && insideRings(o.p, p.x, p.y)) { bd = d; best = p; }
+        });
+      });
+      return best && best.far ? best.f : null;
     }
     function handleTap(e, p) {
       var now = performance.now();
@@ -8863,6 +8957,11 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     }
     svg.addEventListener('focusin', markFocus);
     svg.addEventListener('focusout', clearFocusMark);
+    // a pin shown from afar only while it had the focus (nearPins) goes once the focus has moved on
+    svg.addEventListener('focusout', function (e) {
+      var p = e.target && e.target.getAttribute && featIndex[e.target.getAttribute('data-fid')];
+      if (p && p._pin && p._pin.near && !p._pin.far) window.setTimeout(function () { if (ready) relayout(); }, 0);
+    });
     function clearSel() {
       selected = null;
       for (var k in layers) $$('.selmark', layers[k].gSel).forEach(function (n) { n.parentNode.removeChild(n); });
@@ -9099,8 +9198,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       g.appendChild(sv('text', { x: 6, y: -19, text: name }));
       return g;
     }
-    function drawRoute(rt) {
+    function drawRoute(rt, ends) {
       routeNow = null; routeSeg = 0; routeFit = null;
+      routeEnds = rt && ends ? ends : null;
       for (var k in layers) {
         var Lk = layers[k];
         if (!Lk.gRoute) continue;
@@ -9698,13 +9798,25 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       showRouteSeg: showRouteSeg,
       pick: pick,
       refocusSelection: function () { if (selected) ensureVisible(selected, true); },
+      // the focus given back to a room or pin once a closed sheet's address has settled: the address moved it to the
+      // map for a moment, and a pin shown from afar only while it had it may have gone meanwhile (nearPins): it comes
+      // back first, as a hidden pin takes no focus
+      focusBack: function (n) {
+        if (ready && n.classList && n.classList.contains('far')) { nearHeld = n; relayout(); nearHeld = null; }
+        try { n.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+      },
       // what is selected is shown where it is, on its own floor, without coming closer than needed
       showSelection: function () {
         if (!selected || selected._floor === 'campus' || mode !== 'building') return;
         if (floor !== selected._floor) setFloor(selected._floor);
         ensureVisible(selected);
       },
-      clearSelection: clearSel,
+      // (a pin shown only for the selection goes again: nearPins)
+      clearSelection: function () { var had = selected; clearSel(); if (had && had._pin && had._pin.near && ready) relayout(); },
+      // a sheet has opened: the pin of its place stays on the map (nearPins); it has closed: that pin may go again (a
+      // sheet opened from the list or the home tab selects nothing on the map, so clearSelection does not see it)
+      sheetOpened: function () { if (ready && mode === 'building') relayout(); },
+      sheetClosed: function () { if (ready && mode === 'building') relayout(); },
       setFacility: setFacility,
       syncFavs: syncFavs,
       showFavPlaces: function () { if (Object.keys(favFloors).length) showFavPlaces(); },

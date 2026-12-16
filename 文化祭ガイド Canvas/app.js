@@ -1222,7 +1222,6 @@
     $('#hero-school').textContent = F.meta.school;
     $('#hero-title').textContent = F.meta.title;
     showThemeLogo();
-    $('#theme-title').textContent = 'テーマ「' + F.meta.theme + '」';
     var dates = clear($('#hero-dates'));
     F.meta.days.forEach(function (d) {
       var parts = d.date.split('-');
@@ -1242,15 +1241,6 @@
       b.addEventListener('click', q.fn);
       quick.appendChild(b);
     });
-    var tc = clear($('#theme-card'));
-    tc.appendChild(el('p', { class: 'lead', text: F.theme.lead }));
-    tc.appendChild(el('details', { class: 'more' }, [
-      el('summary', { text: 'テーマの説明を読む' }),
-      el('div', { class: 'more-body' }, F.theme.body.map(function (t) { return el('p', { text: t }); }).concat([
-        el('h3', { class: 'small', style: 'font-weight:700', text: F.theme.posterTitle }),
-        el('p', { text: F.theme.poster })
-      ]))
-    ]));
     onSearchKey($('#home-q'), $('#home-search'), function () {
       var q = $('#home-q').value;
       listState = { q: q, group: null, fav: false, area: null }; $('#list-q').value = q;
@@ -1806,7 +1796,7 @@
   /* The ご案内 tab is a column of sections of one format: each shows its title only and opens and closes on a tap of
      the whole title row (a button with aria-expanded in the heading; several may be open). A link into a section opens
      it: the menu's ご案内 items (topbar.js), scrollToPanel (a sheet's 飲食の注意事項を見る), an address #info-<part>. */
-  var INFO_PARTS = ['notes', 'food', 'shops', 'access', 'tickets', 'about'];
+  var INFO_PARTS = ['notes', 'food', 'shops', 'access', 'tickets', 'theme', 'about'];
   function setPanelOpen(sec, on) {
     var b = $('.acc-btn', sec), body = $('.acc-body', sec);
     if (!b || !body) return;
@@ -1880,12 +1870,22 @@
       el('p', { class: 'small', text: '事前抽選チケット、当日券、自由席の3つの入場方法があります。' }),
       el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { go('stage'); scrollToPanel('stage-admission'); } } }, ['入場方法を見る', icon('arrow')]))
     ]));
+    // the theme's words, on the home until round 8: the lead, then the whole text and the poster's comment (the panel
+    // already shows its title only until it is tapped, so nothing more is folded away inside it)
+    box.appendChild(accPanel('panel-theme', 'テーマ「' + F.meta.theme + '」について', [
+      el('p', { class: 'lead', text: F.theme.lead })
+    ].concat(F.theme.body.map(function (t) { return el('p', { text: t }); }), [
+      el('h3', { text: F.theme.posterTitle }),
+      el('p', { text: F.theme.poster })
+    ])));
     // where the guide comes from: the home page no longer says it (round 6), so it is said here in full
     box.appendChild(accPanel('panel-about', 'このガイドについて', [
       el('p', { class: 'small', text: F.meta.school + ' ' + F.meta.title + '「' + F.meta.theme + '」の' + F.meta.source + 'したガイドです。学校の公式サイトではありません。地図はパンフレットの平面図をもとに線を引き直したもので、寸法や位置は目安です。会場の掲示と係の案内を優先してください。' }),
       el('h3', { text: '収録内容についての注意' }),
       el('ul', { class: 'note-list' }, F.missing.map(function (t) { return el('li', { text: t }); })),
-      el('p', { class: 'small', id: 'fav-note', text: favNote() })
+      el('p', { class: 'small', id: 'fav-note', text: favNote() }),
+      // the home's opening once more (opening.js shows the button and plays it; without that file it stays hidden)
+      el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', id: 'replay-opening', hidden: true }, [icon('palette'), 'オープニングをもう一度見る']))
     ]));
   }
 

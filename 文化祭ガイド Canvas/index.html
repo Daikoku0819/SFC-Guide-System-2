@@ -8,9 +8,29 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- The home's opening (opening.js, opening.css) plays the first time the home is shown on this phone. Its starting
+     state, an empty white canvas, is set here before anything is drawn (the class op-first), so that the finished home
+     is not shown first and then taken away when the opening starts; opening.js takes the class off as it starts the
+     opening, and if it never runs, the class goes once the page's scripts are done. -->
+<script>
+(function (d) {
+  try {
+    // only the home's own address plays it at once: any other (another tab, a sheet, or a link that is not found
+    // and falls back to the home under a notice) shows its page at once (opening.js plays it on a later visit).
+    // The address is kept for opening.js: by the time it runs, app.js may have put #home in place of a lost link
+    d.opFirstHash = location.hash;
+    if (!/^(#(home)?)?$/.test(location.hash)) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try { if (window.localStorage.getItem('sfcfes35.opening') === '1') return; } catch (e) { /* no storage: it plays */ }
+    d.className += ' op-first';
+    document.addEventListener('DOMContentLoaded', function () { d.className = d.className.replace(/(^|\s)op-first(?=\s|$)/g, ''); });
+  } catch (e) { /* the home simply appears */ }
+})(document.documentElement);
+</script>
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="theme-canvas.css">
 <link rel="stylesheet" href="tab-motion.css">
+<link rel="stylesheet" href="opening.css">
 <link rel="stylesheet" href="admin-github.css">
 </head>
 <body>
@@ -35,7 +55,7 @@
           <div class="paint d" aria-hidden="true"></div>
           <div class="paint e" aria-hidden="true"></div>
           <p class="school" id="hero-school"></p>
-          <h1 id="home-title"><span id="hero-title"></span><span class="wordmark logo-box" id="hero-theme"><span class="vh" id="hero-theme-name"></span><img class="logo" id="hero-logo" src="img/canvas-logo.svg" width="671" height="451" alt="" aria-hidden="true"></span></h1>
+          <h1 id="home-title"><span id="hero-title"></span><span class="wordmark logo-box" id="hero-theme"><span class="vh" id="hero-theme-name"></span><span class="logo-clip"><img class="logo" id="hero-logo" src="img/canvas-logo.svg" width="671" height="451" alt="" aria-hidden="true"></span></span></h1>
           <p class="dates num" id="hero-dates"></p>
         </header>
 
@@ -55,11 +75,6 @@
         <section class="sec" id="home-fav">
           <h2 class="sec-title">お気に入り <small id="home-fav-count"></small></h2>
           <div class="cards" id="home-fav-list"></div>
-        </section>
-
-        <section class="sec">
-          <h2 class="sec-title" id="theme-title"></h2>
-          <div class="theme-card" id="theme-card"></div>
         </section>
 
       </div>
@@ -168,6 +183,7 @@
 <script src="data/map.js"></script>
 <script src="app.js"></script>
 <script src="tab-motion.js"></script>
+<script src="opening.js"></script>
 <script src="live.js"></script>
 <script src="live-github.js"></script>
 <script src="topbar.js"></script>

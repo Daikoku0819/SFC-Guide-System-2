@@ -224,17 +224,14 @@
 
 /* ======== home */
 /* each home section sits in a wash of its colour that bleeds out to the screen's edges */
-#home-now, #home-fav, #home-fav + .sec { position: relative; isolation: isolate; }
-#home-now::before, #home-fav::before, #home-fav + .sec::before {
+#home-now, #home-fav { position: relative; isolation: isolate; }
+#home-now::before, #home-fav::before {
   content: ""; position: absolute; z-index: -1; inset: -20px -16px -16px; pointer-events: none;
   background: rgb(var(--sw) / var(--a-ground));
   -webkit-mask: var(--mask-wash); mask: var(--mask-wash);
 }
 #home-now { --sw: var(--d-coral); --ul: var(--coral); }
 #home-fav { --sw: var(--d-yellow); --ul: var(--yellow); }
-#home-fav + .sec { --sw: var(--lilac); }
-#home-fav + .sec::before { transform: scaleX(-1); inset: -26px -16px -40px; }
-#theme-title::after { background: linear-gradient(90deg, rgb(var(--pink) / var(--a-paint)), rgb(var(--yellow) / var(--a-paint)) 28%, rgb(var(--mint) / var(--a-paint)) 52%, rgb(var(--sky) / var(--a-paint)) 76%, rgb(var(--lilac) / var(--a-paint))); }
 
 /* the quick buttons (app.css: a grid parted by hairlines, no boxes): each sign in its deep ink on a dab of the paint of
    where it leads, keyed to the colour app.js gives the button, so a button added or moved keeps its paint. The
@@ -263,7 +260,6 @@
 .quick > [style*="violet"] { --qw: var(--lilac); }
 .quick > [style*="rose"] { --qw: var(--pink); }
 .quick > [style*="yellow"] { --qw: var(--yellow); }
-.theme-card { border: 0; border-radius: 16px 14px 17px 13px / 14px 17px 13px 16px; background: radial-gradient(90% 80% at 100% 100%, rgb(var(--lilac) / var(--a-wash)), transparent 70%), radial-gradient(70% 70% at 0 0, rgb(var(--pink) / calc(var(--a-wash) * .6)), transparent 70%), var(--surface); box-shadow: 0 0 0 1px rgb(var(--lilac) / var(--a-rim)), 0 4px 14px -8px var(--shade); }
 
 /* ======== list */
 .list-head {
@@ -335,6 +331,7 @@
 #info-body > #panel-shops { --pw: var(--mint); --pd: var(--g-bunren-d); }
 #info-body > #panel-access { --pw: var(--aqua); --pd: var(--g-volunteer-d); }
 #info-body > #panel-tickets { --pw: var(--coral); --pd: var(--g-stage-d); }
+#info-body > #panel-theme { --pw: var(--pink); --pd: var(--g-drama-d); }   /* the theme: the first paint of the logo */
 #info-body > #panel-about { --pw: var(--lilac); --pd: var(--g-teacher-d); }
 /* a section's title: the stroke of its paint under the words (not under the whole row, which is the button) */
 .panel.acc .acc-h { width: auto; }
@@ -516,7 +513,7 @@
 /* ======== more contrast, forced colours */
 @media (prefers-contrast: more), (forced-colors: active) {
   .view-pad::before, .view-pad::after, body::before, .paint, .list-head::after, .search::before, #list-body > .cards::before,
-  #home-now::before, #home-fav::before, #home-fav + .sec::before,
+  #home-now::before, #home-fav::before,
   .sec-title::after, .panel h2::after, .group-h::after, .acc-t::after { display: none; }
 }
 @media (prefers-contrast: more) {
@@ -525,12 +522,12 @@
     --edge: var(--ink); --line: var(--ink-3); --a-wash: 0; --a-tint: 0; --a-rim: 1; --a-line: 1; --shade: transparent;
     --warm-wash: 0; --warm-tint: 0; --warm-rim: 1;
   }
-  .card, .panel, .theme-card, .facility-hit { background: var(--surface); box-shadow: 0 0 0 1.5px var(--ink); }
+  .card, .panel, .facility-hit { background: var(--surface); box-shadow: 0 0 0 1.5px var(--ink); }
   .quick { --q-line: var(--ink); --q-mark: var(--ink); }
   .hero .wordmark:not(.logo-box) { background: none; color: var(--ink); -webkit-text-stroke: 0; }
 }
 @media (forced-colors: active) {
-  .card, .panel, .theme-card, .facility-hit, .search::after { border: 1px solid CanvasText; }
+  .card, .panel, .facility-hit, .search::after { border: 1px solid CanvasText; }
   /* the quick buttons' hairlines and marks would be forced away with the other backgrounds */
   .quick > ::before, .quick > ::after, .quick::before, .quick::after { forced-color-adjust: none; background: CanvasText; }
   /* the place sheet's grab handle: this file paints it with --grip after app.css's forced rule, so it is said again here */

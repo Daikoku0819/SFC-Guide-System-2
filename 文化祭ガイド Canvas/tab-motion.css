@@ -6,7 +6,10 @@
    opens a tab, or the back button is used); this file holds the motions.
 
    One family: each lasts about 0.6 s, leaves at once with a spring, swings a little past its rest and settles, as
-   the lens under the open tab does. Only the parts inside the icon move, and only by transforms of its vector shapes
+   the lens under the open tab does. Every step of every motion is an ease-out (round 8): it starts at speed and
+   slows into its pose, so the icon answers the press at once and every swing is quick off the mark. The first step is
+   cubic-bezier(.2, .75, .35, 1), each swing after it cubic-bezier(.3, .6, .45, 1) (the swings were ease-in-out, and
+   the falls of the house and the i ease-in, as under gravity: they felt slow to answer). Only the parts inside the icon move, and only by transforms of its vector shapes
    (no images); the svg element itself is left to the bar's rules (its size, its bolder stroke when open, any
    transform the bar gives it) and the lens glides as before. Every motion ends exactly where it started, and with no
    motion running the icons are drawn as before. (While a part moves, Chrome draws it from a picture of itself, its
@@ -75,15 +78,19 @@
   .tm-play .tm-ring { animation: tm-ring .6s; }
   .tm-play .tm-stem { animation: tm-stem .6s; }
   .tm-play .tm-dot { animation: tm-dot .6s; }
+  /* each step of a motion has its own curve in the keyframes below; the motion's own is said too (the shorthands
+     above would leave it at ease, which starts slowly), so that it is an ease-out wherever it is read */
+  .tm-play :is(.tm-house, .tm-map-wl, .tm-map-ol, .tm-map-wr, .tm-map-or, .tm-map-fl, .tm-map-fm, .tm-map-fr, .tm-map-up,
+    .tm-map-down, .tm-q1, .tm-q2, .tm-q3, .tm-q4, .tm-hand, .tm-ring, .tm-stem, .tm-dot) { animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
 }
 
 /* The house hops: up at once, stretched, then lands squashed and springs back to its shape. */
 @keyframes tm-house {
   0%   { transform: translateY(0) scale(1, 1); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  32%  { transform: translateY(-2.4px) scale(.95, 1.06); animation-timing-function: cubic-bezier(.55, 0, .8, .45); }
-  54%  { transform: translateY(0) scale(1.08, .9); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  72%  { transform: translateY(0) scale(.98, 1.03); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  88%  { transform: translateY(0) scale(1.005, .995); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  32%  { transform: translateY(-2.4px) scale(.95, 1.06); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  54%  { transform: translateY(0) scale(1.08, .9); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  72%  { transform: translateY(0) scale(.98, 1.03); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  88%  { transform: translateY(0) scale(1.005, .995); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: translateY(0) scale(1, 1); }
 }
 
@@ -93,91 +100,91 @@
    between them slant by atan(0.8 / 3) to meet them). */
 @keyframes tm-map-widen {
   0%   { transform: scaleX(1); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  30%  { transform: scaleX(1.4); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  48%  { transform: scaleX(1.368); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  74%  { transform: scaleX(.952); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  88%  { transform: scaleX(1.012); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  30%  { transform: scaleX(1.4); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  48%  { transform: scaleX(1.368); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  74%  { transform: scaleX(.952); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  88%  { transform: scaleX(1.012); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: scaleX(1); }
 }
 @keyframes tm-map-out-l {
   0%   { transform: translateX(0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  30%  { transform: translateX(-2.4px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  48%  { transform: translateX(-2.208px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  74%  { transform: translateX(.288px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  88%  { transform: translateX(-.072px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  30%  { transform: translateX(-2.4px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  48%  { transform: translateX(-2.208px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  74%  { transform: translateX(.288px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  88%  { transform: translateX(-.072px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: translateX(0); }
 }
 @keyframes tm-map-out-r {
   0%   { transform: translateX(0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  30%  { transform: translateX(2.4px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  48%  { transform: translateX(2.208px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  74%  { transform: translateX(-.288px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  88%  { transform: translateX(.072px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  30%  { transform: translateX(2.4px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  48%  { transform: translateX(2.208px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  74%  { transform: translateX(-.288px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  88%  { transform: translateX(.072px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: translateX(0); }
 }
 /* the same by half: the outer edges move 1.2 units, the upper and lower edges stretch by (6 + 1.2) / 6 */
 @keyframes tm-map-widen-half {
   0%   { transform: scaleX(1); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  30%  { transform: scaleX(1.2); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  48%  { transform: scaleX(1.184); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  74%  { transform: scaleX(.976); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  88%  { transform: scaleX(1.006); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  30%  { transform: scaleX(1.2); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  48%  { transform: scaleX(1.184); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  74%  { transform: scaleX(.976); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  88%  { transform: scaleX(1.006); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: scaleX(1); }
 }
 @keyframes tm-map-out-l-half {
   0%   { transform: translateX(0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  30%  { transform: translateX(-1.2px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  48%  { transform: translateX(-1.104px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  74%  { transform: translateX(.144px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  88%  { transform: translateX(-.036px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  30%  { transform: translateX(-1.2px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  48%  { transform: translateX(-1.104px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  74%  { transform: translateX(.144px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  88%  { transform: translateX(-.036px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: translateX(0); }
 }
 @keyframes tm-map-out-r-half {
   0%   { transform: translateX(0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  30%  { transform: translateX(1.2px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  48%  { transform: translateX(1.104px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  74%  { transform: translateX(-.144px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  88%  { transform: translateX(.036px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  30%  { transform: translateX(1.2px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  48%  { transform: translateX(1.104px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  74%  { transform: translateX(-.144px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  88%  { transform: translateX(.036px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: translateX(0); }
 }
 @keyframes tm-map-flat-l {
   0%   { transform: translateY(0) skewY(0deg); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  30%  { transform: translateY(.8px) skewY(14.931deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  48%  { transform: translateY(.736px) skewY(13.784deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  74%  { transform: translateY(-.096px) skewY(-1.833deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  88%  { transform: translateY(.024px) skewY(.458deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  30%  { transform: translateY(.8px) skewY(14.931deg); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  48%  { transform: translateY(.736px) skewY(13.784deg); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  74%  { transform: translateY(-.096px) skewY(-1.833deg); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  88%  { transform: translateY(.024px) skewY(.458deg); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: translateY(0) skewY(0deg); }
 }
 @keyframes tm-map-flat-m {
   0%   { transform: translateY(0) skewY(0deg); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  30%  { transform: translateY(.8px) skewY(-14.931deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  48%  { transform: translateY(.736px) skewY(-13.784deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  74%  { transform: translateY(-.096px) skewY(1.833deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  88%  { transform: translateY(.024px) skewY(-.458deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  30%  { transform: translateY(.8px) skewY(-14.931deg); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  48%  { transform: translateY(.736px) skewY(-13.784deg); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  74%  { transform: translateY(-.096px) skewY(1.833deg); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  88%  { transform: translateY(.024px) skewY(-.458deg); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: translateY(0) skewY(0deg); }
 }
 @keyframes tm-map-flat-r {
   0%   { transform: translateY(0) skewY(0deg); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  30%  { transform: translateY(-.8px) skewY(14.931deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  48%  { transform: translateY(-.736px) skewY(13.784deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  74%  { transform: translateY(.096px) skewY(-1.833deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  88%  { transform: translateY(-.024px) skewY(.458deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  30%  { transform: translateY(-.8px) skewY(14.931deg); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  48%  { transform: translateY(-.736px) skewY(13.784deg); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  74%  { transform: translateY(.096px) skewY(-1.833deg); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  88%  { transform: translateY(-.024px) skewY(.458deg); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: translateY(0) skewY(0deg); }
 }
 @keyframes tm-map-up {
   0%   { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  30%  { transform: translateY(-.8px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  48%  { transform: translateY(-.736px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  74%  { transform: translateY(.096px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  88%  { transform: translateY(-.024px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  30%  { transform: translateY(-.8px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  48%  { transform: translateY(-.736px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  74%  { transform: translateY(.096px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  88%  { transform: translateY(-.024px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: translateY(0); }
 }
 @keyframes tm-map-down {
   0%   { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  30%  { transform: translateY(.8px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  48%  { transform: translateY(.736px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  74%  { transform: translateY(-.096px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  88%  { transform: translateY(.024px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  30%  { transform: translateY(.8px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  48%  { transform: translateY(.736px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  74%  { transform: translateY(-.096px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  88%  { transform: translateY(.024px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: translateY(0); }
 }
 
@@ -185,38 +192,38 @@
    so the squares do not run into each other. */
 @keyframes tm-q1 {
   0%   { transform: translate(0, 0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  34%  { transform: translate(-1.3px, -1.3px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  64%  { transform: translate(.1px, .1px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  84%  { transform: translate(-.025px, -.025px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  34%  { transform: translate(-1.3px, -1.3px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  64%  { transform: translate(.1px, .1px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  84%  { transform: translate(-.025px, -.025px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: translate(0, 0); }
 }
 @keyframes tm-q2 {
   0%   { transform: translate(0, 0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  34%  { transform: translate(1.3px, -1.3px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  64%  { transform: translate(-.1px, .1px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  84%  { transform: translate(.025px, -.025px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  34%  { transform: translate(1.3px, -1.3px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  64%  { transform: translate(-.1px, .1px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  84%  { transform: translate(.025px, -.025px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: translate(0, 0); }
 }
 @keyframes tm-q3 {
   0%   { transform: translate(0, 0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  34%  { transform: translate(-1.3px, 1.3px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  64%  { transform: translate(.1px, -.1px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  84%  { transform: translate(-.025px, .025px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  34%  { transform: translate(-1.3px, 1.3px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  64%  { transform: translate(.1px, -.1px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  84%  { transform: translate(-.025px, .025px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: translate(0, 0); }
 }
 @keyframes tm-q4 {
   0%   { transform: translate(0, 0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  34%  { transform: translate(1.3px, 1.3px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  64%  { transform: translate(-.1px, -.1px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  84%  { transform: translate(.025px, .025px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  34%  { transform: translate(1.3px, 1.3px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  64%  { transform: translate(-.1px, -.1px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  84%  { transform: translate(.025px, .025px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: translate(0, 0); }
 }
 
 /* The clock: the long hand goes round once, a little past the hour, and back to it. */
 @keyframes tm-hand {
-  0%   { transform: rotate(0deg); animation-timing-function: cubic-bezier(.4, 0, .25, 1); }
-  70%  { transform: rotate(372deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  86%  { transform: rotate(357deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  0%   { transform: rotate(0deg); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
+  70%  { transform: rotate(372deg); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  86%  { transform: rotate(357deg); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: rotate(360deg); }
 }
 
@@ -226,24 +233,24 @@
    at its highest the dot stays 0.9 units below the swollen ring. */
 @keyframes tm-ring {
   0%   { transform: scale(1); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  30%  { transform: scale(1.06); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  54%  { transform: scale(.975); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  76%  { transform: scale(1.008); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  30%  { transform: scale(1.06); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  54%  { transform: scale(.975); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  76%  { transform: scale(1.008); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: scale(1); }
 }
 @keyframes tm-stem {
   0%   { transform: translateY(0) scaleY(1); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  30%  { transform: translateY(-1.1px) scaleY(1); animation-timing-function: cubic-bezier(.55, 0, .8, .45); }
-  50%  { transform: translateY(0) scaleY(.84); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  68%  { transform: translateY(0) scaleY(1.03); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  84%  { transform: translateY(0) scaleY(.99); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  30%  { transform: translateY(-1.1px) scaleY(1); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  50%  { transform: translateY(0) scaleY(.84); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  68%  { transform: translateY(0) scaleY(1.03); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  84%  { transform: translateY(0) scaleY(.99); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: translateY(0) scaleY(1); }
 }
 @keyframes tm-dot {
   0%   { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .75, .35, 1); }
-  30%  { transform: translateY(-1.1px); animation-timing-function: cubic-bezier(.55, 0, .8, .45); }
-  50%  { transform: translateY(.8px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  68%  { transform: translateY(-.3px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  84%  { transform: translateY(.05px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  30%  { transform: translateY(-1.1px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  50%  { transform: translateY(.8px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  68%  { transform: translateY(-.3px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
+  84%  { transform: translateY(.05px); animation-timing-function: cubic-bezier(.3, .6, .45, 1); }
   100% { transform: translateY(0); }
 }

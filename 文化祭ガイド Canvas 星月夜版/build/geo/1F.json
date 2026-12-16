@@ -1,0 +1,4991 @@
+{
+ "part": "1F",
+ "image": "maps/1F.png",
+ "features": [
+  {
+   "id": "n-r166",
+   "kind": "room",
+   "name": "6F",
+   "num": "166",
+   "poly": [
+    [
+     182,
+     233
+    ],
+    [
+     313,
+     233
+    ],
+    [
+     313,
+     339
+    ],
+    [
+     182,
+     339
+    ]
+   ]
+  },
+  {
+   "id": "n-r165",
+   "kind": "room",
+   "name": "6E",
+   "num": "165",
+   "poly": [
+    [
+     313,
+     233
+    ],
+    [
+     444,
+     233
+    ],
+    [
+     444,
+     339
+    ],
+    [
+     313,
+     339
+    ]
+   ]
+  },
+  {
+   "id": "n-r164",
+   "kind": "room",
+   "name": "6D",
+   "num": "164",
+   "poly": [
+    [
+     444,
+     233
+    ],
+    [
+     578,
+     233
+    ],
+    [
+     578,
+     339
+    ],
+    [
+     444,
+     339
+    ]
+   ]
+  },
+  {
+   "id": "n-r163",
+   "kind": "room",
+   "name": "6C",
+   "num": "163",
+   "poly": [
+    [
+     578,
+     233
+    ],
+    [
+     712,
+     233
+    ],
+    [
+     712,
+     339
+    ],
+    [
+     578,
+     339
+    ]
+   ]
+  },
+  {
+   "id": "n-r162",
+   "kind": "room",
+   "name": "6B",
+   "num": "162",
+   "poly": [
+    [
+     712,
+     233
+    ],
+    [
+     848,
+     233
+    ],
+    [
+     848,
+     339
+    ],
+    [
+     712,
+     339
+    ]
+   ]
+  },
+  {
+   "id": "n-r161",
+   "kind": "room",
+   "name": "6A",
+   "num": "161",
+   "poly": [
+    [
+     848,
+     233
+    ],
+    [
+     982,
+     233
+    ],
+    [
+     982,
+     339
+    ],
+    [
+     848,
+     339
+    ]
+   ]
+  },
+  {
+   "id": "n-s-corr",
+   "kind": "floor",
+   "poly": [
+    [
+     182,
+     339
+    ],
+    [
+     982,
+     339
+    ],
+    [
+     982,
+     389
+    ],
+    [
+     874,
+     389
+    ],
+    [
+     874,
+     447
+    ],
+    [
+     760,
+     447
+    ],
+    [
+     760,
+     389
+    ],
+    [
+     492,
+     389
+    ],
+    [
+     492,
+     447
+    ],
+    [
+     286,
+     447
+    ],
+    [
+     286,
+     389
+    ],
+    [
+     182,
+     389
+    ]
+   ]
+  },
+  {
+   "id": "n-s-ld-w",
+   "kind": "floor",
+   "note": "stair landing",
+   "poly": [
+    [
+     182,
+     389
+    ],
+    [
+     205,
+     389
+    ],
+    [
+     205,
+     447
+    ],
+    [
+     182,
+     447
+    ]
+   ]
+  },
+  {
+   "id": "n-s-st-w1",
+   "kind": "stairs",
+   "run": "x",
+   "poly": [
+    [
+     205,
+     389
+    ],
+    [
+     286,
+     389
+    ],
+    [
+     286,
+     418
+    ],
+    [
+     205,
+     418
+    ]
+   ]
+  },
+  {
+   "id": "n-s-st-w2",
+   "kind": "stairs",
+   "run": "x",
+   "poly": [
+    [
+     205,
+     418
+    ],
+    [
+     286,
+     418
+    ],
+    [
+     286,
+     447
+    ],
+    [
+     205,
+     447
+    ]
+   ]
+  },
+  {
+   "id": "n-s-ev",
+   "kind": "ev",
+   "poly": [
+    [
+     492,
+     389
+    ],
+    [
+     534,
+     389
+    ],
+    [
+     534,
+     418
+    ],
+    [
+     492,
+     418
+    ]
+   ]
+  },
+  {
+   "id": "n-s-evbox",
+   "kind": "floor",
+   "uncertain": true,
+   "note": "unlabelled white box under the EV on the 1F plan; the p.22 detail map shows this box grey (closed)",
+   "poly": [
+    [
+     492,
+     418
+    ],
+    [
+     534,
+     418
+    ],
+    [
+     534,
+     447
+    ],
+    [
+     492,
+     447
+    ]
+   ]
+  },
+  {
+   "id": "n-s-grey",
+   "kind": "closed",
+   "poly": [
+    [
+     534,
+     389
+    ],
+    [
+     589,
+     389
+    ],
+    [
+     589,
+     447
+    ],
+    [
+     534,
+     447
+    ]
+   ]
+  },
+  {
+   "id": "n-s-wc1",
+   "kind": "wc",
+   "poly": [
+    [
+     589,
+     389
+    ],
+    [
+     646,
+     389
+    ],
+    [
+     646,
+     447
+    ],
+    [
+     589,
+     447
+    ]
+   ]
+  },
+  {
+   "id": "n-s-wc2",
+   "kind": "wc",
+   "poly": [
+    [
+     646,
+     389
+    ],
+    [
+     703,
+     389
+    ],
+    [
+     703,
+     447
+    ],
+    [
+     646,
+     447
+    ]
+   ]
+  },
+  {
+   "id": "n-s-wca",
+   "kind": "wc_acc",
+   "poly": [
+    [
+     703,
+     389
+    ],
+    [
+     760,
+     389
+    ],
+    [
+     760,
+     447
+    ],
+    [
+     703,
+     447
+    ]
+   ]
+  },
+  {
+   "id": "n-s-st-e1",
+   "kind": "stairs",
+   "run": "x",
+   "poly": [
+    [
+     874,
+     389
+    ],
+    [
+     958,
+     389
+    ],
+    [
+     958,
+     418
+    ],
+    [
+     874,
+     418
+    ]
+   ]
+  },
+  {
+   "id": "n-s-st-e2",
+   "kind": "stairs",
+   "run": "x",
+   "poly": [
+    [
+     874,
+     418
+    ],
+    [
+     958,
+     418
+    ],
+    [
+     958,
+     447
+    ],
+    [
+     874,
+     447
+    ]
+   ]
+  },
+  {
+   "id": "n-s-ld-e",
+   "kind": "floor",
+   "note": "stair landing",
+   "poly": [
+    [
+     958,
+     389
+    ],
+    [
+     982,
+     389
+    ],
+    [
+     982,
+     447
+    ],
+    [
+     958,
+     447
+    ]
+   ]
+  },
+  {
+   "id": "n-foyer",
+   "kind": "floor",
+   "poly": [
+    [
+     218,
+     447
+    ],
+    [
+     286,
+     447
+    ],
+    [
+     492,
+     447
+    ],
+    [
+     492,
+     552
+    ],
+    [
+     218,
+     552
+    ]
+   ]
+  },
+  {
+   "id": "n-w-block",
+   "kind": "floor",
+   "poly": [
+    [
+     122,
+     447
+    ],
+    [
+     218,
+     447
+    ],
+    [
+     218,
+     853
+    ],
+    [
+     254,
+     853
+    ],
+    [
+     254,
+     928
+    ],
+    [
+     182,
+     928
+    ],
+    [
+     182,
+     552
+    ],
+    [
+     122,
+     552
+    ]
+   ]
+  },
+  {
+   "id": "n-150",
+   "kind": "venue",
+   "name": "150番教室",
+   "sub": "ステージ公演 英語科",
+   "poly": [
+    [
+     218,
+     552
+    ],
+    [
+     492,
+     552
+    ],
+    [
+     492,
+     853
+    ],
+    [
+     218,
+     853
+    ]
+   ]
+  },
+  {
+   "id": "n-150-strip",
+   "kind": "closed",
+   "poly": [
+    [
+     254,
+     853
+    ],
+    [
+     492,
+     853
+    ],
+    [
+     492,
+     878
+    ],
+    [
+     254,
+     878
+    ]
+   ]
+  },
+  {
+   "id": "n-pool",
+   "kind": "closed",
+   "name": "プール",
+   "uncertain": true,
+   "note": "bottom edge is hidden under the banner '教室棟(プール側) p.16,17' (block visible down to y=822); y=849 estimated from the proportions of the p.22 detail map",
+   "poly": [
+    [
+     534,
+     603
+    ],
+    [
+     922,
+     603
+    ],
+    [
+     922,
+     806
+    ],
+    [
+     1038,
+     806
+    ],
+    [
+     1038,
+     849
+    ],
+    [
+     534,
+     849
+    ]
+   ]
+  },
+  {
+   "id": "n-pool-e",
+   "kind": "closed",
+   "note": "separately outlined grey part at the pool's east end",
+   "poly": [
+    [
+     922,
+     603
+    ],
+    [
+     1038,
+     603
+    ],
+    [
+     1038,
+     806
+    ],
+    [
+     922,
+     806
+    ]
+   ]
+  },
+  {
+   "id": "n-pool-water",
+   "kind": "water",
+   "uncertain": true,
+   "note": "basin bottom edge is hidden under the banner (visible down to y=822); y=835 estimated from the p.22 detail map",
+   "poly": [
+    [
+     546,
+     619
+    ],
+    [
+     911,
+     619
+    ],
+    [
+     911,
+     835
+    ],
+    [
+     546,
+     835
+    ]
+   ]
+  },
+  {
+   "id": "s-walk",
+   "kind": "walkway",
+   "diagonal": true,
+   "note": "thin-outlined band, one polygon (n-wk of part 1F-N and e-walk of part 1F-SE joined at y=762, where the print has no line): starts at the foyer's east door, runs along the south wall of 南校舎 (the thin line east of the building is 4 px lower than the wall centre line), diagonally past the pool, south to the north tip of 西校舎, then between the thin line and the west wall of 西校舎 down to the north wall of the gyms; its west side follows the thin line and the stair tower",
+   "poly": [
+    [
+     492,
+     447
+    ],
+    [
+     982,
+     447
+    ],
+    [
+     982,
+     451
+    ],
+    [
+     1078,
+     451
+    ],
+    [
+     1230,
+     680
+    ],
+    [
+     1230,
+     765
+    ],
+    [
+     1230,
+     986
+    ],
+    [
+     1260,
+     1015
+    ],
+    [
+     1279,
+     1044
+    ],
+    [
+     1262,
+     1056
+    ],
+    [
+     1323,
+     1140
+    ],
+    [
+     1383,
+     1223
+    ],
+    [
+     1443,
+     1307
+    ],
+    [
+     1502,
+     1391
+    ],
+    [
+     1561,
+     1475
+    ],
+    [
+     1606,
+     1539
+    ],
+    [
+     1616,
+     1539
+    ],
+    [
+     1616,
+     1589
+    ],
+    [
+     1495,
+     1589
+    ],
+    [
+     1495,
+     1539
+    ],
+    [
+     1198,
+     1127
+    ],
+    [
+     1198,
+     1058
+    ],
+    [
+     1168,
+     1058
+    ],
+    [
+     1168,
+     705
+    ],
+    [
+     1030,
+     498
+    ],
+    [
+     492,
+     498
+    ]
+   ]
+  },
+  {
+   "id": "n-seikyo",
+   "kind": "closed",
+   "name": "生協",
+   "poly": [
+    [
+     354,
+     913
+    ],
+    [
+     457,
+     913
+    ],
+    [
+     457,
+     1017
+    ],
+    [
+     354,
+     1017
+    ]
+   ]
+  },
+  {
+   "id": "n-r105",
+   "kind": "room",
+   "name": "歌留多部",
+   "num": "105",
+   "poly": [
+    [
+     457,
+     913
+    ],
+    [
+     561,
+     913
+    ],
+    [
+     561,
+     1017
+    ],
+    [
+     457,
+     1017
+    ]
+   ]
+  },
+  {
+   "id": "n-r104",
+   "kind": "room",
+   "name": "創作部",
+   "num": "104",
+   "poly": [
+    [
+     622,
+     913
+    ],
+    [
+     726,
+     913
+    ],
+    [
+     726,
+     1017
+    ],
+    [
+     622,
+     1017
+    ]
+   ]
+  },
+  {
+   "id": "n-r103",
+   "kind": "room",
+   "name": "図書委員会 環プロ",
+   "num": "103",
+   "poly": [
+    [
+     726,
+     913
+    ],
+    [
+     828,
+     913
+    ],
+    [
+     828,
+     1017
+    ],
+    [
+     726,
+     1017
+    ]
+   ]
+  },
+  {
+   "id": "n-r102",
+   "kind": "room",
+   "name": "新聞部 KITE",
+   "num": "102",
+   "poly": [
+    [
+     890,
+     913
+    ],
+    [
+     993,
+     913
+    ],
+    [
+     993,
+     1017
+    ],
+    [
+     890,
+     1017
+    ]
+   ]
+  },
+  {
+   "id": "n-r101",
+   "kind": "room",
+   "name": "美術部",
+   "num": "101",
+   "poly": [
+    [
+     993,
+     913
+    ],
+    [
+     1096,
+     913
+    ],
+    [
+     1096,
+     1017
+    ],
+    [
+     993,
+     1017
+    ]
+   ]
+  },
+  {
+   "id": "n-junction",
+   "kind": "floor",
+   "diagonal": true,
+   "note": "south edge y=1129 is where the junction meets the N-S corridor of 教室棟(グラウンド側) (w-f-corr); same edge coordinates (306..354) in both",
+   "poly": [
+    [
+     182,
+     928
+    ],
+    [
+     298,
+     928
+    ],
+    [
+     298,
+     990
+    ],
+    [
+     331,
+     1017
+    ],
+    [
+     354,
+     1017
+    ],
+    [
+     354,
+     1098
+    ],
+    [
+     354,
+     1129
+    ],
+    [
+     306,
+     1129
+    ],
+    [
+     306,
+     1041
+    ],
+    [
+     277,
+     1015
+    ],
+    [
+     182,
+     1015
+    ]
+   ]
+  },
+  {
+   "id": "n-o-junc",
+   "kind": "opening",
+   "note": "no wall between the junction (n-junction) and the N-S corridor of 教室棟(グラウンド側) (w-f-corr): the corridor continues south",
+   "line": [
+    [
+     306,
+     1129
+    ],
+    [
+     354,
+     1129
+    ]
+   ]
+  },
+  {
+   "id": "n-p-corr",
+   "kind": "floor",
+   "poly": [
+    [
+     354,
+     1017
+    ],
+    [
+     1096,
+     1017
+    ],
+    [
+     1096,
+     1098
+    ],
+    [
+     954,
+     1098
+    ],
+    [
+     954,
+     1129
+    ],
+    [
+     886,
+     1129
+    ],
+    [
+     886,
+     1068
+    ],
+    [
+     564,
+     1068
+    ],
+    [
+     564,
+     1129
+    ],
+    [
+     497,
+     1129
+    ],
+    [
+     497,
+     1098
+    ],
+    [
+     354,
+     1098
+    ]
+   ]
+  },
+  {
+   "id": "n-p-ld-w",
+   "kind": "floor",
+   "note": "stair landing",
+   "poly": [
+    [
+     354,
+     1098
+    ],
+    [
+     379,
+     1098
+    ],
+    [
+     379,
+     1129
+    ],
+    [
+     354,
+     1129
+    ]
+   ]
+  },
+  {
+   "id": "n-p-st-w",
+   "kind": "stairs",
+   "run": "x",
+   "poly": [
+    [
+     379,
+     1098
+    ],
+    [
+     497,
+     1098
+    ],
+    [
+     497,
+     1129
+    ],
+    [
+     379,
+     1129
+    ]
+   ]
+  },
+  {
+   "id": "n-p-wc1",
+   "kind": "wc",
+   "poly": [
+    [
+     622,
+     1068
+    ],
+    [
+     726,
+     1068
+    ],
+    [
+     726,
+     1124
+    ],
+    [
+     622,
+     1124
+    ]
+   ]
+  },
+  {
+   "id": "n-p-wc2",
+   "kind": "wc",
+   "poly": [
+    [
+     726,
+     1068
+    ],
+    [
+     828,
+     1068
+    ],
+    [
+     828,
+     1124
+    ],
+    [
+     726,
+     1124
+    ]
+   ]
+  },
+  {
+   "id": "n-p-st-e",
+   "kind": "stairs",
+   "run": "x",
+   "poly": [
+    [
+     954,
+     1098
+    ],
+    [
+     1072,
+     1098
+    ],
+    [
+     1072,
+     1129
+    ],
+    [
+     954,
+     1129
+    ]
+   ]
+  },
+  {
+   "id": "n-p-ld-e",
+   "kind": "floor",
+   "note": "stair landing",
+   "poly": [
+    [
+     1072,
+     1098
+    ],
+    [
+     1096,
+     1098
+    ],
+    [
+     1096,
+     1129
+    ],
+    [
+     1072,
+     1129
+    ]
+   ]
+  },
+  {
+   "id": "n-t-steps",
+   "kind": "stairs",
+   "run": "x",
+   "note": "small hatched box (steps) at the corner towards 西校舎",
+   "poly": [
+    [
+     1151,
+     1017
+    ],
+    [
+     1168,
+     1017
+    ],
+    [
+     1168,
+     1033
+    ],
+    [
+     1151,
+     1033
+    ]
+   ]
+  },
+  {
+   "id": "n-t-st-r",
+   "kind": "stairs",
+   "run": "y",
+   "poly": [
+    [
+     1168,
+     1058
+    ],
+    [
+     1198,
+     1058
+    ],
+    [
+     1198,
+     1120
+    ],
+    [
+     1168,
+     1120
+    ]
+   ]
+  },
+  {
+   "id": "n-t-st-l",
+   "kind": "stairs",
+   "run": "y",
+   "poly": [
+    [
+     1136,
+     1078
+    ],
+    [
+     1168,
+     1078
+    ],
+    [
+     1168,
+     1120
+    ],
+    [
+     1136,
+     1120
+    ]
+   ]
+  },
+  {
+   "id": "n-t-ld",
+   "kind": "floor",
+   "note": "stair landing",
+   "poly": [
+    [
+     1136,
+     1120
+    ],
+    [
+     1198,
+     1120
+    ],
+    [
+     1198,
+     1146
+    ],
+    [
+     1136,
+     1146
+    ]
+   ]
+  },
+  {
+   "id": "n-w-e1",
+   "kind": "wall",
+   "line": [
+    [
+     1096,
+     1017
+    ],
+    [
+     1151,
+     1017
+    ]
+   ]
+  },
+  {
+   "id": "n-w-e2",
+   "kind": "wall",
+   "line": [
+    [
+     1168,
+     1033
+    ],
+    [
+     1168,
+     1058
+    ]
+   ]
+  },
+  {
+   "id": "n-w-5d",
+   "kind": "wall",
+   "note": "short free-standing line above the 5D marker",
+   "line": [
+    [
+     352,
+     389
+    ],
+    [
+     420,
+     389
+    ]
+   ]
+  },
+  {
+   "id": "n-w-ld-w",
+   "kind": "wall",
+   "note": "top line of the west stair box at its landing (printed line between two floor polygons)",
+   "line": [
+    [
+     182,
+     389
+    ],
+    [
+     205,
+     389
+    ]
+   ]
+  },
+  {
+   "id": "n-w-ld-ws",
+   "kind": "wall",
+   "note": "south wall of 南校舎 between the stair landing and the white block (printed wall between two floor polygons)",
+   "line": [
+    [
+     182,
+     447
+    ],
+    [
+     205,
+     447
+    ]
+   ]
+  },
+  {
+   "id": "n-w-evbox",
+   "kind": "wall",
+   "note": "west side of the box under the EV (printed line between two floor polygons)",
+   "line": [
+    [
+     492,
+     418
+    ],
+    [
+     492,
+     447
+    ]
+   ]
+  },
+  {
+   "id": "n-w-ld-e",
+   "kind": "wall",
+   "note": "top line of the east stair box at its landing (printed line between two floor polygons)",
+   "line": [
+    [
+     958,
+     389
+    ],
+    [
+     982,
+     389
+    ]
+   ]
+  },
+  {
+   "id": "n-w-foyer-w",
+   "kind": "wall",
+   "note": "west wall of the foyer, carries the two double doors n-d-fw1 / n-d-fw2 (printed wall between two floor polygons)",
+   "line": [
+    [
+     218,
+     447
+    ],
+    [
+     218,
+     552
+    ]
+   ]
+  },
+  {
+   "id": "n-w-junc-n",
+   "kind": "wall",
+   "note": "wall with the double door n-d-j between the corridor beside 150番教室 and the junction (printed wall between two floor polygons)",
+   "line": [
+    [
+     182,
+     928
+    ],
+    [
+     254,
+     928
+    ]
+   ]
+  },
+  {
+   "id": "n-w-pld-w",
+   "kind": "wall",
+   "note": "top and west side of the west stair box at its landing (printed lines between floor polygons)",
+   "line": [
+    [
+     379,
+     1098
+    ],
+    [
+     354,
+     1098
+    ],
+    [
+     354,
+     1129
+    ]
+   ]
+  },
+  {
+   "id": "n-w-pld-e",
+   "kind": "wall",
+   "note": "top line of the east stair box at its landing (printed line between two floor polygons)",
+   "line": [
+    [
+     1072,
+     1098
+    ],
+    [
+     1096,
+     1098
+    ]
+   ]
+  },
+  {
+   "id": "n-o-hall",
+   "kind": "opening",
+   "note": "no wall line between the hall in front of the EV (part of n-s-corr) and the foyer",
+   "line": [
+    [
+     286,
+     447
+    ],
+    [
+     492,
+     447
+    ]
+   ]
+  },
+  {
+   "id": "n-o-junc-e",
+   "kind": "opening",
+   "note": "no wall line between the junction and the corridor of 教室棟(プール側)",
+   "line": [
+    [
+     354,
+     1017
+    ],
+    [
+     354,
+     1098
+    ]
+   ]
+  },
+  {
+   "id": "n-o-strip",
+   "kind": "opening",
+   "note": "west end of the grey strip below 150番教室: no wall line, only the fill changes",
+   "line": [
+    [
+     254,
+     853
+    ],
+    [
+     254,
+     878
+    ]
+   ]
+  },
+  {
+   "id": "n-d-fw1",
+   "kind": "door",
+   "wall": "v",
+   "leaves": 2,
+   "at": [
+    218,
+    473
+   ]
+  },
+  {
+   "id": "n-d-fw2",
+   "kind": "door",
+   "wall": "v",
+   "leaves": 2,
+   "at": [
+    218,
+    524
+   ]
+  },
+  {
+   "id": "n-d-fe",
+   "kind": "door",
+   "wall": "v",
+   "leaves": 2,
+   "at": [
+    492,
+    473
+   ]
+  },
+  {
+   "id": "n-d-s",
+   "kind": "door",
+   "wall": "h",
+   "leaves": 2,
+   "at": [
+    799,
+    447
+   ]
+  },
+  {
+   "id": "n-d-j",
+   "kind": "door",
+   "wall": "h",
+   "leaves": 2,
+   "at": [
+    220,
+    928
+   ]
+  },
+  {
+   "id": "n-d-pst",
+   "kind": "door",
+   "wall": "h",
+   "leaves": 2,
+   "at": [
+    380,
+    1129
+   ],
+   "note": "double door drawn hanging below the south wall of the west stair box (y=1129), opens south to the outside; its symbol is centred on the border between the landing (x 354-379) and the hatched flight, as printed (the p.17 detail map draws this door at the corridor end of the bay instead)"
+  },
+  {
+   "id": "n-d-p1",
+   "kind": "door",
+   "wall": "h",
+   "leaves": 2,
+   "at": [
+    593,
+    1068
+   ]
+  },
+  {
+   "id": "n-d-p2",
+   "kind": "door",
+   "wall": "h",
+   "leaves": 2,
+   "at": [
+    857,
+    1068
+   ]
+  },
+  {
+   "id": "n-d-pe",
+   "kind": "door",
+   "wall": "v",
+   "leaves": 1,
+   "at": [
+    1096,
+    1044
+   ]
+  },
+  {
+   "id": "n-info",
+   "kind": "info",
+   "at": [
+    384,
+    1047
+   ]
+  },
+  {
+   "id": "n-m5d",
+   "kind": "marker",
+   "name": "5D",
+   "at": [
+    386,
+    445
+   ],
+   "tip": [
+    386,
+    389
+   ]
+  },
+  {
+   "id": "n-m1c",
+   "kind": "marker",
+   "name": "1C",
+   "at": [
+    303,
+    499
+   ],
+   "tip": [
+    303,
+    552
+   ]
+  },
+  {
+   "id": "n-l-south",
+   "kind": "label",
+   "name": "南校舎",
+   "page": "p.22,23",
+   "at": [
+    551,
+    168
+   ]
+  },
+  {
+   "id": "n-l-pool",
+   "kind": "label",
+   "name": "教室棟(プール側)",
+   "page": "p.16,17",
+   "at": [
+    807,
+    859
+   ]
+  },
+  {
+   "id": "w-r107",
+   "kind": "room",
+   "name": "3A",
+   "num": "107",
+   "poly": [
+    [
+     202,
+     1129
+    ],
+    [
+     306,
+     1129
+    ],
+    [
+     306,
+     1233
+    ],
+    [
+     202,
+     1233
+    ]
+   ]
+  },
+  {
+   "id": "w-r108",
+   "kind": "room",
+   "name": "3B",
+   "num": "108",
+   "poly": [
+    [
+     202,
+     1233
+    ],
+    [
+     306,
+     1233
+    ],
+    [
+     306,
+     1337
+    ],
+    [
+     202,
+     1337
+    ]
+   ]
+  },
+  {
+   "id": "w-r109",
+   "kind": "room",
+   "name": "3C",
+   "num": "109",
+   "poly": [
+    [
+     202,
+     1397
+    ],
+    [
+     306,
+     1397
+    ],
+    [
+     306,
+     1500
+    ],
+    [
+     202,
+     1500
+    ]
+   ]
+  },
+  {
+   "id": "w-r110",
+   "kind": "room",
+   "name": "3D",
+   "num": "110",
+   "poly": [
+    [
+     202,
+     1500
+    ],
+    [
+     306,
+     1500
+    ],
+    [
+     306,
+     1603
+    ],
+    [
+     202,
+     1603
+    ]
+   ]
+  },
+  {
+   "id": "w-r111",
+   "kind": "room",
+   "name": "3E",
+   "num": "111",
+   "poly": [
+    [
+     202,
+     1663
+    ],
+    [
+     306,
+     1663
+    ],
+    [
+     306,
+     1766
+    ],
+    [
+     202,
+     1766
+    ]
+   ]
+  },
+  {
+   "id": "w-r112",
+   "kind": "room",
+   "name": "3F",
+   "num": "112",
+   "poly": [
+    [
+     202,
+     1766
+    ],
+    [
+     306,
+     1766
+    ],
+    [
+     306,
+     1869
+    ],
+    [
+     202,
+     1869
+    ]
+   ]
+  },
+  {
+   "id": "w-f-corr",
+   "kind": "floor",
+   "poly": [
+    [
+     306,
+     1129
+    ],
+    [
+     354,
+     1129
+    ],
+    [
+     354,
+     1397
+    ],
+    [
+     380,
+     1397
+    ],
+    [
+     380,
+     1420
+    ],
+    [
+     380,
+     1538
+    ],
+    [
+     411,
+     1538
+    ],
+    [
+     411,
+     1603
+    ],
+    [
+     354,
+     1603
+    ],
+    [
+     354,
+     1663
+    ],
+    [
+     354,
+     1766
+    ],
+    [
+     354,
+     1869
+    ],
+    [
+     354,
+     1931
+    ],
+    [
+     306,
+     1931
+    ],
+    [
+     306,
+     1869
+    ],
+    [
+     306,
+     1766
+    ],
+    [
+     306,
+     1663
+    ],
+    [
+     306,
+     1603
+    ],
+    [
+     306,
+     1500
+    ],
+    [
+     306,
+     1397
+    ],
+    [
+     306,
+     1337
+    ],
+    [
+     306,
+     1233
+    ]
+   ],
+   "note": "N-S corridor of 教室棟(グラウンド側) incl. the widening at the stairs; continues north into the junction (n-junction) at y=1129"
+  },
+  {
+   "id": "w-f-land1",
+   "kind": "floor",
+   "poly": [
+    [
+     380,
+     1397
+    ],
+    [
+     411,
+     1397
+    ],
+    [
+     411,
+     1420
+    ],
+    [
+     380,
+     1420
+    ]
+   ],
+   "note": "blank head of the stair box (landing)"
+  },
+  {
+   "id": "w-wall-land1",
+   "kind": "wall",
+   "line": [
+    [
+     380,
+     1397
+    ],
+    [
+     380,
+     1420
+    ]
+   ],
+   "note": "west side of the stair box next to its blank head; printed wall between two floor polygons"
+  },
+  {
+   "id": "w-st1",
+   "kind": "stairs",
+   "run": "y",
+   "poly": [
+    [
+     380,
+     1420
+    ],
+    [
+     411,
+     1420
+    ],
+    [
+     411,
+     1538
+    ],
+    [
+     380,
+     1538
+    ]
+   ]
+  },
+  {
+   "id": "w-wc1",
+   "kind": "wc",
+   "poly": [
+    [
+     354,
+     1663
+    ],
+    [
+     411,
+     1663
+    ],
+    [
+     411,
+     1766
+    ],
+    [
+     354,
+     1766
+    ]
+   ]
+  },
+  {
+   "id": "w-wc2",
+   "kind": "wc",
+   "poly": [
+    [
+     354,
+     1766
+    ],
+    [
+     411,
+     1766
+    ],
+    [
+     411,
+     1869
+    ],
+    [
+     354,
+     1869
+    ]
+   ]
+  },
+  {
+   "id": "w-op-grey",
+   "kind": "opening",
+   "line": [
+    [
+     306,
+     1931
+    ],
+    [
+     354,
+     1931
+    ]
+   ],
+   "note": "no wall line where the white corridor meets the grey (closed) part; only the fill changes"
+  },
+  {
+   "id": "w-d2",
+   "kind": "door",
+   "wall": "v",
+   "leaves": 2,
+   "at": [
+    354,
+    1634
+   ]
+  },
+  {
+   "id": "w-d3",
+   "kind": "door",
+   "wall": "v",
+   "leaves": 2,
+   "at": [
+    354,
+    1899
+   ]
+  },
+  {
+   "id": "w-i1",
+   "kind": "info",
+   "at": [
+    331,
+    1898
+   ]
+  },
+  {
+   "id": "w-c-hoken",
+   "kind": "closed",
+   "name": "保健室",
+   "poly": [
+    [
+     202,
+     1931
+    ],
+    [
+     306,
+     1931
+    ],
+    [
+     306,
+     2120
+    ],
+    [
+     202,
+     2120
+    ]
+   ],
+   "note": "bottom wall prints at y≈2125 (page-corner stretch of the photo); set to 2120, see 1F.seams.md"
+  },
+  {
+   "id": "w-c-corr",
+   "kind": "closed",
+   "poly": [
+    [
+     306,
+     1931
+    ],
+    [
+     354,
+     1931
+    ],
+    [
+     411,
+     1931
+    ],
+    [
+     411,
+     2124
+    ],
+    [
+     380,
+     2124
+    ],
+    [
+     380,
+     2242
+    ],
+    [
+     380,
+     2267
+    ],
+    [
+     306,
+     2267
+    ],
+    [
+     306,
+     2164
+    ],
+    [
+     306,
+     2120
+    ]
+   ],
+   "note": "grey continuation of the corridor (立入禁止); page-corner stretch of the photo removed below 保健室: bottom wall y=2267 is the bottom edge of the whole complex (prints at 2275..2272.6 here)"
+  },
+  {
+   "id": "w-st2",
+   "kind": "stairs",
+   "run": "y",
+   "grey": true,
+   "poly": [
+    [
+     380,
+     2124
+    ],
+    [
+     411,
+     2124
+    ],
+    [
+     411,
+     2242
+    ],
+    [
+     380,
+     2242
+    ]
+   ],
+   "note": "hatched stairs drawn on grey fill (inside the closed block); prints at y 2128..2247; un-stretched to 2124..2242 (118 px, same length as w-st1)"
+  },
+  {
+   "id": "w-c-land2",
+   "kind": "closed",
+   "poly": [
+    [
+     380,
+     2242
+    ],
+    [
+     411,
+     2242
+    ],
+    [
+     411,
+     2267
+    ],
+    [
+     380,
+     2267
+    ]
+   ],
+   "note": "grey foot of the stair box (prints at y 2247..2273; un-stretched, bottom = bottom edge of the complex y=2267)"
+  },
+  {
+   "id": "w-c-sw",
+   "kind": "closed",
+   "poly": [
+    [
+     202,
+     2164
+    ],
+    [
+     306,
+     2164
+    ],
+    [
+     306,
+     2267
+    ],
+    [
+     202,
+     2267
+    ]
+   ],
+   "note": "photo is stretched at this page corner (west wall prints at x≈200-201, top wall at y≈2171, bottom edge runs 2277→2275); the p.28 detail map shows the west wall in line with 保健室 and the classrooms, and the bottom wall is in line with 受付 and 事務室棟, so it is traced straight: x=202, bottom y=2267, height 103 like the classrooms 3E/3F"
+  },
+  {
+   "id": "w-c-lib",
+   "kind": "closed",
+   "name": "図書室",
+   "poly": [
+    [
+     570,
+     1278
+    ],
+    [
+     704,
+     1278
+    ],
+    [
+     704,
+     1374
+    ],
+    [
+     860,
+     1374
+    ],
+    [
+     860,
+     1598
+    ],
+    [
+     797,
+     1598
+    ],
+    [
+     797,
+     1574
+    ],
+    [
+     656,
+     1574
+    ],
+    [
+     611,
+     1574
+    ],
+    [
+     611,
+     1543
+    ],
+    [
+     570,
+     1543
+    ]
+   ],
+   "note": "top-left corner is hidden behind the 共用棟 banner; taken from the visible ends of the top wall (x 690-704) and west wall (below y 1316)"
+  },
+  {
+   "id": "w-c-lib2",
+   "kind": "closed",
+   "poly": [
+    [
+     704,
+     1232
+    ],
+    [
+     732,
+     1232
+    ],
+    [
+     829,
+     1232
+    ],
+    [
+     860,
+     1232
+    ],
+    [
+     860,
+     1374
+    ],
+    [
+     704,
+     1374
+    ],
+    [
+     704,
+     1278
+    ]
+   ],
+   "note": "upper-right grey block of 図書室, separated from it by a wall line"
+  },
+  {
+   "id": "w-f-land3",
+   "kind": "floor",
+   "poly": [
+    [
+     704,
+     1202
+    ],
+    [
+     732,
+     1202
+    ],
+    [
+     732,
+     1232
+    ],
+    [
+     704,
+     1232
+    ]
+   ],
+   "note": "blank west end of the top stair box (landing)"
+  },
+  {
+   "id": "w-st3",
+   "kind": "stairs",
+   "run": "x",
+   "poly": [
+    [
+     732,
+     1202
+    ],
+    [
+     829,
+     1202
+    ],
+    [
+     829,
+     1232
+    ],
+    [
+     732,
+     1232
+    ]
+   ]
+  },
+  {
+   "id": "w-ww1",
+   "kind": "walkway",
+   "poly": [
+    [
+     519,
+     1232
+    ],
+    [
+     704,
+     1232
+    ],
+    [
+     704,
+     1278
+    ],
+    [
+     570,
+     1278
+    ],
+    [
+     570,
+     1543
+    ],
+    [
+     519,
+     1543
+    ]
+   ],
+   "note": "L-shaped strip along the north and west side of 図書室, outlined with a thin line (the 1D balloon and the banner sit on top of it)"
+  },
+  {
+   "id": "w-m1d",
+   "kind": "marker",
+   "name": "1D",
+   "at": [
+    505,
+    1383
+   ],
+   "tip": [
+    566,
+    1382
+   ]
+  },
+  {
+   "id": "w-r-sado",
+   "kind": "room",
+   "name": "茶道部",
+   "sub": "国際交流室",
+   "poly": [
+    [
+     500,
+     1543
+    ],
+    [
+     519,
+     1543
+    ],
+    [
+     570,
+     1543
+    ],
+    [
+     611,
+     1543
+    ],
+    [
+     611,
+     1574
+    ],
+    [
+     611,
+     1660
+    ],
+    [
+     500,
+     1660
+    ]
+   ]
+  },
+  {
+   "id": "w-wc3",
+   "kind": "wc",
+   "name": "女子WC",
+   "poly": [
+    [
+     611,
+     1574
+    ],
+    [
+     656,
+     1574
+    ],
+    [
+     656,
+     1660
+    ],
+    [
+     642,
+     1660
+    ],
+    [
+     611,
+     1660
+    ]
+   ]
+  },
+  {
+   "id": "w-f-hall",
+   "kind": "floor",
+   "poly": [
+    [
+     656,
+     1574
+    ],
+    [
+     797,
+     1574
+    ],
+    [
+     797,
+     1598
+    ],
+    [
+     797,
+     1636
+    ],
+    [
+     797,
+     1660
+    ],
+    [
+     746,
+     1660
+    ],
+    [
+     656,
+     1660
+    ]
+   ],
+   "note": "unlabelled white room/hall between 女子WC and the EV box"
+  },
+  {
+   "id": "w-ev",
+   "kind": "ev",
+   "poly": [
+    [
+     797,
+     1598
+    ],
+    [
+     860,
+     1598
+    ],
+    [
+     860,
+     1636
+    ],
+    [
+     797,
+     1636
+    ]
+   ]
+  },
+  {
+   "id": "w-f-evhall",
+   "kind": "floor",
+   "poly": [
+    [
+     797,
+     1636
+    ],
+    [
+     860,
+     1636
+    ],
+    [
+     860,
+     1731
+    ],
+    [
+     828,
+     1731
+    ],
+    [
+     828,
+     1710
+    ],
+    [
+     828,
+     1663
+    ],
+    [
+     797,
+     1663
+    ],
+    [
+     797,
+     1660
+    ]
+   ]
+  },
+  {
+   "id": "w-wall-hall-ev",
+   "kind": "wall",
+   "line": [
+    [
+     797,
+     1636
+    ],
+    [
+     797,
+     1660
+    ]
+   ],
+   "note": "printed wall between the white hall and the EV/stair lobby (two floor polygons)"
+  },
+  {
+   "id": "w-st4",
+   "kind": "stairs",
+   "run": "y",
+   "poly": [
+    [
+     797,
+     1663
+    ],
+    [
+     828,
+     1663
+    ],
+    [
+     828,
+     1710
+    ],
+    [
+     797,
+     1710
+    ]
+   ]
+  },
+  {
+   "id": "w-f-land4",
+   "kind": "floor",
+   "poly": [
+    [
+     797,
+     1710
+    ],
+    [
+     828,
+     1710
+    ],
+    [
+     828,
+     1731
+    ],
+    [
+     797,
+     1731
+    ]
+   ],
+   "note": "blank foot of the stair box (landing)"
+  },
+  {
+   "id": "w-wall-land4",
+   "kind": "wall",
+   "line": [
+    [
+     828,
+     1710
+    ],
+    [
+     828,
+     1731
+    ]
+   ],
+   "note": "east side of the stair box next to its blank foot; printed wall between two floor polygons"
+  },
+  {
+   "id": "w-st5",
+   "kind": "stairs",
+   "run": "x",
+   "poly": [
+    [
+     642,
+     1660
+    ],
+    [
+     656,
+     1660
+    ],
+    [
+     746,
+     1660
+    ],
+    [
+     746,
+     1691
+    ],
+    [
+     642,
+     1691
+    ]
+   ],
+   "note": "outdoor stair strip on the south side of the building"
+  },
+  {
+   "id": "w-d4",
+   "kind": "door",
+   "wall": "v",
+   "leaves": 2,
+   "at": [
+    500,
+    1634
+   ]
+  },
+  {
+   "id": "w-d5",
+   "kind": "door",
+   "wall": "h",
+   "leaves": 2,
+   "at": [
+    772,
+    1660
+   ]
+  },
+  {
+   "id": "w-lb-kyoyo",
+   "kind": "label",
+   "name": "共用棟",
+   "page": "p.24",
+   "at": [
+    546,
+    1279
+   ]
+  },
+  {
+   "id": "w-lb-ground",
+   "kind": "label",
+   "name": "教室棟(グラウンド側)",
+   "page": "p.20,21",
+   "at": [
+    121,
+    1263
+   ],
+   "note": "vertical black banner (text rotated 90°, reads bottom to top), x 85-157, y 932-1594"
+  },
+  {
+   "id": "e-lawn",
+   "kind": "lawn",
+   "name": "芝生",
+   "diagonal": true,
+   "note": "dashed outline; the NE edge is diagonal, parallel to 西校舎",
+   "poly": [
+    [
+     902,
+     1161
+    ],
+    [
+     1196,
+     1161
+    ],
+    [
+     1473,
+     1540
+    ],
+    [
+     902,
+     1540
+    ]
+   ]
+  },
+  {
+   "id": "e-m4a",
+   "kind": "marker",
+   "name": "4A",
+   "at": [
+    1072,
+    1230
+   ],
+   "tip": [
+    1072,
+    1287
+   ]
+  },
+  {
+   "id": "e-m4b",
+   "kind": "marker",
+   "name": "4B",
+   "at": [
+    1075,
+    1454
+   ],
+   "tip": [
+    1075,
+    1512
+   ]
+  },
+  {
+   "id": "e-l-lawn",
+   "kind": "label",
+   "name": "芝生",
+   "page": "p.26",
+   "at": [
+    1108,
+    1353
+   ]
+  },
+  {
+   "id": "e-w-c-tip",
+   "kind": "closed",
+   "diagonal": true,
+   "note": "grey triangle at the north tip of 西校舎; apex = intersection of the wall centre lines, on the east edge of the walkway band (s-walk)",
+   "poly": [
+    [
+     1230,
+     765
+    ],
+    [
+     1304,
+     870
+    ],
+    [
+     1271,
+     893
+    ],
+    [
+     1230,
+     893
+    ]
+   ]
+  },
+  {
+   "id": "e-w-wc1",
+   "kind": "wc",
+   "diagonal": true,
+   "poly": [
+    [
+     1271,
+     893
+    ],
+    [
+     1304,
+     870
+    ],
+    [
+     1325,
+     900
+    ],
+    [
+     1271,
+     938
+    ]
+   ]
+  },
+  {
+   "id": "e-w-wc2",
+   "kind": "wc",
+   "diagonal": true,
+   "poly": [
+    [
+     1271,
+     938
+    ],
+    [
+     1325,
+     900
+    ],
+    [
+     1346,
+     930
+    ],
+    [
+     1329,
+     942
+    ],
+    [
+     1284,
+     974
+    ],
+    [
+     1271,
+     983
+    ]
+   ]
+  },
+  {
+   "id": "e-w-o-wc1",
+   "kind": "opening",
+   "note": "WC entrance: the stub wall on x=1271 ends at y≈918",
+   "line": [
+    [
+     1271,
+     918
+    ],
+    [
+     1271,
+     938
+    ]
+   ]
+  },
+  {
+   "id": "e-w-o-wc2",
+   "kind": "opening",
+   "note": "WC entrance: the stub wall on x=1271 ends at y≈963",
+   "line": [
+    [
+     1271,
+     963
+    ],
+    [
+     1271,
+     983
+    ]
+   ]
+  },
+  {
+   "id": "e-w-st1a",
+   "kind": "stairs",
+   "run": "x",
+   "grey": true,
+   "diagonal": true,
+   "note": "diagonal stairs, upper flight: the tread lines are parallel to the short edges of this polygon (the building's long axis); one walks along its long edges, which lie closer to the x axis (run x); hatched stairs drawn on grey fill (the gaps between the tread lines print in the same grey as the closed box at the east end)",
+   "poly": [
+    [
+     1284,
+     974
+    ],
+    [
+     1329,
+     942
+    ],
+    [
+     1345,
+     965
+    ],
+    [
+     1300,
+     997
+    ]
+   ]
+  },
+  {
+   "id": "e-w-st1b",
+   "kind": "stairs",
+   "run": "x",
+   "grey": true,
+   "diagonal": true,
+   "note": "diagonal stairs, lower flight: tread lines parallel to the short edges (the building's long axis), walking direction along the long edges (run x); hatched stairs drawn on grey fill (same grey as the closed box at the east end)",
+   "poly": [
+    [
+     1300,
+     997
+    ],
+    [
+     1345,
+     965
+    ],
+    [
+     1360,
+     987
+    ],
+    [
+     1316,
+     1019
+    ]
+   ]
+  },
+  {
+   "id": "e-w-c-st1",
+   "kind": "closed",
+   "diagonal": true,
+   "note": "grey box at the east end of the stairs",
+   "poly": [
+    [
+     1329,
+     942
+    ],
+    [
+     1346,
+     930
+    ],
+    [
+     1377,
+     975
+    ],
+    [
+     1360,
+     987
+    ],
+    [
+     1345,
+     965
+    ]
+   ]
+  },
+  {
+   "id": "e-w-406",
+   "kind": "room",
+   "name": "同窓会",
+   "num": "406",
+   "diagonal": true,
+   "poly": [
+    [
+     1293,
+     1035
+    ],
+    [
+     1316,
+     1019
+    ],
+    [
+     1360,
+     987
+    ],
+    [
+     1377,
+     975
+    ],
+    [
+     1436,
+     1060
+    ],
+    [
+     1353,
+     1118
+    ]
+   ]
+  },
+  {
+   "id": "e-w-floor",
+   "kind": "floor",
+   "diagonal": true,
+   "note": "white corridor/lobby of 西校舎 (north part)",
+   "poly": [
+    [
+     1230,
+     893
+    ],
+    [
+     1271,
+     893
+    ],
+    [
+     1271,
+     938
+    ],
+    [
+     1271,
+     983
+    ],
+    [
+     1284,
+     974
+    ],
+    [
+     1300,
+     997
+    ],
+    [
+     1316,
+     1019
+    ],
+    [
+     1293,
+     1035
+    ],
+    [
+     1353,
+     1118
+    ],
+    [
+     1323,
+     1140
+    ],
+    [
+     1262,
+     1056
+    ],
+    [
+     1279,
+     1044
+    ],
+    [
+     1260,
+     1015
+    ],
+    [
+     1230,
+     986
+    ]
+   ]
+  },
+  {
+   "id": "e-w-o-corr",
+   "kind": "opening",
+   "note": "no wall line: the corridor only changes from white to grey here",
+   "line": [
+    [
+     1353,
+     1118
+    ],
+    [
+     1323,
+     1140
+    ]
+   ]
+  },
+  {
+   "id": "e-w-c-corr",
+   "kind": "closed",
+   "diagonal": true,
+   "note": "grey (closed) corridor strip along the west side of the room row",
+   "poly": [
+    [
+     1353,
+     1118
+    ],
+    [
+     1413,
+     1202
+    ],
+    [
+     1473,
+     1286
+    ],
+    [
+     1532,
+     1370
+    ],
+    [
+     1590,
+     1454
+    ],
+    [
+     1647,
+     1537
+    ],
+    [
+     1649,
+     1539
+    ],
+    [
+     1616,
+     1539
+    ],
+    [
+     1606,
+     1539
+    ],
+    [
+     1561,
+     1475
+    ],
+    [
+     1502,
+     1391
+    ],
+    [
+     1443,
+     1307
+    ],
+    [
+     1383,
+     1223
+    ],
+    [
+     1323,
+     1140
+    ]
+   ]
+  },
+  {
+   "id": "e-w-c1",
+   "kind": "closed",
+   "diagonal": true,
+   "poly": [
+    [
+     1353,
+     1118
+    ],
+    [
+     1436,
+     1060
+    ],
+    [
+     1495,
+     1144
+    ],
+    [
+     1413,
+     1202
+    ]
+   ]
+  },
+  {
+   "id": "e-w-c2",
+   "kind": "closed",
+   "diagonal": true,
+   "poly": [
+    [
+     1413,
+     1202
+    ],
+    [
+     1495,
+     1144
+    ],
+    [
+     1553,
+     1228
+    ],
+    [
+     1473,
+     1286
+    ]
+   ]
+  },
+  {
+   "id": "e-w-c3",
+   "kind": "closed",
+   "diagonal": true,
+   "poly": [
+    [
+     1473,
+     1286
+    ],
+    [
+     1553,
+     1228
+    ],
+    [
+     1610,
+     1312
+    ],
+    [
+     1532,
+     1370
+    ]
+   ]
+  },
+  {
+   "id": "e-w-c4",
+   "kind": "closed",
+   "diagonal": true,
+   "poly": [
+    [
+     1532,
+     1370
+    ],
+    [
+     1610,
+     1312
+    ],
+    [
+     1667,
+     1396
+    ],
+    [
+     1590,
+     1454
+    ]
+   ]
+  },
+  {
+   "id": "e-w-c5",
+   "kind": "closed",
+   "diagonal": true,
+   "poly": [
+    [
+     1590,
+     1454
+    ],
+    [
+     1667,
+     1396
+    ],
+    [
+     1721,
+     1479
+    ],
+    [
+     1698,
+     1496
+    ],
+    [
+     1647,
+     1537
+    ]
+   ]
+  },
+  {
+   "id": "e-w-c-tri",
+   "kind": "closed",
+   "diagonal": true,
+   "note": "grey triangle between the last room and the south stairs (its west tip has a 2 px edge on the corridor wall: the last partition meets that wall just above the south edge)",
+   "poly": [
+    [
+     1647,
+     1537
+    ],
+    [
+     1698,
+     1496
+    ],
+    [
+     1707,
+     1509
+    ],
+    [
+     1727,
+     1539
+    ],
+    [
+     1649,
+     1539
+    ]
+   ]
+  },
+  {
+   "id": "e-w-c-st2",
+   "kind": "closed",
+   "diagonal": true,
+   "note": "grey head (landing) of the south stairs",
+   "poly": [
+    [
+     1698,
+     1496
+    ],
+    [
+     1721,
+     1479
+    ],
+    [
+     1729,
+     1491
+    ],
+    [
+     1718,
+     1499
+    ],
+    [
+     1707,
+     1509
+    ]
+   ]
+  },
+  {
+   "id": "e-w-st2a",
+   "kind": "stairs",
+   "run": "y",
+   "grey": true,
+   "diagonal": true,
+   "note": "diagonal stairs, west flight: the tread lines run across the building, parallel to the short head edge; one walks along the long edges, which lie closer to the y axis (run y); hatched stairs drawn on grey fill (same grey as the landing and the triangle beside it)",
+   "poly": [
+    [
+     1707,
+     1509
+    ],
+    [
+     1718,
+     1499
+    ],
+    [
+     1744,
+     1539
+    ],
+    [
+     1727,
+     1539
+    ]
+   ]
+  },
+  {
+   "id": "e-w-st2b",
+   "kind": "stairs",
+   "run": "y",
+   "grey": true,
+   "diagonal": true,
+   "note": "diagonal stairs, east flight: tread lines across the building (parallel to the short head edge), walking direction along the long edges (run y); hatched stairs drawn on grey fill (same grey as the landing above it)",
+   "poly": [
+    [
+     1718,
+     1499
+    ],
+    [
+     1729,
+     1491
+    ],
+    [
+     1761,
+     1539
+    ],
+    [
+     1744,
+     1539
+    ]
+   ]
+  },
+  {
+   "id": "e-w-o-corr-s",
+   "kind": "opening",
+   "note": "no wall line at the south end of the grey corridor strip (only the fill ends)",
+   "line": [
+    [
+     1616,
+     1539
+    ],
+    [
+     1649,
+     1539
+    ]
+   ]
+  },
+  {
+   "id": "e-w-w-st2",
+   "kind": "wall",
+   "note": "printed thick wall closing the foot of the west flight towards the lobby (edge between a stairs and a floor polygon); the east flight is open to the lobby (thin line only)",
+   "line": [
+    [
+     1727,
+     1539
+    ],
+    [
+     1744,
+     1539
+    ]
+   ]
+  },
+  {
+   "id": "e-d-w1",
+   "kind": "door",
+   "wall": "d",
+   "leaves": 2,
+   "note": "double door in the short 45° wall at the NW corner, opens to the outside (south-west)",
+   "at": [
+    1245,
+    1001
+   ]
+  },
+  {
+   "id": "e-l-west",
+   "kind": "label",
+   "name": "西校舎",
+   "page": "p.26",
+   "note": "black banner rotated parallel to the building: its long axis runs at 55.6° below the +x axis (reads from upper-left to lower-right), about 291x72 px",
+   "at": [
+    1538,
+    1101
+   ]
+  },
+  {
+   "id": "e-j-floor",
+   "kind": "floor",
+   "note": "white lobby between 西校舎 and 第3体育館",
+   "poly": [
+    [
+     1616,
+     1539
+    ],
+    [
+     1761,
+     1539
+    ],
+    [
+     1761,
+     1679
+    ],
+    [
+     1679,
+     1679
+    ],
+    [
+     1679,
+     1589
+    ],
+    [
+     1616,
+     1589
+    ]
+   ]
+  },
+  {
+   "id": "e-j-wc1",
+   "kind": "wc",
+   "poly": [
+    [
+     1596,
+     1589
+    ],
+    [
+     1638,
+     1589
+    ],
+    [
+     1638,
+     1624
+    ],
+    [
+     1596,
+     1624
+    ]
+   ]
+  },
+  {
+   "id": "e-j-wc2",
+   "kind": "wc",
+   "poly": [
+    [
+     1638,
+     1589
+    ],
+    [
+     1679,
+     1589
+    ],
+    [
+     1679,
+     1624
+    ],
+    [
+     1638,
+     1624
+    ]
+   ]
+  },
+  {
+   "id": "e-j-ev",
+   "kind": "ev",
+   "poly": [
+    [
+     1653,
+     1624
+    ],
+    [
+     1679,
+     1624
+    ],
+    [
+     1679,
+     1653
+    ],
+    [
+     1653,
+     1653
+    ]
+   ]
+  },
+  {
+   "id": "e-j-c",
+   "kind": "closed",
+   "poly": [
+    [
+     1596,
+     1624
+    ],
+    [
+     1653,
+     1624
+    ],
+    [
+     1653,
+     1653
+    ],
+    [
+     1679,
+     1653
+    ],
+    [
+     1679,
+     1679
+    ],
+    [
+     1596,
+     1679
+    ]
+   ]
+  },
+  {
+   "id": "e-i1",
+   "kind": "info",
+   "at": [
+    1567,
+    1597
+   ]
+  },
+  {
+   "id": "e-d-j1",
+   "kind": "door",
+   "wall": "v",
+   "leaves": 2,
+   "at": [
+    1616,
+    1565
+   ]
+  },
+  {
+   "id": "e-d-j2",
+   "kind": "door",
+   "wall": "h",
+   "leaves": 2,
+   "at": [
+    1701,
+    1679
+   ]
+  },
+  {
+   "id": "e-d-j3",
+   "kind": "door",
+   "wall": "h",
+   "leaves": 2,
+   "at": [
+    1737,
+    1679
+   ]
+  },
+  {
+   "id": "e-gym1",
+   "kind": "venue",
+   "name": "第1体育館",
+   "sub": "飲食エリア（雨天時 4A・4B）",
+   "poly": [
+    [
+     1048,
+     1589
+    ],
+    [
+     1320,
+     1589
+    ],
+    [
+     1320,
+     1985
+    ],
+    [
+     1048,
+     1985
+    ]
+   ]
+  },
+  {
+   "id": "e-gym2",
+   "kind": "venue",
+   "name": "第2体育館",
+   "sub": "ステージ公演",
+   "note": "L-shaped: includes the white nook at its SW corner (no wall line between them); the double door is at the south end of the nook. The east wall is one long line with the grey blocks below it; the photo leans (x≈1498 at the top, ≈1492 at y=2260), traced at 1495",
+   "poly": [
+    [
+     1359,
+     1589
+    ],
+    [
+     1495,
+     1589
+    ],
+    [
+     1495,
+     1910
+    ],
+    [
+     1320,
+     1910
+    ],
+    [
+     1320,
+     1860
+    ],
+    [
+     1359,
+     1860
+    ]
+   ]
+  },
+  {
+   "id": "e-gym3",
+   "kind": "venue",
+   "name": "第3体育館",
+   "sub": "ステージ公演",
+   "note": "the photo is warped near the gutter: the west wall prints at x≈1598 (top) to 1593 (bottom), the east wall leans evenly from x≈1869 (top) to 1878.5 (bottom), the south wall at y≈2177 rises to 2173.5 at its east end, the north wall is level; traced as an exact rectangle with the mid-range value of each line (largest residual: east wall, about 5 px at its north end and 4 px at its south end)",
+   "poly": [
+    [
+     1596,
+     1679
+    ],
+    [
+     1874,
+     1679
+    ],
+    [
+     1874,
+     2175
+    ],
+    [
+     1596,
+     2175
+    ]
+   ]
+  },
+  {
+   "id": "e-c-g12",
+   "kind": "closed",
+   "note": "grey block between 第1体育館 and 第2体育館; the white gap north of it is open to the outside (no line on top)",
+   "poly": [
+    [
+     1320,
+     1681
+    ],
+    [
+     1359,
+     1681
+    ],
+    [
+     1359,
+     1860
+    ],
+    [
+     1320,
+     1860
+    ]
+   ]
+  },
+  {
+   "id": "e-c-g23",
+   "kind": "closed",
+   "note": "grey L-shaped block between 第2体育館 and 第3体育館 and along the south side of 第3体育館; its top, bottom and east edges are fill edges without an outline (openings)",
+   "poly": [
+    [
+     1495,
+     1589
+    ],
+    [
+     1596,
+     1589
+    ],
+    [
+     1596,
+     2175
+    ],
+    [
+     1874,
+     2175
+    ],
+    [
+     1874,
+     2267
+    ],
+    [
+     1495,
+     2267
+    ]
+   ]
+  },
+  {
+   "id": "e-o-g23-n",
+   "kind": "opening",
+   "note": "grey fill ends without an outline (the info point sits on this edge)",
+   "line": [
+    [
+     1495,
+     1589
+    ],
+    [
+     1596,
+     1589
+    ]
+   ]
+  },
+  {
+   "id": "e-o-g23-s",
+   "kind": "opening",
+   "note": "grey fill ends without an outline",
+   "line": [
+    [
+     1495,
+     2267
+    ],
+    [
+     1874,
+     2267
+    ]
+   ]
+  },
+  {
+   "id": "e-o-g23-e",
+   "kind": "opening",
+   "note": "grey fill ends without an outline; the fill edge prints at x≈1880, in line with the leaning east wall of 第3体育館 (same collinear value used)",
+   "line": [
+    [
+     1874,
+     2175
+    ],
+    [
+     1874,
+     2267
+    ]
+   ]
+  },
+  {
+   "id": "e-d-g1",
+   "kind": "door",
+   "wall": "v",
+   "leaves": 2,
+   "at": [
+    1048,
+    1676
+   ]
+  },
+  {
+   "id": "e-d-g2",
+   "kind": "door",
+   "wall": "h",
+   "leaves": 2,
+   "at": [
+    1342,
+    1910
+   ]
+  },
+  {
+   "id": "e-g-floor",
+   "kind": "floor",
+   "note": "white corridor south and east of 第1体育館",
+   "poly": [
+    [
+     1048,
+     1985
+    ],
+    [
+     1320,
+     1985
+    ],
+    [
+     1320,
+     1910
+    ],
+    [
+     1365,
+     1910
+    ],
+    [
+     1365,
+     2035
+    ],
+    [
+     1132,
+     2035
+    ],
+    [
+     1132,
+     2082
+    ],
+    [
+     1048,
+     2082
+    ]
+   ]
+  },
+  {
+   "id": "e-c-s1",
+   "kind": "closed",
+   "poly": [
+    [
+     1132,
+     2035
+    ],
+    [
+     1199,
+     2035
+    ],
+    [
+     1199,
+     2082
+    ],
+    [
+     1132,
+     2082
+    ]
+   ]
+  },
+  {
+   "id": "e-g-wc1",
+   "kind": "wc",
+   "poly": [
+    [
+     1199,
+     2035
+    ],
+    [
+     1249,
+     2035
+    ],
+    [
+     1249,
+     2082
+    ],
+    [
+     1199,
+     2082
+    ]
+   ]
+  },
+  {
+   "id": "e-g-wc2",
+   "kind": "wc",
+   "poly": [
+    [
+     1249,
+     2035
+    ],
+    [
+     1299,
+     2035
+    ],
+    [
+     1299,
+     2082
+    ],
+    [
+     1249,
+     2082
+    ]
+   ]
+  },
+  {
+   "id": "e-c-s2",
+   "kind": "closed",
+   "poly": [
+    [
+     1299,
+     2035
+    ],
+    [
+     1365,
+     2035
+    ],
+    [
+     1365,
+     2082
+    ],
+    [
+     1299,
+     2082
+    ]
+   ]
+  },
+  {
+   "id": "e-c-s3",
+   "kind": "closed",
+   "poly": [
+    [
+     1048,
+     2082
+    ],
+    [
+     1365,
+     2082
+    ],
+    [
+     1365,
+     2111
+    ],
+    [
+     1048,
+     2111
+    ]
+   ]
+  },
+  {
+   "id": "e-c-s4",
+   "kind": "closed",
+   "poly": [
+    [
+     1048,
+     2111
+    ],
+    [
+     1365,
+     2111
+    ],
+    [
+     1365,
+     2138
+    ],
+    [
+     1267,
+     2138
+    ],
+    [
+     1267,
+     2166
+    ],
+    [
+     1171,
+     2166
+    ],
+    [
+     1171,
+     2138
+    ],
+    [
+     1048,
+     2138
+    ]
+   ]
+  },
+  {
+   "id": "e-c-s5",
+   "kind": "closed",
+   "poly": [
+    [
+     1048,
+     2138
+    ],
+    [
+     1171,
+     2138
+    ],
+    [
+     1171,
+     2166
+    ],
+    [
+     1048,
+     2166
+    ]
+   ]
+  },
+  {
+   "id": "e-o-s4",
+   "kind": "opening",
+   "note": "no wall line between the white hall and the grey block here (only the fill changes)",
+   "line": [
+    [
+     1048,
+     2111
+    ],
+    [
+     1048,
+     2138
+    ]
+   ]
+  },
+  {
+   "id": "e-c-e1",
+   "kind": "closed",
+   "poly": [
+    [
+     1365,
+     1910
+    ],
+    [
+     1495,
+     1910
+    ],
+    [
+     1495,
+     2082
+    ],
+    [
+     1365,
+     2082
+    ]
+   ]
+  },
+  {
+   "id": "e-c-e2",
+   "kind": "closed",
+   "poly": [
+    [
+     1365,
+     2082
+    ],
+    [
+     1495,
+     2082
+    ],
+    [
+     1495,
+     2267
+    ],
+    [
+     1365,
+     2267
+    ]
+   ]
+  },
+  {
+   "id": "e-d-s1",
+   "kind": "door",
+   "wall": "v",
+   "leaves": 2,
+   "at": [
+    1048,
+    2016
+   ]
+  },
+  {
+   "id": "e-d-s2",
+   "kind": "door",
+   "wall": "v",
+   "leaves": 2,
+   "at": [
+    1048,
+    2056
+   ]
+  },
+  {
+   "id": "e-jimu",
+   "kind": "facility",
+   "name": "事務室",
+   "poly": [
+    [
+     603,
+     2082
+    ],
+    [
+     702,
+     2082
+    ],
+    [
+     702,
+     2267
+    ],
+    [
+     603,
+     2267
+    ]
+   ]
+  },
+  {
+   "id": "e-o-hall",
+   "kind": "floor",
+   "note": "white entrance hall of 事務室棟; its north wall is printed as one straight line on the 1F plan (the p.25 detail map draws a raised section between the two doors, not adopted)",
+   "poly": [
+    [
+     702,
+     2082
+    ],
+    [
+     1048,
+     2082
+    ],
+    [
+     1048,
+     2166
+    ],
+    [
+     1007,
+     2166
+    ],
+    [
+     1007,
+     2138
+    ],
+    [
+     982,
+     2138
+    ],
+    [
+     982,
+     2111
+    ],
+    [
+     911,
+     2111
+    ],
+    [
+     911,
+     2138
+    ],
+    [
+     779,
+     2138
+    ],
+    [
+     779,
+     2190
+    ],
+    [
+     702,
+     2190
+    ]
+   ]
+  },
+  {
+   "id": "e-o-box",
+   "kind": "floor",
+   "uncertain": true,
+   "note": "small unlabelled white box next to the WCs: the 1F plan prints it closed on all four sides (traced so), the detail maps on p.25 and p.28 draw the same spot as an alcove open towards the hall (no top wall)",
+   "poly": [
+    [
+     779,
+     2138
+    ],
+    [
+     806,
+     2138
+    ],
+    [
+     806,
+     2166
+    ],
+    [
+     779,
+     2166
+    ]
+   ]
+  },
+  {
+   "id": "e-o-w-box",
+   "kind": "wall",
+   "note": "west and top walls of the blank box (printed walls between two floor polygons)",
+   "line": [
+    [
+     779,
+     2166
+    ],
+    [
+     779,
+     2138
+    ],
+    [
+     806,
+     2138
+    ]
+   ]
+  },
+  {
+   "id": "e-o-wc1",
+   "kind": "wc",
+   "poly": [
+    [
+     806,
+     2138
+    ],
+    [
+     858,
+     2138
+    ],
+    [
+     858,
+     2166
+    ],
+    [
+     806,
+     2166
+    ]
+   ]
+  },
+  {
+   "id": "e-o-wc2",
+   "kind": "wc",
+   "poly": [
+    [
+     858,
+     2138
+    ],
+    [
+     911,
+     2138
+    ],
+    [
+     911,
+     2166
+    ],
+    [
+     858,
+     2166
+    ]
+   ]
+  },
+  {
+   "id": "e-o-c1",
+   "kind": "closed",
+   "note": "grey band below the WCs",
+   "poly": [
+    [
+     779,
+     2166
+    ],
+    [
+     911,
+     2166
+    ],
+    [
+     911,
+     2190
+    ],
+    [
+     779,
+     2190
+    ]
+   ]
+  },
+  {
+   "id": "e-o-o-c1",
+   "kind": "opening",
+   "note": "grey fill ends without a wall line on its west side",
+   "line": [
+    [
+     779,
+     2166
+    ],
+    [
+     779,
+     2190
+    ]
+   ]
+  },
+  {
+   "id": "e-o-c2",
+   "kind": "closed",
+   "poly": [
+    [
+     702,
+     2190
+    ],
+    [
+     911,
+     2190
+    ],
+    [
+     911,
+     2267
+    ],
+    [
+     702,
+     2267
+    ]
+   ]
+  },
+  {
+   "id": "e-o-ld1",
+   "kind": "floor",
+   "note": "stair landing (blank west end of the stair box)",
+   "poly": [
+    [
+     911,
+     2111
+    ],
+    [
+     930,
+     2111
+    ],
+    [
+     930,
+     2166
+    ],
+    [
+     911,
+     2166
+    ]
+   ]
+  },
+  {
+   "id": "e-o-w-ld1",
+   "kind": "wall",
+   "note": "west and top walls of the stair box: printed thick walls between the hall and the landing (two floor polygons) and along the top of the upper flight; the flight is entered at its east end (thin line only)",
+   "line": [
+    [
+     911,
+     2138
+    ],
+    [
+     911,
+     2111
+    ],
+    [
+     982,
+     2111
+    ]
+   ]
+  },
+  {
+   "id": "e-o-st1a",
+   "kind": "stairs",
+   "run": "x",
+   "poly": [
+    [
+     930,
+     2111
+    ],
+    [
+     982,
+     2111
+    ],
+    [
+     982,
+     2138
+    ],
+    [
+     930,
+     2138
+    ]
+   ]
+  },
+  {
+   "id": "e-o-st1b",
+   "kind": "stairs",
+   "run": "x",
+   "poly": [
+    [
+     930,
+     2138
+    ],
+    [
+     982,
+     2138
+    ],
+    [
+     982,
+     2166
+    ],
+    [
+     930,
+     2166
+    ]
+   ]
+  },
+  {
+   "id": "e-o-ld2",
+   "kind": "floor",
+   "note": "blank box at the east end of the lower flight (walled off from the hall)",
+   "poly": [
+    [
+     982,
+     2138
+    ],
+    [
+     1007,
+     2138
+    ],
+    [
+     1007,
+     2166
+    ],
+    [
+     982,
+     2166
+    ]
+   ]
+  },
+  {
+   "id": "e-o-w-ld2",
+   "kind": "wall",
+   "note": "top and east walls of the blank box at the east end of the lower flight (printed walls between two floor polygons)",
+   "line": [
+    [
+     982,
+     2138
+    ],
+    [
+     1007,
+     2138
+    ],
+    [
+     1007,
+     2166
+    ]
+   ]
+  },
+  {
+   "id": "e-o-c3",
+   "kind": "closed",
+   "poly": [
+    [
+     911,
+     2166
+    ],
+    [
+     1007,
+     2166
+    ],
+    [
+     1007,
+     2267
+    ],
+    [
+     911,
+     2267
+    ]
+   ]
+  },
+  {
+   "id": "e-honbu",
+   "kind": "facility",
+   "name": "文化祭本部",
+   "sub": "BC会議室",
+   "poly": [
+    [
+     1007,
+     2166
+    ],
+    [
+     1205,
+     2166
+    ],
+    [
+     1205,
+     2267
+    ],
+    [
+     1007,
+     2267
+    ]
+   ]
+  },
+  {
+   "id": "e-o-c4",
+   "kind": "closed",
+   "poly": [
+    [
+     1205,
+     2166
+    ],
+    [
+     1267,
+     2166
+    ],
+    [
+     1267,
+     2267
+    ],
+    [
+     1205,
+     2267
+    ]
+   ]
+  },
+  {
+   "id": "e-o-c5",
+   "kind": "closed",
+   "note": "grey room with the single door; the stairs inside it are drawn on grey",
+   "poly": [
+    [
+     1267,
+     2138
+    ],
+    [
+     1342,
+     2138
+    ],
+    [
+     1342,
+     2155
+    ],
+    [
+     1320,
+     2155
+    ],
+    [
+     1320,
+     2250
+    ],
+    [
+     1267,
+     2250
+    ]
+   ]
+  },
+  {
+   "id": "e-o-c6",
+   "kind": "closed",
+   "note": "grey head of the east flight",
+   "poly": [
+    [
+     1342,
+     2138
+    ],
+    [
+     1365,
+     2138
+    ],
+    [
+     1365,
+     2155
+    ],
+    [
+     1342,
+     2155
+    ]
+   ]
+  },
+  {
+   "id": "e-o-st2a",
+   "kind": "stairs",
+   "run": "y",
+   "grey": true,
+   "note": "hatched stairs drawn on grey fill",
+   "poly": [
+    [
+     1320,
+     2155
+    ],
+    [
+     1342,
+     2155
+    ],
+    [
+     1342,
+     2250
+    ],
+    [
+     1320,
+     2250
+    ]
+   ]
+  },
+  {
+   "id": "e-o-st2b",
+   "kind": "stairs",
+   "run": "y",
+   "grey": true,
+   "note": "hatched stairs drawn on grey fill",
+   "poly": [
+    [
+     1342,
+     2155
+    ],
+    [
+     1365,
+     2155
+    ],
+    [
+     1365,
+     2250
+    ],
+    [
+     1342,
+     2250
+    ]
+   ]
+  },
+  {
+   "id": "e-o-st2c",
+   "kind": "stairs",
+   "run": "y",
+   "grey": true,
+   "note": "short hatched flight at the foot of the room, drawn on grey fill",
+   "poly": [
+    [
+     1267,
+     2250
+    ],
+    [
+     1320,
+     2250
+    ],
+    [
+     1320,
+     2267
+    ],
+    [
+     1267,
+     2267
+    ]
+   ]
+  },
+  {
+   "id": "e-o-c7",
+   "kind": "closed",
+   "note": "grey foot (landing) of the two flights",
+   "poly": [
+    [
+     1320,
+     2250
+    ],
+    [
+     1365,
+     2250
+    ],
+    [
+     1365,
+     2267
+    ],
+    [
+     1320,
+     2267
+    ]
+   ]
+  },
+  {
+   "id": "e-d-o1",
+   "kind": "door",
+   "wall": "h",
+   "leaves": 2,
+   "at": [
+    740,
+    2082
+   ]
+  },
+  {
+   "id": "e-d-o2",
+   "kind": "door",
+   "wall": "h",
+   "leaves": 2,
+   "at": [
+    1002,
+    2082
+   ]
+  },
+  {
+   "id": "e-d-o3",
+   "kind": "door",
+   "wall": "h",
+   "leaves": 1,
+   "at": [
+    1283,
+    2138
+   ]
+  },
+  {
+   "id": "e-l-jimu",
+   "kind": "label",
+   "name": "事務室棟",
+   "page": "p.25",
+   "at": [
+    1028,
+    2331
+   ]
+  },
+  {
+   "id": "e-steps-o1",
+   "kind": "steps",
+   "note": "outer flight of the L-shaped courtyard steps, one polygon per tread (the printed tread lines are the polygon edges)",
+   "poly": [
+    [
+     450,
+     1932
+    ],
+    [
+     702,
+     1932
+    ],
+    [
+     702,
+     2082
+    ],
+    [
+     695,
+     2082
+    ],
+    [
+     695,
+     1939
+    ],
+    [
+     450,
+     1939
+    ]
+   ]
+  },
+  {
+   "id": "e-steps-o2",
+   "kind": "steps",
+   "poly": [
+    [
+     450,
+     1939
+    ],
+    [
+     695,
+     1939
+    ],
+    [
+     695,
+     2082
+    ],
+    [
+     688,
+     2082
+    ],
+    [
+     688,
+     1946
+    ],
+    [
+     450,
+     1946
+    ]
+   ]
+  },
+  {
+   "id": "e-steps-o3",
+   "kind": "steps",
+   "poly": [
+    [
+     450,
+     1946
+    ],
+    [
+     688,
+     1946
+    ],
+    [
+     688,
+     2082
+    ],
+    [
+     681,
+     2082
+    ],
+    [
+     681,
+     1953
+    ],
+    [
+     450,
+     1953
+    ]
+   ]
+  },
+  {
+   "id": "e-steps-o4",
+   "kind": "steps",
+   "poly": [
+    [
+     450,
+     1953
+    ],
+    [
+     681,
+     1953
+    ],
+    [
+     681,
+     2082
+    ],
+    [
+     674,
+     2082
+    ],
+    [
+     674,
+     1960
+    ],
+    [
+     450,
+     1960
+    ]
+   ]
+  },
+  {
+   "id": "e-steps-o5",
+   "kind": "steps",
+   "poly": [
+    [
+     450,
+     1960
+    ],
+    [
+     674,
+     1960
+    ],
+    [
+     674,
+     2082
+    ],
+    [
+     667,
+     2082
+    ],
+    [
+     667,
+     1967
+    ],
+    [
+     450,
+     1967
+    ]
+   ]
+  },
+  {
+   "id": "e-steps-ld",
+   "kind": "steps",
+   "note": "flat landing between the two flights",
+   "poly": [
+    [
+     450,
+     1967
+    ],
+    [
+     667,
+     1967
+    ],
+    [
+     667,
+     2082
+    ],
+    [
+     645,
+     2082
+    ],
+    [
+     645,
+     1987
+    ],
+    [
+     450,
+     1987
+    ]
+   ]
+  },
+  {
+   "id": "e-steps-i1",
+   "kind": "steps",
+   "note": "inner flight, one polygon per tread",
+   "poly": [
+    [
+     450,
+     1987
+    ],
+    [
+     645,
+     1987
+    ],
+    [
+     645,
+     2082
+    ],
+    [
+     638,
+     2082
+    ],
+    [
+     638,
+     1994
+    ],
+    [
+     450,
+     1994
+    ]
+   ]
+  },
+  {
+   "id": "e-steps-i2",
+   "kind": "steps",
+   "poly": [
+    [
+     450,
+     1994
+    ],
+    [
+     638,
+     1994
+    ],
+    [
+     638,
+     2082
+    ],
+    [
+     631,
+     2082
+    ],
+    [
+     631,
+     2001
+    ],
+    [
+     450,
+     2001
+    ]
+   ]
+  },
+  {
+   "id": "e-steps-i3",
+   "kind": "steps",
+   "poly": [
+    [
+     450,
+     2001
+    ],
+    [
+     631,
+     2001
+    ],
+    [
+     631,
+     2082
+    ],
+    [
+     624,
+     2082
+    ],
+    [
+     624,
+     2008
+    ],
+    [
+     450,
+     2008
+    ]
+   ]
+  },
+  {
+   "id": "e-steps-i4",
+   "kind": "steps",
+   "poly": [
+    [
+     450,
+     2008
+    ],
+    [
+     624,
+     2008
+    ],
+    [
+     624,
+     2082
+    ],
+    [
+     617,
+     2082
+    ],
+    [
+     617,
+     2015
+    ],
+    [
+     450,
+     2015
+    ]
+   ]
+  },
+  {
+   "id": "e-steps-i5",
+   "kind": "steps",
+   "poly": [
+    [
+     450,
+     2015
+    ],
+    [
+     617,
+     2015
+    ],
+    [
+     617,
+     2082
+    ],
+    [
+     610,
+     2082
+    ],
+    [
+     610,
+     2022
+    ],
+    [
+     450,
+     2022
+    ]
+   ]
+  },
+  {
+   "id": "e-w-steps",
+   "kind": "wall",
+   "note": "thin line continuing the west end of the steps southwards (prints down to y≈2185, above 受付; end set to 2182 with the page-corner correction applied to 受付)",
+   "line": [
+    [
+     450,
+     2022
+    ],
+    [
+     450,
+     2182
+    ]
+   ]
+  },
+  {
+   "id": "e-uketsuke",
+   "kind": "facility",
+   "name": "受付",
+   "poly": [
+    [
+     445,
+     2205
+    ],
+    [
+     570,
+     2205
+    ],
+    [
+     570,
+     2267
+    ],
+    [
+     445,
+     2267
+    ]
+   ],
+   "note": "free-standing box; the photo is stretched towards this page corner (top prints at y≈2208, bottom at y≈2270.5): bottom set on the bottom edge of the complex y=2267, top moved with it"
+  },
+  {
+   "id": "e-l-nakaniwa",
+   "kind": "label",
+   "name": "中庭",
+   "at": [
+    874,
+    1908
+   ]
+  }
+ ]
+}

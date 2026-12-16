@@ -2,13 +2,13 @@
    The first time the home is shown on a phone (opening.js), the hero is painted before the visitor's eyes: five drops
    of the logo's paints fall onto the white canvas, each bursts into its wash with a tide line running out from it,
    and the short flat tip of a brush loaded with the logo's paints lays the word Canvas, going up and down along the
-   soft, slanted wet edge of the paint as it crosses, then flicks a few drops off. The search and the six buttons under
-   the hero are there from the first paint (they settle the last few pixels into place, every quick button's sign
-   swelling onto its dab of paint); the cards below rise in.
+   soft, slanted wet edge of the paint as it crosses, then flicks a few drops off. It starts from the wholly white
+   canvas: the page under the hero rises in with the paint, every quick button's sign landing on its dab of paint.
 
-   About 2.2 s in all, and nothing waits for it: the search and the buttons can be seen and used from the first frame.
-   A tap, a key, a turn of the wheel or a scroll ends it at once (opening.js swaps the class op-play for op-done, which
-   shows the end state: the home as it always is). Only transforms and opacity move,
+   About 2.2 s in all, and nothing waits for it: the search and the buttons can be used as soon as they are there and
+   are all in place within a second. A tap, a key, a turn of the wheel or a scroll ends it at once and shows everything
+   (opening.js swaps the class op-play for op-done, which shows the end state: the home as it always is). Only
+   transforms and opacity move,
    so the phone's compositor draws it without laying out or painting the page again. The pieces of paint are empty
    elements, hidden from screen readers, that opening.js adds for the opening and takes away after it; the heading's
    words are not touched (they only fade in, as text).
@@ -92,13 +92,8 @@
      opening.js swaps the mark for op-play */
   .op-first #v-home .paint, .op-first #v-home .hero .school, .op-first #v-home .hero #hero-title,
   .op-first #v-home .hero .dates, .op-first #v-home .hero .logo-clip, .op-first #v-home .hero .wordmark.logo-box::before,
-  .op-first #v-home #home-now, .op-first #v-home #home-fav { opacity: 0; }
-  /* the search and the six buttons are there from the first paint, as on every other visit (the visitor may want them
-     at once): they only sit a few pixels low, and settle into place as the paint lands; their icons wait a little
-     small on their dabs */
-  .op-first #v-home #home-search, .op-first #v-home .quick > *,
-  .op-first #v-home .quick::before, .op-first #v-home .quick::after { transform: translateY(6px); }
-  .op-first #v-home .quick svg { transform: scale(.8); }
+  .op-first #v-home #home-search, .op-first #v-home .quick::before, .op-first #v-home .quick::after,
+  .op-first #v-home .quick > *, .op-first #v-home #home-now, .op-first #v-home #home-fav { opacity: 0; }
   #v-home.op-play .hero .logo-clip {
     overflow: hidden; margin-right: calc(-1 * var(--op-edge)); padding-right: var(--op-edge);
     -webkit-mask: linear-gradient(#000, #000) 0 0 / calc(100% - var(--op-edge)) 100% no-repeat, var(--op-wet-edge) 100% 0 / var(--op-edge) 100% no-repeat;
@@ -149,25 +144,23 @@
   /* the pale canvas behind the logo shows as the stroke begins */
   #v-home.op-play .hero .wordmark.logo-box::before { animation: op-fade .8s .4s ease-out both; }
 
-  /* the search and the buttons, shown from the start, settle the last few pixels into place (no fade: they can be
-     read and used all along), and each quick button's sign swells onto its dab, one after another, as the first
-     washes bloom; the cards below rise in */
-  #v-home.op-play #home-search { animation: op-settle .45s .1s cubic-bezier(.2, .8, .2, 1) both; }
-  #v-home.op-play .quick > * { animation: op-settle .4s cubic-bezier(.2, .8, .2, 1) both; }
-  #v-home.op-play .quick svg { animation: op-dab .45s cubic-bezier(.2, .9, .3, 1.25) both; }
-  #v-home.op-play .quick > :nth-child(1), #v-home.op-play .quick > :nth-child(1) svg { animation-delay: .18s; }
-  #v-home.op-play .quick > :nth-child(2), #v-home.op-play .quick > :nth-child(2) svg { animation-delay: .22s; }
-  #v-home.op-play .quick > :nth-child(3), #v-home.op-play .quick > :nth-child(3) svg { animation-delay: .26s; }
-  #v-home.op-play .quick > :nth-child(4), #v-home.op-play .quick > :nth-child(4) svg { animation-delay: .3s; }
-  #v-home.op-play .quick > :nth-child(5), #v-home.op-play .quick > :nth-child(5) svg { animation-delay: .34s; }
-  #v-home.op-play .quick > :nth-child(6), #v-home.op-play .quick > :nth-child(6) svg { animation-delay: .38s; }
-  /* the dots where the hairlines cross belong to the grid, not to a button: each settles with the row whose hairline it
-     stands on (between the first and second, the second and third button of that row), so that it never stands off
-     the crossing */
-  #v-home.op-play .quick::before { animation: op-settle .4s .2s cubic-bezier(.2, .8, .2, 1) both; }
-  #v-home.op-play .quick::after { animation: op-settle .4s .24s cubic-bezier(.2, .8, .2, 1) both; }
+  /* the page under the hero rises in, and each quick button's sign lands on its dab, one after another */
+  #v-home.op-play #home-search { animation: op-rise .5s .3s cubic-bezier(.2, .8, .2, 1) both; }
+  #v-home.op-play .quick > * { animation: op-rise .42s cubic-bezier(.2, .8, .2, 1) both; }
+  #v-home.op-play .quick svg { animation: op-dab .5s cubic-bezier(.2, .9, .3, 1.25) both; }
+  #v-home.op-play .quick > :nth-child(1), #v-home.op-play .quick > :nth-child(1) svg { animation-delay: .38s; }
+  #v-home.op-play .quick > :nth-child(2), #v-home.op-play .quick > :nth-child(2) svg { animation-delay: .42s; }
+  #v-home.op-play .quick > :nth-child(3), #v-home.op-play .quick > :nth-child(3) svg { animation-delay: .46s; }
+  #v-home.op-play .quick > :nth-child(4), #v-home.op-play .quick > :nth-child(4) svg { animation-delay: .5s; }
+  #v-home.op-play .quick > :nth-child(5), #v-home.op-play .quick > :nth-child(5) svg { animation-delay: .54s; }
+  #v-home.op-play .quick > :nth-child(6), #v-home.op-play .quick > :nth-child(6) svg { animation-delay: .58s; }
+  /* the grid's two junction dots come with the second row of buttons (alone on the white page they look stray), and
+     while they come they rise with the row whose hairline they stand on (between the first and second, the second
+     and third button of that row: the mean of the two), so that they are on the crossing from the moment they show */
+  #v-home.op-play .quick::before, #v-home.op-play .quick::after { animation: op-fade .3s .5s ease-out both, op-ride .42s .4s cubic-bezier(.2, .8, .2, 1) both; }
+  #v-home.op-play .quick::after { animation-delay: .5s, .44s; }
   /* two across (app.css, up to 350 px): the second dot stands on the second row's hairline, under buttons 3 and 4 */
-  @media (max-width: 350px) { #v-home.op-play .quick::after { animation-delay: .28s; } }
+  @media (max-width: 350px) { #v-home.op-play .quick::after { animation-delay: .5s, .48s; } }
   #v-home.op-play #home-now, #v-home.op-play #home-fav { animation: op-rise .5s .56s cubic-bezier(.2, .8, .2, 1) both; }
 
   @keyframes op-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -210,8 +203,8 @@
     70% { opacity: 1; }
     100% { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(.6); }
   }
-  @keyframes op-settle { from { transform: translateY(6px); } to { transform: none; } }
-  @keyframes op-dab { 0% { transform: scale(.8); } 100% { transform: none; } }
+  @keyframes op-ride { from { transform: translateY(10px); } to { transform: none; } }
+  @keyframes op-dab { 0% { transform: scale(.2); } 100% { transform: none; } }
 }
 
 /* reduced motion: the replay only fades the hero in (nothing moves); the first view is the end state */

@@ -4145,21 +4145,50 @@
        and in the middle of what they leave free, and it goes at the first touch, key or wheel, or after a few seconds.
        It waits for the plain map: not over a sheet, a facility's rings, a route, the pick of a start or the favourites'
        view (all of which open the map elsewhere than at its start); then it waits for the next time the map tab opens.
-       Once shown it is not shown again: kept in the browser where it may keep things, else for this visit only. */
+       Once shown it is not shown again on opening: kept in the browser where it may keep things, else for this visit only.
+       After that it comes back when the map is left alone: 3 seconds on the map without a touch, a key or the wheel
+       (and nothing over the plan: no sheet, legend, route, menu). It comes once for each such pause: only a new touch
+       (or opening the map again) lets it come once more, so a map left on the table does not keep flashing it. */
     var HINT_KEY = 'sfcfes35.maphint', hintDone = false, hintWait = 0, hintBox = null, hintEnd = 0;
+    var IDLE_MS = 3000, idleWait = 0, idleArmed = true;
     function hintSeen() {
       if (hintDone) return true;
       try { return window.localStorage.getItem(HINT_KEY) === '1'; } catch (e) { return false; }
     }
     function scheduleHint() {
-      if (hintWait || hintBox || hintSeen()) return;
+      if (hintSeen()) { idleArmed = true; restartIdle(); return; }
+      if (hintWait || hintBox) return;
       // a moment after the tab opens: a link to a place, a route or the favourites has set the view by then
       hintWait = window.setTimeout(function () { hintWait = 0; showHint(); }, 600);
     }
-    function showHint() {
-      if (currentTab !== 'map' || hintSeen() || !ready || !sheet.hidden || selected || facility || routeNow || picker || gesture || !atOverview()) return;
-      hintDone = true;
-      try { window.localStorage.setItem(HINT_KEY, '1'); } catch (e) { /* refused: once for this visit */ }
+    // the plan alone is on screen, with nothing over it or going on in it
+    function mapFree() {
+      var leg = $('#legend'), app = $('#app');
+      return currentTab === 'map' && ready && sheet.hidden && !selected && !facility && !routeNow && !picker && !gesture &&
+        !doc.hidden && (!leg || leg.hidden) && !(app && app.hasAttribute('inert'));
+    }
+    // a touch, a key or the wheel on the map tab: the pause starts again, and the hint may come once more after it
+    function restartIdle() {
+      window.clearTimeout(idleWait); idleWait = 0;
+      if (currentTab !== 'map' || !hintSeen()) return;
+      idleWait = window.setTimeout(function () { idleWait = 0; if (idleArmed && !hintBox && mapFree()) showHint(true); }, IDLE_MS);
+    }
+    function onUse() { if (currentTab !== 'map') return; idleArmed = true; restartIdle(); }
+    window.addEventListener('pointerdown', onUse, true);
+    window.addEventListener('pointerup', onUse, true);
+    window.addEventListener('keydown', onUse, true);
+    window.addEventListener('wheel', onUse, { capture: true, passive: true });
+    window.addEventListener('hashchange', function () { if (currentTab !== 'map') { window.clearTimeout(idleWait); idleWait = 0; } });
+    function showHint(idle) {
+      if (idle) {
+        // after a pause: wherever the plan stands, and without saying it again to a screen reader
+        if (hintBox || !mapFree()) return;
+        idleArmed = false;
+      } else {
+        if (hintSeen() || !mapFree() || !atOverview()) return;
+        hintDone = true; idleArmed = false;
+        try { window.localStorage.setItem(HINT_KEY, '1'); } catch (e) { /* refused: once for this visit */ }
+      }
       // with a mouse alone the plan is zoomed with the wheel and a room is clicked
       var mouse = window.matchMedia && window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(any-pointer: coarse)').matches;
       var l1 = mouse ? 'ドラッグで移動、ホイールで拡大' : 'ドラッグで移動、ピンチで拡大', l2 = mouse ? '部屋をクリックすると企画が出ます' : '部屋をタップすると企画が出ます';
@@ -4173,7 +4202,7 @@
       hintBox = el('div', { class: 'map-touch', 'aria-hidden': 'true' }, [pic, el('p', {}, [el('span', { text: l1 }), el('span', { text: l2 })])]);
       wrap.appendChild(hintBox);
       placeHint();
-      announce('地図は' + l1 + 'できます。' + l2 + '。');
+      if (!idle) announce('地図は' + l1 + 'できます。' + l2 + '。');
       window.addEventListener('pointerdown', endHint, true);
       window.addEventListener('keydown', endHint, true);
       window.addEventListener('wheel', endHint, { capture: true, passive: true });
@@ -4200,6 +4229,8 @@
       window.removeEventListener('hashchange', endHint);
       var box = hintBox; hintBox = null;
       if (!box) return;
+      // the first time it went by itself: the next pause may bring it back
+      restartIdle();
       box.classList.add('gone');
       window.setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, reduceMotion ? 0 : 320);
     }
@@ -4334,7 +4365,7 @@
   // soon as it is there, so that the fonts are asked for straight away and the work they bring is mostly over by
   // the time the page has loaded, as with the sheet in the head: when that work came a second after loading, it
   // held up a flick or a double tap on the map made in that second.
-  var FONT_CSS = 'https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Yusei+Magic&display=swap';
+  var FONT_CSS = 'https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap';
   try {
     var fontLink = el('link', { rel: 'stylesheet', href: FONT_CSS, media: 'print' });
     fontLink.addEventListener('load', function () { fontLink.media = 'all'; void doc.documentElement.offsetHeight; });

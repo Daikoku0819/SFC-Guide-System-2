@@ -613,8 +613,11 @@ details > summary::-webkit-details-marker { display: none; }
 .tt-axis span { position: absolute; right: 4px; transform: translateY(-50%); font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tt-line { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--line); }
 .tt-line.half { border-top-style: dashed; opacity: .6; }
+/* a slot's box (app.js renderStage): it holds the slot's place in the column; the slot fills it and its star lies on
+   the slot's upper right corner */
+.tt-slot { position: absolute; left: 2px; right: 1px; }
 .tt-ev {
-  position: absolute; left: 2px; right: 1px; overflow: hidden;
+  position: absolute; top: 0; bottom: 0; left: 0; right: 0; overflow: hidden;
   background: var(--ct); border: 0; border-left: 4px solid var(--c); border-radius: 3px 8px 8px 3px;
   padding: 4px 5px 4px 6px; text-align: left; display: flex; flex-direction: column; gap: 1px;
   font-size: 11px; line-height: 1.3; color: var(--ink);
@@ -631,10 +634,25 @@ details > summary::-webkit-details-marker { display: none; }
 .tt-ev .ti { overflow-wrap: anywhere; text-wrap: balance; }
 .tt-ev .nt { font-size: 10px; color: var(--ink-2); }
 .tt-ev.done { opacity: .55; }
-/* a visited project's slot (回った): the filled-in foot in the upper right corner, the first line kept clear of it */
-.tt-vm { position: absolute; top: 3px; right: 2px; display: flex; color: var(--ink); pointer-events: none; }
-.tt-vm svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.tt-ev.visited > b { padding-right: 16px; }
+/* the slot's star (お気に入り): small, in the upper right corner, the first line kept clear of it. Its target reaches
+   past the drawn star, 34 x 22 px, a little beyond the slot's corner into the gap round it, and ends above the foot
+   (19 px in a short slot, whose foot sits higher), so the second line and the foot open the slot; the star itself
+   is the cards' (filled in yellow while on). */
+.tt-slot > .star {
+  position: absolute; top: -2px; right: -2px; z-index: 2; width: 34px; height: 22px; margin: 0; padding: 5px 4px 0 0;
+  display: flex; justify-content: flex-end; align-items: flex-start; border-radius: 6px; scroll-margin-top: 40px;
+}
+.tt-slot > .star svg { width: 16px; height: 16px; stroke-width: 1.8; }
+.tt-slot > .tt-ev.tight + .star { height: 19px; }
+.tt-ev > b { padding-right: 16px; }
+/* a visited project's slot (回った): the filled-in foot at the right under the star, on the second line, below the
+   star's target. That line is kept clear of it: the name's second line (the name's padding) or the title; a short
+   slot (.tight) has no title, and its foot comes up beside the name's second line, so no line is narrowed and the
+   slot keeps the lines it has unvisited */
+.tt-vm { position: absolute; top: 20px; right: 2px; display: flex; color: var(--ink); pointer-events: none; }
+.tt-ev.tight > .tt-vm { top: 17px; }
+.tt-vm svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tt-ev.visited > .ti { padding-right: 16px; }
 /* a slot too short for all its lines (fitSlots): the group, smaller and wrapping if it must, and the time; the title
    is left out, and in .tighter also チケット配布なし. They stay in what a screen reader says for the slot. */
 .tt-ev.tight { gap: 0; padding-top: 3px; padding-bottom: 2px; }
@@ -679,6 +697,10 @@ details > summary::-webkit-details-marker { display: none; }
 .link-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--accent-ink); font-weight: 700; font-size: 13px; position: relative; }
 .link-btn::after { content: ""; position: absolute; inset: -6px -8px; }
 .link-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* the home's 回った企画: the button that shows or hides the cards; its mark points down while closed, up while open */
+.seen-toggle svg { width: 16px; height: 16px; transition: transform .2s; }
+.seen-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .seen-toggle svg { transition: none; } }
 
 /* The ご案内 tab: one open page to read. Nothing is a box: a section is parted from the one before by whitespace and a
    hairline, each has a form made for what it tells (rules with signs, a line of time, quiet tables, a way with
@@ -1394,6 +1416,18 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .card-where > span { min-width: 0; }
 .card-where:not(:has(svg)) { display: block; }
 .card > .star { position: absolute; top: 0; right: 0; margin: 0; }
+/* the card's foot (回った) under its star: the sheet's own round foot button (.visit, the star's size and look: faint
+   line, then filled in ink), a 44 px target of its own right under the star's, never over it. The foot is drawn at
+   the top of its target, clear of the fourth line (a show's times, a stall's menu), which keeps its whole width; the
+   line beside it (the organiser and kind) stops short of it, and so does the place where a fourth line is there. */
+.card > .cvisit { position: absolute; top: 44px; right: 0; z-index: 1; margin: 0; padding: 3px 0 0; place-items: start center; }
+.card-main > .card-meta, .card:is(.four, :has(.card-main > :nth-child(4):not(.vmark))) .card-title + .card-meta + .card-where { margin-right: 30px; }
+/* with three lines, the place is the last line and keeps its whole width (the room number must show): the foot is
+   drawn at the very top of its target, above the place line, and the words of the place lie over the target, so a
+   tap on them opens the card as before (the card keeps these layers to itself, under the list's pinned head) */
+.card:not(.four):not(:has(.card-main > :nth-child(4):not(.vmark))) > .cvisit { padding-top: 0; }
+.card { isolation: isolate; }
+.card-where > span { position: relative; z-index: 2; }
 /* the focus ring goes round the whole card, as the whole card is the button's target */
 @supports selector(:has(*)) {
   .card-main:focus-visible { outline: none; }
@@ -2823,14 +2857,16 @@ svg.pict { fill: currentColor; stroke: none; }
 
 /* ======== home */
 /* each home section sits in a wash of its colour that bleeds out to the screen's edges */
-#home-now, #home-fav { position: relative; isolation: isolate; }
-#home-now::before, #home-fav::before {
+#home-now, #home-fav, #home-seen { position: relative; isolation: isolate; }
+#home-now::before, #home-fav::before, #home-seen::before {
   content: ""; position: absolute; z-index: -1; inset: -20px -16px -16px; pointer-events: none;
   background: rgb(var(--sw) / var(--a-ground));
   -webkit-mask: var(--mask-wash); mask: var(--mask-wash);
 }
 #home-now { --sw: var(--indigo-lift); --ul: var(--prussian-lift); }
 #home-fav { --sw: var(--teal-lift); --ul: var(--viridian-lift); }
+/* the visited projects under the favourites: Prussian blue, the deep cool paint beside the favourites' teal */
+#home-seen { --sw: var(--prussian-lift); --ul: var(--cerulean-lift); }
 
 /* the quick buttons (app.css: a grid parted by hairlines, no boxes): each sign in its deep ink on a dab of a lifted
    blue, one flat coat with a crisp ring of its deep paint, keyed to the colour app.js gives the button, so a button
@@ -3163,7 +3199,7 @@ svg.pict { fill: currentColor; stroke: none; }
 /* ======== more contrast, forced colours */
 @media (prefers-contrast: more), (forced-colors: active) {
   #stage-title::before, #info-title::before, body::before, .paint, .list-head::after, .search::before,
-  #home-now::before, #home-fav::before,
+  #home-now::before, #home-fav::before, #home-seen::before,
   .sec-title::after, .panel h2::after, .group-h::after,
   .gd-blot::before, .gd-fig::before, .gd-sec h2::after, .gd-sec > h3::before, .gd-key > li::before, .gd-jump a[aria-current]::after, .gd-index a span::after { display: none; }
   .gd-jump a[aria-current], .gd-index a { text-decoration: underline; }
@@ -3571,7 +3607,7 @@ svg.pict { fill: currentColor; stroke: none; }
   .op-first #v-home .hero::before, .op-first #v-home .paint, .op-first #v-home .hero .school, .op-first #v-home .hero #hero-title,
   .op-first #v-home .hero .dates, .op-first #v-home .hero .logo-clip, .op-first #v-home .hero .wordmark.logo-box::before,
   .op-first #v-home #home-search, .op-first #v-home .quick::before, .op-first #v-home .quick::after,
-  .op-first #v-home .quick > *, .op-first #v-home #home-now, .op-first #v-home #home-fav { opacity: 0; }
+  .op-first #v-home .quick > *, .op-first #v-home #home-now, .op-first #v-home #home-fav, .op-first #v-home #home-seen { opacity: 0; }
   #v-home.op-play .hero .logo-clip {
     overflow: hidden; margin-right: calc(-1 * var(--op-edge)); padding-right: var(--op-edge);
     -webkit-mask: linear-gradient(#000, #000) 0 0 / calc(100% - var(--op-edge)) 100% no-repeat, var(--op-wet-edge) 100% 0 / var(--op-edge) 100% no-repeat;
@@ -3642,7 +3678,7 @@ svg.pict { fill: currentColor; stroke: none; }
   #v-home.op-play .quick::after { animation-delay: .5s, .44s; }
   /* two across (app.css, up to 350 px): the second dot stands on the second row's hairline, under buttons 3 and 4 */
   @media (max-width: 350px) { #v-home.op-play .quick::after { animation-delay: .5s, .48s; } }
-  #v-home.op-play #home-now, #v-home.op-play #home-fav { animation: op-rise .5s .56s cubic-bezier(.2, .8, .2, 1) both; }
+  #v-home.op-play #home-now, #v-home.op-play #home-fav, #v-home.op-play #home-seen { animation: op-rise .5s .56s cubic-bezier(.2, .8, .2, 1) both; }
 
   @keyframes op-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes op-lay { from { transform: translateX(-100%); } to { transform: none; } }
@@ -3775,6 +3811,11 @@ svg.pict { fill: currentColor; stroke: none; }
         <section class="sec" id="home-fav">
           <h2 class="sec-title">お気に入り <small id="home-fav-count"></small></h2>
           <div class="cards" id="home-fav-list"></div>
+        </section>
+
+        <section class="sec" id="home-seen">
+          <h2 class="sec-title" id="home-seen-title">回った企画 <small id="home-seen-count"></small></h2>
+          <div class="cards" id="home-seen-list"></div>
         </section>
 
       </div>
@@ -5792,6 +5833,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     doc: ['M6.5 3.5h7.5l3.5 3.5v13.5h-11z', 'M14 3.5V7h3.5M9.5 11.5h5M9.5 15h5'],
     up: ['M12 19V5M6 11l6-6 6 6'],
     down: ['M12 5v14M6 13l6 6 6-6'],
+    // the button that opens or closes the home's list of the visited projects (turned over while open, app.css)
+    chev: ['M6.5 9.5l5.5 5.5 5.5-5.5'],
     'in': ['M13.5 4.5H19v15h-5.5M4 12h10M10.5 8.5L14 12l-3.5 3.5'],
     oneway: ['M7 5.5l5 5 5-5M7 13l5 5 5-5'],
     out: ['M10.5 4.5H5v15h5.5M10 12h10M16.5 8.5L20 12l-3.5 3.5'],
@@ -6021,16 +6064,19 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   }
 
   /* ---------------------------------------------------------------- visited (回った) */
-  /* The projects the visitor has been to, marked by hand in a project's sheet (the foot beside the star), kept as the
-     favourites are: in this browser only, under a key of their own, apart from the favourites. A card shows the mark
-     of a visited project, and so does each of its slots in the stage timetable (a small filled-in foot in the slot's
-     upper right corner); the list's filter sheet can show only the ones not yet visited, or only the visited. The
-     map is not marked. Every word of the feature is here (VISIT_WORDS). */
+  /* The projects the visitor has been to, marked by hand with the foot: in a project's sheet (beside the star) or on
+     a card (under its star), kept as the favourites are: in this browser only, under a key of their own, apart from
+     the favourites. A card shows the mark of a visited project on its square, and so does each of its slots in the
+     stage timetable (a small filled-in foot under the slot's star); the home lists the visited projects under the
+     favourites, and the list's filter sheet can show only the ones not yet visited, or only the visited. The map is
+     not marked. Every word of the feature is here (VISIT_WORDS). */
   var VISIT_WORDS = {
     btn: '回った',                                    // the card's mark and the timetable's (the sheet's button is the foot alone)
     add: 'を回った企画にする', del: 'を回った企画から外す',   // the button's name, after the project's title
     sec: '回ったかどうか', not: 'まだ回っていない企画', yes: '回った企画',   // the filter sheet's section and its two chips
     noneYet: '回った企画はまだありません。企画を開いて「回った」をタップすると記録できます。',
+    // the home's section of the visited projects: what it shows with none yet, and its button that shows or hides the cards
+    homeNone: '企画の「回った」をタップ', show: '一覧を表示', hide: '一覧を閉じる',
     allDone: 'すべての企画を回りました。',
     stored: '回った企画の記録も、この端末のブラウザにだけ保存されます。',
     notStored: 'この環境では回った企画を保存できません。ページを閉じると消えます。',
@@ -6113,14 +6159,22 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     b.addEventListener('click', function (e) { e.stopPropagation(); toggleVisit(p.id); });
     return b;
   }
+  /* A card's foot: the sheet's own foot button (visitButton: the foot alone, its name, a line or filled in), under the
+     card's star and of the star's size (app.css .card > .cvisit), as the foot is beside the star in the sheet. It
+     marks the project without opening its sheet. */
+  function cardVisitButton(p) {
+    var b = visitButton(p);
+    b.classList.add('cvisit');
+    return b;
+  }
   // the foot and the star of a project in a sheet, side by side at the end of its first line, the star last (app.css)
   function markPair(p) { return el('span', { class: 'marks' }, [visitButton(p), starButton(p)]); }
-  /* A card's mark: the filled-in foot and 回った on the corner of its square. It is the last part of the card's button (read
-     after its lines), laid over the square by app.css; a card has room for one control beside its title, the star, so
-     the foot is pressed in the sheet the card opens. */
-  function visitMark() { return el('span', { class: 'vmark' }, [icon('stepOn', 'foot'), el('span', { text: VISIT_WORDS.btn })]); }
-  // a timetable slot's mark: the foot alone in its upper right corner (app.css), with 回った for a screen reader at the
-  // end of the slot's name; it gives 1 when it changed the slot
+  /* A card's mark: the filled-in foot and 回った on the corner of its square. It is the last part of the card's button,
+     laid over the square by app.css. It is a picture only (aria-hidden): the card's own foot under its star tells a
+     screen reader the state, in its name (cardVisitButton), so the state is not said twice. */
+  function visitMark() { return el('span', { class: 'vmark', 'aria-hidden': 'true' }, [icon('stepOn', 'foot'), el('span', { text: VISIT_WORDS.btn })]); }
+  // a timetable slot's mark: the foot alone at its right, under the slot's star (app.css), with 回った for a screen reader
+  // at the end of the slot's name; it gives 1 when it changed the slot
   function slotVisitMark() { return el('span', { class: 'tt-vm' }, [icon('stepOn', 'foot'), el('span', { class: 'vh', text: ' ' + VISIT_WORDS.btn })]); }
   function syncSlotVisit(b) {
     var on = isVisited(b.getAttribute('data-key').split('@')[0]), m = $('.tt-vm', b);
@@ -6168,7 +6222,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     media.addEventListener('click', function () { main.click(); });
     // a fourth line (a show's times, a stall's menu) leaves the title one line, so every card keeps its height (app.css)
     var four = main.children.length - (isVisited(p.id) ? 1 : 0) > 3 ? ' four' : '';
-    return liveHook('card', el('div', { class: 'card ' + gclass(p) + four + (isVisited(p.id) ? ' visited' : ''), data: { pid: p.id } }, [main, starButton(p), media]), p, opts);
+    return liveHook('card', el('div', { class: 'card ' + gclass(p) + four + (isVisited(p.id) ? ' visited' : ''), data: { pid: p.id } }, [main, starButton(p), cardVisitButton(p), media]), p, opts);
   }
   /* The square at the left of a card (it comes last in the card, so a screen reader hears the title first). It holds the
      image the festival staff add during the event (live.js puts it in); until then a placeholder in the group's colour
@@ -6706,6 +6760,23 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   visitListeners.push(function () {
     if (!listState.seen) return;
     var body = $('#list-body'), from = sheetOpener;
+    // a card's own foot pressed, or a change from another tab (no sheet open): the list is drawn again and the control
+    // of a card that had the focus (its foot, star or card) keeps it; if its card went, the focus goes on to the same
+    // control of the card after it, else of the card before, else to the count of results, as a star pressed in the
+    // お気に入り filter does
+    if (sheet.hidden) {
+      var a = doc.activeElement, aCard = a && body.contains(a) && a.closest ? a.closest('.card') : null;
+      var cv = aCard ? aCard.getAttribute('data-pid') : null;
+      var part = !cv ? null : a.classList.contains('cvisit') ? '.cvisit' : a.classList.contains('star') ? '.star' : '.card-main';
+      var cvIds = cv ? $$('.card', body).map(function (c) { return c.getAttribute('data-pid'); }) : null;
+      renderList();
+      if (!cv || doc.contains(a)) return;
+      var at0 = cvIds.indexOf(cv), next0 = null;
+      cvIds.slice(at0).concat(cvIds.slice(0, at0).reverse()).some(function (id) { next0 = $('.card[data-pid="' + id + '"] > ' + part, body); return !!next0; });
+      if (!next0) { next0 = $('#list-count'); next0.setAttribute('tabindex', '-1'); }
+      try { next0.focus({ preventScroll: true }); } catch (e) { next0.focus(); }
+      return;
+    }
     // what opened the sheet, unless it is the stand-in put there by an earlier press in this same sheet (openerSet)
     if (from !== openerSet || sheetState !== openerCfg) {
       var card = from && from.closest ? from.closest('.card') : null;
@@ -7183,6 +7254,15 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     favH.parentNode.insertBefore(favRow, favH);
     append(favRow, [favH, favMapButton('home-fav-map')]);
     renderFavs();
+    // 回った企画 under the favourites: its heading with the count, and beside it the button that shows or hides the cards
+    var seenH = $('#home-seen .sec-title'), seenRow = el('div', { class: 'sec-row' });
+    seenH.parentNode.insertBefore(seenRow, seenH);
+    var seenBtn = el('button', { type: 'button', class: 'link-btn seen-toggle', id: 'home-seen-toggle', 'aria-expanded': 'false', 'aria-controls': 'home-seen-list' },
+      [el('span', { text: VISIT_WORDS.show }), icon('chev')]);
+    seenBtn.addEventListener('click', function () { seenOpen = !seenOpen; renderSeen(); });
+    append(seenRow, [seenH, seenBtn]);
+    renderSeen();
+    visitListeners.push(renderSeen);
     renderNow();
   }
   // The same button on home and in the list. Its name says whose places it shows; the words seen are part of it.
@@ -7200,6 +7280,48 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     var box = clear($('#home-fav-list'));
     if (!ids.length) { box.appendChild(el('p', { class: 'empty', text: '企画の星印をタップ' })); return; }
     ids.forEach(function (id) { box.appendChild(projectCard(projById[id])); });
+  }
+  /* The home's 回った企画: the cards of the visited projects, the same as the favourites', shown or hidden by the button
+     beside the heading (closed when the page loads; the cards are made only while it is open). It is drawn again on every change of the record (visitListeners:
+     a card's or a sheet's foot, another tab). A control in it that had the focus, or the card that opened the sheet,
+     is found again in the new cards by its project; if its card went, the same control of the card after it (else
+     before it), else the button, else the heading. */
+  var seenOpen = false;
+  function renderSeen() {
+    var box = $('#home-seen-list'), btn = $('#home-seen-toggle'), head = $('#home-seen-title');
+    if (!box || !btn) return;
+    var ids = visitedIds();
+    if (!ids.length) seenOpen = false;
+    var was = $$('.card', box).map(function (c) { return c.getAttribute('data-pid'); });
+    var a = doc.activeElement, aCard = a && box.contains(a) && a.closest ? a.closest('.card') : null;
+    var aPart = !aCard ? null : a.classList.contains('cvisit') ? '.cvisit' : a.classList.contains('star') ? '.star' : '.card-main';
+    var aPid = aCard ? aCard.getAttribute('data-pid') : null, btnHad = a === btn;
+    var oCard = !sheet.hidden && sheetOpener && box.contains(sheetOpener) && sheetOpener.closest ? sheetOpener.closest('.card') : null;
+    var oPid = oCard ? oCard.getAttribute('data-pid') : null;
+    $('#home-seen-count').textContent = ids.length ? ids.length + '件' : '';
+    clear(box);
+    btn.hidden = !ids.length;
+    btn.setAttribute('aria-expanded', seenOpen ? 'true' : 'false');
+    btn.firstChild.textContent = seenOpen ? VISIT_WORDS.hide : VISIT_WORDS.show;
+    if (!ids.length) { box.hidden = false; box.appendChild(el('p', { class: 'empty', text: VISIT_WORDS.homeNone })); }
+    // closed, the box holds no cards at all (none hidden that a search of the page would find twice)
+    else { box.hidden = !seenOpen; if (seenOpen) ids.forEach(function (id) { box.appendChild(projectCard(projById[id])); }); }
+    // the control that takes the place of one that went: the same part of the card after it (else before it), else
+    // the button, else the heading
+    function stand(pid, part) {
+      var at = pid ? was.indexOf(pid) : 0, hit = null;
+      if (at < 0) at = 0;
+      was.slice(at).concat(was.slice(0, at).reverse()).some(function (id) { hit = $('.card[data-pid="' + id + '"] > ' + part, box); return !!hit; });
+      if (hit && !box.hidden) return hit;
+      if (!btn.hidden) return btn;
+      head.setAttribute('tabindex', '-1');
+      return head;
+    }
+    if (aPid || (btnHad && btn.hidden)) {
+      var to = aPid ? stand(aPid, aPart) : stand(null, '.card-main');
+      try { to.focus({ preventScroll: true }); } catch (e) { to.focus(); }
+    }
+    if (oPid) sheetOpener = stand(oPid, '.card-main');
   }
   var nowShown = null;
   function renderNow() {
@@ -7558,8 +7680,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     lo = Math.floor((lo - 15) / 30) * 30; hi = Math.ceil((hi + 5) / 30) * 30;
     var H = (hi - lo) * PX_PER_MIN;
     var tt = $('#tt');
-    // the table is built anew: remember which slot had keyboard focus
-    var act = doc.activeElement, keep = act && tt.contains(act) ? act.getAttribute('data-key') : null;
+    // the table is built anew: remember which slot (or which slot's star) had keyboard focus
+    var act = doc.activeElement, inTt = act && tt.contains(act), onStar = inTt && act.classList.contains('star');
+    var keep = !inTt ? null : onStar ? $('.tt-ev', act.parentNode).getAttribute('data-key') : act.getAttribute('data-key');
     clear(tt);
     // the names of the venues stay at the top while the table scrolls: one band from edge to edge (.tt-heads)
     var heads = el('div', { class: 'tt-heads' }, el('div', { class: 'tt-head axis', 'aria-hidden': 'true' }));
@@ -7580,8 +7703,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       c.slots.forEach(function (s) {
         var s0 = toMin(s.t.start), s1 = toMin(s.t.end);
         var b = el('button', {
-          type: 'button', class: 'tt-ev ' + gclass(s.p) + (isVisited(s.p.id) ? ' visited' : ''), data: { key: s.p.id + '@' + s.t.start, s: s0, e: s1 },
-          style: 'top:' + ((s0 - lo) * PX_PER_MIN + 1) + 'px;height:' + ((s1 - s0) * PX_PER_MIN - 2) + 'px'
+          type: 'button', class: 'tt-ev ' + gclass(s.p) + (isVisited(s.p.id) ? ' visited' : ''), data: { key: s.p.id + '@' + s.t.start, s: s0, e: s1 }
         }, [
           // the spaces between the parts are not drawn (flex layout); they keep the spoken name from running together
           el('b', { text: s.p.org }), ' ',
@@ -7593,7 +7715,10 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
           isVisited(s.p.id) ? slotVisitMark() : null
         ]);
         b.addEventListener('click', function () { openProject(s.p.id, b); });
-        col.appendChild(b);
+        /* The slot and its star side by side in a box of their own that holds the place in the column (a button cannot
+           hold another): the slot fills the box, the star (the cards' and the sheet's own, starButton) lies on its upper
+           right corner, after it for the keyboard. Every star of the project changes with it (toggleFav). */
+        col.appendChild(el('div', { class: 'tt-slot', style: 'top:' + ((s0 - lo) * PX_PER_MIN + 1) + 'px;height:' + ((s1 - s0) * PX_PER_MIN - 2) + 'px' }, [b, starButton(s.p)]));
       });
       tt.appendChild(col);
     });
@@ -7603,6 +7728,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     tickStage();
     if (keep) {
       var again = $$('[data-key]', tt).filter(function (n) { return n.getAttribute('data-key') === keep; })[0];
+      if (again && onStar) again = $('.star', again.parentNode) || again;
       if (again) { try { again.focus({ preventScroll: true }); } catch (e) { again.focus(); } }
     }
     $('#tt-note').textContent = '※' + F.timetableNotes[day];
@@ -13716,10 +13842,10 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   // the control that had the focus before the page was drawn again: the same one gets it back
   function focusKey(n) {
     if (!n || !newsBox.contains(n)) return null;
-    var c = n.closest ? n.closest('[data-nid],[data-ukey],[data-seg],.star[data-id]') : null;
+    var c = n.closest ? n.closest('[data-nid],[data-ukey],[data-seg],.star[data-id],.cvisit[data-id]') : null;
     if (c) {
       var a = ['data-nid', 'data-ukey', 'data-seg', 'data-id'].filter(function (k) { return c.hasAttribute(k); })[0];
-      return (c.classList.contains('star') ? '.star' : '') + '[' + a + '="' + c.getAttribute(a) + '"]';
+      return (c.classList.contains('star') ? '.star' : c.classList.contains('cvisit') ? '.cvisit' : '') + '[' + a + '="' + c.getAttribute(a) + '"]';
     }
     // the card of a project a notice names (the sheet it opened gives the focus back to it)
     var card = n.classList.contains('card-main') && n.closest ? n.closest('.card[data-pid]') : null;

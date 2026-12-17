@@ -682,10 +682,10 @@
   // the control that had the focus before the page was drawn again: the same one gets it back
   function focusKey(n) {
     if (!n || !newsBox.contains(n)) return null;
-    var c = n.closest ? n.closest('[data-nid],[data-ukey],[data-seg],.star[data-id]') : null;
+    var c = n.closest ? n.closest('[data-nid],[data-ukey],[data-seg],.star[data-id],.cvisit[data-id]') : null;
     if (c) {
       var a = ['data-nid', 'data-ukey', 'data-seg', 'data-id'].filter(function (k) { return c.hasAttribute(k); })[0];
-      return (c.classList.contains('star') ? '.star' : '') + '[' + a + '="' + c.getAttribute(a) + '"]';
+      return (c.classList.contains('star') ? '.star' : c.classList.contains('cvisit') ? '.cvisit' : '') + '[' + a + '="' + c.getAttribute(a) + '"]';
     }
     // the card of a project a notice names (the sheet it opened gives the focus back to it)
     var card = n.classList.contains('card-main') && n.closest ? n.closest('.card[data-pid]') : null;

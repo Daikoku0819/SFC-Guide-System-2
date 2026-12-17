@@ -94,7 +94,7 @@
   .op-first #v-home .hero::before, .op-first #v-home .paint, .op-first #v-home .hero .school, .op-first #v-home .hero #hero-title,
   .op-first #v-home .hero .dates, .op-first #v-home .hero .logo-clip, .op-first #v-home .hero .wordmark.logo-box::before,
   .op-first #v-home #home-search, .op-first #v-home .quick::before, .op-first #v-home .quick::after,
-  .op-first #v-home .quick > *, .op-first #v-home #home-now, .op-first #v-home #home-fav { opacity: 0; }
+  .op-first #v-home .quick > *, .op-first #v-home #home-now, .op-first #v-home #home-fav, .op-first #v-home #home-seen { opacity: 0; }
   #v-home.op-play .hero .logo-clip {
     overflow: hidden; margin-right: calc(-1 * var(--op-edge)); padding-right: var(--op-edge);
     -webkit-mask: linear-gradient(#000, #000) 0 0 / calc(100% - var(--op-edge)) 100% no-repeat, var(--op-wet-edge) 100% 0 / var(--op-edge) 100% no-repeat;
@@ -165,7 +165,7 @@
   #v-home.op-play .quick::after { animation-delay: .5s, .44s; }
   /* two across (app.css, up to 350 px): the second dot stands on the second row's hairline, under buttons 3 and 4 */
   @media (max-width: 350px) { #v-home.op-play .quick::after { animation-delay: .5s, .48s; } }
-  #v-home.op-play #home-now, #v-home.op-play #home-fav { animation: op-rise .5s .56s cubic-bezier(.2, .8, .2, 1) both; }
+  #v-home.op-play #home-now, #v-home.op-play #home-fav, #v-home.op-play #home-seen { animation: op-rise .5s .56s cubic-bezier(.2, .8, .2, 1) both; }
 
   @keyframes op-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes op-lay { from { transform: translateX(-100%); } to { transform: none; } }

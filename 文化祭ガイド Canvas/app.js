@@ -107,6 +107,8 @@
     doc: ['M6.5 3.5h7.5l3.5 3.5v13.5h-11z', 'M14 3.5V7h3.5M9.5 11.5h5M9.5 15h5'],
     up: ['M12 19V5M6 11l6-6 6 6'],
     down: ['M12 5v14M6 13l6 6 6-6'],
+    // the button that opens or closes the home's list of the visited projects (turned over while open, app.css)
+    chev: ['M6.5 9.5l5.5 5.5 5.5-5.5'],
     'in': ['M13.5 4.5H19v15h-5.5M4 12h10M10.5 8.5L14 12l-3.5 3.5'],
     oneway: ['M7 5.5l5 5 5-5M7 13l5 5 5-5'],
     out: ['M10.5 4.5H5v15h5.5M10 12h10M16.5 8.5L20 12l-3.5 3.5'],
@@ -336,16 +338,19 @@
   }
 
   /* ---------------------------------------------------------------- visited (回った) */
-  /* The projects the visitor has been to, marked by hand in a project's sheet (the foot beside the star), kept as the
-     favourites are: in this browser only, under a key of their own, apart from the favourites. A card shows the mark
-     of a visited project, and so does each of its slots in the stage timetable (a small filled-in foot in the slot's
-     upper right corner); the list's filter sheet can show only the ones not yet visited, or only the visited. The
-     map is not marked. Every word of the feature is here (VISIT_WORDS). */
+  /* The projects the visitor has been to, marked by hand with the foot: in a project's sheet (beside the star) or on
+     a card (under its star), kept as the favourites are: in this browser only, under a key of their own, apart from
+     the favourites. A card shows the mark of a visited project on its square, and so does each of its slots in the
+     stage timetable (a small filled-in foot under the slot's star); the home lists the visited projects under the
+     favourites, and the list's filter sheet can show only the ones not yet visited, or only the visited. The map is
+     not marked. Every word of the feature is here (VISIT_WORDS). */
   var VISIT_WORDS = {
     btn: '回った',                                    // the card's mark and the timetable's (the sheet's button is the foot alone)
     add: 'を回った企画にする', del: 'を回った企画から外す',   // the button's name, after the project's title
     sec: '回ったかどうか', not: 'まだ回っていない企画', yes: '回った企画',   // the filter sheet's section and its two chips
     noneYet: '回った企画はまだありません。企画を開いて「回った」をタップすると記録できます。',
+    // the home's section of the visited projects: what it shows with none yet, and its button that shows or hides the cards
+    homeNone: '企画の「回った」をタップ', show: '一覧を表示', hide: '一覧を閉じる',
     allDone: 'すべての企画を回りました。',
     stored: '回った企画の記録も、この端末のブラウザにだけ保存されます。',
     notStored: 'この環境では回った企画を保存できません。ページを閉じると消えます。',
@@ -428,14 +433,22 @@
     b.addEventListener('click', function (e) { e.stopPropagation(); toggleVisit(p.id); });
     return b;
   }
+  /* A card's foot: the sheet's own foot button (visitButton: the foot alone, its name, a line or filled in), under the
+     card's star and of the star's size (app.css .card > .cvisit), as the foot is beside the star in the sheet. It
+     marks the project without opening its sheet. */
+  function cardVisitButton(p) {
+    var b = visitButton(p);
+    b.classList.add('cvisit');
+    return b;
+  }
   // the foot and the star of a project in a sheet, side by side at the end of its first line, the star last (app.css)
   function markPair(p) { return el('span', { class: 'marks' }, [visitButton(p), starButton(p)]); }
-  /* A card's mark: the filled-in foot and 回った on the corner of its square. It is the last part of the card's button (read
-     after its lines), laid over the square by app.css; a card has room for one control beside its title, the star, so
-     the foot is pressed in the sheet the card opens. */
-  function visitMark() { return el('span', { class: 'vmark' }, [icon('stepOn', 'foot'), el('span', { text: VISIT_WORDS.btn })]); }
-  // a timetable slot's mark: the foot alone in its upper right corner (app.css), with 回った for a screen reader at the
-  // end of the slot's name; it gives 1 when it changed the slot
+  /* A card's mark: the filled-in foot and 回った on the corner of its square. It is the last part of the card's button,
+     laid over the square by app.css. It is a picture only (aria-hidden): the card's own foot under its star tells a
+     screen reader the state, in its name (cardVisitButton), so the state is not said twice. */
+  function visitMark() { return el('span', { class: 'vmark', 'aria-hidden': 'true' }, [icon('stepOn', 'foot'), el('span', { text: VISIT_WORDS.btn })]); }
+  // a timetable slot's mark: the foot alone at its right, under the slot's star (app.css), with 回った for a screen reader
+  // at the end of the slot's name; it gives 1 when it changed the slot
   function slotVisitMark() { return el('span', { class: 'tt-vm' }, [icon('stepOn', 'foot'), el('span', { class: 'vh', text: ' ' + VISIT_WORDS.btn })]); }
   function syncSlotVisit(b) {
     var on = isVisited(b.getAttribute('data-key').split('@')[0]), m = $('.tt-vm', b);
@@ -483,7 +496,7 @@
     media.addEventListener('click', function () { main.click(); });
     // a fourth line (a show's times, a stall's menu) leaves the title one line, so every card keeps its height (app.css)
     var four = main.children.length - (isVisited(p.id) ? 1 : 0) > 3 ? ' four' : '';
-    return liveHook('card', el('div', { class: 'card ' + gclass(p) + four + (isVisited(p.id) ? ' visited' : ''), data: { pid: p.id } }, [main, starButton(p), media]), p, opts);
+    return liveHook('card', el('div', { class: 'card ' + gclass(p) + four + (isVisited(p.id) ? ' visited' : ''), data: { pid: p.id } }, [main, starButton(p), cardVisitButton(p), media]), p, opts);
   }
   /* The square at the left of a card (it comes last in the card, so a screen reader hears the title first). It holds the
      image the festival staff add during the event (live.js puts it in); until then a placeholder in the group's colour
@@ -1021,6 +1034,23 @@
   visitListeners.push(function () {
     if (!listState.seen) return;
     var body = $('#list-body'), from = sheetOpener;
+    // a card's own foot pressed, or a change from another tab (no sheet open): the list is drawn again and the control
+    // of a card that had the focus (its foot, star or card) keeps it; if its card went, the focus goes on to the same
+    // control of the card after it, else of the card before, else to the count of results, as a star pressed in the
+    // お気に入り filter does
+    if (sheet.hidden) {
+      var a = doc.activeElement, aCard = a && body.contains(a) && a.closest ? a.closest('.card') : null;
+      var cv = aCard ? aCard.getAttribute('data-pid') : null;
+      var part = !cv ? null : a.classList.contains('cvisit') ? '.cvisit' : a.classList.contains('star') ? '.star' : '.card-main';
+      var cvIds = cv ? $$('.card', body).map(function (c) { return c.getAttribute('data-pid'); }) : null;
+      renderList();
+      if (!cv || doc.contains(a)) return;
+      var at0 = cvIds.indexOf(cv), next0 = null;
+      cvIds.slice(at0).concat(cvIds.slice(0, at0).reverse()).some(function (id) { next0 = $('.card[data-pid="' + id + '"] > ' + part, body); return !!next0; });
+      if (!next0) { next0 = $('#list-count'); next0.setAttribute('tabindex', '-1'); }
+      try { next0.focus({ preventScroll: true }); } catch (e) { next0.focus(); }
+      return;
+    }
     // what opened the sheet, unless it is the stand-in put there by an earlier press in this same sheet (openerSet)
     if (from !== openerSet || sheetState !== openerCfg) {
       var card = from && from.closest ? from.closest('.card') : null;
@@ -1498,6 +1528,15 @@
     favH.parentNode.insertBefore(favRow, favH);
     append(favRow, [favH, favMapButton('home-fav-map')]);
     renderFavs();
+    // 回った企画 under the favourites: its heading with the count, and beside it the button that shows or hides the cards
+    var seenH = $('#home-seen .sec-title'), seenRow = el('div', { class: 'sec-row' });
+    seenH.parentNode.insertBefore(seenRow, seenH);
+    var seenBtn = el('button', { type: 'button', class: 'link-btn seen-toggle', id: 'home-seen-toggle', 'aria-expanded': 'false', 'aria-controls': 'home-seen-list' },
+      [el('span', { text: VISIT_WORDS.show }), icon('chev')]);
+    seenBtn.addEventListener('click', function () { seenOpen = !seenOpen; renderSeen(); });
+    append(seenRow, [seenH, seenBtn]);
+    renderSeen();
+    visitListeners.push(renderSeen);
     renderNow();
   }
   // The same button on home and in the list. Its name says whose places it shows; the words seen are part of it.
@@ -1515,6 +1554,48 @@
     var box = clear($('#home-fav-list'));
     if (!ids.length) { box.appendChild(el('p', { class: 'empty', text: '企画の星印をタップ' })); return; }
     ids.forEach(function (id) { box.appendChild(projectCard(projById[id])); });
+  }
+  /* The home's 回った企画: the cards of the visited projects, the same as the favourites', shown or hidden by the button
+     beside the heading (closed when the page loads; the cards are made only while it is open). It is drawn again on every change of the record (visitListeners:
+     a card's or a sheet's foot, another tab). A control in it that had the focus, or the card that opened the sheet,
+     is found again in the new cards by its project; if its card went, the same control of the card after it (else
+     before it), else the button, else the heading. */
+  var seenOpen = false;
+  function renderSeen() {
+    var box = $('#home-seen-list'), btn = $('#home-seen-toggle'), head = $('#home-seen-title');
+    if (!box || !btn) return;
+    var ids = visitedIds();
+    if (!ids.length) seenOpen = false;
+    var was = $$('.card', box).map(function (c) { return c.getAttribute('data-pid'); });
+    var a = doc.activeElement, aCard = a && box.contains(a) && a.closest ? a.closest('.card') : null;
+    var aPart = !aCard ? null : a.classList.contains('cvisit') ? '.cvisit' : a.classList.contains('star') ? '.star' : '.card-main';
+    var aPid = aCard ? aCard.getAttribute('data-pid') : null, btnHad = a === btn;
+    var oCard = !sheet.hidden && sheetOpener && box.contains(sheetOpener) && sheetOpener.closest ? sheetOpener.closest('.card') : null;
+    var oPid = oCard ? oCard.getAttribute('data-pid') : null;
+    $('#home-seen-count').textContent = ids.length ? ids.length + '件' : '';
+    clear(box);
+    btn.hidden = !ids.length;
+    btn.setAttribute('aria-expanded', seenOpen ? 'true' : 'false');
+    btn.firstChild.textContent = seenOpen ? VISIT_WORDS.hide : VISIT_WORDS.show;
+    if (!ids.length) { box.hidden = false; box.appendChild(el('p', { class: 'empty', text: VISIT_WORDS.homeNone })); }
+    // closed, the box holds no cards at all (none hidden that a search of the page would find twice)
+    else { box.hidden = !seenOpen; if (seenOpen) ids.forEach(function (id) { box.appendChild(projectCard(projById[id])); }); }
+    // the control that takes the place of one that went: the same part of the card after it (else before it), else
+    // the button, else the heading
+    function stand(pid, part) {
+      var at = pid ? was.indexOf(pid) : 0, hit = null;
+      if (at < 0) at = 0;
+      was.slice(at).concat(was.slice(0, at).reverse()).some(function (id) { hit = $('.card[data-pid="' + id + '"] > ' + part, box); return !!hit; });
+      if (hit && !box.hidden) return hit;
+      if (!btn.hidden) return btn;
+      head.setAttribute('tabindex', '-1');
+      return head;
+    }
+    if (aPid || (btnHad && btn.hidden)) {
+      var to = aPid ? stand(aPid, aPart) : stand(null, '.card-main');
+      try { to.focus({ preventScroll: true }); } catch (e) { to.focus(); }
+    }
+    if (oPid) sheetOpener = stand(oPid, '.card-main');
   }
   var nowShown = null;
   function renderNow() {
@@ -1873,8 +1954,9 @@
     lo = Math.floor((lo - 15) / 30) * 30; hi = Math.ceil((hi + 5) / 30) * 30;
     var H = (hi - lo) * PX_PER_MIN;
     var tt = $('#tt');
-    // the table is built anew: remember which slot had keyboard focus
-    var act = doc.activeElement, keep = act && tt.contains(act) ? act.getAttribute('data-key') : null;
+    // the table is built anew: remember which slot (or which slot's star) had keyboard focus
+    var act = doc.activeElement, inTt = act && tt.contains(act), onStar = inTt && act.classList.contains('star');
+    var keep = !inTt ? null : onStar ? $('.tt-ev', act.parentNode).getAttribute('data-key') : act.getAttribute('data-key');
     clear(tt);
     // the names of the venues stay at the top while the table scrolls: one band from edge to edge (.tt-heads)
     var heads = el('div', { class: 'tt-heads' }, el('div', { class: 'tt-head axis', 'aria-hidden': 'true' }));
@@ -1895,8 +1977,7 @@
       c.slots.forEach(function (s) {
         var s0 = toMin(s.t.start), s1 = toMin(s.t.end);
         var b = el('button', {
-          type: 'button', class: 'tt-ev ' + gclass(s.p) + (isVisited(s.p.id) ? ' visited' : ''), data: { key: s.p.id + '@' + s.t.start, s: s0, e: s1 },
-          style: 'top:' + ((s0 - lo) * PX_PER_MIN + 1) + 'px;height:' + ((s1 - s0) * PX_PER_MIN - 2) + 'px'
+          type: 'button', class: 'tt-ev ' + gclass(s.p) + (isVisited(s.p.id) ? ' visited' : ''), data: { key: s.p.id + '@' + s.t.start, s: s0, e: s1 }
         }, [
           // the spaces between the parts are not drawn (flex layout); they keep the spoken name from running together
           el('b', { text: s.p.org }), ' ',
@@ -1908,7 +1989,10 @@
           isVisited(s.p.id) ? slotVisitMark() : null
         ]);
         b.addEventListener('click', function () { openProject(s.p.id, b); });
-        col.appendChild(b);
+        /* The slot and its star side by side in a box of their own that holds the place in the column (a button cannot
+           hold another): the slot fills the box, the star (the cards' and the sheet's own, starButton) lies on its upper
+           right corner, after it for the keyboard. Every star of the project changes with it (toggleFav). */
+        col.appendChild(el('div', { class: 'tt-slot', style: 'top:' + ((s0 - lo) * PX_PER_MIN + 1) + 'px;height:' + ((s1 - s0) * PX_PER_MIN - 2) + 'px' }, [b, starButton(s.p)]));
       });
       tt.appendChild(col);
     });
@@ -1918,6 +2002,7 @@
     tickStage();
     if (keep) {
       var again = $$('[data-key]', tt).filter(function (n) { return n.getAttribute('data-key') === keep; })[0];
+      if (again && onStar) again = $('.star', again.parentNode) || again;
       if (again) { try { again.focus({ preventScroll: true }); } catch (e) { again.focus(); } }
     }
     $('#tt-note').textContent = '※' + F.timetableNotes[day];

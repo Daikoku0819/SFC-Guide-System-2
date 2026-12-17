@@ -285,14 +285,16 @@
 
 /* ======== home */
 /* each home section sits in a wash of its colour that bleeds out to the screen's edges */
-#home-now, #home-fav { position: relative; isolation: isolate; }
-#home-now::before, #home-fav::before {
+#home-now, #home-fav, #home-seen { position: relative; isolation: isolate; }
+#home-now::before, #home-fav::before, #home-seen::before {
   content: ""; position: absolute; z-index: -1; inset: -20px -16px -16px; pointer-events: none;
   background: rgb(var(--sw) / var(--a-ground));
   -webkit-mask: var(--mask-wash); mask: var(--mask-wash);
 }
 #home-now { --sw: var(--indigo-lift); --ul: var(--prussian-lift); }
 #home-fav { --sw: var(--teal-lift); --ul: var(--viridian-lift); }
+/* the visited projects under the favourites: Prussian blue, the deep cool paint beside the favourites' teal */
+#home-seen { --sw: var(--prussian-lift); --ul: var(--cerulean-lift); }
 
 /* the quick buttons (app.css: a grid parted by hairlines, no boxes): each sign in its deep ink on a dab of a lifted
    blue, one flat coat with a crisp ring of its deep paint, keyed to the colour app.js gives the button, so a button
@@ -625,7 +627,7 @@
 /* ======== more contrast, forced colours */
 @media (prefers-contrast: more), (forced-colors: active) {
   #stage-title::before, #info-title::before, body::before, .paint, .list-head::after, .search::before,
-  #home-now::before, #home-fav::before,
+  #home-now::before, #home-fav::before, #home-seen::before,
   .sec-title::after, .panel h2::after, .group-h::after,
   .gd-blot::before, .gd-fig::before, .gd-sec h2::after, .gd-sec > h3::before, .gd-key > li::before, .gd-jump a[aria-current]::after, .gd-index a span::after { display: none; }
   .gd-jump a[aria-current], .gd-index a { text-decoration: underline; }

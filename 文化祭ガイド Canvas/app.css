@@ -583,8 +583,11 @@ details > summary::-webkit-details-marker { display: none; }
 .tt-axis span { position: absolute; right: 4px; transform: translateY(-50%); font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tt-line { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--line); }
 .tt-line.half { border-top-style: dashed; opacity: .6; }
+/* a slot's box (app.js renderStage): it holds the slot's place in the column; the slot fills it and its star lies on
+   the slot's upper right corner */
+.tt-slot { position: absolute; left: 2px; right: 1px; }
 .tt-ev {
-  position: absolute; left: 2px; right: 1px; overflow: hidden;
+  position: absolute; top: 0; bottom: 0; left: 0; right: 0; overflow: hidden;
   background: var(--ct); border: 0; border-left: 4px solid var(--c); border-radius: 3px 8px 8px 3px;
   padding: 4px 5px 4px 6px; text-align: left; display: flex; flex-direction: column; gap: 1px;
   font-size: 11px; line-height: 1.3; color: var(--ink);
@@ -601,10 +604,25 @@ details > summary::-webkit-details-marker { display: none; }
 .tt-ev .ti { overflow-wrap: anywhere; text-wrap: balance; }
 .tt-ev .nt { font-size: 10px; color: var(--ink-2); }
 .tt-ev.done { opacity: .55; }
-/* a visited project's slot (回った): the filled-in foot in the upper right corner, the first line kept clear of it */
-.tt-vm { position: absolute; top: 3px; right: 2px; display: flex; color: var(--ink); pointer-events: none; }
-.tt-vm svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.tt-ev.visited > b { padding-right: 16px; }
+/* the slot's star (お気に入り): small, in the upper right corner, the first line kept clear of it. Its target reaches
+   past the drawn star, 34 x 22 px, a little beyond the slot's corner into the gap round it, and ends above the foot
+   (19 px in a short slot, whose foot sits higher), so the second line and the foot open the slot; the star itself
+   is the cards' (filled in yellow while on). */
+.tt-slot > .star {
+  position: absolute; top: -2px; right: -2px; z-index: 2; width: 34px; height: 22px; margin: 0; padding: 5px 4px 0 0;
+  display: flex; justify-content: flex-end; align-items: flex-start; border-radius: 6px; scroll-margin-top: 40px;
+}
+.tt-slot > .star svg { width: 16px; height: 16px; stroke-width: 1.8; }
+.tt-slot > .tt-ev.tight + .star { height: 19px; }
+.tt-ev > b { padding-right: 16px; }
+/* a visited project's slot (回った): the filled-in foot at the right under the star, on the second line, below the
+   star's target. That line is kept clear of it: the name's second line (the name's padding) or the title; a short
+   slot (.tight) has no title, and its foot comes up beside the name's second line, so no line is narrowed and the
+   slot keeps the lines it has unvisited */
+.tt-vm { position: absolute; top: 20px; right: 2px; display: flex; color: var(--ink); pointer-events: none; }
+.tt-ev.tight > .tt-vm { top: 17px; }
+.tt-vm svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tt-ev.visited > .ti { padding-right: 16px; }
 /* a slot too short for all its lines (fitSlots): the group, smaller and wrapping if it must, and the time; the title
    is left out, and in .tighter also チケット配布なし. They stay in what a screen reader says for the slot. */
 .tt-ev.tight { gap: 0; padding-top: 3px; padding-bottom: 2px; }
@@ -649,6 +667,10 @@ details > summary::-webkit-details-marker { display: none; }
 .link-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--accent-ink); font-weight: 700; font-size: 13px; position: relative; }
 .link-btn::after { content: ""; position: absolute; inset: -6px -8px; }
 .link-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* the home's 回った企画: the button that shows or hides the cards; its mark points down while closed, up while open */
+.seen-toggle svg { width: 16px; height: 16px; transition: transform .2s; }
+.seen-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .seen-toggle svg { transition: none; } }
 
 /* The ご案内 tab: one open page to read. Nothing is a box: a section is parted from the one before by whitespace and a
    hairline, each has a form made for what it tells (rules with signs, a line of time, quiet tables, a way with
@@ -1364,6 +1386,18 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .card-where > span { min-width: 0; }
 .card-where:not(:has(svg)) { display: block; }
 .card > .star { position: absolute; top: 0; right: 0; margin: 0; }
+/* the card's foot (回った) under its star: the sheet's own round foot button (.visit, the star's size and look: faint
+   line, then filled in ink), a 44 px target of its own right under the star's, never over it. The foot is drawn at
+   the top of its target, clear of the fourth line (a show's times, a stall's menu), which keeps its whole width; the
+   line beside it (the organiser and kind) stops short of it, and so does the place where a fourth line is there. */
+.card > .cvisit { position: absolute; top: 44px; right: 0; z-index: 1; margin: 0; padding: 3px 0 0; place-items: start center; }
+.card-main > .card-meta, .card:is(.four, :has(.card-main > :nth-child(4):not(.vmark))) .card-title + .card-meta + .card-where { margin-right: 30px; }
+/* with three lines, the place is the last line and keeps its whole width (the room number must show): the foot is
+   drawn at the very top of its target, above the place line, and the words of the place lie over the target, so a
+   tap on them opens the card as before (the card keeps these layers to itself, under the list's pinned head) */
+.card:not(.four):not(:has(.card-main > :nth-child(4):not(.vmark))) > .cvisit { padding-top: 0; }
+.card { isolation: isolate; }
+.card-where > span { position: relative; z-index: 2; }
 /* the focus ring goes round the whole card, as the whole card is the button's target */
 @supports selector(:has(*)) {
   .card-main:focus-visible { outline: none; }

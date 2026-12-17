@@ -158,20 +158,14 @@
 .chip.g-volunteer { --cw: var(--k-aqua); } .chip.g-food { --cw: var(--k-peach); --a-tint: var(--k-warm-tint); }
 .chip.g-deco { --cw: var(--k-yellow); --a-tint: var(--k-warm-tint); }
 
-/* ======== the ground. No pale pools under the titles: a view's title ends in a dab of deep paint beside its last
-   word, where nothing is read (the stage Prussian, ご案内 indigo), its stroke under the words stays a lifted tone.
+/* ======== the ground. No pale pools under the titles and no dab beside them: a title's stroke under the words is a
+   lifted tone.
    Wider than the column (tablet, computer): four still blooms of deep paint round it, laid flat and opaque (the
    two layered drops of the wash shape, the lower one a little thinner), indigo into Prussian on the left, teal into
    Prussian on the right; at night the deep glazes of the hero, not the lit paints. In the page, which never scrolls,
    not on the window: fixed, they took a layer of the window's size, and everything painted over them another */
 .view-pad { position: relative; isolation: isolate; }
-#stage-title::before, #info-title::before {
-  content: ""; position: absolute; right: -1em; top: .42em; width: .56em; height: .5em; pointer-events: none;
-  background: rgb(var(--dab, var(--prussian)) / 1); border-radius: 58% 42% 55% 45% / 52% 60% 40% 48%;
-  transform: rotate(-12deg);
-}
-#info-title::before { --dab: var(--indigo); }
-#stage-title, #info-title { margin-right: 1.1em; max-width: calc(100% - 1.1em); }
+/* no dab of paint beside the titles of the stage and ご案内 tabs (the user's choice) */
 :root {
   --bloom-1: var(--indigo); --bloom-2: var(--prussian); --bloom-3: var(--teal);
   --shape-blob: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 240' preserveAspectRatio='none'%3E%3Cpath fill-opacity='.8' d='M328 120C328 133 334 148 324 160C315 171 292 180 272 189C252 197 229 205 204 208C179 212 145 214 122 209C98.6 204 82.9 188 65.6 177C48.2 166 21.8 155 17.5 142C13.3 130 30.8 113 40.2 101C49.6 88.4 58.9 77 73.8 67.3C88.7 57.5 108 48.7 129 42.4C151 36 179 29 204 28.9C230 28.9 264 33.5 284 42C304 50.5 318 67 325 80C333 93 328 107 328 120Z'/%3E%3Cpath d='M369 134C370 148 376 166 367 178C358 191 335 204 315 208C295 213 266 211 247 206C227 200 210 187 199 175C188 163 179 148 179 134C179 121 189 107 200 94.2C211 81.7 226 65.4 245 59.5C264 53.5 297 52.6 316 58.5C335 64.5 349 82.4 358 95C367 108 367 121 369 134Z'/%3E%3C/svg%3E");

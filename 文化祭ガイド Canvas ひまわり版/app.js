@@ -348,7 +348,7 @@
     btn: '回った',                                    // the card's mark and the timetable's (the sheet's button is the foot alone)
     add: 'を回った企画にする', del: 'を回った企画から外す',   // the button's name, after the project's title
     sec: '回ったかどうか', not: 'まだ回っていない企画', yes: '回った企画',   // the filter sheet's section and its two chips
-    noneYet: '回った企画はまだありません。企画を開いて「回った」をタップすると記録できます。',
+    noneYet: '回った企画はまだありません。企画を開いて靴マークをタップすると記録できます。',
     // the home's section of the visited projects: what it shows with none yet, and its button that shows or hides the cards
     homeNone: '企画の靴マークをタップ', show: '一覧を表示', hide: '一覧を閉じる',
     allDone: 'すべての企画を回りました。',

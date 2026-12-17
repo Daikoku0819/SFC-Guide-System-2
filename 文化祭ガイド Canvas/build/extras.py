@@ -115,8 +115,9 @@ def build(OUTF, log):
         bin_b = dy - DOOR_HALF; bin_t = bin_b - 15
         sw_b = bin_t - GAP; sw_t = sw_b - 38.5
         box('x-g1-stall-a', 'stall', x0 + 0.028 * W, y0 + 6, x0 + 0.075 * W, y0 + 44.5)
-        # (seats from x0 + 0.23 W: the box ends 10 short of them, and its name fits it from the scale of the labels)
-        box('x-g1-stall-s', 'stall', x0 + 0.028 * W, sw_t, x0 + 0.23 * W - 10, sw_b, ['SUBWAY'])
+        # SUBWAY: a counter of the same shape and size as タブリエ's, its name beside it as タブリエ's and 生協's
+        # (the organisers: 「タブリエの机と同じ形、大きさに変更して、タブリエ・生協と書式を合わせて」)
+        box('x-g1-stall-s', 'stall', x0 + 0.028 * W, sw_t, x0 + 0.075 * W, sw_b)
         box('x-g1-bin-a', 'stall', x0, bin_t, x0 + 0.067 * W, bin_b, None, 'bin')
         zone('x-g1-stall-b', 'stall', 0.626, 0.926, 0.010, 0.057)
         zone('x-g1-bin-b', 'stall', 0.953, 0.997, 0.36, 0.51, None, 'bin')
@@ -128,6 +129,7 @@ def build(OUTF, log):
         def label(i, u, v, text, rot=0, wx=None):
             label_at(i, x0 + v * W, y0 + u * H, text, rot, wx)
         label_at('x-g1-l-stall-a', x0 + 41, y0 + 25.5, 'タブリエ')
+        label_at('x-g1-l-stall-s', x0 + 41, (sw_t + sw_b) / 2, 'SUBWAY')
         label_at('x-g1-l-bin-a', x0 + 37, (bin_t + bin_b) / 2, 'ゴミ箱')
         label('x-g1-l-stall-b', 0.776, 0.117, '生協', 90)
         label('x-g1-l-bin-b', 0.93, 0.435, 'ゴミ箱')

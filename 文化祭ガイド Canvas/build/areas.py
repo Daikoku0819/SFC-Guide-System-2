@@ -28,10 +28,12 @@ Where the numbers come from (plan units, the pixels of the traced 1F plan maps/1
        gap between the two squares, and its box (lh) is as tall as that gap (121), so that the name stands there only
        where it fits between them (seen from afar it would lie across both). Below that (scale 0.117, the overview of a
        phone held sideways and the smallest scales of the others) it stands beside them, on the free east part of the
-       lawn right of 4B (alt: a second anchor and box, app.js layoutLabel): x 1250, y 1460, the box 264 x 170, wide
+       lawn right of 4B (alt: a second anchor and box, app.js layoutLabel): x 1263, y 1471, the box 264 x 170, wide
        enough for the name at the smallest size the map uses (8.2 px) down to the overview of 760 x 360 (0.0866). The
        name as the map draws it there (2.04 em wide, 1.24 em high, at the size its box gives) is checked to lie on the
-       lawn and clear of the two squares at every scale from that one up to 0.118. (Further out, at 844 x 390 pinched
+       lawn and clear of the two squares at every scale from that one up to 0.118. The anchor stands as far from 4B as
+       the lawn's sloping east edge allows: the name keeps 3.4 px or more from 4B and 0.5 px from that edge (at x 1250,
+       y 1460 it came within 2 px of 4B at 844 x 390; further right, as at x 1280, y 1478, it leaves the lawn). (Further out, at 844 x 390 pinched
        out to 0.075, the name at 8.2 px only fits the free part of the lawn where 4B's badge stands when 4B is a
        favourite, and it is not shown there.)
   Names: each area's name box (c, lw, lh) is its rectangle, as a room's is, except 5D's: its rectangle is only 68 x 29,
@@ -140,7 +142,7 @@ if not ra[3] < rb[1]: stop('the rectangles of 4A and 4B overlap')
 lawn_c = [num(cx), num((ra[3] + rb[1]) / 2)]
 lawn_lh = num(rb[1] - ra[3])
 # the name beside them, seen from afar (see above): the drawn name lies on the lawn, right of the squares
-LAWN_ALT = (1250, 1460, 264, 170)
+LAWN_ALT = (1263, 1471, 264, 170)
 em, s_ = len(lawn['n'][0]) * 1.02, 0.0866
 while s_ <= 0.118:
     fs = min(13, (LAWN_ALT[2] * s_ - 6) / em, (LAWN_ALT[3] * s_ - 4) / 1.24)

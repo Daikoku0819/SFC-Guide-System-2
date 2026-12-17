@@ -577,7 +577,7 @@ details > summary::-webkit-details-marker { display: none; }
 .tt-head.axis { border-bottom-color: transparent; }
 /* stuck at the top of the view, right under the top bar's foot, a head had the top of its ring cut there: the ring is
    drawn inside, as for the buttons in a box that clips */
-.tt-head:focus-visible { outline-offset: -3px; }
+.tt-head:focus-visible { outline-offset: -3px; border-radius: 4px; }
 .tt-col { position: relative; border-left: 1px solid var(--line); }
 .tt-axis { position: relative; }
 .tt-axis span { position: absolute; right: 4px; transform: translateY(-50%); font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1069,6 +1069,15 @@ details > summary::-webkit-details-marker { display: none; }
 .map-wrap.wide.short .floors { flex-flow: row-reverse wrap-reverse; width: 116px; }
 .map-wrap.wide.short .floors button:nth-child(-n+2) { border-bottom: 0; }
 .map-wrap.wide.short .floors button:nth-child(even) { border-right: 1px solid var(--line); }
+/* Very narrow (page zoom on a phone: a 360 px phone at 150 % is 240 px wide, at 200 % 180), the row of the floors
+   (about 215 px) ran into the zoom buttons and, under 240 px, off the screen at the left: the floors stand two by two
+   in the corner as on a short sideways screen (3階 2階 over 1階 地下1階), a little closer to the edge. */
+@media (max-width: 279px) {
+  .map-wrap:not(.wide) .floors { right: 8px; flex-flow: row-reverse wrap-reverse; width: 106px; }
+  .map-wrap:not(.wide) .floors button { width: 53px; min-width: 0; padding-left: 2px; padding-right: 2px; font-size: 12.5px; border-left: 0; border-bottom: 1px solid var(--line); }
+  .map-wrap:not(.wide) .floors button:nth-child(-n+2) { border-bottom: 0; }
+  .map-wrap:not(.wide) .floors button:nth-child(even) { border-right: 1px solid var(--line); }
+}
 .map-hint { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: var(--ink); color: var(--canvas); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 5; pointer-events: none; white-space: nowrap; opacity: .92; }
 /* The first-time hint over the plan (app.js, showHint): a picture of a drag and a pinch with two short lines, in the dark
    pill of the map's other hints. Below the controls (z-index 5), and it never takes a touch. Held sideways the picture

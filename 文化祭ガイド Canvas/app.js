@@ -1069,23 +1069,45 @@
     openerCfg = sheetState;
   });
 
+  // Is the focus on a button of the tab that is about to be hidden for the map (ホーム, 企画, ご案内)? It would be left
+  // on the page itself once that tab is gone.
+  function focusLeavesView() {
+    var v = currentTab && currentTab !== 'map' ? $('#v-' + currentTab) : null, a = doc.activeElement;
+    return !!(v && a && a !== doc.body && v.contains(a));
+  }
+  // ... and then it goes to the map, as after the Enter key on a place of the map. A tap leaves no ring there.
+  function focusMap() {
+    var m = $('#map');
+    if (!m || doc.activeElement === m) return;
+    try { m.focus({ preventScroll: true }); } catch (e) { m.focus(); }
+  }
+  // ... or, for 企画 and ステージ, to the heading of that tab, from where a keyboard or a screen reader goes on.
+  function focusViewHead(tab) {
+    var h = $('#' + tab + '-title'), v = $('#v-' + tab);
+    if (!h || !v || v.hidden) return;
+    if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
+    try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); }
+  }
   function showOnMap(placeId) {
     // A button inside the open sheet (地図で見る, 雨天時の場所, 校舎マップで見る) goes away with the sheet it is in: the new sheet then
     // takes the focus, as the one of ここへの行き方 does, so that a keyboard user is not left on the page itself.
-    // From anywhere else the focus stays where it is.
-    var fromSheet = !sheet.hidden && sheet.contains(doc.activeElement);
+    // So does a button on a tab that the map replaces (ご案内's を地図で見る, ホーム's 飲食エリア). From anywhere else the
+    // focus stays where it is.
+    var fromSheet = !sheet.hidden && sheet.contains(doc.activeElement), fromView = focusLeavesView();
     // from another tab the sheet's entry in the history becomes the map's; on the map the new sheet takes its place
     if (currentTab !== 'map') go('map', true);
     map.whenReady(function () {
       var ok = map.showPlace(placeId);
-      if (!ok) return;
-      openPlace(placeId, null, { keepFocus: !fromSheet });
+      if (!ok) { if (fromView) focusMap(); return; }
+      openPlace(placeId, null, { keepFocus: !(fromSheet || fromView) });
       map.refocusSelection();
     });
   }
+  // No sheet opens for a kind of facility: the focus goes to the map, whose floor buttons say where they are.
   function showFacilityOnMap(key) {
+    var fromView = focusLeavesView();
     leaveTo('map');
-    map.whenReady(function () { map.setFacility(key, true); });
+    map.whenReady(function () { map.setFacility(key, true); if (fromView) focusMap(); });
   }
 
   /* ---------------------------------------------------------------- route sheet */
@@ -1330,7 +1352,17 @@
   }
   $$('.tab').forEach(function (a) {
     a.addEventListener('click', function (e) {
-      if (a.getAttribute('data-tab') !== currentTab) return;
+      if (a.getAttribute('data-tab') !== currentTab) {
+        // Following the link to #map, a browser drops the focus (the SVG of that name is still hidden at that moment):
+        // a tab pressed from the keyboard keeps it, as the other tabs do.
+        if (doc.activeElement === a) {
+          window.setTimeout(function () {
+            var f = doc.activeElement;
+            if ((!f || f === doc.body) && !a.hidden) { try { a.focus({ preventScroll: true }); } catch (err) { a.focus(); } }
+          }, 0);
+        }
+        return;
+      }
       // the tab that is open already: no second entry for it in the history. Close the sheet, or go to the top.
       e.preventDefault();
       if (!sheet.hidden) closeToOverview(false);
@@ -1479,6 +1511,27 @@
     });
     form.addEventListener('submit', function (e) { e.preventDefault(); fn(); });
   }
+  // The Back button of Android puts the keyboard away but leaves the field focused, and on a short touch screen the tab
+  // bar stays hidden for as long as a field of a tab has the focus (app.css, "Typing on a short touch screen"). When the
+  // visible part of the page grows back by a keyboard's height at the same width, the keyboard has gone: so does the
+  // focus. A pinch (scale) and the address bar (well under 150 px) are not a keyboard. Only on a touch screen: with a
+  // mouse the window itself grows (maximised, DevTools put away), and the field keeps the focus. Only the search fields.
+  (function () {
+    var vv = window.visualViewport;
+    if (!vv || !vv.addEventListener || !window.matchMedia) return;
+    var touch = window.matchMedia('(hover: none) and (pointer: coarse)');
+    var w = vv.width, low = vv.height;
+    vv.addEventListener('resize', function () {
+      var h = vv.height, a = doc.activeElement;
+      if (vv.scale && Math.abs(vv.scale - 1) > 0.01) return;
+      if (Math.abs(vv.width - w) > 1) { w = vv.width; low = h; return; }
+      if (h < low) { low = h; return; }
+      if (h - low < 150) return;
+      low = h;
+      if (!touch.matches) return;
+      if (a && a.tagName === 'INPUT' && (a.type === 'search' || a.type === 'text') && a.closest && a.closest('.view')) a.blur();
+    });
+  })();
 
   /* ---------------------------------------------------------------- home */
   // The theme is shown as the festival's own logo (img/canvas-logo.svg; it is in index.html so that it loads with the page).
@@ -1504,9 +1557,9 @@
     });
     var quick = clear($('#quick'));
     [
-      { label: 'マップ', ic: 'map', c: 'var(--p-cobalt)', fn: function () { go('map'); } },
-      { label: '企画をさがす', ic: 'grid', c: 'var(--p-viridian)', fn: function () { go('list'); } },
-      { label: 'ステージ', ic: 'clock', c: 'var(--p-vermilion)', fn: function () { go('stage'); } },
+      { label: 'マップ', ic: 'map', c: 'var(--p-cobalt)', fn: function () { var fromView = focusLeavesView(); go('map'); if (fromView) map.whenReady(focusMap); } },
+      { label: '企画をさがす', ic: 'grid', c: 'var(--p-viridian)', fn: function () { var fromView = focusLeavesView(); go('list'); if (fromView) focusViewHead('list'); } },
+      { label: 'ステージ', ic: 'clock', c: 'var(--p-vermilion)', fn: function () { var fromView = focusLeavesView(); go('stage'); if (fromView) focusViewHead('stage'); } },
       { label: '飲食エリア', ic: 'food', c: 'var(--p-orange)', fn: function () { showOnMap('gym1'); } },
       // the toilets' sign as on the map: a blue man and a red woman (mw, app.css)
       { label: 'トイレ', ic: 'wc', cls: 'mw', c: 'var(--wc)', fn: function () { showFacilityOnMap('wc'); } },
@@ -1544,8 +1597,9 @@
     return el('button', { type: 'button', class: 'link-btn', id: id, 'aria-label': 'お気に入りの場所を地図で見る', on: { click: showFavsOnMap } }, ['地図で見る', icon('arrow')]);
   }
   function showFavsOnMap() {
+    var fromView = focusLeavesView();
     leaveTo('map');
-    map.whenReady(function () { map.showFavPlaces(); });
+    map.whenReady(function () { map.showFavPlaces(); if (fromView) focusMap(); });
   }
   function renderFavs() {
     var ids = favIds();
@@ -2110,9 +2164,7 @@
       var shops = F.campusShops.filter(function (s) { return f.shop === 'kosei' ? s.area.indexOf('厚生棟') === 0 : s.name === 'SUBWAY' });
       if (shops.length) body.push(el('div', { class: 'shop-list' }, shops.map(shopRow)));
     }
-    if (f.go === 'building') {
-      body.push(el('div', { class: 'btn-row acts' }, el('button', { type: 'button', class: 'btn primary', on: { click: function () { dismissSheet(false); map.setMode('building'); } } }, [icon('map'), '校舎マップを開く'])));
-    } else if (f.go && map.hasPlace(f.go)) {
+    if (f.go && map.hasPlace(f.go)) {
       // a place of the building map (the food area: gym1), shown there with its own sheet, as the ご案内 tab does
       body.push(el('div', { class: 'btn-row acts' }, el('button', { type: 'button', class: 'btn primary', on: { click: function () { showOnMap(f.go); } } }, [icon('map'), '校舎マップで見る'])));
     }
@@ -2337,7 +2389,7 @@
     });
     box.appendChild(infoSection('shops', 'shop', 'キャンパス内の店舗', [
       el('div', { class: 'gd-shops' }, shops),
-      map.hasCampus() ? el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { go('map'); map.whenReady(function () { map.setMode('campus'); }); } } }, [icon('map'), I.shops.map])) : null
+      map.hasCampus() ? el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { var fromView = focusLeavesView(); go('map'); map.whenReady(function () { map.setMode('campus'); if (fromView) focusMap(); }); } } }, [icon('map'), I.shops.map])) : null
     ]));
 
     /* ---- バリアフリー: two facts, each with its pictogram, the places as building and floor */
@@ -3019,7 +3071,7 @@
       var L = { key: key, g: g, gFav: gFav, gSel: gSel, gRoute: gRoute, gRouteTop: gRouteTop, routePins: [], labels: [], pins: [], lods: [], feats: feats, bbox: null, favs: [] };
       // the areas that pins keep clear of (spreadTops): the places drawn where the print has a balloon, 5D, 4A and 4B
       // (f.clr, build/areas.py)
-      L.clears = feats.filter(function (f) { return f.clr && f.p; }).map(function (f) { return { b: bboxOf(f) }; });
+      L.clears = feats.filter(function (f) { return f.clr && f.p; }).map(function (f) { return { b: bboxOf(f), f: f }; });
       if (key !== '1F' && B.ghost) {
         B.ghost.forEach(function (gh) { gGhost.appendChild(sv('path', { class: gh.fill ? 'ghost-fill' : 'ghost', d: ringsToD(gh.p), 'fill-rule': 'evenodd' })); });
       }
@@ -3338,6 +3390,12 @@
       m.ico.setAttribute('transform', 'translate(' + (small ? -6 : -m.w / 2 + 8) + ' -26) scale(.5)');
       m.code.style.display = small ? 'none' : '';
     }
+    /* The box of a mark is raised clear of the pins that always stay (lift). It never stands on a small area that pins
+       keep clear of (L.clears, f.clr: 5D, 4A and 4B): seen from afar, the mark of 4A・4B at the west side of 第1体育館
+       would lie on 4B, faded on the lawn while it rains. Where it would, the whole mark, box and point, moves within its
+       side of the place (m.dx, m.dy, in px, in steps of 2 and never closer than 3 px to the place's edge) to the nearest
+       spot from which it stands clear, as a pin does (offClear), raised clear of the pins there if it can be, else over
+       them or below the spot; where no spot is clear, it stays. */
     function placeMarks(L, s) {
       var ms = L.marks || [], tops = [], i, j, n;
       if (!ms.length) return;
@@ -3347,26 +3405,75 @@
         var e = p.ext || (p.ext = pinExtent(p.f)), qx = p.x * s + (p.ox || 0), qy = p.y * s + (p.oy || 0);
         tops.push([qx + e[0], qy + e[1], qx + e[2], qy + e[3]]);
       }
+      // the areas to keep clear of, as spreadTops sees them (clearMin)
+      var cr = (L.clears || []).map(function (c) {
+        var b = c.b, cx = (b[0] + b[2]) / 2 * s, cy = (b[1] + b[3]) / 2 * s, r = clearMin(c), hw = Math.max((b[2] - b[0]) * s / 2, r), hh = Math.max((b[3] - b[1]) * s / 2, r);
+        return [cx - hw, cy - hh, cx + hw, cy + hh];
+      });
+      // how much of the mark (its box raised by lift, and its point) lies on such an area, with 2 px to spare
+      function onClear(ax, ay, bw, lift) {
+        var a = 0;
+        for (var k = 0; k < cr.length; k++) {
+          var c = cr[k], bx = Math.min(ax + bw / 2 + 2, c[2]) - Math.max(ax - bw / 2 - 2, c[0]), by = Math.min(ay - 7 - lift, c[3]) - Math.max(ay - 33 - lift, c[1]);
+          var tx = Math.min(ax + 7.5, c[2]) - Math.max(ax - 7.5, c[0]), ty = lift < 0 ? Math.min(ay - lift - 28, c[3]) - Math.max(ay - 2, c[1]) : Math.min(ay + 2, c[3]) - Math.max(ay - 12 - lift, c[1]);
+          if (bx > 0 && by > 0) a += bx * by;
+          if (tx > 0 && ty > 0) a += tx * ty;
+        }
+        return a;
+      }
+      // how much of the box, raised by lift, lies on the pins: [area, the lift that would clear the box of them]
+      function onTops(ax, ay, bw, lift) {
+        var x0 = ax - bw / 2 - 2, x1 = ax + bw / 2 + 2, y0 = ay - 33 - lift, y1 = ay - 7 - lift, area = 0, need = 0;
+        for (var k = 0; k < tops.length; k++) {
+          var t = tops[k], ox = Math.min(x1, t[2]) - Math.max(x0, t[0]), oy = Math.min(y1, t[3]) - Math.max(y0, t[1]);
+          if (ox > 0 && oy > 0) { area += ox * oy; need = Math.max(need, ay - 7 - t[1]); }
+        }
+        return [area, need];
+      }
+      // the lift that keeps the box off the pins at (ax, ay): [lift, the area it still covers]
+      function liftAt(ax, ay, bw) {
+        var lift = 0, best = 0, least = Infinity;
+        for (var n = 0; n < 6; n++) {
+          var o = onTops(ax, ay, bw, lift);
+          if (o[0] < least) { least = o[0]; best = lift; }
+          if (!o[0] || o[1] > 40) break;
+          lift = o[1];
+        }
+        return [best, least];
+      }
       for (i = 0; i < ms.length; i++) {
-        var m = ms[i], ax = m.x * s, ay = m.y * s, lift = 0, best = 0, least = Infinity;
+        var m = ms[i], ax = m.x * s, ay = m.y * s, dx = 0, dy = 0;
         if (m.ico) compactMark(m, m.pw * s < 24);
-        var bw = m.small ? 22 : m.w;
-        for (n = 0; n < 6; n++) {
-          var x0 = ax - bw / 2 - 2, x1 = ax + bw / 2 + 2, y0 = ay - 33 - lift, y1 = ay - 7 - lift, area = 0, need = 0;
-          for (j = 0; j < tops.length; j++) {
-            var t = tops[j], ox = Math.min(x1, t[2]) - Math.max(x0, t[0]), oy = Math.min(y1, t[3]) - Math.max(y0, t[1]);
-            if (ox > 0 && oy > 0) { area += ox * oy; need = Math.max(need, ay - 7 - t[1]); }
+        var bw = m.small ? 22 : m.w, got = liftAt(ax, ay, bw), best = got[0];
+        if (cr.length && onClear(ax, ay, bw, best)) {
+          // the part of the place the mark points at (its side), less 3 px at each edge
+          var pb = m.bb, mid = (pb[0] + pb[2]) / 2 * s, lx = (m.side === 'east' ? mid : pb[0] * s) + 3, rx = (m.side === 'west' ? mid : pb[2] * s) - 3;
+          var ty = pb[1] * s + 3, by = pb[3] * s - 3, pick = null;
+          for (j = -CLEAR_MAX; j <= CLEAR_MAX; j += 2) for (n = -CLEAR_MAX; n <= CLEAR_MAX; n += 2) {
+            var qx = ax + j, qy = ay + n;
+            if (qx < lx || qx > rx || qy < ty || qy > by) continue;
+            // the move alone costs as much as the best found: nothing here can do better (saves the search on the pins)
+            if (pick && j * j + n * n >= pick.cost) continue;
+            // raised clear of the pins, or else not raised (a pin under the box is better than the area), or below
+            // the spot, pointing up at it (MARK_DOWN): where neither is clear (the overview of a phone held sideways),
+            // or the box above would hide a pin that the box below leaves free (the ticket booth of 第1体育館 at the
+            // overview of a narrow phone); the pins it covers count for more than its own move
+            var q = liftAt(qx, qy, bw), lifts = [q[0], 0, MARK_DOWN];
+            for (var k = 0; k < 3; k++) {
+              if (onClear(qx, qy, bw, lifts[k])) continue;
+              var cost = j * j + n * n + (k ? onTops(qx, qy, bw, lifts[k])[0] : q[1]) * 100 + (k === 2 ? 3 * CLEAR_MAX * CLEAR_MAX : 0);
+              if (!pick || cost < pick.cost) pick = { dx: j, dy: n, lift: lifts[k], cost: cost };
+            }
           }
-          if (area < least) { least = area; best = lift; }
-          if (!area || need > 40) break;
-          lift = need;
+          if (pick) { dx = pick.dx; dy = pick.dy; best = pick.lift; }
         }
-        if (best !== m.lift) {
-          m.lift = best;
+        if (best !== m.lift || dx !== (m.dx || 0) || dy !== (m.dy || 0)) {
+          m.lift = best; m.dx = dx; m.dy = dy;
           m.tip.setAttribute('d', tipPath(best));
-          m.box.setAttribute('transform', 'translate(0 ' + (-best) + ')');
+          m.tip.setAttribute('transform', 'translate(' + dx + ' ' + dy + ')');
+          m.box.setAttribute('transform', 'translate(' + dx + ' ' + (dy - best) + ')');
         }
-        m.rect = [ax - bw / 2, ay - 31 - best, ax + bw / 2, ay - 9 - best];
+        m.rect = [ax + dx - bw / 2, ay + dy - 31 - best, ax + dx + bw / 2, ay + dy - 9 - best];
       }
     }
     /* The pins that always stay (markers of projects, information desks, ticket booths, the places on the campus
@@ -3379,11 +3486,16 @@
        taps (only 5D has pins near it: 1C and the ticket booth). To leave such an area a pin may go as far as 24 px
        (CLEAR_MAX, offClear). */
     var SPREAD_MAX = 12, CLEAR_MAX = 24;
+    /* How far, at least, the pins keep from the middle of such an area (px, each way): as far as a favourite's badge
+       reaches where the area holds a favourite, whose badge then has room to stand on it (placeFavBadges); else nothing
+       more than the area itself. (Always the badge's reach: from afar the ticket booth by 5D, pushed off that reach, was
+       drawn 14 to 18 px from its spot where 5D was no favourite.) */
+    function clearMin(c) { return c.f && favAt[c.f.pl] ? FAV_R : 0; }
     function spreadTops(L, s) {
       var tops = [], rp = (L.routePins || []).slice(), cr = [], i, j;
       (L.clears || []).forEach(function (c) {
-        // (never less than a favourite's badge, which then has room to stand on it: placeFavBadges)
-        var b = c.b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, hw = Math.max((b[2] - b[0]) * s / 2, FAV_R), hh = Math.max((b[3] - b[1]) * s / 2, FAV_R);
+        // (never less than a favourite's badge, which then has room to stand on it: placeFavBadges, clearMin)
+        var b = c.b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, r = clearMin(c), hw = Math.max((b[2] - b[0]) * s / 2, r), hh = Math.max((b[3] - b[1]) * s / 2, r);
         cr.push({ x: cx, y: cy, ext: [-hw, -hh, hw, hh] });
       });
       rp = rp.concat(cr);
@@ -3393,8 +3505,9 @@
          phone or one held sideways), the rounds can end with a pin still on it, held back by SPREAD_MAX or pushed back
          by its neighbour, or pushed off it onto its neighbour. That pin is then put off the areas, as near its spot as
          leaves the other pins room to make way (offClear), and held there while they do (the rounds once more). */
-      var held = 0;
-      for (i = 0; i < tops.length && cr.length; i++) if (offClear(tops[i], cr, s, tops)) held++;
+      // (the spots of the favourite rooms' badges are worked out only once a pin is to be looked at)
+      var held = 0, frc = null, fr = function () { return frc || (frc = favRoomSpots(L, s)); };
+      for (i = 0; i < tops.length && cr.length; i++) if (offClear(tops[i], cr, s, tops, fr)) held++;
       if (held) spreadRounds(tops, rp, cr.length, s);
       for (i = 0; i < tops.length; i++) tops[i].held = false;
       /* A pin's touch circle (20 px) reaches past its drawn balloon: where it would still lie on such an area once the
@@ -3447,24 +3560,137 @@
        already held (which no longer makes way), and from which every other pin can make way within SPREAD_MAX of its
        own spot (roomFor), the nearest to its own spot; failing that, the nearest that is off the areas. p is then held
        there (true); where no spot is off the areas, it stays. (Without the held ones, the ticket booth, pushed off 5D
-       onto 1C, could be held on the spot 1C had just been held at: both then stayed on each other.) */
-    function offClear(p, cr, s, tops) {
+       onto 1C, could be held on the spot 1C had just been held at: both then stayed on each other.) A spot that takes
+       the last free spot of a favourite room's badge (fr(), favRoomSpots) costs more than any spot within CLEAR_MAX: 1C,
+       put off 5D at the overview of a phone held sideways, stood on every spot of 6F's badge (room 166), which was then
+       left out. The others' moves count too (waySpots, wayFor): each pin near enough must be able to make way within
+       SPREAD_MAX of its own spot and off the areas, and its move is added to the cost; the ticket booth by 5D was
+       otherwise left on 1C, or pushed off it as far as 18 px. */
+    function offClear(p, cr, s, tops, fr) {
       var n, on = false, hit = false;
       for (n = 0; n < cr.length; n++) if (apart(p, cr[n], s)) on = true;
       for (n = 0; n < tops.length; n++) if (tops[n] !== p && apart(p, tops[n], s)) hit = true;
-      if (!on && !(p.byClear && hit)) return false;
-      var x0 = p.ox, y0 = p.oy, best = null, ox, oy;
-      for (ox = -CLEAR_MAX; ox <= CLEAR_MAX; ox += 2) for (oy = -CLEAR_MAX; oy <= CLEAR_MAX; oy += 2) {
+      if (!on && !p.byClear) return false;
+      var x0 = p.ox, y0 = p.oy, best = null, ox, oy, e = p.ext, m, k;
+      // the favourite rooms near the pin, each with its spots that the other pins leave free (as they stand now)
+      var near = [], reach = CLEAR_MAX + Math.max(-e[0], e[2], -e[1], e[3]) + FAV_R;
+      var rooms = fr ? fr() : [];
+      for (m = 0; m < rooms.length; m++) {
+        var free = rooms[m].filter(function (c) {
+          if (Math.abs(c[0] - p.x * s) > reach + FAV_R || Math.abs(c[1] - p.y * s) > reach + FAV_R) return false;
+          for (var t = 0; t < tops.length; t++) if (tops[t] !== p && discOnPin(c, tops[t], s)) return false;
+          return true;
+        });
+        if (free.length) near.push(free);
+      }
+      // how many of those rooms the pin at (ox, oy), with its own badge, leaves without a spot
+      function starves(ox, oy) {
+        var pb = p.favG ? favSpot(p, false, false) : null, bc = pb ? [p.x * s + ox + pb[0], p.y * s + oy + pb[1]] : null, n = 0, k;
+        for (var m = 0; m < near.length; m++) {
+          for (k = 0; k < near[m].length && (discOnPin(near[m][k], p, s) || (bc && Math.abs(near[m][k][0] - bc[0]) < 2 * FAV_R - 2 && Math.abs(near[m][k][1] - bc[1]) < 2 * FAV_R - 2)); k++) {}
+          if (k === near[m].length) n++;
+        }
+        return n;
+      }
+      // a pin pushed by such an area and left off it is moved again only where it is on another pin, or takes the last
+      // spot of a favourite room's badge
+      if (!on && !hit && !starves(x0, y0)) return false;
+      // the other pins near enough to have to make way, each with the spots it may make way to (wayFor)
+      var ways = [];
+      for (n = 0; n < tops.length; n++) if (tops[n] !== p && !tops[n].held && pinsMeet(p, tops[n], s, CLEAR_MAX + SPREAD_MAX)) ways.push({ q: tops[n], spots: waySpots(tops[n], cr, s, tops) });
+      // the spots nearest first: once the move alone costs more than the best found, no later spot can do better
+      var offs = clearOffsets();
+      for (var o = 0; o < offs.length; o++) {
+        ox = offs[o][0]; oy = offs[o][1];
+        if (best && offs[o][2] > best.cost) break;
         p.ox = ox; p.oy = oy;
         for (n = 0, on = false; n < cr.length && !on; n++) on = !!apart(p, cr[n], s);
         if (on) continue;
         for (n = 0, hit = false; n < tops.length && !hit; n++) { var q = tops[n]; hit = q !== p && (q.held ? !!apart(p, q, s) : !roomFor(p, q, s)); }
-        var cost = ox * ox + oy * oy + (hit ? 1e6 : 0);
-        if (!best || cost < best.cost) best = { ox: ox, oy: oy, cost: cost };
+        // what the others' moves cost: a pin that has nowhere to go within SPREAD_MAX, off the areas, counts as a hit
+        var way = 0, to = [];
+        for (n = 0; n < ways.length && !hit; n++) { var w = wayFor(p, ways[n], s); if (!w) hit = true; else { way += w[2]; to.push([ways[n].q, w]); } }
+        var cost = ox * ox + oy * oy + way + (hit ? 1e6 : 0);
+        // (the badges below can only add to it: a spot that costs more than the best already is not counted further)
+        if (best && cost > best.cost) continue;
+        // (with the pin, its own badge, which is put first: on the upper right of its head where that is free)
+        cost += starves(ox, oy) * 4 * CLEAR_MAX * CLEAR_MAX;
+        // (on a tie, the spot first in the old row-by-row order wins, as before the spots were sorted)
+        if (!best || cost < best.cost || (cost === best.cost && offs[o][3] < best.at)) best = { ox: ox, oy: oy, cost: cost, at: offs[o][3], to: hit ? [] : to };
       }
       p.ox = best ? best.ox : x0; p.oy = best ? best.oy : y0;
       p.held = !!best;
+      // the others go to the spots they make way to (the rounds push along one axis only and could not find them)
+      if (best) for (k = 0; k < best.to.length; k++) { best.to[k][0].ox = best.to[k][1][0]; best.to[k][0].oy = best.to[k][1][1]; }
       return p.held;
+    }
+    // the spots within CLEAR_MAX px of a pin's own, in steps of 2 px, [ox, oy, the square of the move], nearest first
+    var clearOffs = null;
+    function clearOffsets() {
+      if (clearOffs) return clearOffs;
+      clearOffs = [];
+      for (var ox = -CLEAR_MAX; ox <= CLEAR_MAX; ox += 2) for (var oy = -CLEAR_MAX; oy <= CLEAR_MAX; oy += 2) clearOffs.push([ox, oy, ox * ox + oy * oy, clearOffs.length]);
+      clearOffs.sort(function (a, b) { return a[2] - b[2] || a[3] - b[3]; });
+      return clearOffs;
+    }
+    // could the pins p and q come within d px of touching (from their own spots)?
+    function pinsMeet(p, q, s, d) {
+      var e = p.ext, f = q.ext;
+      return Math.abs(q.x * s + (f[0] + f[2]) / 2 - p.x * s - (e[0] + e[2]) / 2) < (e[2] - e[0] + f[2] - f[0]) / 2 + d &&
+        Math.abs(q.y * s + (f[1] + f[3]) / 2 - p.y * s - (e[1] + e[3]) / 2) < (e[3] - e[1] + f[3] - f[1]) / 2 + d;
+    }
+    /* The spots the pin q may make way to: within SPREAD_MAX px of its own spot, in steps of 2 px, off the areas cr and
+       off the pins already held, nearest first ([ox, oy, the square of the move]). Where none is off the areas (q too far
+       from free ground), every spot within SPREAD_MAX counts, as roomFor sees it. */
+    function waySpots(q, cr, s, tops) {
+      var out = [], all = [], ox, oy, n, t = { x: q.x, y: q.y, ext: q.ext, ox: 0, oy: 0 };
+      for (ox = -SPREAD_MAX; ox <= SPREAD_MAX; ox += 2) for (oy = -SPREAD_MAX; oy <= SPREAD_MAX; oy += 2) {
+        t.ox = ox; t.oy = oy;
+        // the index breaks ties, so that an engine whose sort is not stable picks the same spot
+        var c = [ox, oy, ox * ox + oy * oy, all.length], ok = true;
+        all.push(c);
+        for (n = 0; n < cr.length && ok; n++) ok = !apart(t, cr[n], s);
+        for (n = 0; n < tops.length && ok; n++) ok = !(tops[n].held && tops[n] !== q && apart(t, tops[n], s));
+        if (ok) out.push(c);
+      }
+      (out.length ? out : all).sort(function (a, b) { return a[2] - b[2] || a[3] - b[3]; });
+      return out.length ? out : all;
+    }
+    // the nearest spot ([ox, oy, the square of the move]) that lets the pin w.q stand clear of the pin p where p stands;
+    // null where none does
+    function wayFor(p, w, s) {
+      var q = w.q, t = { x: q.x, y: q.y, ext: q.ext, ox: 0, oy: 0 };
+      for (var i = 0; i < w.spots.length; i++) {
+        t.ox = w.spots[i][0]; t.oy = w.spots[i][1];
+        if (!apart(p, t, s)) return w.spots[i];
+      }
+      return null;
+    }
+    // does a badge at c (px) lie on the pin q as it stands (as blockerOf sees it, 2 px of overlap allowed)?
+    function discOnPin(c, q, s) {
+      var e = q.ext, x = q.x * s + (q.ox || 0), y = q.y * s + (q.oy || 0);
+      return c[0] - FAV_R < x + e[2] - 2 && c[0] + FAV_R > x + e[0] + 2 && c[1] - FAV_R < y + e[3] - 2 && c[1] + FAV_R > y + e[1] + 2;
+    }
+    /* The spots where the badge of each favourite room of the layer may stand, as placeFavBadges finds them, less what
+       the names and the other badges will take (not known before the pins have moved): its middle, the corners inside
+       it that hold a badge, and the spots on and outside its outline that keep off the other places (px). */
+    function favRoomSpots(L, s) {
+      var out = [], R = FAV_R;
+      (L.favs || []).forEach(function (fb) {
+        var f = fb.f, b = bboxOf(f), cs = [], j;
+        var x0 = b[0] * s + FAV_IN, y0 = b[1] * s + FAV_IN, x1 = b[2] * s - FAV_IN, y1 = b[3] * s - FAV_IN;
+        var os = fb.spots || (fb.spots = outlineSpots(f));
+        if (!fb.nb || s < fb.nbS) { fb.nbS = s / 2; fb.nb = nearPlaces(L, f, 2 * (2 * R + 3) / s); }
+        var mid = [(x0 + x1) / 2, (y0 + y1) / 2];
+        if (roomHolds(f, mid, R + FAV_IN, s) || offOthers(fb.nb, f, mid, s, false)) cs.push(mid);
+        [[x1 - R, y0 + R], [x0 + R, y0 + R], [x1 - R, y1 - R], [x0 + R, y1 - R]].forEach(function (c) { if (roomHolds(f, c, R + FAV_IN, s)) cs.push(c); });
+        for (j = 0; j < os.corners.length; j++) { var oc = os.corners[j], cc = [oc[0] * s + oc[2] * 0.75, oc[1] * s + oc[3] * 0.75]; if (roomHolds(f, cc, R + FAV_IN, s) || offOthers(fb.nb, f, cc, s, false)) cs.push(cc); }
+        [os.sides, os.ends].forEach(function (es) {
+          for (j = 0; j < es.length; j++) { var q = es[j], c = [q[0] * s + q[2] * (R + 1), q[1] * s + q[3] * (R + 1)]; if (offOthers(fb.nb, f, c, s, true)) cs.push(c); }
+        });
+        if (cs.length) out.push(cs);
+      });
+      return out;
     }
     // can the pin q stand clear of the pin p (as apart sees them) somewhere within SPREAD_MAX px of its own spot?
     function roomFor(p, q, s) {
@@ -4994,6 +5220,9 @@
        drawn above the pins and captions (L.gMarks): placeMarks raises a box clear of the pins that always stay, and
        declutter leaves out the lesser pins and captions under it. */
     var extraMarks = [], awayPlaces = [];
+    // (lift MARK_DOWN: the box below the spot; the point, drawn under it, shows above it, about 15 px of it, a little
+    // more than the 10 px of a box above the spot, so that it is not lost under the box)
+    var MARK_DOWN = -48;
     function tipPath(lift) { return 'M-5.5 ' + (-10 - lift) + 'L0 0L5.5 ' + (-10 - lift) + 'z'; }
     function drawMarks() {
       for (var k in layers) {
@@ -5022,7 +5251,7 @@
         ]);
         if (!L.gMarks) { L.gMarks = sv('g'); L.g.insertBefore(L.gMarks, L.gRouteTop || null); }
         L.gMarks.appendChild(g);
-        L.marks.push({ x: x, y: y, w: w, pw: bb[2] - bb[0], tip: tip, box: box, frame: frame, ico: ico, code: code, lift: -1, small: null, rect: null });
+        L.marks.push({ x: x, y: y, w: w, pw: bb[2] - bb[0], bb: bb, side: m.side, tip: tip, box: box, frame: frame, ico: ico, code: code, lift: -1, small: null, rect: null });
       });
       awayPlaces.forEach(function (a) {
         (placeFeat[a.place] || []).forEach(function (f) {

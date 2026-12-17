@@ -9,3 +9,4 @@ python3 navbuild.py
 python3 assemble.py
 python3 yard.py
 python3 lobby.py
+python3 areas.py

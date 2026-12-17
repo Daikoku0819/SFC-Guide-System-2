@@ -2209,6 +2209,8 @@ svg.pict { fill: currentColor; stroke: none; }
 #map .favbadge { pointer-events: none; }
 /* a name in a favourite room: a rim of the room's colour under its letters keeps the band off them */
 #map .favname .lbl { paint-order: stroke; stroke: var(--ct, var(--m-room)); stroke-width: 3px; stroke-linejoin: round; }
+/* the name of a small area that may stand beyond it on the hall (5D): an edge in the area's colour keeps its ink readable there */
+#map .lbl.over { paint-order: stroke; stroke: var(--ct, var(--m-room)); stroke-width: 3px; stroke-linejoin: round; }
 .fb-disc { fill: var(--fav); stroke: var(--fav-edge); stroke-width: 1.5px; }
 .fb-star { fill: var(--on-fav); stroke: none; }
 /* a marker's outline: a copy of its balloon under it, whose stroke shows 2 px of the favourites' colour outside the

@@ -2808,10 +2808,14 @@
       }
       if (!cands.length) return null;
       var c = f.c || centerOf(f), bb = bboxOf(f);
-      var text = sv('text', { class: 'lbl ' + (cls || '') });
+      /* over: the name's box is larger than the shape (5D, a small area, build/areas.py): its name may stand on the hall
+         around it, where the ink of the room's colour alone would be lost, so it gets an edge in that colour (app.css) */
+      var over = !f.lr && ((f.lw || 0) > (bb[2] - bb[0]) * 1.1 || (f.lh || 0) > (bb[3] - bb[1]) * 1.1);
+      var text = sv('text', { class: 'lbl ' + (cls || '') + (over ? ' over' : '') });
       var g = sv('g', { 'data-lbl': f.i }, text);
       // open: the outline of an open area without walls (a lawn), anywhere inside which its name may stand
-      return { g: g, text: text, cands: cands, cur: -1, x: c[0], y: c[1], w: f.lw || (bb[2] - bb[0]), h: f.lh || (bb[3] - bb[1]), rot: f.lr || 0, fs: 0, fixed: 0, minS: f.lmin || 0, maxS: f.lmax || 0, rank: 6, open: OPEN_AREA[f.k] && !f.pl ? f.p : null };
+      // alt, home: a second place for the name and the first (layoutLabel)
+      return { g: g, text: text, cands: cands, cur: -1, x: c[0], y: c[1], w: f.lw || (bb[2] - bb[0]), h: f.lh || (bb[3] - bb[1]), rot: f.lr || 0, fs: 0, fixed: 0, minS: f.lmin || 0, maxS: f.lmax || 0, rank: 6, open: OPEN_AREA[f.k] && !f.pl ? f.p : null, over: over, alt: f.alt || null, home: [c[0], c[1]] };
     }
     // The longest line in characters: the spacing between letters (.lbl.area in app.css) widens a caption by that much.
     function longest(lines) { var n = 0; lines.forEach(function (ln) { n = Math.max(n, ln.length); }); return n; }
@@ -2901,6 +2905,9 @@
       var g = sv('g', { class: 'layer', 'data-layer': key });
       var gGhost = sv('g'), gShape = sv('g'), gFav = sv('g', { class: 'favs' }), gSel = sv('g'), gRoute = sv('g'), gPins = sv('g'), gLabels = sv('g'), gRouteTop = sv('g');
       var L = { key: key, g: g, gFav: gFav, gSel: gSel, gRoute: gRoute, gRouteTop: gRouteTop, routePins: [], labels: [], pins: [], lods: [], feats: feats, bbox: null, favs: [] };
+      // the areas that pins keep clear of (spreadTops): the places drawn where the print has a balloon, 5D, 4A and 4B
+      // (f.clr, build/areas.py)
+      L.clears = feats.filter(function (f) { return f.clr && f.p; }).map(function (f) { return { b: bboxOf(f) }; });
       if (key !== '1F' && B.ghost) {
         B.ghost.forEach(function (gh) { gGhost.appendChild(sv('path', { class: gh.fill ? 'ghost-fill' : 'ghost', d: ringsToD(gh.p), 'fill-rule': 'evenodd' })); });
       }
@@ -3166,11 +3173,11 @@
        go again below NEAR_OUT times: the gap keeps a pinch that stops right at the threshold from making them blink.
        Relative to the overview, so that it takes the same step on every screen; but never below NEAR_MIN (and NEAR_MIN
        times NEAR_OUT / NEAR_IN going out): where the overview is very small (a phone held sideways, 0.087 at 760 x 360),
-       1.5 times it still crowds them (the lawn's two touch and push its name off), and there they wait for about a
-       double tap. Away, they fade out (.pin.far in app.css), take no tap and no focus, and the layout of the others
-       does not count them (spreadTops, declutter, placeMarks). A pin stays whatever the scale while the visitor is on
-       it: selected, its sheet open, an end of the route, a favourite (its badge says where the favourite is), or
-       holding the focus. */
+       1.5 times it still crowds them (1E/F touched the marker the 2F lobby then had; 4A and 4B, pins then, touched
+       on the lawn and pushed its name off), and there they wait for about a double tap. Away, they fade out (.pin.far
+       in app.css), take no tap and no focus, and the layout of the others does not count them (spreadTops,
+       declutter, placeMarks). A pin stays whatever the scale while the visitor is on it: selected, its sheet open, an
+       end of the route, a favourite (its badge says where the favourite is), or holding the focus. */
     var NEAR_IN = 1.5, NEAR_OUT = 1.3, NEAR_MIN = 0.17, nearNow = false, routeEnds = null, nearRef = { key: '', s: 0 }, nearHeld = null;
     /* The overview's scale without a sheet (a sheet makes the overview smaller, and opening one must not bring the pins
        in), kept for this screen, floor and mode. Where a sheet is up when it is worked out (the screen turned or resized
@@ -3254,27 +3261,68 @@
        map) can sit so close that their symbols touch when the map is zoomed out. They are then drawn a little apart
        (p.ox, p.oy, in px): each pair that overlaps is pushed apart along the axis on which that takes less, over a few
        rounds, so that a group of three settles too. A pin also gives way to the marks of a route, which keep their
-       place. No pin moves more than 12 px from its spot. */
-    var SPREAD_MAX = 12;
+       place. No pin moves more than 12 px from its spot. A pin gives way in the same way to a small area that stands
+       for a project the print marks with a balloon (f.clr, build/areas.py: 5D in the hall of 1F, 4A and 4B on the
+       lawn): seen from afar such an area is smaller than a pin, and a pin standing on it would hide it and take its
+       taps (only 5D has pins near it: 1C and the ticket booth). To leave such an area a pin may go as far as 24 px
+       (CLEAR_MAX, offClear). */
+    var SPREAD_MAX = 12, CLEAR_MAX = 24;
     function spreadTops(L, s) {
-      var tops = [], rp = L.routePins || [], i, j, round, d;
-      for (i = 0; i < L.pins.length; i++) { L.pins[i].ox = 0; L.pins[i].oy = 0; if (L.pins[i].rank === RANK_TOP && !L.pins[i].far) tops.push(L.pins[i]); }
-      for (round = 0; round < 6; round++) {
+      var tops = [], rp = (L.routePins || []).slice(), cr = [], i, j;
+      (L.clears || []).forEach(function (c) {
+        // (never less than a favourite's badge, which then has room to stand on it: placeFavBadges)
+        var b = c.b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, hw = Math.max((b[2] - b[0]) * s / 2, FAV_R), hh = Math.max((b[3] - b[1]) * s / 2, FAV_R);
+        cr.push({ x: cx, y: cy, ext: [-hw, -hh, hw, hh] });
+      });
+      rp = rp.concat(cr);
+      for (i = 0; i < L.pins.length; i++) { L.pins[i].ox = 0; L.pins[i].oy = 0; L.pins[i].byClear = false; if (L.pins[i].rank === RANK_TOP && !L.pins[i].far) tops.push(L.pins[i]); }
+      spreadRounds(tops, rp, cr.length, s);
+      /* Such an area is never left under a pin: where pins crowd round it (1C and the ticket booth beside 5D, on a narrow
+         phone or one held sideways), the rounds can end with a pin still on it, held back by SPREAD_MAX or pushed back
+         by its neighbour, or pushed off it onto its neighbour. That pin is then put off the areas, as near its spot as
+         leaves the other pins room to make way (offClear), and held there while they do (the rounds once more). */
+      var held = 0;
+      for (i = 0; i < tops.length && cr.length; i++) if (offClear(tops[i], cr, s, tops)) held++;
+      if (held) spreadRounds(tops, rp, cr.length, s);
+      for (i = 0; i < tops.length; i++) tops[i].held = false;
+      /* A pin's touch circle (20 px) reaches past its drawn balloon: where it would still lie on such an area once the
+         pin has moved, it shrinks to the balloon (12 px round its middle), so that a tap on the area reaches the area. */
+      var cl = L.clears || [];
+      for (i = 0; i < tops.length && cl.length; i++) {
+        var p = tops[i], hc = p.hitC || (p.hitC = p.g && p.g.querySelector('.hit'));
+        if (!hc) continue;
+        var bd = p.body || [0, 0], hx = p.x * s + p.ox + bd[0] * 0.7, hy = p.y * s + p.oy + bd[1] * 0.7, slim = false;
+        for (j = 0; j < cl.length && !slim; j++) {
+          var cb = cl[j].b, nx = Math.max(cb[0] * s, Math.min(hx, cb[2] * s)), ny = Math.max(cb[1] * s, Math.min(hy, cb[3] * s));
+          slim = (nx - hx) * (nx - hx) + (ny - hy) * (ny - hy) < 400;
+        }
+        if (slim === !!p.slim) continue;
+        p.slim = slim;
+        hc.setAttribute('r', slim ? 12 : 20);
+        hc.setAttribute('cx', (bd[0] * (slim ? 1 : 0.7)).toFixed(1)); hc.setAttribute('cy', (bd[1] * (slim ? 1 : 0.7)).toFixed(1));
+      }
+    }
+    // the rounds of spreadTops: tops, the pins to spread; rp, the marks they give way to, of which the last nc are the
+    // areas they keep clear of; a pin held (offClear) does not move, the other of a pair takes the whole push
+    function spreadRounds(tops, rp, nc, s) {
+      for (var round = 0, i, j, d; round < 6; round++) {
         var moved = false;
         for (i = 0; i < tops.length; i++) {
           for (j = i + 1; j < tops.length; j++) {
-            d = apart(tops[i], tops[j], s);
+            var a = tops[i], b = tops[j];
+            d = (a.held && b.held) ? null : apart(a, b, s);
             if (!d) continue;
             moved = true;
             // the first moves by half, the second by what the first could not take
-            var a = tops[i], b = tops[j], k = d[0], was = a[k];
-            a[k] = spreadClamp(a[k] - d[2] * d[1] / 2);
-            b[k] = spreadClamp(b[k] + d[2] * (d[1] - Math.abs(a[k] - was)));
+            var k = d[0], was = a[k];
+            if (!a.held) a[k] = spreadClamp(a[k] - d[2] * d[1] / (b.held ? 1 : 2));
+            if (!b.held) b[k] = spreadClamp(b[k] + d[2] * (d[1] - Math.abs(a[k] - was)));
           }
-          for (j = 0; j < rp.length; j++) {
+          for (j = 0; j < rp.length && !tops[i].held; j++) {
             d = apart(tops[i], rp[j], s);
             if (!d) continue;
             moved = true;
+            if (j >= rp.length - nc) tops[i].byClear = true;
             tops[i][d[0]] = spreadClamp(tops[i][d[0]] - d[2] * d[1]);
           }
         }
@@ -3282,6 +3330,36 @@
       }
     }
     function spreadClamp(v) { return Math.max(-SPREAD_MAX, Math.min(SPREAD_MAX, v)); }
+    /* The pin p, where it lies on one of the areas cr, or was pushed off one onto another pin (tops): the spot, in steps
+       of 2 px within CLEAR_MAX px of its own spot, that is off every area (with apart's 2 px to spare), off every pin
+       already held (which no longer makes way), and from which every other pin can make way within SPREAD_MAX of its
+       own spot (roomFor), the nearest to its own spot; failing that, the nearest that is off the areas. p is then held
+       there (true); where no spot is off the areas, it stays. (Without the held ones, the ticket booth, pushed off 5D
+       onto 1C, could be held on the spot 1C had just been held at: both then stayed on each other.) */
+    function offClear(p, cr, s, tops) {
+      var n, on = false, hit = false;
+      for (n = 0; n < cr.length; n++) if (apart(p, cr[n], s)) on = true;
+      for (n = 0; n < tops.length; n++) if (tops[n] !== p && apart(p, tops[n], s)) hit = true;
+      if (!on && !(p.byClear && hit)) return false;
+      var x0 = p.ox, y0 = p.oy, best = null, ox, oy;
+      for (ox = -CLEAR_MAX; ox <= CLEAR_MAX; ox += 2) for (oy = -CLEAR_MAX; oy <= CLEAR_MAX; oy += 2) {
+        p.ox = ox; p.oy = oy;
+        for (n = 0, on = false; n < cr.length && !on; n++) on = !!apart(p, cr[n], s);
+        if (on) continue;
+        for (n = 0, hit = false; n < tops.length && !hit; n++) { var q = tops[n]; hit = q !== p && (q.held ? !!apart(p, q, s) : !roomFor(p, q, s)); }
+        var cost = ox * ox + oy * oy + (hit ? 1e6 : 0);
+        if (!best || cost < best.cost) best = { ox: ox, oy: oy, cost: cost };
+      }
+      p.ox = best ? best.ox : x0; p.oy = best ? best.oy : y0;
+      p.held = !!best;
+      return p.held;
+    }
+    // can the pin q stand clear of the pin p (as apart sees them) somewhere within SPREAD_MAX px of its own spot?
+    function roomFor(p, q, s) {
+      var e = p.ext, f = q.ext;
+      var dx = Math.abs(q.x * s + (f[0] + f[2]) / 2 - (p.x * s + p.ox + (e[0] + e[2]) / 2)), dy = Math.abs(q.y * s + (f[1] + f[3]) / 2 - (p.y * s + p.oy + (e[1] + e[3]) / 2));
+      return dx + SPREAD_MAX >= (e[2] - e[0] + f[2] - f[0]) / 2 + 2.5 || dy + SPREAD_MAX >= (e[3] - e[1] + f[3] - f[1]) / 2 + 2.5;
+    }
     /* How far two marks overlap, with 2 px to spare: null where they do not, else [the axis to move along ('ox' or 'oy'),
        the amount, the direction in which b lies from a]. A mark of a route has no offset of its own. */
     function apart(a, b, s) {
@@ -3310,11 +3388,12 @@
     // the middle of the round part of a pin, in px from its point (the balloon of a marker keeps its printed side)
     function pinBody(f) { return f.k === 'marker' ? [20 * (f.dv ? f.dv[0] : 0), 20 * (f.dv ? f.dv[1] : -1)] : [0, 0]; }
     /* The markers that are only shown once the map is zoomed in (nearPins): the projects out of doors and the
-       decorations. At the overview they crowd the plan (two on the lawn, decorations in corridors and on glass walls
-       next to rooms) with things a visitor does not look for from afar; the other markers (projects in a foyer or a
-       corridor) stay, and a project drawn as a room (the 2F lobby, build/lobby.py) is no marker. Told from the data,
-       not by their codes: a decoration is a place of kind 'deco', or one whose projects are all of type 装飾; a place
-       out of doors is one whose marker stands on an open area without walls (a lawn, OPEN_AREA) of its floor. */
+       decorations. At the overview they crowd the plan (decorations in corridors and on glass walls next to rooms)
+       with things a visitor does not look for from afar; the other markers (projects in a corridor, 書道展示) stay, and
+       a project drawn as a room is no marker: the 2F lobby (build/lobby.py), 5D in the hall and 4A and 4B on the lawn
+       (build/areas.py) show like rooms at every scale. Told from the data, not by their codes: a decoration is a place
+       of kind 'deco', or one whose projects are all of type 装飾; a place out of doors is one whose marker stands on an
+       open area without walls (a lawn, OPEN_AREA) of its floor (none today: the lawn's two projects are areas). */
     function nearOnly(f, feats) {
       var pl = f.k === 'marker' && f.pl ? placeById[f.pl] : null;
       if (!pl) return false;
@@ -3428,30 +3507,42 @@
        right of its head, else on the upper left. A room's badge stands beside the room's name: right of its first
        line, else left of it, above or below it, else in a corner inside the room. Where the name is not shown (the
        room is small on screen) the badge stands for it in the middle of the room, as a toilet's pictogram does. Then it
-       may sit on a corner of the room's outline, last just outside the middle of one of its sides, on a corridor or
-       the ground; both are taken from the outline itself (outlineSpots), not from the room's box, which for an L-shaped
-       or a turned room has corners on a neighbour or on open ground. A badge that is not wholly inside its room keeps
-       off the other places (offOthers): it would be read as theirs. Where a badge finds no free place it is left out:
-       the room keeps its band, a marker its outline.
+       may sit on a corner of the room's outline, then just outside the middle of one of its sides, last just outside
+       one of the ends of those sides, on a corridor or the ground; all are taken from the outline itself
+       (outlineSpots), not from the room's box, which for an L-shaped or a turned room has corners on a neighbour or on
+       open ground. A badge that is not wholly inside its room keeps off the other places (offOthers): it would be read
+       as theirs. Where a badge finds no free place it is left out: the room keeps its band, a marker its outline.
        FAV_R: a badge's radius with its edge, in px; FAV_IN: how far the band and its rim reach into the room (app.css,
        .favband and .favedge). */
     var FAV_R = 8.5, FAV_IN = 5;
     function placeFavBadges(L, s, kept) {
       var inv = 1 / s, R = FAV_R, i, j;
+      // the small areas that pins keep clear of (L.clears, 5D, 4A and 4B: spreadTops), as large as a badge at least
+      // (their own badge may stand on them), are kept clear of pins' badges too, by 1 px (blockerOf allows 2 px of overlap)
+      var clr = (L.clears || []).map(function (c) {
+        var b = c.b, cx = (b[0] + b[2]) * s / 2, cy = (b[1] + b[3]) * s / 2, hw = Math.max((b[2] - b[0]) * s / 2, R) + 3, hh = Math.max((b[3] - b[1]) * s / 2, R) + 3;
+        return { x0: cx - hw, y0: cy - hh, x1: cx + hw, y1: cy + hh };
+      });
       // the badges of pins first, beside the head of their pin
       for (i = 0; i < L.pins.length; i++) {
-        var p = L.pins[i], spot = null;
+        var p = L.pins[i], spot = null, low = false;
         if (!p.favG) continue;
-        for (j = 0; j < 2 && !spot && !p.hidden; j++) {
-          var ps = favSpot(p, j === 1), px = p.x * s + (p.ox || 0) + ps[0], py = p.y * s + (p.oy || 0) + ps[1];
+        // (the spots below the head only where such an area took one above it)
+        for (j = 0; j < (low ? 4 : 2) && !spot && !p.hidden; j++) {
+          var ps = favSpot(p, j % 2 === 1, j > 1), px = p.x * s + (p.ox || 0) + ps[0], py = p.y * s + (p.oy || 0) + ps[1];
           var pb = { x0: px - R, y0: py - R, x1: px + R, y1: py + R };
-          if (blockerOf(pb, kept, p) < 0) { spot = ps; kept.push(pb); }
+          if (blockerOf(pb, clr, null) >= 0) low = true;
+          else if (blockerOf(pb, kept, p) < 0) { spot = ps; kept.push(pb); }
         }
         p.favG.style.display = spot ? '' : 'none';
         if (spot) p.favG.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ') scale(' + inv + ') translate(' + ((p.ox || 0) + spot[0]) + ' ' + ((p.oy || 0) + spot[1]) + ')');
       }
-      for (i = 0; i < L.favs.length; i++) {
+      /* Two rounds: each room first tries every spot but the ends of its sides; then those still without a badge try
+         those ends, so that a room does not take, with the end of one of its sides, the spot that a neighbour needs by
+         the middle of its own (room 163's badge from 162's top side). */
+      for (var round = 0; round < 2; round++) for (i = 0; i < L.favs.length; i++) {
         var fb = L.favs[i], f = fb.f, b = bboxOf(f), lb = f._lb, box = lb && lb.box, cands = [];
+        if (round && fb.on) continue;
         var x0 = b[0] * s + FAV_IN, y0 = b[1] * s + FAV_IN, x1 = b[2] * s - FAV_IN, y1 = b[3] * s - FAV_IN;
         if (box) {
           var cx = (box.x0 + box.x1) / 2, cy = box.y0 + Math.min(R, (box.y1 - box.y0) / 2);
@@ -3464,32 +3555,64 @@
         for (j = 0; j < os.corners.length; j++) { var oc = os.corners[j]; cands.push([oc[0] * s + oc[2] * 0.75, oc[1] * s + oc[3] * 0.75]); }
         var corners = cands.length;
         for (j = 0; j < os.sides.length; j++) { var e = os.sides[j]; cands.push([e[0] * s + e[2] * (R + 1), e[1] * s + e[3] * (R + 1)]); }
+        // last, in the second round, just outside the ends of those sides: where a pin stands by the middle of a side
+        // and on the corners (6F, room 166, at the overview of a narrow phone: 1C's pin and its badge, put off 5D, take
+        // all of those)
+        var ends = cands.length;
+        for (j = 0; j < os.ends.length; j++) { var en = os.ends[j]; cands.push([en[0] * s + en[2] * (R + 1), en[1] * s + en[3] * (R + 1)]); }
         /* The places near the room, worked out again only when the map is zoomed out past half the scale they were
            found at: offOthers looks at these, not at every place of the floor, on every relayout (a zoom step). Its
            spots lie at most R + 1 px outside the outline, and its points at most R + 1 px round them. */
         if (!fb.nb || s < fb.nbS) { fb.nbS = s / 2; fb.nb = nearPlaces(L, f, 2 * (2 * R + 3) / s); }
+        /* The name of a small area larger than the area (5D, lb.over) covers it and every spot round it with the box of
+           all its lines ('5D' over 'ホワイエ', the title as wide as the rooms above): its badge keeps off each line as
+           drawn instead, so that it may stand on a corner of the area beside a short line. */
+        var kk = box && lb.over && !lb.turn ? kept.filter(function (k) { return k !== box; }).concat(lineBoxes(lb, box)) : kept;
         var at = null;
-        for (j = 0; j < cands.length && !at; j++) {
+        for (j = round ? ends : 0; j < (round ? cands.length : ends) && !at; j++) {
           var c = cands[j], bx = { x0: c[0] - R, y0: c[1] - R, x1: c[0] + R, y1: c[1] + R };
           // the middle of a room too small for its name, and the corners of its outline, need not hold the whole badge
           var held = j < inner && (box || j > 0);
           if (held && !roomHolds(f, c, R + FAV_IN, s)) continue;
-          if (blockerOf(bx, kept, null) >= 0) continue;
-          if (!held && !offOthers(fb.nb, f, c, s, j >= corners)) continue;
+          if (blockerOf(bx, kk, null) >= 0) continue;
+          // the middle of an area that pins keep clear of (f.clr) and narrower than half a badge need not keep off the
+          // other places either: 5D from afar, 5 x 2 px on a phone held sideways and pinched out, which any badge
+          // overhangs; there the badge is the area's only mark
+          if (!held && !(j === 0 && !box && f.clr && (b[2] - b[0]) * s < R && (b[3] - b[1]) * s < R) && !offOthers(fb.nb, f, c, s, j >= corners)) continue;
           at = bx;
         }
+        if (!at && round && kk !== kept) {
+          /* Nothing free round such a name (5D just as its code shows, about 0.25, where 1C's pin, the name of room 165
+             and the stairs take the spots round it): the name gives way, and the badge stands on the area's middle, as
+             it does from afar before the name shows. */
+          var mc = [lb.x * s, lb.y * s], mb = { x0: mc[0] - R, y0: mc[1] - R, x1: mc[0] + R, y1: mc[1] + R }, rest = kk.slice(0, kk.length - lb.cands[lb.cur].lines.length);
+          if (blockerOf(mb, rest, null) < 0 && offOthers(fb.nb, f, mc, s, false)) {
+            at = mb;
+            lb.g.style.display = 'none'; lb.box = null;
+            kept.splice(kept.indexOf(box), 1);
+          }
+        }
         fb.g.style.display = at ? '' : 'none';
+        fb.on = !!at;
         if (!at) continue;
         fb.g.setAttribute('transform', 'translate(' + (at.x0 + R) * inv + ' ' + (at.y0 + R) * inv + ') scale(' + inv + ')');
         kept.push(at);
       }
     }
+    // the boxes of the lines of a name as layoutLabel draws them, centred in its box (px): each as wide as its line
+    function lineBoxes(lb, box) {
+      var lines = lb.cands[lb.cur].lines, n = lines.length, fs = lb.fs, cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2;
+      return lines.map(function (ln, j) {
+        var hw = emWidth(ln) * fs / 2, y = cy + (j - (n - 1) / 2) * 1.24 * fs;
+        return { x0: cx - hw, y0: y - 0.62 * fs, x1: cx + hw, y1: y + 0.62 * fs };
+      });
+    }
     /* The spots on a room's outline where its badge may stand when there is no room for it inside, in the units of the
        map: its corners that point outwards (convex), the one nearest each corner of its box first (top right, top
        left, bottom right, bottom left, as inside), then the others, each with the way out of the room [x, y, ox, oy];
        and, for the sides, the middle of the longest side that faces right, left, up and down, each with its outward
-       normal [x, y, nx, ny]. Of a room with holes the ring with the largest area is its outline. For a plain rectangle
-       these are its box's corners and sides. */
+       normal [x, y, nx, ny], and the two ends of each of those sides with the same normal (ends). Of a room with holes
+       the ring with the largest area is its outline. For a plain rectangle these are its box's corners and sides. */
     function outlineSpots(f) {
       var rg = null, area = 0, i, j, n;
       f.p.forEach(function (r) {
@@ -3513,7 +3636,7 @@
           convex.push([b[0], b[1], ox / ol, oy / ol]);
         }
         // the outward normal: the side turned away from the inside, whose side depends on the way the ring runs round
-        if (len) edges.push({ x: (b[0] + c[0]) / 2, y: (b[1] + c[1]) / 2, nx: dir * dy / len, ny: -dir * dx / len, len: len });
+        if (len) edges.push({ x: (b[0] + c[0]) / 2, y: (b[1] + c[1]) / 2, nx: dir * dy / len, ny: -dir * dx / len, len: len, a: b, b: c });
       }
       var bb = bboxOf(f), corners = [], sides = [];
       [[bb[2], bb[1]], [bb[0], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]]].forEach(function (q) {
@@ -3533,17 +3656,20 @@
         });
         if (best) sides.push(best);
       });
-      return { corners: corners, sides: sides.map(function (e) { return [e.x, e.y, e.nx, e.ny]; }) };
+      var ends = [];
+      sides.forEach(function (e) { ends.push([e.a[0], e.a[1], e.nx, e.ny], [e.b[0], e.b[1], e.nx, e.ny]); });
+      return { corners: corners, sides: sides.map(function (e) { return [e.x, e.y, e.nx, e.ny]; }), ends: ends };
     }
     // the places a badge must keep off: rooms, halls, stairs and the like. Corridors, walkways and the ground are not,
-    // nor the stalls and zones drawn inside the food hall (they are parts of it)
+    // nor the stalls and zones drawn inside the food hall (they are parts of it), nor a lawn that is no place of its own:
+    // it is open ground, on which the areas of 4A and 4B stand (build/areas.py)
     var NO_PLACE = { floor: 1, bldg: 1, walkway: 1, yard: 1, zone: 1, stall: 1 };
     // the places of the floor other than f whose box comes within m (units of the map) of f's
     function nearPlaces(L, f, m) {
       var fb = bboxOf(f), out = [];
       for (var i = 0; i < L.feats.length; i++) {
         var g = L.feats[i];
-        if (g === f || !g.p || NO_PLACE[g.k]) continue;
+        if (g === f || !g.p || NO_PLACE[g.k] || (g.k === 'lawn' && !g.pl)) continue;
         var b = bboxOf(g);
         if (b[0] <= fb[2] + m && b[2] >= fb[0] - m && b[1] <= fb[3] + m && b[3] >= fb[1] - m) out.push(g);
       }
@@ -3565,6 +3691,10 @@
        points that far round it is on one. */
     function offOthers(nb, f, c, s, side) {
       if (onOtherRoom(nb, c, s)) return false;
+      // just outside a side (R + 1 px from its room), no other place comes under the badge (nearer than R px):
+      // measured, so that a small one (a flight of stairs) cannot slip between the eight points below. (R + 1 kept
+      // room 110's badge off the corner of the stairs w-st1 that lay 9.2 px from it, nearer than its room by 0.3 px.)
+      if (side) for (var t = 0; t < nb.length; t++) if (placeNear(nb[t], c[0] / s, c[1] / s, FAV_R / s)) return false;
       var r = side ? FAV_R + 1 : 7;
       for (var k = 0, n = 0, own = 0; k < 8; k++) {
         var q = [c[0] + r * Math.cos(k * Math.PI / 4), c[1] + r * Math.sin(k * Math.PI / 4)];
@@ -3572,6 +3702,20 @@
         else if (onOtherRoom(nb, q, s) && (++n > 3 || side)) return false;
       }
       return n <= own;
+    }
+    // does an edge of the place g come within d of the point x, y (units of the map)?
+    function placeNear(g, x, y, d) {
+      var b = bboxOf(g);
+      if (x < b[0] - d || x > b[2] + d || y < b[1] - d || y > b[3] + d) return false;
+      for (var k = 0; k < g.p.length; k++) {
+        var q = g.p[k];
+        for (var i = 0, n = q.length, j = n - 2; i < n; j = i, i += 2) {
+          var x1 = q[j], y1 = q[j + 1], dx = q[i] - x1, dy = q[i + 1] - y1, L = dx * dx + dy * dy;
+          var u = L ? Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / L)) : 0;
+          if (Math.hypot(x - x1 - u * dx, y - y1 - u * dy) < d) return true;
+        }
+      }
+      return false;
     }
     // does the room hold a disc of radius r (px) around c (px at scale s)? Its middle and four points of its rim are tried.
     function roomHolds(f, c, r, s) {
@@ -3601,13 +3745,20 @@
         return;
       }
       if ((lb.minS && s < lb.minS) || (lb.maxS && s >= lb.maxS)) { lb.g.style.display = 'none'; lb.cur = -1; return; }
-      var W = lb.w * s - 6, H = lb.h * s - 4, pick = -1, fs = 0, turn = 0, i, c, f;
-      for (i = 0; i < lb.cands.length; i++) {
-        c = lb.cands[i];
-        if (c.minW && W < c.minW) continue;
-        f = Math.min(13, W / c.em, H / (c.lines.length * 1.24));
-        if (f >= 8.2) { pick = i; fs = f; break; }
+      var W = lb.w * s - 6, H = lb.h * s - 4, pick = -1, fs = 0, turn = 0, i, c, f, alt = null;
+      for (var at = 0; at < 2 && pick < 0; at++) {
+        /* then a second place for the name (f.alt: its anchor and box), where the first holds none of its names: the
+           lawn's name stands between 4A and 4B as in the print, and seen from afar, where that gap is too narrow for
+           it, beside them on the free part of the lawn (build/areas.py) */
+        if (at) { alt = lb.alt; if (!alt) break; W = alt[2] * s - 6; H = alt[3] * s - 4; }
+        for (i = 0; i < lb.cands.length; i++) {
+          c = lb.cands[i];
+          if (c.minW && W < c.minW) continue;
+          f = Math.min(13, W / c.em, H / (c.lines.length * 1.24));
+          if (f >= 8.2) { pick = i; fs = f; break; }
+        }
       }
+      if (lb.alt) { lb.x = pick >= 0 && alt ? alt[0] : lb.home[0]; lb.y = pick >= 0 && alt ? alt[1] : lb.home[1]; }
       if (pick < 0 && !lb.rot && lb.h >= lb.w * 1.5) {
         // a tall, narrow shape: the name may run down it instead
         var W2 = lb.h * s - 6, H2 = lb.w * s - 4;
@@ -3917,7 +4068,8 @@
         if (d < di && px >= ax + e[0] - slop && px <= ax + e[2] + slop && py >= ay + e[1] - slop && py <= ay + e[3] + slop) { di = d; inside = pins[i]; }
       }
       // nothing there: on an open area (the lawn) whose pins are away from afar (nearPins), the nearest of them, so that
-      // what stands there opens from the overview too
+      // what stands there opens from the overview too (none stands on the lawn today: 4A and 4B are areas, tapped as
+      // rooms are, and a tap on the lawn beside them opens nothing)
       return { feat: inside || shape || near || awayPinAt(px, py) };
     }
     /* The pin of the open area under the tap that stands nearest to it, if that pin is away (nearPins). The nearest is
@@ -4268,10 +4420,11 @@
     var BADGE_STAR = 'M0 -5.6L1.65 -2.24 5.32 -1.74 2.66 .86 3.29 4.53 0 2.82-3.29 4.53-2.66 .86-5.32-1.74-1.65-2.24z';
     function badgeShapes() { return [sv('circle', { class: 'fb-disc', r: 7.5 }), sv('path', { class: 'fb-star', d: BADGE_STAR })]; }
     // the badge of a pin: on the upper right of the round part of its balloon (pinBody), half outside it, clear of
-    // the code or the dot in the middle; on the upper left where a name or a pin is in the way (placeFavBadges)
-    function favSpot(pin, left) {
+    // the code or the dot in the middle; on the upper left where a name or a pin is in the way (placeFavBadges), then
+    // on the lower right and the lower left (low: where a small area that pins keep clear of, L.clears, is above: 5D)
+    function favSpot(pin, left, low) {
       var b = pin.body || [0, 0], d = pin.f.k === 'marker' ? 12 : 10;
-      return [b[0] + (left ? -d : d), b[1] - d];
+      return [b[0] + (left ? -d : d), b[1] + (low ? d : -d)];
     }
     /* pid: the place of a favourite the pin stands for, or none. The badge is drawn right after the pin, not in it, so
        that the pin's focus ring keeps to the pin; placeFavBadges moves it with the pin. It is no part of what the pin

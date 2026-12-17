@@ -405,7 +405,7 @@ info_page = {
         # information[0] and [3]: the two rules that bind everyone
         "rules": [
             {"kind": "ban", "sign": "camera", "say": "学校内での|{撮影は禁止}です",
-             "more": "カメラ、ビデオ、携帯電話などでの撮影はできません。{許可された方だけ}、撮影できます。ご理解ください。"},
+             "more": "{許可された方}を除き、写真、動画撮影は禁止されています。ご理解ください。"},
             {"kind": "ask", "sign": "smoke", "say": "中高等部の|敷地内では、|喫煙をご遠慮ください"},
         ],
         # information[1], [2], [6], [5], and a pointer to the section that tells [4]

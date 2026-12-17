@@ -342,7 +342,7 @@
      upper right corner); the list's filter sheet can show only the ones not yet visited, or only the visited. The
      map is not marked. Every word of the feature is here (VISIT_WORDS). */
   var VISIT_WORDS = {
-    btn: '回った',                                    // the button's word in both states (a ✓ joins it once on), and the card's mark
+    btn: '回った',                                    // the card's mark and the timetable's (the sheet's button is the foot alone)
     add: 'を回った企画にする', del: 'を回った企画から外す',   // the button's name, after the project's title
     sec: '回ったかどうか', not: 'まだ回っていない企画', yes: '回った企画',   // the filter sheet's section and its two chips
     noneYet: '回った企画はまだありません。企画を開いて「回った」をタップすると記録できます。',
@@ -407,10 +407,10 @@
     syncVisitsShown(null);
     visitListeners.forEach(function (fn) { fn(null); });
   });
-  /* The button keeps its word 回った in both states; its name says what a press does, with the project's title, as the
-     star's does (so no aria-pressed, which would contradict 「…から外す」). The state shows four ways: the foot drawn
-     as a line or filled in, the ✓ after the word, the pill plain or inverted (ink), and the name. The svg is swapped,
-     not filled by CSS. */
+  /* The button is the foot alone, a round button of the star's size beside the star and its equal (the user's
+     choice); its name says what a press does, with the project's title, as the star's does (so no aria-pressed, which
+     would contradict 「…から外す」). The state shows three ways: the foot drawn as a line or filled in, its colour
+     (faint or ink, as the star is faint or yellow), and the name. The svg is swapped, not filled by CSS. */
   function syncVisit(btn) {
     var id = btn.getAttribute('data-id'), on = isVisited(id), p = projById[id];
     btn.classList.toggle('on', on);
@@ -423,15 +423,13 @@
     }
   }
   function visitButton(p) {
-    // the ✓ shows while it is on (app.css), as on a chosen filter chip: the state is told by a shape, not by the fill alone
-    var b = el('button', { type: 'button', class: 'visit', data: { id: p.id } }, [el('span', { text: VISIT_WORDS.btn }), icon('check', 'ck')]);
+    var b = el('button', { type: 'button', class: 'visit', data: { id: p.id } });
     syncVisit(b);
     b.addEventListener('click', function (e) { e.stopPropagation(); toggleVisit(p.id); });
     return b;
   }
-  // the foot of a project in a sheet: on a line of its own right under the star, at the right (app.css), so the star
-  // keeps its place at the end of the first line and the place its width
-  function visitRow(p) { return el('span', { class: 'visit-row' }, visitButton(p)); }
+  // the foot and the star of a project in a sheet, side by side at the end of its first line, the star last (app.css)
+  function markPair(p) { return el('span', { class: 'marks' }, [visitButton(p), starButton(p)]); }
   /* A card's mark: the filled-in foot and 回った on the corner of its square. It is the last part of the card's button (read
      after its lines), laid over the square by app.css; a card has room for one control beside its title, the star, so
      the foot is pressed in the sheet the card opens. */
@@ -848,8 +846,7 @@
           el('h3', { class: 'pj-title', text: p.title }),
           el('div', { class: 'pj-org' }, [p.org !== p.title ? el('b', { text: p.org }) : null, el('span', { class: 'tag g ' + gclass(p), text: p.type })])
         ]),
-        starButton(p),
-        visitRow(p)
+        markPair(p)
       ]));
     }
     if (p.desc) kids.push(el('p', { class: 'pj-desc', text: p.desc }));
@@ -903,7 +900,7 @@
       reopen: function () { openProject(id, null, { placeHash: opts.placeHash, keepFocus: true }); },
       hash: currentTab === 'map' && opts.placeHash ? 'at-' + opts.placeHash : 'p-' + id,
       where: [p.org !== p.title ? el('b', { style: 'color:var(--ink)', text: p.org }) : null, el('span', { class: 'tag g ' + gclass(p), text: p.type }),
-        el('span', { text: where(pl) }), starButton(p), visitRow(p)],
+        el('span', { text: where(pl) }), markPair(p)],
       body: body
     }, opener);
   }
@@ -1920,7 +1917,7 @@
       adm.appendChild(el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { go('info'); scrollToPanel('panel-tickets'); } } }, [icon('ticket'), 'ご案内で入場方法を見る', icon('arrow')])));
       var notes = $('#stage-notes');
       notes.appendChild(el('h2', { text: 'ステージ企画注意事項' }));
-      notes.appendChild(el('ul', { class: 'note-list' }, F.stageNotes.map(function (t) { return el('li', { text: t }); })));
+      notes.appendChild(el('ul', { class: 'note-list' }, F.stageNotes.map(function (t) { return el('li', null, rich(t)); })));
     }
   }
   // A slot too short for all its lines leaves out the title, which repeats the group and is in the sheet

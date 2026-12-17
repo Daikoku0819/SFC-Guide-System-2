@@ -338,7 +338,8 @@
   /* ---------------------------------------------------------------- visited (回った) */
   /* The projects the visitor has been to, marked by hand in a project's sheet (the foot beside the star), kept as the
      favourites are: in this browser only, under a key of their own, apart from the favourites. A card shows the mark
-     of a visited project; the list's filter sheet can show only the ones not yet visited, or only the visited. The
+     of a visited project, and so does each of its slots in the stage timetable (a small filled-in foot in the slot's
+     upper right corner); the list's filter sheet can show only the ones not yet visited, or only the visited. The
      map is not marked. Every word of the feature is here (VISIT_WORDS). */
   var VISIT_WORDS = {
     btn: '回った',                                    // the button's word in both states (a ✓ joins it once on), and the card's mark
@@ -382,6 +383,10 @@
   function syncVisitsShown(id) {
     $$(id ? '.visit[data-id="' + id + '"]' : '.visit').forEach(syncVisit);
     $$(id ? '.card[data-pid="' + id + '"]' : '.card[data-pid]').forEach(syncVisitMark);
+    var moved = 0;
+    $$(id ? '.tt-ev[data-key^="' + id + '@"]' : '.tt-ev[data-key]').forEach(function (b) { moved += syncSlotVisit(b); });
+    // the foot takes room from the first line of a slot: measure again what fits
+    if (moved && currentTab === 'stage') fitSlots();
   }
   function toggleVisit(id) {
     readVisits();
@@ -431,6 +436,16 @@
      after its lines), laid over the square by app.css; a card has room for one control beside its title, the star, so
      the foot is pressed in the sheet the card opens. */
   function visitMark() { return el('span', { class: 'vmark' }, [icon('stepOn', 'foot'), el('span', { text: VISIT_WORDS.btn })]); }
+  // a timetable slot's mark: the foot alone in its upper right corner (app.css), with 回った for a screen reader at the
+  // end of the slot's name; it gives 1 when it changed the slot
+  function slotVisitMark() { return el('span', { class: 'tt-vm' }, [icon('stepOn', 'foot'), el('span', { class: 'vh', text: ' ' + VISIT_WORDS.btn })]); }
+  function syncSlotVisit(b) {
+    var on = isVisited(b.getAttribute('data-key').split('@')[0]), m = $('.tt-vm', b);
+    if (!!m === on) return 0;
+    b.classList.toggle('visited', on);
+    if (on) b.appendChild(slotVisitMark()); else b.removeChild(m);
+    return 1;
+  }
   function syncVisitMark(card) {
     var main = $('.card-main', card), m = main && $('.vmark', main), on = isVisited(card.getAttribute('data-pid'));
     if (!main || !!m === on) return;
@@ -1469,7 +1484,7 @@
     $('#home-fav-count').textContent = ids.length ? ids.length + '件' : '';
     $('#home-fav-map').hidden = !map.hasFavs();
     var box = clear($('#home-fav-list'));
-    if (!ids.length) { box.appendChild(el('p', { class: 'empty', text: '企画の星印をタップすると、ここに集まります。' })); return; }
+    if (!ids.length) { box.appendChild(el('p', { class: 'empty', text: '企画の星印をタップ' })); return; }
     ids.forEach(function (id) { box.appendChild(projectCard(projById[id])); });
   }
   var nowShown = null;
@@ -1870,7 +1885,7 @@
       c.slots.forEach(function (s) {
         var s0 = toMin(s.t.start), s1 = toMin(s.t.end);
         var b = el('button', {
-          type: 'button', class: 'tt-ev ' + gclass(s.p), data: { key: s.p.id + '@' + s.t.start, s: s0, e: s1 },
+          type: 'button', class: 'tt-ev ' + gclass(s.p) + (isVisited(s.p.id) ? ' visited' : ''), data: { key: s.p.id + '@' + s.t.start, s: s0, e: s1 },
           style: 'top:' + ((s0 - lo) * PX_PER_MIN + 1) + 'px;height:' + ((s1 - s0) * PX_PER_MIN - 2) + 'px'
         }, [
           // the spaces between the parts are not drawn (flex layout); they keep the spoken name from running together
@@ -1879,7 +1894,8 @@
           // start and end may stand on two lines in a narrow column, and so may チケット and 配布なし; each part stays whole
           el('span', { class: 't' }, [el('span', { text: s.t.start + '〜' }), el('span', { text: s.t.end })]), ' ',
           s.p.noTicket ? el('span', { class: 'nt' }, [el('span', { text: 'チケット' }), el('span', { text: '配布なし' })]) : null,
-          el('span', { class: 'vh', text: ' ' + c.v.name })
+          el('span', { class: 'vh', text: ' ' + c.v.name }),
+          isVisited(s.p.id) ? slotVisitMark() : null
         ]);
         b.addEventListener('click', function () { openProject(s.p.id, b); });
         col.appendChild(b);

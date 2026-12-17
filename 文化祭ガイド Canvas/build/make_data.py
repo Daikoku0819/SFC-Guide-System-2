@@ -413,7 +413,7 @@ info_page = {
         "rules": [
             {"kind": "ban", "sign": "camera", "say": "学校内での|{撮影は禁止}です",
              "more": "{許可された方}を除き、写真、動画撮影は禁止されています。ご理解ください。"},
-            {"kind": "ban", "sign": "smoke", "say": "中高等部の|敷地内では、|喫煙をご遠慮ください"},
+            {"kind": "ban", "sign": "smoke", "say": "中高等部の|敷地内では、|喫煙できません"},
         ],
         # information[1], [2], [6], [5], and a pointer to the section that tells [4]
         "helpTitle": "こんなときは",

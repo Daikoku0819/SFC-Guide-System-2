@@ -2148,7 +2148,8 @@
     var rules = el('ul', { class: 'gd-key' }, I.notes.rules.map(function (r) {
       return el('li', { class: 'k-' + r.kind }, [
         ruleSign(r.sign),
-        el('div', { class: 'gd-key-t' }, [kindWord(r.kind), el('p', { class: 'gd-say' }, rich(r.say))]),
+        // a 禁止 rule shows no word of its kind above it (the user's choice): its red sign and its sentence say it
+        el('div', { class: 'gd-key-t' }, [r.kind === 'ban' ? null : kindWord(r.kind), el('p', { class: 'gd-say' }, rich(r.say))]),
         r.more ? el('p', { class: 'gd-more' }, rich(r.more)) : null
       ]);
     }));
@@ -2194,7 +2195,7 @@
       ]);
     }));
     box.appendChild(infoSection('food', 'food', '飲食販売（第1体育館）', [
-      el('h3', { text: fo.hoursTitle }), hours, el('p', { text: fo.hoursNote }),
+      el('h3', { text: fo.hoursTitle }), hours, fo.hoursNote ? el('p', { text: fo.hoursNote }) : null,
       el('h3', { text: fo.sellersTitle }), sellers,
       el('h3', { text: fo.seatsTitle }), el('ul', { class: 'gd-seats' }, fo.seats.map(function (t) { return el('li', null, rich(t)); })),
       el('h3', { id: 'food-notes', tabindex: '-1', text: fo.notesTitle }), route, el('p', { class: 'gd-after' }, rich(fo.other)),

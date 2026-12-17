@@ -1639,7 +1639,7 @@ window.FESTIVAL = {
    "open": "開始",
    "lo": "ラストオーダー",
    "close": "終了",
-   "hoursNote": "第1体育館の飲食販売は、すべてこの時間です。",
+   "hoursNote": "",
    "sellersTitle": "販売するお店",
    "colShop": "お店",
    "colWhat": "販売するもの",

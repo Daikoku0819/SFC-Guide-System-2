@@ -1652,7 +1652,7 @@ window.FESTIVAL = {
    "route": [
     {
      "sign": "in",
-     "label": "入るとき",
+     "label": "ご入場時",
      "say": "第1体育館の{中央にある飲食出入口}にお並びください。"
     },
     {
@@ -1662,7 +1662,7 @@ window.FESTIVAL = {
     },
     {
      "sign": "out",
-     "label": "出るとき",
+     "label": "ご退場時",
      "say": "出口は{3か所}です。",
      "list": [
       "飲食出入口",

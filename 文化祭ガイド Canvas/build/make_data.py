@@ -439,9 +439,9 @@ info_page = {
         # food["notes"] as the way through the food area: in, through, out, the bins; then whom to ask
         "notesTitle": "飲食の注意事項",
         "route": [
-            {"sign": "in", "label": "入るとき", "say": "第1体育館の{中央にある飲食出入口}にお並びください。"},
+            {"sign": "in", "label": "ご入場時", "say": "第1体育館の{中央にある飲食出入口}にお並びください。"},
             {"sign": "oneway", "kind": "ask", "say": "{一方通行}にご協力をお願いします。"},
-            {"sign": "out", "label": "出るとき", "say": "出口は{3か所}です。",
+            {"sign": "out", "label": "ご退場時", "say": "出口は{3か所}です。",
              "list": ["飲食出入口", "芝生側出口", "第2体育館側出口"]},
             {"sign": "bin", "label": "ゴミ箱", "say": "{2か所}、出口の近くにあります。",
              "ask": "ゴミの{分別}にご協力をお願いします。"},

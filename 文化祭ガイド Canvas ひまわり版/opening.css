@@ -1,0 +1,223 @@
+/* ------------------------------------------------------------ the opening: paint lands on the canvas
+   The first time the home is shown on a phone (opening.js), the hero is painted before the visitor's eyes: five drops
+   of the logo's paints fall onto the white canvas, each bursts into its wash with a tide line running out from it,
+   and the short flat tip of a brush loaded with the logo's paints lays the word Canvas, going up and down along the
+   soft, slanted wet edge of the paint as it crosses, then flicks a few drops off. It starts from the wholly white
+   canvas: the page under the hero rises in with the paint, every quick button's sign landing on its dab of paint.
+
+   About 2.2 s in all, and nothing waits for it: the search and the buttons can be used as soon as they are there and
+   are all in place within a second. A tap, a key, a turn of the wheel or a scroll ends it at once and shows everything
+   (opening.js swaps the class op-play for op-done, which shows the end state: the home as it always is). Only
+   transforms and opacity move,
+   so the phone's compositor draws it without laying out or painting the page again. The pieces of paint are empty
+   elements, hidden from screen readers, that opening.js adds for the opening and takes away after it; the heading's
+   words are not touched (they only fade in, as text).
+
+   The colours are the oil theme's lifted blues (Prussian blue, indigo, teal) with a madder tip on the brush, over the
+   hero's dark ground, which is laid from the left over the white canvas as the opening starts.
+   With reduced motion nothing moves: the first view is the end state, and the replay in このガイドについて is a short
+   cross-fade of the hero. Without opening.js none of these rules apply (the classes are never set). */
+
+/* the wrapper round the logo (index.html): during the stroke it is the edge of the paint laid so far */
+.hero .logo-clip { display: block; }
+/* the edge of the paint laid so far: soft, a little ragged and slanted like the brush (a mask that moves with the
+   wrapper, so only a transform moves). The wrapper is --op-edge wider than the logo during the stroke, and the edge
+   lies in that extra width, so that once the stroke is done it is beyond the logo and nothing of it is cut. */
+.hero { --op-edge: 60px; --op-wet-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 200' preserveAspectRatio='none'%3E%3Cfilter id='f' filterUnits='userSpaceOnUse' x='-30' y='-20' width='100' height='250'%3E%3CfeGaussianBlur stdDeviation='2'/%3E%3C/filter%3E%3Cpath filter='url(%23f)' d='M-20-10H8V0l2 14-1 12 4 15-1 13 4 16-1 12 4 15 1 14 2 12-1 13 4 15 2 12 1 14 3 13 2 10 1 10H-20z'/%3E%3C/svg%3E"); }
+
+/* the end state, after the opening or once it is skipped: the washes stand still (their usual spread, app.css, would
+   start again when the opening's own animation is taken off) */
+#v-home.op-done .paint { animation: none; }
+
+/* how strong the pieces of paint are: by day the logo's pastels as they are; at night the theme's paints are bright
+   and stand at a fifth of their strength in the washes, so the pieces take them at about half, to glow softly and not
+   like neon; the highlight on a drop is dimmer at night */
+:root { --prussian-lift-c: 68, 136, 216; --indigo-lift-c: 107, 124, 223; --teal-lift-c: 53, 154, 183; --madder-c: 185, 54, 29;
+  --op-paint: 1; --op-tide: .5; --op-shine: 255, 255, 255; --op-shine-a: .75; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --op-paint: .55; --op-tide: .3; --op-shine-a: .3; }
+}
+:root[data-theme="dark"] { --op-paint: .55; --op-tide: .3; --op-shine-a: .3; }
+
+.op-layer { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.op-layer i, .op-brush, .op-brush i { position: absolute; display: block; pointer-events: none; }
+/* the drops and their tide lines stand where the washes have their middles (app.css, .paint.a to .paint.e), each
+   with its own height to fall from; where that path would touch the hero's words at this width, font or language,
+   opening.js moves the drop to the nearest clear point */
+.op-layer .a { --wash: var(--prussian-lift-c); --fall: -34px; --turn: 20deg; left: 9%; top: 50%; }
+.op-layer .b { --wash: var(--indigo-lift-c); --fall: -60px; --turn: -35deg; left: 25%; top: 71%; }
+.op-layer .c { --wash: var(--teal-lift-c); --fall: -40px; --turn: 70deg; left: 92%; top: 52%; }
+.op-layer .d { --wash: var(--indigo-lift-c); --fall: -56px; --turn: 160deg; left: 58%; top: 34%; }
+.op-layer .e { --wash: var(--prussian-lift-c); --fall: -60px; --turn: -110deg; left: 76%; top: 70%; }
+/* a drop of paint with the light on its round side */
+.op-drop {
+  width: 24px; height: 30px; margin: -15px 0 0 -12px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; opacity: 0;
+  background: radial-gradient(38% 30% at 36% 34%, rgba(var(--op-shine), var(--op-shine-a)), rgba(var(--op-shine), 0)),
+    rgba(var(--wash), var(--op-paint));
+}
+/* the tide line: the darker rim of pigment that the edge of the water leaves, as ragged as the washes (the theme's
+   wash shape as a mask, turned differently for each drop) */
+.op-ring {
+  width: clamp(130px, 46%, 340px); aspect-ratio: 5 / 3; transform: translate(-50%, -50%) rotate(var(--turn)); opacity: 0;
+  background: radial-gradient(closest-side, rgba(var(--wash), 0) 58%, rgba(var(--wash), var(--op-tide)) 84%, rgba(var(--wash), 0) 100%);
+  -webkit-mask: var(--mask-wash); mask: var(--mask-wash);
+}
+/* the brush rides on a box as wide as the wrapper, moving with the edge of the paint (opening.js puts it in the
+   logo's box). On the edge: the wet front of the paint, and the rail along which the brush's flat tip goes up and down
+   as it lays the word; the rail leans as the edge does */
+.op-brush { top: -6%; bottom: -6%; left: 0; right: calc(-1 * var(--op-edge)); z-index: 1; transform: translateX(-101%); opacity: 0; }
+.op-wet, .op-rail { right: 38px; top: 5.4%; bottom: 5.4%; transform: rotate(-8.5deg); }
+.op-wet {
+  width: 20px; margin-right: -10px;
+  background: linear-gradient(rgba(var(--indigo-lift-c), var(--op-tide)) 10%, rgba(var(--prussian-lift-c), var(--op-tide)) 45%, rgba(var(--teal-lift-c), var(--op-tide)) 80%, rgba(var(--madder-c), var(--op-tide)) 95%);
+  -webkit-mask: radial-gradient(closest-side, #000 25%, transparent); mask: radial-gradient(closest-side, #000 25%, transparent);
+}
+.op-rail { width: 0; }
+/* the brush's flat tip, loaded with the logo's paints, a third of the logo's height */
+.op-head {
+  left: -7px; width: 14px; top: 0; height: 34%; border-radius: 50% 50% 46% 46% / 26% 26% 22% 22%;
+  background: linear-gradient(rgba(var(--indigo-lift-c), var(--op-paint)) 8%, rgba(var(--prussian-lift-c), var(--op-paint)) 40%, rgba(var(--teal-lift-c), var(--op-paint)) 80%, rgba(var(--madder-c), var(--op-paint)) 97%);
+  box-shadow: inset 3px 0 3px -1px rgba(var(--op-shine), var(--op-shine-a)), 0 0 8px 2px rgba(var(--prussian-lift-c), calc(var(--op-paint) * .35));
+}
+/* the drops the brush flicks off at the end of its stroke */
+.op-spl { right: 34px; top: 50%; width: 8px; height: 8px; border-radius: 50%; opacity: 0; }
+.op-spl.a { background: rgba(var(--indigo-lift-c), var(--op-paint)); top: 26%; }
+.op-spl.b { background: rgba(var(--prussian-lift-c), var(--op-paint)); top: 40%; width: 6px; height: 6px; }
+.op-spl.c { background: rgba(var(--teal-lift-c), var(--op-paint)); top: 55%; width: 10px; height: 10px; }
+.op-spl.d { background: rgba(var(--madder-c), var(--op-paint)); top: 68%; width: 6px; height: 6px; }
+.op-spl.e { background: rgba(var(--prussian-lift-c), var(--op-paint)); top: 80%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* before the first paint: index.html's head marks the page op-first when the opening is about to play, and the
+     home is drawn as the opening's first frame, an empty canvas (everything op-play brings in is not there yet), until
+     opening.js swaps the mark for op-play */
+  .op-first #v-home .hero::before, .op-first #v-home .paint, .op-first #v-home .hero .school, .op-first #v-home .hero #hero-title,
+  .op-first #v-home .hero .dates, .op-first #v-home .hero .logo-clip, .op-first #v-home .hero .wordmark.logo-box::before,
+  .op-first #v-home #home-search, .op-first #v-home .quick::before, .op-first #v-home .quick::after,
+  .op-first #v-home .quick > *, .op-first #v-home #home-now, .op-first #v-home #home-fav, .op-first #v-home #home-seen { opacity: 0; }
+  #v-home.op-play .hero .logo-clip {
+    overflow: hidden; margin-right: calc(-1 * var(--op-edge)); padding-right: var(--op-edge);
+    -webkit-mask: linear-gradient(#000, #000) 0 0 / calc(100% - var(--op-edge)) 100% no-repeat, var(--op-wet-edge) 100% 0 / var(--op-edge) 100% no-repeat;
+    mask: linear-gradient(#000, #000) 0 0 / calc(100% - var(--op-edge)) 100% no-repeat, var(--op-wet-edge) 100% 0 / var(--op-edge) 100% no-repeat;
+  }
+  /* the white canvas takes its dark ground (theme-canvas.css): one broad stroke laid from the left as the first drops
+     fall, at its full depth from the first frame */
+  #v-home.op-play .hero::before { animation: op-lay .42s cubic-bezier(.3, .6, .3, 1) both; }
+  /* the hero's words come up on the ground as it is laid (white words wait for their dark ground) */
+  #v-home.op-play .hero .school { animation: op-rise .45s .12s cubic-bezier(.2, .8, .2, 1) both; }
+  #v-home.op-play .hero #hero-title { animation: op-rise .45s .18s cubic-bezier(.2, .8, .2, 1) both; }
+  #v-home.op-play .hero .dates { animation: op-rise .45s .24s cubic-bezier(.2, .8, .2, 1) both; }
+
+  /* five drops fall one after another (as under gravity), splash flat and are gone into their washes */
+  #v-home.op-play .op-drop { animation: op-drop .34s cubic-bezier(.5, 0, .9, .6) both; }
+  #v-home.op-play .op-drop.d { animation-delay: .04s; }
+  #v-home.op-play .op-drop.a { animation-delay: .12s; }
+  #v-home.op-play .op-drop.c { animation-delay: .2s; }
+  #v-home.op-play .op-drop.b { animation-delay: .28s; }
+  #v-home.op-play .op-drop.e { animation-delay: .36s; }
+  /* each wash blooms from where its drop landed, spreads a little too far and draws back to its place */
+  #v-home.op-play .paint { animation: op-bloom 1.3s cubic-bezier(.16, .84, .3, 1) both; }
+  #v-home.op-play .paint.d { animation-delay: .3s; }
+  #v-home.op-play .paint.a { animation-delay: .38s; }
+  #v-home.op-play .paint.c { animation-delay: .46s; }
+  #v-home.op-play .paint.b { animation-delay: .54s; }
+  #v-home.op-play .paint.e { animation-delay: .62s; }
+  /* the tide line: the edge of the water runs out from the drop and fades, leaving its pigment behind */
+  #v-home.op-play .op-ring { animation: op-ring 1.15s cubic-bezier(.2, .7, .3, 1) both; }
+  #v-home.op-play .op-ring.d { animation-delay: .32s; }
+  #v-home.op-play .op-ring.a { animation-delay: .4s; }
+  #v-home.op-play .op-ring.c { animation-delay: .48s; }
+  #v-home.op-play .op-ring.b { animation-delay: .56s; }
+  #v-home.op-play .op-ring.e { animation-delay: .64s; }
+
+  /* the stroke: the logo's box opens from the left while the logo itself stays put (the box and the picture move
+     by the same amount in opposite directions), and the brush rides on the edge */
+  #v-home.op-play .hero .logo-clip { animation: op-wipe .95s .5s cubic-bezier(.42, .1, .3, 1) both; }
+  #v-home.op-play .hero .logo-clip .logo { animation: op-wipe-back .95s .5s cubic-bezier(.42, .1, .3, 1) both; }
+  #v-home.op-play .op-brush { animation: op-wipe .95s .5s cubic-bezier(.42, .1, .3, 1) both, op-brush-in .2s .45s ease-out both; }
+  /* the tip goes down, up and half down again along the edge while it crosses the logo, then lifts off */
+  #v-home.op-play .op-head { animation: op-sweep .95s .5s cubic-bezier(.45, 0, .55, 1) both; }
+  #v-home.op-play .op-rail { animation: op-lift .45s 1.38s cubic-bezier(.3, .6, .4, 1) both; }
+  #v-home.op-play .op-wet { animation: op-dry .5s 1.3s ease-out both; }
+  #v-home.op-play .op-spl { animation: op-flick .7s 1.36s cubic-bezier(.15, .7, .35, 1) both; }
+  #v-home.op-play .op-spl.a { --fx: 30px; --fy: -24px; }
+  #v-home.op-play .op-spl.b { --fx: 44px; --fy: -10px; animation-delay: 1.4s; }
+  #v-home.op-play .op-spl.c { --fx: 38px; --fy: 6px; animation-delay: 1.38s; }
+  #v-home.op-play .op-spl.d { --fx: 52px; --fy: 18px; animation-delay: 1.43s; }
+  #v-home.op-play .op-spl.e { --fx: 26px; --fy: 30px; animation-delay: 1.41s; }
+  /* the pale canvas behind the logo shows as the stroke begins */
+  #v-home.op-play .hero .wordmark.logo-box::before { animation: op-fade .8s .4s ease-out both; }
+
+  /* the page under the hero rises in, and each quick button's sign lands on its dab, one after another */
+  #v-home.op-play #home-search { animation: op-rise .5s .3s cubic-bezier(.2, .8, .2, 1) both; }
+  #v-home.op-play .quick > * { animation: op-rise .42s cubic-bezier(.2, .8, .2, 1) both; }
+  #v-home.op-play .quick svg { animation: op-dab .5s cubic-bezier(.2, .9, .3, 1.25) both; }
+  #v-home.op-play .quick > :nth-child(1), #v-home.op-play .quick > :nth-child(1) svg { animation-delay: .38s; }
+  #v-home.op-play .quick > :nth-child(2), #v-home.op-play .quick > :nth-child(2) svg { animation-delay: .42s; }
+  #v-home.op-play .quick > :nth-child(3), #v-home.op-play .quick > :nth-child(3) svg { animation-delay: .46s; }
+  #v-home.op-play .quick > :nth-child(4), #v-home.op-play .quick > :nth-child(4) svg { animation-delay: .5s; }
+  #v-home.op-play .quick > :nth-child(5), #v-home.op-play .quick > :nth-child(5) svg { animation-delay: .54s; }
+  #v-home.op-play .quick > :nth-child(6), #v-home.op-play .quick > :nth-child(6) svg { animation-delay: .58s; }
+  /* the grid's two junction dots come with the second row of buttons (alone on the white page they look stray), and
+     while they come they rise with the row whose hairline they stand on (between the first and second, the second
+     and third button of that row: the mean of the two), so that they are on the crossing from the moment they show */
+  #v-home.op-play .quick::before, #v-home.op-play .quick::after { animation: op-fade .3s .5s ease-out both, op-ride .42s .4s cubic-bezier(.2, .8, .2, 1) both; }
+  #v-home.op-play .quick::after { animation-delay: .5s, .44s; }
+  /* two across (app.css, up to 350 px): the second dot stands on the second row's hairline, under buttons 3 and 4 */
+  @media (max-width: 350px) { #v-home.op-play .quick::after { animation-delay: .5s, .48s; } }
+  #v-home.op-play #home-now, #v-home.op-play #home-fav, #v-home.op-play #home-seen { animation: op-rise .5s .56s cubic-bezier(.2, .8, .2, 1) both; }
+
+  @keyframes op-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes op-lay { from { transform: translateX(-100%); } to { transform: none; } }
+  @keyframes op-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes op-drop {
+    0% { opacity: 0; transform: translateY(var(--fall)) scale(.7, 1.2); }
+    20% { opacity: 1; }
+    78% { opacity: 1; transform: translateY(0) scale(.85, 1.2); }
+    100% { opacity: 0; transform: translateY(0) scale(2.6, .35); }
+  }
+  @keyframes op-bloom {
+    0% { opacity: 0; transform: scale(.06) rotate(-12deg); }
+    12% { opacity: 1; }
+    62% { transform: scale(1.05) rotate(1deg); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes op-ring {
+    0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--turn)) scale(.08); }
+    15% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--turn)) scale(1); }
+  }
+  @keyframes op-wipe { from { transform: translateX(-101%); } to { transform: translateX(0); } }
+  /* the logo goes back by just as much as its wrapper goes forward (the wrapper is the logo plus --op-edge wide) */
+  @keyframes op-wipe-back { from { transform: translateX(calc(101% + 1.01 * var(--op-edge))); } to { transform: translateX(0); } }
+  @keyframes op-brush-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes op-sweep {
+    0% { transform: translateY(30%); }
+    34% { transform: translateY(190%); }
+    68% { transform: translateY(8%); }
+    100% { transform: translateY(100%); }
+  }
+  @keyframes op-lift {
+    from { opacity: 1; transform: rotate(-8.5deg); }
+    to { opacity: 0; transform: translate(26px, -22px) rotate(14deg) scale(.8); }
+  }
+  @keyframes op-dry { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes op-flick {
+    0% { opacity: 0; transform: none; }
+    15% { opacity: 1; }
+    70% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(.6); }
+  }
+  @keyframes op-ride { from { transform: translateY(10px); } to { transform: none; } }
+  @keyframes op-dab { 0% { transform: scale(.2); } 100% { transform: none; } }
+}
+
+/* reduced motion: the replay only fades the hero in (nothing moves); the first view is the end state */
+@media (prefers-reduced-motion: reduce) {
+  #v-home.op-fade .hero { animation: op-fade-in .4s ease-out both; }
+  @keyframes op-fade-in { from { opacity: 0; } to { opacity: 1; } }
+}
+/* more contrast and forced colours draw no washes (theme-canvas.css): the pieces of paint go too */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .op-layer, .op-brush { display: none; }
+}

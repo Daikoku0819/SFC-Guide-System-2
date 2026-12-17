@@ -57,32 +57,32 @@
   --m-room: #e5e7ed;
   --m-wall: #262b3b;
   --m-wall-2: #8b91a1;
-  /* a closed area: a neutral grey a step darker than the cool ground (2.0:1 on it, the hatch 3.3:1), its name in ink 5.7:1 */
-  --m-closed: #979ba2;
-  --m-closed-line: #727780;
+  /* a closed area: a neutral grey a step darker than the cool ground (2.2:1 on it, the hatch 3.5:1), its name in ink 6.0:1 */
+  --m-closed: #9a9ea5;
+  --m-closed-line: #767a82;
   --m-closed-ink: var(--m-label);
   --m-water-ink: var(--m-label);       /* a closed area's name on water (the pool) */
-  --m-lawn: #d4ebc6;
-  --m-lawn-line: #9cc387;
-  --m-water: #cfe6f5;
-  --m-water-line: #8dbddb;
+  --m-lawn: #d6e9b4;
+  --m-lawn-line: #9cc070;
+  --m-water: #c4e2f4;
+  --m-water-line: #7fb6dc;
   --m-walk: #ffffff;
   --m-facility: #d5d9e2;
   --m-label: #1b2030;
   --m-label-2: #50576a;
   --m-ghost: #c9ccd4;
   --m-sel: #111522;
-  --m-route: #1b4fd8;
-  --m-tree: #afd39b;
-  --m-tree-line: #8cbd77;
+  --m-route: #3a2fc0;
+  --m-tree: #8fc26c;
+  --m-tree-line: #5f9a45;
   --m-road: #ffffff;
   --m-road-line: #c9ccd4;
   --m-bldg: #dedfe6;
   --m-bldg-line: #9aa0b0;
-  --m-school: #f6c9be;
+  --m-school: #cdb4ee;
   --m-bldg-side: #c3c6d1;
-  --m-school-side: #e9a999;
-  --m-court: #cfe3c0;
+  --m-school-side: #ad93da;
+  --m-court: #cde4b0;
 
   /* headings in the same Universal Design gothic as the text, in bold (the round hand-written display face is gone:
      one face that reads clearly for everyone) */
@@ -149,16 +149,16 @@
     --m-label-2: #a7aebd;
     --m-ghost: #3a3f4c;
     --m-sel: #ffffff;
-    --m-route: #9db8ff;
+    --m-route: #a6a2f9;
     --m-tree: #2b4e33;
     --m-tree-line: #42744e;
     --m-road: #2a2e39;
     --m-road-line: #454b59;
     --m-bldg: #2f3440;
     --m-bldg-line: #5d6474;
-    --m-school: #5a2b22;
+    --m-school: #48395d;
     --m-bldg-side: #232733;
-    --m-school-side: #43201a;
+    --m-school-side: #372b47;
     --m-court: #24402b;
     --shadow: 0 8px 28px rgba(0, 0, 0, .5), 0 1px 3px rgba(0, 0, 0, .4);
   }
@@ -215,16 +215,16 @@
   --m-label-2: #a7aebd;
   --m-ghost: #3a3f4c;
   --m-sel: #ffffff;
-  --m-route: #9db8ff;
+  --m-route: #a6a2f9;
   --m-tree: #2b4e33;
   --m-tree-line: #42744e;
   --m-road: #2a2e39;
   --m-road-line: #454b59;
   --m-bldg: #2f3440;
   --m-bldg-line: #5d6474;
-  --m-school: #5a2b22;
+  --m-school: #48395d;
   --m-bldg-side: #232733;
-  --m-school-side: #43201a;
+  --m-school-side: #372b47;
   --m-court: #24402b;
   --shadow: 0 8px 28px rgba(0, 0, 0, .5), 0 1px 3px rgba(0, 0, 0, .4);
 }
@@ -1202,7 +1202,7 @@ details > summary::-webkit-details-marker { display: none; }
 #map .c-steps { fill: var(--m-road); stroke: var(--m-road-line); stroke-width: 1; stroke-linejoin: round; }
 #map .c-road-o { fill: none; stroke: var(--m-road-line); stroke-linecap: round; stroke-linejoin: round; }
 #map .c-road { fill: none; stroke: var(--m-road); stroke-linecap: round; stroke-linejoin: round; }
-#map .c-route { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 1 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+#map .c-route { fill: none; stroke: var(--m-route); stroke-width: 3; stroke-dasharray: 1 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 /* the name of the school grounds, in the colour of their dashed outline */
 #map .lbl.area.school { fill: var(--accent-ink); }
 
@@ -1324,7 +1324,7 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .route-link { display: flex; align-items: center; gap: 8px; padding: 2px 12px 2px 22px; font-size: 13px; color: var(--ink-2); }
 .route-link svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .legend div[hidden] { display: none; }
-.legend i.dots { width: 18px; height: 0; background: none; border: 0; border-top: 3px dotted var(--accent); border-radius: 0; }
+.legend i.dots { width: 18px; height: 0; background: none; border: 0; border-top: 3px dotted var(--m-route); border-radius: 0; }
 .legend i.steps { background: repeating-linear-gradient(90deg, var(--m-road) 0 2.5px, var(--m-wall-2) 2.5px 3.5px); border-color: var(--m-road-line); }
 
 /* detail inside the food hall, shown when zoomed in */
@@ -2098,29 +2098,31 @@ svg.pict { fill: currentColor; stroke: none; }
 .legend svg.sym.wc .acc path, .legend svg.sym.wc .acc circle { fill: none; stroke: var(--on-wc); stroke-width: 1.3px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
 /* Floors have a colour each where a floor is a cue for the way: the floor badges of the steps (.route-step .fl), the
-   floor named between two steps (.fl-tag), the change-of-floor pins on the map (.rpin.link) and the legend's key. Lightness rises from B1F to 3F and the hues alternate, so that the four stay apart also for red-green
-   and blue-yellow colour blindness (smallest CIEDE2000 between two floors: light 23 normal, 16 protan, 20 deutan,
-   15 tritan; dark 23, 18, 16, 14). Text on them (--fl-*-on): light B1F 11.6, 1F 7.2, 2F 4.8, 3F 5.1 : 1; dark B1F
-   4.8, 1F 5.5, 2F 7.9, 3F 11.3 : 1. Each is at least 3 : 1 against the sheet and the floor buttons. */
+   floor named between two steps (.fl-tag), the change-of-floor pins on the map (.rpin.link) and the legend's key. The four are small marks, in deep tones of four
+   pigments by day (violet, burnt red, cerulean, sap green) and lifted tones of the same at night, so that they stay
+   apart also for red-green and blue-yellow colour blindness (smallest CIEDE2000 between two floors: light 32 normal,
+   24 protan, 20 deutan, 26 tritan; dark 28, 20, 16, 26). Text on them (--fl-*-on): light B1F 12.8, 1F 6.1, 2F 4.9,
+   3F 7.4 : 1; dark B1F 4.8, 1F 5.3, 2F 7.4, 3F 11.2 : 1. Against the sheet each is 3 : 1 or more, except the sap
+   green of 3F by day (2.2 : 1), whose dark text carries it. */
 :root {
-  --fl-B1F: #452480; --fl-B1F-on: #ffffff;
-  --fl-1F: #844804;  --fl-1F-on: #ffffff;
-  --fl-2F: #b049a7;  --fl-2F-on: #ffffff;
-  --fl-3F: #53a23e;  --fl-3F-on: #1b2030;
+  --fl-B1F: #3d1f73; --fl-B1F-on: #ffffff;
+  --fl-1F: #b03a1c;  --fl-1F-on: #ffffff;
+  --fl-2F: #2a76b2;  --fl-2F-on: #ffffff;
+  --fl-3F: #9cbc1c;  --fl-3F-on: #1b2030;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --fl-B1F: #895bc3; --fl-B1F-on: #ffffff;
-    --fl-1F: #c67e1f;  --fl-1F-on: #14161d;
-    --fl-2F: #ef85e4;  --fl-2F-on: #14161d;
-    --fl-3F: #90e076;  --fl-3F-on: #14161d;
+    --fl-B1F: #7267bb; --fl-B1F-on: #ffffff;
+    --fl-1F: #db6a50;  --fl-1F-on: #14161d;
+    --fl-2F: #56afe0;  --fl-2F-on: #14161d;
+    --fl-3F: #c4d55f;  --fl-3F-on: #14161d;
   }
 }
 :root[data-theme="dark"] {
-  --fl-B1F: #895bc3; --fl-B1F-on: #ffffff;
-  --fl-1F: #c67e1f;  --fl-1F-on: #14161d;
-  --fl-2F: #ef85e4;  --fl-2F-on: #14161d;
-  --fl-3F: #90e076;  --fl-3F-on: #14161d;
+  --fl-B1F: #7267bb; --fl-B1F-on: #ffffff;
+  --fl-1F: #db6a50;  --fl-1F-on: #14161d;
+  --fl-2F: #56afe0;  --fl-2F-on: #14161d;
+  --fl-3F: #c4d55f;  --fl-3F-on: #14161d;
 }
 .fl-B1F, .floors button[data-floor="B1F"] { --flc: var(--fl-B1F); --flo: var(--fl-B1F-on); }
 .fl-1F, .floors button[data-floor="1F"] { --flc: var(--fl-1F); --flo: var(--fl-1F-on); }
@@ -2147,26 +2149,36 @@ svg.pict { fill: currentColor; stroke: none; }
 /* ================================================================ Map colours: few kinds, strong colours
    The plan paints a room by kind, in four kinds a visitor tells apart at a glance (app.js, mapKinds): every class
    project (play and decoration too), the stage venues, the food hall, and the other projects (文連, 教員, 有志). The
-   colours are from the colour-universal set (カラーユニバーサルデザイン推奨配色セット ver.4) and keep apart for red-green
-   and blue-yellow colour blindness by hue and by lightness at once: sky blue (light), yellow (lightest), pink (middle)
-   and purple (darkest). The food hall and the stage venues are the two farthest apart: yellow and purple. Names are
-   in the ink of each colour (--mk-*-ink): dark on sky, yellow and pink (8.1, 13.9 and 6.6 : 1), white on purple
-   (8.3 : 1); the same fills by night, where the names stay dark, and the walls of a painted room turn dark too, so
-   that two rooms side by side stay apart (the light walls of the night plan would vanish on the bright fills).
-   The stairs are green with their tread lines in dark ink (5.7 : 1). A toilet is painted half blue and half red, the
+   colours follow the colour-universal set (カラーユニバーサルデザイン推奨配色セット ver.4.2) and keep apart for red-green
+   and blue-yellow colour blindness by hue and by lightness at once: a light forget-me-not blue for the class rooms
+   (勿忘草色, the set's 空色 made paler), the set's base colour ベージュ for the food hall (the lightest, plain, as the
+   guidebook gives base colours for wide areas of a map), a vermilion for 文連・教員・有志 (朱色, near the set's 赤 and
+   オレンジ) and an Edo violet for the stage venues (江戸紫, the set's 明るい紫 darkened, the darkest). The dark walls
+   outline every room. Beige and vermilion are both of the orange family, a pair the guidebook marks hard to tell in
+   its base and accent tones (オレンジ–ベージュ), but these two lie far apart in lightness (2.2 : 1): 17.8 or more apart
+   (CIEDE2000) in every vision and 20 in monochrome, where the guidebook's pair is 10. Between all four the least is
+   17.8 (beige and vermilion, red-green), 7.0 in monochrome (light blue and beige, told apart by hue in every
+   colour vision). Names are dark on the light three (8.1, 10.8 and 4.9 : 1) and white on the violet (6.4 : 1). The
+   pool, beside the light blue rooms, has ripples of a deeper blue (a pattern in #map <defs>, index.html), so it is
+   not taken for a class room. By night the same hues in dark tones, ordered as by day (beige lightest, then blue,
+   vermilion, violet), with light names (4.8 to 12.2 : 1) and the light walls of the night plan: 14.0 or more apart
+   in every vision and 5.3 in monochrome. The night blue is a deep cyan-blue rather than a slate, so the class rooms
+   stand off the slate corridor (#434e68) for red-green colour blindness (7.0 or more) and in monochrome (4.9).
+   The stairs are a deep viridian with light tread lines (4.1 : 1), by day and by night. A toilet is painted half blue and half red, the
    man's and the woman's colours of a Japanese sign, with the pictogram in white on them: the data does not say which
    toilet is for whom, so every toilet shows both, except the one the plan names 女子 (all red, a woman alone). The
    accessible toilet keeps the toilet colour (--wc). The festival's information points are a dark disc (the black
    "i" of the pamphlet), light at night, and no balloon has that colour. Closed areas are a mid grey with a darker
    hatch, darker than the ground by day and lighter than it at night, with their names in ink. */
 :root {
-  --mk-class: #4dc4ff;  --mk-class-ink: #1b2030;
-  --mk-stage: #990099;  --mk-stage-ink: #ffffff;
-  --mk-food: #fff100;   --mk-food-ink: #1b2030;
-  --mk-other: #ff8082;  --mk-other-ink: #1b2030;
+  --mk-class: #86bcf2;  --mk-class-ink: #1b2030;
+  --mk-stage: #6d5488;  --mk-stage-ink: #ffffff;
+  --mk-food: #ffca80;   --mk-food-ink: #1b2030;
+  --mk-other: #ea6420;  --mk-other-ink: #1b2030;
   --mk-wall: var(--m-wall);
-  --m-stairs: #03af7a;  --m-tread: #1b2030;
-  --wc-man: #005aff;    --wc-woman: #ff4b00;   --on-wc-mw: #ffffff;
+  --m-stairs: #0f7458;  --m-tread: #bfe3d2;
+  --wc-man: #22348f;    --wc-woman: #c4000c;   --on-wc-mw: #ffffff;
+  --m-poi-halo: #ffffff;
   --m-info: #1b2030;    --on-m-info: #ffffff;
   /* the outline of 1F under the other floors: nearer the ground than the white walkways, so that it is not taken for one */
   --m-ghost-fill: #e1e3e7;
@@ -2175,21 +2187,27 @@ svg.pict { fill: currentColor; stroke: none; }
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --mk-class-ink: #10131c; --mk-food-ink: #10131c; --mk-other-ink: #10131c;
-    --mk-stage: #b31fb3;
-    --mk-wall: #10131c;
-    --m-stairs: #19b886;  --m-tread: #10131c;
-    --wc-man: #2f6fff;    --wc-woman: #ff4b00;
+    --mk-class: #0a6387;  --mk-stage: #372455;
+    --mk-food: #876435;   --mk-other: #68341c;
+    --mk-class-ink: #f1f3f7; --mk-stage-ink: #f1f3f7; --mk-food-ink: #f1f3f7; --mk-other-ink: #f1f3f7;
+    --mk-wall: var(--m-wall);
+    --m-stairs: #0f7458;  --m-tread: #bfe3d2;
+    --wc-man: #3d6bd0;    --wc-woman: #c4362b;
+    --m-poi-halo: #101218;
+    --m-zone: #10131c;
     --m-info: #eef0f4;    --on-m-info: #14161d;
     --m-ghost-fill: var(--m-ground);
   }
 }
 :root[data-theme="dark"] {
-  --mk-class-ink: #10131c; --mk-food-ink: #10131c; --mk-other-ink: #10131c;
-  --mk-stage: #b31fb3;
-  --mk-wall: #10131c;
-  --m-stairs: #19b886;  --m-tread: #10131c;
-  --wc-man: #2f6fff;    --wc-woman: #ff4b00;
+  --mk-class: #0a6387;  --mk-stage: #372455;
+  --mk-food: #876435;   --mk-other: #68341c;
+  --mk-class-ink: #f1f3f7; --mk-stage-ink: #f1f3f7; --mk-food-ink: #f1f3f7; --mk-other-ink: #f1f3f7;
+  --mk-wall: var(--m-wall);
+  --m-stairs: #0f7458;  --m-tread: #bfe3d2;
+  --wc-man: #3d6bd0;    --wc-woman: #c4362b;
+  --m-poi-halo: #101218;
+  --m-zone: #10131c;
   --m-info: #eef0f4;    --on-m-info: #14161d;
   --m-ghost-fill: var(--m-ground);
 }
@@ -2228,6 +2246,9 @@ svg.pict { fill: currentColor; stroke: none; }
 .chip[data-key="wc"]:not([aria-pressed="true"]) svg.pict > :nth-child(-n+2), .quick svg.pict.mw > :nth-child(-n+2) { fill: var(--wc-man); }
 .chip[data-key="wc"]:not([aria-pressed="true"]) svg.pict > :nth-child(n+3), .quick svg.pict.mw > :nth-child(n+3) { fill: var(--wc-woman); }
 .legend i.mk-class, .legend i.mk-stage, .legend i.mk-food, .legend i.mk-other { background: var(--c); border-color: var(--m-wall); }
+/* forced colours (Windows high contrast) do not repaint the map's room fills, so the legend's four swatches keep
+   their colours too instead of all turning Canvas */
+@media (forced-colors: active) { .legend i.mk-class, .legend i.mk-stage, .legend i.mk-food, .legend i.mk-other { forced-color-adjust: none; } }
 .legend i.walk { background: var(--m-walk); border-color: var(--m-wall-2); }
 .legend i.stairs { background: repeating-linear-gradient(90deg, var(--m-stairs) 0 3px, var(--m-tread) 3px 4px); border-color: var(--m-wall-2); }
 .legend svg.sym.wc rect.mw { fill: url(#wc-mw); }
@@ -2236,6 +2257,16 @@ svg.pict { fill: currentColor; stroke: none; }
 .legend i.info { border-radius: 50%; width: 14px; height: 14px; background: var(--m-info); border-color: var(--surface); }
 .legend .fl-key { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .legend .fl-key span { padding: 0 5px; border-radius: 4px; background: var(--flc); color: var(--flo); font-size: 11px; font-weight: 700; line-height: 1.5; }
+/* the pool's ripples (同系色の濃淡, the CUD guidebook's texture): a pattern in #map <defs> (index.html) drawn in the
+   water's own colours, so the night plan takes them too */
+#map .k-water { fill: url(#cud-water) var(--m-water); }
+/* the places of the campus (its pins, the school's dashed outline and name, the rings and the end of a way): a crimson
+   on the map and its legend, so that red means a place and the way is the route's ultramarine; a thin halo keeps the
+   pins clear where they stand on trees */
+#map, .legend { --accent: #a3175a; --accent-ink: #9a1253; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(#map, .legend) { --accent: #eb6a9e; --accent-ink: #f48ab2; } }
+:root[data-theme="dark"] :is(#map, .legend) { --accent: #eb6a9e; --accent-ink: #f48ab2; }
+#map .pin.k-poi { filter: drop-shadow(0 0 1.2px var(--m-poi-halo)); }
 
 /* ================================================================ Favourites on the map
    Every place that holds a project the visitor has starred is marked on the map (app.js, syncFavs): a room or a hall

@@ -677,3 +677,11 @@
    app.css's night tokens and later, so these win at night too. A page set to data-theme="dark" keeps app.css's night
    values: the theme has no night block for it (no copy sets data-theme="dark"). */
 :root:not([data-theme="dark"]) { --fav: var(--star-edge); --on-fav: var(--on-deep); --fav-edge: var(--surface); }
+/* On the map, its legend and the floor buttons the day's band is a deeper ochre (#664600: 4.3 : 1 or more against the
+   light blue and the beige rooms, 2.6 : 1 against the vermilion; on the violet of the stage its white rim sets it off;
+   8.6 : 1 under its white star); the night keeps the star's yellow. */
+#map, .legend, .floors { --fav: #664600; --on-fav: #ffffff; --fav-edge: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(#map, .legend, .floors) { --fav: var(--star-edge); --on-fav: var(--on-deep); --fav-edge: var(--surface); }
+}
+:root[data-theme="dark"] :is(#map, .legend, .floors) { --fav: #f2c644; --on-fav: #1b2030; --fav-edge: #14161d; }

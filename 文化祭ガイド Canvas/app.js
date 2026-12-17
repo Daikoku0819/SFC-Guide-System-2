@@ -2076,13 +2076,20 @@
   // a link's words and its arrow: the arrow stays on the line of the last two characters when the words wrap
   function linkKids(text, arrow) { return [text.slice(0, -2), el('span', { class: 'nb' }, [text.slice(-2), icon(arrow)])]; }
   function infoLink(text, run) { return el('button', { type: 'button', class: 'gd-link', on: { click: run } }, linkKids(text, 'arrow')); }
+  // a heading split at | into phrases that each stay whole on a line (a long heading then breaks only between them)
+  function phrases(title) {
+    if (title.indexOf('|') < 0) return title;
+    var out = [];
+    title.split('|').forEach(function (t, i) { if (i) out.push(el('wbr')); out.push(el('span', { class: 'nb', text: t })); });
+    return out;
+  }
   function infoSection(part, sign, title, kids) {
     var id = 'panel-' + part;
     // No element has the name a section's address carries (#info-<part>): a browser that follows an address itself
     // (while the page loads, on a step back through the history) then finds nothing to scroll to, and the router
     // alone moves the page. The links of the index and of the strip point at the section's own id, which exists.
     return el('section', { class: 'gd-sec', id: id, 'aria-labelledby': id + '-h' }, [
-      el('div', { class: 'gd-h' }, [el('span', { class: 'gd-blot', 'aria-hidden': 'true' }, icon(sign)), el('h2', { id: id + '-h', tabindex: '-1', text: title })]),
+      el('div', { class: 'gd-h' }, [el('span', { class: 'gd-blot', 'aria-hidden': 'true' }, icon(sign)), el('h2', { id: id + '-h', tabindex: '-1' }, phrases(title))]),
       kids
     ]);
   }
@@ -2244,7 +2251,7 @@
       el('thead', { class: 'vh' }, el('tr', null, [el('th', { scope: 'col', text: tk.colBooth }), el('th', { scope: 'col', text: tk.colShows })])),
       el('tbody', null, tk.booths.map(function (b) { return el('tr', null, [el('th', { scope: 'row', text: b[0] }), el('td', null, [icon('arrow', 'to'), b[1]])]); }))
     ]);
-    box.appendChild(infoSection('tickets', 'ticket', 'ステージ公演の入場とチケット', [
+    box.appendChild(infoSection('tickets', 'ticket', 'ステージ公演の|入場方法と|チケット配布', [
       el('p', { class: 'gd-lead' }, rich(tk.lead)),
       el('ol', { class: 'gd-ways' }, tk.ways.map(function (w, i) {
         return el('li', null, [

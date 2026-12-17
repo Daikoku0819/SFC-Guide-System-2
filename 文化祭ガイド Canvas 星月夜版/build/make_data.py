@@ -338,7 +338,7 @@ food = {
     "place": "gym1",
     "hoursNote": "第1体育館内の全ての飲食販売で共通です。",
     "hours": FOOD_HOURS,
-    "seats": ["座席（210席）※晴天時", "座席（78席）※雨天時"],   # the festival's correction of the printed note (the user)
+    "seats": ["座席（288席）※晴天時", "座席（210席）※雨天時"],   # the festival's correction of the printed note (the user)
     "notes": [
         "入場の際は、第1体育館中央にある飲食出入口にお並びください。出口は、飲食出入口・芝生側出口・第2体育館側出口の3箇所となっております。一方通行へのご協力をお願いいたします。",
         "ゴミ箱は2箇所、出口近くにございます。分別へのご協力をお願いいたします。",
@@ -443,7 +443,7 @@ info_page = {
         "sellersTitle": "出店店舗", "colShop": "お店", "colWhat": "販売するもの",
         "sellerNotes": {"f-subway": "SUBWAYは、大学構内でも営業しています。"},
         "seatsTitle": "座席",
-        "seats": ["{210}席（晴天時）", "{78}席（雨天時）"],
+        "seats": ["{288}席（晴天時）", "{210}席（雨天時）"],
         # food["notes"] as the way through the food area: in, through, out, the bins; then whom to ask
         "notesTitle": "飲食の注意事項",
         "route": [

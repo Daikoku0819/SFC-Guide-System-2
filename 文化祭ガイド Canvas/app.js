@@ -2201,7 +2201,7 @@
       if (!byArea[s.area]) { byArea[s.area] = []; areas.push(s.area); }
       byArea[s.area].push(s);
     });
-    var shops = [el('p', { class: 'gd-lead' }, rich(I.shops.lead))];
+    var shops = I.shops.lead ? [el('p', { class: 'gd-lead' }, rich(I.shops.lead))] : [];
     areas.forEach(function (a, i) {
       var list = byArea[a].filter(function (s) { return !s.status; }).concat(byArea[a].filter(function (s) { return !!s.status; }));
       shops.push(el('h3', { class: 'place', id: 'shops-at-' + i, text: a }));

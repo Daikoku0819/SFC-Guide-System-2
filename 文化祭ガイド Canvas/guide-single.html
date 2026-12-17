@@ -5561,11 +5561,11 @@ window.FESTIVAL = {
      "ask": "ゴミの{分別}にご協力をお願いします。"
     }
    ],
-   "other": "ほかに何かあれば、{胸章または腕章}をつけた文化祭実行委員にお尋ねください。",
+   "other": "御用がありましたら、遠慮なくお近くの{胸章}または{腕章}をつけた文化祭実行委員にお尋ねください。",
    "map": "飲食エリアを地図で見る"
   },
   "shops": {
-   "lead": "厚生棟と大学構内のお店です。{休業}のお店もあります。",
+   "lead": "",
    "notes": {
     "レディーバード": "11/14（土）のラストオーダーは14:00です。11/15（日）は{休業}です。"
    },
@@ -7879,7 +7879,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       if (!byArea[s.area]) { byArea[s.area] = []; areas.push(s.area); }
       byArea[s.area].push(s);
     });
-    var shops = [el('p', { class: 'gd-lead' }, rich(I.shops.lead))];
+    var shops = I.shops.lead ? [el('p', { class: 'gd-lead' }, rich(I.shops.lead))] : [];
     areas.forEach(function (a, i) {
       var list = byArea[a].filter(function (s) { return !s.status; }).concat(byArea[a].filter(function (s) { return !!s.status; }));
       shops.push(el('h3', { class: 'place', id: 'shops-at-' + i, text: a }));

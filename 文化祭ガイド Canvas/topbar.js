@@ -96,7 +96,7 @@
   };
   // the states of a project and of a performance in English (live.js has the Japanese words)
   var STATE_EN = { busy: 'Crowded', wait: 'Waiting time about {n} min', 'ticket-out': 'All numbered tickets have been handed out',
-    'sold-out': 'Sold out', paused: 'Paused for now', closed: 'No more entries today', cancelled: 'Cancelled' };
+    paused: 'Paused for now', closed: 'No more entries today', cancelled: 'Cancelled' };
   var DOW_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   /* ---------------------------------------------------------------- the language */

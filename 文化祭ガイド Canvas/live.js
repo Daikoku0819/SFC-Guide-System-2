@@ -9,7 +9,7 @@
     news/<id>                 { title (1-60), body (≤1000, line breaks kept), category 'important'|'project',
                                 projects [≤10 known project ids; unknown ones are dropped], title_en (≤120), body_en (≤2000),
                                 at (ISO time of saving), hidden (boolean) }          <id>: a-z 0-9 and -, ≤48 (LIVE.newId())
-    status/<projectId>        { state 'busy'|'wait'|'ticket-out'|'sold-out'|'paused'|'closed'|'cancelled',
+    status/<projectId>        { state 'busy'|'wait'|'ticket-out'|'paused'|'closed'|'cancelled',
                                 wait (1-300 minutes, only with 'wait'), note (≤60), at }       no document: as printed
     stage/<pid>_<day>_<HHMM>  { state 'delay'|'cancelled', delay (1-180 minutes, with 'delay'), note (≤60), at }
                                 one per performance of the timetable, e.g. stage/s-jdrama_sat_1450 (LIVE.stageKey)
@@ -114,7 +114,6 @@
     { id: 'busy', label: '混雑しています', short: '混雑' },
     { id: 'wait', label: '待ち時間 約{n}分', short: '待ち 約{n}分' },
     { id: 'ticket-out', label: '整理券の配布を終了しました', short: '整理券終了' },
-    { id: 'sold-out', label: '売り切れ', short: '売り切れ' },
     { id: 'paused', label: '一時休止中', short: '一時休止中' },
     { id: 'closed', label: '本日の受付は終了しました', short: '受付終了' },
     { id: 'cancelled', label: '中止', short: '中止' }

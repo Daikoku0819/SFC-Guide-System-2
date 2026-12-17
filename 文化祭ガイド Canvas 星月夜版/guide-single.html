@@ -13007,7 +13007,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     news/<id>                 { title (1-60), body (≤1000, line breaks kept), category 'important'|'project',
                                 projects [≤10 known project ids; unknown ones are dropped], title_en (≤120), body_en (≤2000),
                                 at (ISO time of saving), hidden (boolean) }          <id>: a-z 0-9 and -, ≤48 (LIVE.newId())
-    status/<projectId>        { state 'busy'|'wait'|'ticket-out'|'sold-out'|'paused'|'closed'|'cancelled',
+    status/<projectId>        { state 'busy'|'wait'|'ticket-out'|'paused'|'closed'|'cancelled',
                                 wait (1-300 minutes, only with 'wait'), note (≤60), at }       no document: as printed
     stage/<pid>_<day>_<HHMM>  { state 'delay'|'cancelled', delay (1-180 minutes, with 'delay'), note (≤60), at }
                                 one per performance of the timetable, e.g. stage/s-jdrama_sat_1450 (LIVE.stageKey)
@@ -13112,7 +13112,6 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     { id: 'busy', label: '混雑しています', short: '混雑' },
     { id: 'wait', label: '待ち時間 約{n}分', short: '待ち 約{n}分' },
     { id: 'ticket-out', label: '整理券の配布を終了しました', short: '整理券終了' },
-    { id: 'sold-out', label: '売り切れ', short: '売り切れ' },
     { id: 'paused', label: '一時休止中', short: '一時休止中' },
     { id: 'closed', label: '本日の受付は終了しました', short: '受付終了' },
     { id: 'cancelled', label: '中止', short: '中止' }
@@ -14786,7 +14785,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   };
   // the states of a project and of a performance in English (live.js has the Japanese words)
   var STATE_EN = { busy: 'Crowded', wait: 'Waiting time about {n} min', 'ticket-out': 'All numbered tickets have been handed out',
-    'sold-out': 'Sold out', paused: 'Paused for now', closed: 'No more entries today', cancelled: 'Cancelled' };
+    paused: 'Paused for now', closed: 'No more entries today', cancelled: 'Cancelled' };
   var DOW_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   /* ---------------------------------------------------------------- the language */

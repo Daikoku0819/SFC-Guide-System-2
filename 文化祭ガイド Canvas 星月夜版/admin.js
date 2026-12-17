@@ -498,7 +498,7 @@
 
   /* ================================================================ 企画の状況 */
   function statusSection() {
-    var s = section('status', '企画の状況', '混雑、待ち時間、整理券や売り切れ、休止や中止を企画ごとに表示します。訪問者には、企画の一覧と詳細に更新時刻とともに表示されます。');
+    var s = section('status', '企画の状況', '混雑、待ち時間、整理券、休止や中止を企画ごとに表示します。訪問者には、企画の一覧と詳細に更新時刻とともに表示されます。');
     var nowBox = el('ul', { class: 'adm-rows' });
     var edBox = el('div', { class: 'adm-editor', hidden: true });
     var fd = finder({ label: '企画をさがして状況を設定', pick: function (p) { open(p.id); }, mark: function (p) { var st = L.status(p.id); return st ? '・いま「' + st.short + '」' : ''; } });

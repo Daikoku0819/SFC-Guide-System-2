@@ -330,7 +330,7 @@ food = {
     "place": "gym1",
     "hoursNote": "第1体育館内の全ての飲食販売で共通です。",
     "hours": FOOD_HOURS,
-    "seats": ["座席（210席）", "座席（78席）※晴天時のみ"],
+    "seats": ["座席（210席）※晴天時", "座席（78席）※雨天時"],   # the festival's correction of the printed note (the user)
     "notes": [
         "入場の際は、第1体育館中央にある飲食出入口にお並びください。出口は、飲食出入口・芝生側出口・第2体育館側出口の3箇所となっております。一方通行へのご協力をお願いいたします。",
         "ゴミ箱は2箇所、出口近くにございます。分別へのご協力をお願いいたします。",
@@ -406,7 +406,7 @@ info_page = {
         "rules": [
             {"kind": "ban", "sign": "camera", "say": "学校内での|{撮影は禁止}です",
              "more": "{許可された方}を除き、写真、動画撮影は禁止されています。ご理解ください。"},
-            {"kind": "ask", "sign": "smoke", "say": "中高等部の|敷地内では、|喫煙をご遠慮ください"},
+            {"kind": "ban", "sign": "smoke", "say": "中高等部の|敷地内では、|喫煙をご遠慮ください"},
         ],
         # information[1], [2], [6], [5], and a pointer to the section that tells [4]
         "helpTitle": "こんなときは",
@@ -428,14 +428,14 @@ info_page = {
     },
     "food": {
         "hoursTitle": "営業時間",
-        "bothDays": "両日とも",               # after the two dates, when both days have the same hours
+        "bothDays": "",                       # after the two dates, when both days have the same hours (none: the user's choice)
         "timeLabel": "営業時間の流れ",          # the line of time's name for a screen reader
         "open": "開始", "lo": "ラストオーダー", "close": "終了",
         "hoursNote": "第1体育館の飲食販売は、すべてこの時間です。",
         "sellersTitle": "販売するお店", "colShop": "お店", "colWhat": "販売するもの",
         "sellerNotes": {"f-subway": "SUBWAYは、大学構内でも営業しています。"},
         "seatsTitle": "座席",
-        "seats": ["{210}席", "{78}席（晴天時のみ）"],
+        "seats": ["{210}席（晴天時）", "{78}席（雨天時）"],
         # food["notes"] as the way through the food area: in, through, out, the bins; then whom to ask
         "notesTitle": "飲食の注意事項",
         "route": [

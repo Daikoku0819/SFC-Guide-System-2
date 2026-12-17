@@ -424,6 +424,8 @@
 }
 .gd-key > li:first-child::before { top: -2px; }
 .gd-key > .k-ban { --kw: var(--k-coral); } .gd-key > .k-ask { --kw: var(--k-sky); }
+/* a ban stands on the white paper: no wash behind its sign (the user's choice); the red ring, word and bar say it */
+.gd-key > .k-ban::before { display: none; }
 .gd-key > .k-ban::after { width: 6px; left: -12px; border-radius: 0; -webkit-mask: var(--shape-stroke) 0 0 / 100% 100% no-repeat; mask: var(--shape-stroke) 0 0 / 100% 100% no-repeat; }
 .gd-poster::before { width: 6px; border-radius: 0; background: rgb(var(--pw) / 1); -webkit-mask: var(--shape-stroke) 0 0 / 100% 100% no-repeat; mask: var(--shape-stroke) 0 0 / 100% 100% no-repeat; }
 .gd-list li::before, .gd-inline li::before { border-radius: 52% 44% 56% 46% / 46% 56% 44% 52%; }

@@ -1988,7 +1988,7 @@
       return shopRow({ name: p.title, hours: hoursText(p.hours || F.food.hours), what: p.desc, note: p.note ? '※' + p.note : '' });
     });
     var hs = F.food.hours, sameLo = hs.every(function (t) { return t.lo === hs[0].lo; });
-    var last = sameLo ? (hs.length === 2 ? '両日とも' : '') + hs[0].lo
+    var last = sameLo ? hs[0].lo
       : hs.map(function (t) { var d = dayById(t.day); return d.label + '（' + d.dow + '）' + t.lo; }).join('、');
     return [el('div', { class: 'shop-list' }, rows), el('p', { class: 'small muted', text: 'ラストオーダーは' + last + 'です。' })];
   }
@@ -2166,7 +2166,7 @@
     }
     // one line for both days when they have the same hours, else a line a day under its date
     var hours = sameHours
-      ? [el('p', { class: 'gd-days' }, [days.join('・'), hs.length > 1 ? el('span', { text: fo.bothDays }) : null]), timeLine(hs[0])]
+      ? [el('p', { class: 'gd-days' }, [days.join('・'), hs.length > 1 && fo.bothDays ? el('span', { text: fo.bothDays }) : null]), timeLine(hs[0])]
       : hs.map(function (t) { var d = dayById(t.day); return [el('p', { class: 'gd-days', text: d.label + '（' + d.dow + '）' }), timeLine(t)]; });
     var sellers = el('table', { class: 'gd-table' }, [
       el('thead', { class: 'vh' }, el('tr', null, [el('th', { scope: 'col', text: fo.colShop }), el('th', { scope: 'col', text: fo.colWhat })])),

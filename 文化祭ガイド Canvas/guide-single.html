@@ -2962,6 +2962,8 @@ svg.pict { fill: currentColor; stroke: none; }
 }
 .gd-key > li:first-child::before { top: -2px; }
 .gd-key > .k-ban { --kw: var(--k-coral); } .gd-key > .k-ask { --kw: var(--k-sky); }
+/* a ban stands on the white paper: no wash behind its sign (the user's choice); the red ring, word and bar say it */
+.gd-key > .k-ban::before { display: none; }
 .gd-key > .k-ban::after { width: 6px; left: -12px; border-radius: 0; -webkit-mask: var(--shape-stroke) 0 0 / 100% 100% no-repeat; mask: var(--shape-stroke) 0 0 / 100% 100% no-repeat; }
 .gd-poster::before { width: 6px; border-radius: 0; background: rgb(var(--pw) / 1); -webkit-mask: var(--shape-stroke) 0 0 / 100% 100% no-repeat; mask: var(--shape-stroke) 0 0 / 100% 100% no-repeat; }
 .gd-list li::before, .gd-inline li::before { border-radius: 52% 44% 56% 46% / 46% 56% 44% 52%; }
@@ -5349,8 +5351,8 @@ window.FESTIVAL = {
    }
   ],
   "seats": [
-   "座席（210席）",
-   "座席（78席）※晴天時のみ"
+   "座席（210席）※晴天時",
+   "座席（78席）※雨天時"
   ],
   "notes": [
    "入場の際は、第1体育館中央にある飲食出入口にお並びください。出口は、飲食出入口・芝生側出口・第2体育館側出口の3箇所となっております。一方通行へのご協力をお願いいたします。",
@@ -5471,7 +5473,7 @@ window.FESTIVAL = {
      "more": "{許可された方}を除き、写真、動画撮影は禁止されています。ご理解ください。"
     },
     {
-     "kind": "ask",
+     "kind": "ban",
      "sign": "smoke",
      "say": "中高等部の|敷地内では、|喫煙をご遠慮ください"
     }
@@ -5513,7 +5515,7 @@ window.FESTIVAL = {
   },
   "food": {
    "hoursTitle": "営業時間",
-   "bothDays": "両日とも",
+   "bothDays": "",
    "timeLabel": "営業時間の流れ",
    "open": "開始",
    "lo": "ラストオーダー",
@@ -5527,8 +5529,8 @@ window.FESTIVAL = {
    },
    "seatsTitle": "座席",
    "seats": [
-    "{210}席",
-    "{78}席（晴天時のみ）"
+    "{210}席（晴天時）",
+    "{78}席（雨天時）"
    ],
    "notesTitle": "飲食の注意事項",
    "route": [
@@ -7664,7 +7666,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       return shopRow({ name: p.title, hours: hoursText(p.hours || F.food.hours), what: p.desc, note: p.note ? '※' + p.note : '' });
     });
     var hs = F.food.hours, sameLo = hs.every(function (t) { return t.lo === hs[0].lo; });
-    var last = sameLo ? (hs.length === 2 ? '両日とも' : '') + hs[0].lo
+    var last = sameLo ? hs[0].lo
       : hs.map(function (t) { var d = dayById(t.day); return d.label + '（' + d.dow + '）' + t.lo; }).join('、');
     return [el('div', { class: 'shop-list' }, rows), el('p', { class: 'small muted', text: 'ラストオーダーは' + last + 'です。' })];
   }
@@ -7842,7 +7844,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     }
     // one line for both days when they have the same hours, else a line a day under its date
     var hours = sameHours
-      ? [el('p', { class: 'gd-days' }, [days.join('・'), hs.length > 1 ? el('span', { text: fo.bothDays }) : null]), timeLine(hs[0])]
+      ? [el('p', { class: 'gd-days' }, [days.join('・'), hs.length > 1 && fo.bothDays ? el('span', { text: fo.bothDays }) : null]), timeLine(hs[0])]
       : hs.map(function (t) { var d = dayById(t.day); return [el('p', { class: 'gd-days', text: d.label + '（' + d.dow + '）' }), timeLine(t)]; });
     var sellers = el('table', { class: 'gd-table' }, [
       el('thead', { class: 'vh' }, el('tr', null, [el('th', { scope: 'col', text: fo.colShop }), el('th', { scope: 'col', text: fo.colWhat })])),

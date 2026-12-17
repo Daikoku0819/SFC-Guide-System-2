@@ -8,6 +8,19 @@ app = sys.argv[1] if len(sys.argv) > 1 else os.path.normpath(os.path.join(os.pat
 out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(app, 'guide-single.html')
 rd = lambda p: open(os.path.join(app, p), encoding='utf-8').read()
 html = rd('index.html')
+# 星月夜モード (starry.js): the main guide's single file is made without the mode (STARRY 'none': no switch, none of the
+# starry files or pictures), which would make it half as large again; the 星月夜版's single file (STARRY 'edition',
+# build/starry/edition.py) has its look and its pictures in it, below.
+kind = re.search(r"var STARRY = '(mode|edition|none)';", html)
+kind = kind.group(1) if kind else 'none'
+if kind == 'mode':
+    html = html.replace("var STARRY = 'mode';", "var STARRY = 'none';", 1)
+    for part, count in ((r"<!-- the starry mode's styles, only while it is on.*?-->\n", 1),
+                        (r"<script>if \(document\.documentElement\.starryOn\) document\.write\('[^\n]*?'\);</script>\n", 2),
+                        (r'<script src="starry\.js"></script>\n', 1)):
+        html, k = re.subn(part, '', html, flags=re.S)
+        assert k == count, (part, k)
+    kind = 'none'
 def js(path):
     code = rd(path)
     if '</script' in code.lower():
@@ -51,20 +64,23 @@ def local(m):
 html = re.sub(r'<script src="([A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\.js)"></script>', local, html)
 left = re.findall(r'<script[^>]* src="(?!https:)[^"]*"', html)
 assert not left, ('scripts left out of the single file', left)
-# 星月夜版: the edition's pictures (img/starry/: the hero's layers in the page, the top bar's band, the card squares'
-# sky and the village at the foot of the views in its styles) go in as data: addresses too. The sky's larger copy for
-# 3x screens is left out (its srcset): the 2x picture serves every screen in the single file.
-html = re.sub(r'\s(?:srcset|sizes)="[^"]*img/starry/[^"]*"|\ssizes="480px"', '', html)
-starry = {}
-def starry_url(m):
-    global n
-    name = m.group(1)
-    if name not in starry:
-        kind = 'image/svg+xml' if name.endswith('.svg') else 'image/webp'
-        starry[name] = 'data:' + kind + ';base64,' + base64.b64encode(open(os.path.join(app, 'img', 'starry', name), 'rb').read()).decode('ascii')
-        n += 1
-    return starry[name]
-html = re.sub(r'img/starry/([A-Za-z0-9_@.-]+\.(?:svg|webp))', starry_url, html)
+# 星月夜版: the starry pictures (img/starry/: the hero's layers that starry.js puts in, the pastel logo, the top bar's
+# band, the card squares' sky and the village at the foot of the views in its styles) go in as data: addresses too.
+# The sky's larger copy for 3x screens is left out (starry.js's srcset): the 2x picture serves every screen here.
+if kind == 'edition':
+    html, k = re.subn(r"'img/starry/[^' ]+ \d+w(?:, img/starry/[^' ]+ \d+w)*'", 'null', html)
+    assert k == 1, ('the sky\'s srcset', k)
+    starry = {}
+    def starry_url(m):
+        global n
+        name = m.group(1)
+        if name not in starry:
+            kind_ = 'image/svg+xml' if name.endswith('.svg') else 'image/webp'
+            starry[name] = 'data:' + kind_ + ';base64,' + base64.b64encode(open(os.path.join(app, 'img', 'starry', name), 'rb').read()).decode('ascii')
+            n += 1
+        return starry[name]
+    html = re.sub(r'img/starry/([A-Za-z0-9_@.-]+\.(?:svg|webp))', starry_url, html)
+assert not re.search(r'img/starry/[A-Za-z0-9_@.-]+\.(?:svg|webp)', html), 'a starry picture is still named by its file'
 # the single file has to work on its own: no file of the guide may still be linked or shown as a picture (a new one
 # needs its line above)
 assert not re.search(r'<(?:link[^>]*\shref|script[^>]*\ssrc|img[^>]*\ssrc)="(?!https?:|data:)[^"]+"', html), 'a file of the guide is still linked'

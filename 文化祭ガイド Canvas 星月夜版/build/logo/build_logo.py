@@ -5,7 +5,8 @@ The picture is a soft screenshot: brush lettering in pastel paint on a white can
 canvas, its outline is traced into smooth curves (potrace), and those curves clip the paint's own colours, which are
 embedded in the SVG as one small WebP. So the edges stay sharp at any size while the paint keeps its texture.
 
-usage: python3 build/logo/build_logo.py [OUT.svg]      (default: img/canvas-logo.svg of this project)
+usage: python3 build/logo/build_logo.py [OUT.svg]      (default: build/logo/canvas-logo-pastel.svg, the logo in its
+       own pastel paints; recolour_logo.py turns it into the theme's blues and greens in img/canvas-logo.svg)
 needs: numpy, opencv-python, Pillow (with WebP), potracer (pip install potracer; it is imported as potrace)
 """
 import sys, os, io, base64
@@ -15,7 +16,7 @@ import potrace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'source_canvas_logo.jpg')
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.normpath(os.path.join(HERE, '..', '..', 'img', 'canvas-logo.svg'))
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'canvas-logo-pastel.svg')
 X0, Y0, X1, Y1 = 110, 230, 850, 740                 # region of the picture that holds all of the paint, with room around it
 CHROMA = 1.15                                        # cut out of the grey disc the paint looks greyer than in the picture: a little more colour keeps it pastel
 UP = 4                                               # the outline is traced at 4x, so that the curves fall between source pixels

@@ -56,6 +56,9 @@
     favs: { ja: 'お気に入り', en: 'Favorites' },
     about: { ja: 'このガイドについて', en: 'About this guide' },
     admin: { ja: '管理画面', en: 'Admin' },
+    // the starry mode's switch (starry.js); in the 星月夜版, which is always starry, the way to the main version
+    starry: { ja: '星月夜モード', en: 'Starry Night mode' },
+    starryMain: { ja: '通常版で見る', en: 'View the main version' },
     back: { ja: '戻る', en: 'Back' },
     toList: { ja: 'お知らせ一覧に戻る', en: 'Back to notifications' },
     kinds: { ja: 'お知らせの種類', en: 'Kinds of notifications' },
@@ -164,7 +167,9 @@
     globe: [['circle', { cx: 12, cy: 12, r: 8.5 }], 'M3.5 12h17', 'M12 3.5c2.3 2.3 3.5 5.2 3.5 8.5s-1.2 6.2-3.5 8.5c-2.3-2.3-3.5-5.2-3.5-8.5s1.2-6.2 3.5-8.5z'],
     home: ['M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z'],
     doc: ['M7 3.5h7l4.5 4.5v12a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z', 'M13.5 3.5v5h5', 'M9.5 12.5h5M9.5 16h5'],
-    tools: ['M4 7h8M16 7h4M4 17h4M12 17h8', ['circle', { cx: 14, cy: 7, r: 2 }], ['circle', { cx: 10, cy: 17, r: 2 }]]
+    tools: ['M4 7h8M16 7h4M4 17h4M12 17h8', ['circle', { cx: 14, cy: 7, r: 2 }], ['circle', { cx: 10, cy: 17, r: 2 }]],
+    // a crescent with a small four-pointed star: the starry mode
+    moon: ['M15.5 4.6a7.6 7.6 0 1 0 3.9 12.9A6.4 6.4 0 0 1 15.5 4.6z', 'M18 3.2l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z']
   };
   function ic(name) {
     if (!ICON[name]) return G.icon(name);
@@ -377,11 +382,40 @@
     nav.appendChild(el('ul', { class: 'dr-list dr-more' }, [
       item('favs', 'star', 'var(--p-yellow)', function () { if (typeof G.showFavs === 'function') G.showFavs(); else goTab('list'); }),
       LANG_CHOOSER ? item('lang', 'globe', 'var(--p-turquoise)', function () { openChooser(menuBtn); }, { moves: true }) : null,
+      starryItem(),
       item('about', 'doc', 'var(--ink-2)', function () { showPart($('#panel-about')); }, { moves: true })
     ]));
     syncDrawerNews();
     if (had) focus($('[data-key="' + had + '"]', drawer));
   }
+  // 星月夜モード: a switch (role switch, its state in aria-checked) that turns the starry look on or off at once and
+  // keeps the menu open, so that the change is seen behind it; the choice is kept on the phone (starry.js). In the
+  // 星月夜版, which is always starry, the item is a link to the main version (通常版で見る) instead. A copy without the
+  // mode (G.starry missing: the main version's single file) has neither.
+  function starryItem() {
+    var S = G.starry;
+    if (!S) return null;
+    if (S.edition) {
+      var a = el('a', { class: 'dr-item', href: encodeURI(S.main), 'data-key': 'starryMain' }, [ic('palette'), el('span', { class: 'dr-label', text: w('starryMain') })]);
+      a.style.setProperty('--c', 'var(--p-vermilion)');
+      return el('li', null, a);
+    }
+    var b = el('button', { type: 'button', class: 'dr-item dr-switch', role: 'switch', 'aria-checked': S.on() ? 'true' : 'false', 'data-key': 'starry' }, [
+      ic('moon'),
+      el('span', { class: 'dr-label', text: w('starry') }),
+      el('span', { class: 'dr-toggle', 'aria-hidden': 'true' }, el('span', { class: 'dr-knob' }))
+    ]);
+    b.style.setProperty('--c', 'var(--p-yellow)');
+    b.addEventListener('click', function () {
+      S.set(!S.on());
+      b.setAttribute('aria-checked', S.on() ? 'true' : 'false');
+    });
+    return el('li', null, b);
+  }
+  if (G.starry && !G.starry.edition) G.starry.onChange(function () {
+    var b = drawer ? $('.dr-switch', drawer) : null;
+    if (b) b.setAttribute('aria-checked', G.starry.on() ? 'true' : 'false');
+  });
   // the お知らせ item carries the mark of the bell
   function syncDrawerNews() {
     var n = drawer ? $('.dr-item[data-key="news"]', drawer) : null, L = live(), k = L ? L.unseen() : 0;
@@ -682,10 +716,10 @@
   // the control that had the focus before the page was drawn again: the same one gets it back
   function focusKey(n) {
     if (!n || !newsBox.contains(n)) return null;
-    var c = n.closest ? n.closest('[data-nid],[data-ukey],[data-seg],.star[data-id]') : null;
+    var c = n.closest ? n.closest('[data-nid],[data-ukey],[data-seg],.star[data-id],.cvisit[data-id]') : null;
     if (c) {
       var a = ['data-nid', 'data-ukey', 'data-seg', 'data-id'].filter(function (k) { return c.hasAttribute(k); })[0];
-      return (c.classList.contains('star') ? '.star' : '') + '[' + a + '="' + c.getAttribute(a) + '"]';
+      return (c.classList.contains('star') ? '.star' : c.classList.contains('cvisit') ? '.cvisit' : '') + '[' + a + '="' + c.getAttribute(a) + '"]';
     }
     // the card of a project a notice names (the sheet it opened gives the focus back to it)
     var card = n.classList.contains('card-main') && n.closest ? n.closest('.card[data-pid]') : null;

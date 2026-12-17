@@ -62,7 +62,8 @@
   var AGAIN = TEST.ghAgainMs > 0 ? TEST.ghAgainMs : 45000;
   var POLL = TEST.ghPollMs > 0 ? TEST.ghPollMs : 20000;
   var ABORT = 20000, MAX_FILE = 2 * 1024 * 1024, MAX_IMG = 5 * 1024 * 1024, POLL_FOR = 15 * 60000;
-  // 星月夜版: the edition shows the same notices as the main version. Placed as a sibling folder of the main version on
+  // 星月夜版 (build/starry/edition.py; window.STARRY_MAIN is set by starry.js only there): the edition shows the same
+  // notices as the main version. Placed as a sibling folder of the main version on
   // the same site, it reads the main version's live folder (MAIN_LIVE, also used by starry.js for the #admin link).
   // Every read asks MAIN_LIVE first; only when that file is not found (404) does the same read ask this edition's own
   // live folder. A failed read of MAIN_LIVE (no answer, a timeout, 5xx) is a failed read ('slow' / 'stale'), never a
@@ -524,7 +525,8 @@
   hooks = L.attach({
     health: health,
     confirmed: function () { return answered; },
-    writable: function () { return false; },   // 星月夜版: never writes (administration is in the main version)
+    // 星月夜版 (reading the main version's live folder): never writes (administration is in the main version)
+    writable: function () { return MAIN_LIVE === OWN_LIVE && tokenOk && !dead && !!branch; },
     write: write,
     upload: upload,
     deleteFile: deleteFile,

@@ -125,8 +125,12 @@ for k, feats in floors.items():
 
 # ------------------------------------------------------------------ snapping of upper floors onto 1F wall coordinates
 def axis_values(feats):
+    """The x and y values of the upright and level edges of the 1F plan. Outdoor steps are left out: their bands
+    are 7 px wide, so a tread line lies within reach of almost any value, and the west wall of room 204 on 2F
+    (623.2) went to a tread of the courtyard steps (624) instead of the wall under it (622)."""
     xs = set(); ys = set()
     for f in feats:
+        if f['kind'] == 'steps': continue
         pts = f.get('poly') or f.get('line') or []
         n = len(pts)
         for i in range(n):
@@ -163,8 +167,50 @@ def snap_floor(feats, tol_anchor=4.0, tol_self=1.6, name=''):
             if key in f: f[key] = [round(f[key][0] * 2) / 2.0, round(f[key][1] * 2) / 2.0]
     log('snap', name, 'x values', len(mx), 'snapped to 1F', sx, '| y values', len(my), 'snapped', sy)
 
+def slant_ends(feats):
+    """End points of the slanted edges of a floor (rounded as the snapped coordinates are)."""
+    pts = set()
+    for f in feats:
+        ring = f.get('poly') or f.get('line') or []
+        n = len(ring)
+        for i in range(n):
+            if 'line' in f and i == n - 1: break
+            a = ring[i]; b = ring[(i + 1) % n]
+            if abs(a[0] - b[0]) >= 0.01 and abs(a[1] - b[1]) >= 0.01:
+                pts.add((round(a[0], 2), round(a[1], 2))); pts.add((round(b[0], 2), round(b[1], 2)))
+    return pts
+
+ANCHOR_PT = slant_ends(T['1F'])
+def snap_slant_ends(feats, tol=4.0, name=''):
+    """A slanted wall has no x or y value of its own, so the snapping above takes hold of its ends only where a
+    level or upright wall happens to meet them. Its ends are therefore matched to the 1F plan as points. Without
+    this the neck of the grey block in the north-west corner of 2F kept one end on the 1F wall and the other 3 px
+    beside it, and the dashed 1F outline showed as a second line along the wall."""
+    move = {}
+    for p in sorted(slant_ends(feats)):
+        best = min(ANCHOR_PT, key=lambda q: math.hypot(q[0] - p[0], q[1] - p[1])) if ANCHOR_PT else None
+        if best is None or best == p or math.hypot(best[0] - p[0], best[1] - p[1]) > tol: continue
+        # the level and upright edges that end in this point must stay level and upright
+        ok = True
+        for f in feats:
+            ring = f.get('poly') or f.get('line') or []
+            n = len(ring)
+            for i in range(n):
+                if (round(ring[i][0], 2), round(ring[i][1], 2)) != p: continue
+                for j in ((i - 1, i + 1) if 'poly' in f else [v for v in (i - 1, i + 1) if 0 <= v < n]):
+                    q = ring[j % n]
+                    if abs(q[0] - p[0]) < 0.01 and abs(q[1] - p[1]) < 0.01: continue
+                    if abs(q[0] - p[0]) < 0.01 and abs(best[0] - p[0]) > 0.01: ok = False
+                    if abs(q[1] - p[1]) < 0.01 and abs(best[1] - p[1]) > 0.01: ok = False
+        if ok: move[p] = best
+        else: log('slanted end', name, p, 'left alone: moving it to', best, 'would tilt a straight wall')
+    for f in feats:
+        for key in ('poly', 'line'):
+            if key in f: f[key] = [list(move.get((round(p[0], 2), round(p[1], 2)), p)) for p in f[key]]
+    log('snap', name, 'ends of slanted walls moved onto 1F points:', len(move), sorted(move.items()) if move else '')
+
 for k in ('2F', 'B1F', '3F'):
-    if T.get(k): snap_floor(T[k], name=k)
+    if T.get(k): snap_floor(T[k], name=k); snap_slant_ends(T[k], name=k)
 for f in T['1F']:
     for key in ('poly', 'line'):
         if key in f: f[key] = [[float(p[0]), float(p[1])] for p in f[key]]
@@ -280,26 +326,36 @@ def label_rotation(key, f, nm, feats):
             return round(ang, 1)
     return 0
 
+def solid_polys(feats, with_outside=False):
+    """The areas that make up the mass of a floor. An area marked 'outside' (overrides.py) has no outline in print,
+    the outer wall does not go round it: it is left out unless it is asked for."""
+    out = []
+    for f in feats:
+        if 'poly' in f and f['kind'] in G.SOLID and (with_outside or not f.get('outside')):
+            p = Polygon(f['poly'])
+            if not p.is_valid: p = p.buffer(0)
+            out.append(p)
+    return out
+
+def outline_rings(solids):
+    """Outline of a set of areas: for each separate mass its rings, the outer one first."""
+    u = unary_union(solids).buffer(0.01, join_style=2).buffer(-0.01, join_style=2)      # mitred: corners stay single points
+    return [[[R(v) for v in r] for r in rings] for rings in G.rings_of(u, 1)]
+
 def build_floor(key, feats):
     res = []
-    solids = []
+    solids = solid_polys(feats)
     named_polys = set(re.sub(r'\s+', '', f.get('name', '')) for f in feats if 'poly' in f and f.get('name') and f['kind'] in ('lawn', 'venue', 'facility', 'room', 'closed'))
     # 1) merged corridors
     fl = [Polygon(f['poly']).buffer(0) for f in feats if f['kind'] == 'floor']
-    for f in feats:
-        if 'poly' in f and f['kind'] in G.SOLID:
-            p = Polygon(f['poly'])
-            if not p.is_valid: p = p.buffer(0)
-            solids.append(p)
     if fl:
         u = unary_union(fl)
         for i, rings in enumerate(G.rings_of(u, 1)):
             res.append({'i': f'{key}-fl{i}', 'k': 'floor', 'p': [[R(v) for v in r] for r in rings]})
     # 2) outer walls of the buildings
     if solids:
-        u = unary_union(solids).buffer(0.01, join_style=2).buffer(-0.01, join_style=2)      # mitred: corners stay single points
-        for i, rings in enumerate(G.rings_of(u, 1)):
-            res.append({'i': f'{key}-bd{i}', 'k': 'bldg', 'p': [[R(v) for v in r] for r in rings]})
+        for i, rings in enumerate(outline_rings(solids)):
+            res.append({'i': f'{key}-bd{i}', 'k': 'bldg', 'p': rings})
     # 3) everything else
     for f in feats:
         k = f['kind']
@@ -316,8 +372,10 @@ def build_floor(key, feats):
                 lb = G.label_box(f['poly'])
                 o['c'] = [R(lb['c'][0]), R(lb['c'][1])]; o['lw'] = R(lb['lw']); o['lh'] = R(lb['lh'])
                 if lb.get('lr'): o['lr'] = lb['lr']
-            if k == 'stairs':
-                tr = G.treads(f['poly'], f.get('run', 'x'), step=10.0)
+            if k == 'stairs' or (k == 'steps' and f.get('run')):
+                # tread lines: for stairs, and for outdoor steps traced as one box with a direction
+                # (the courtyard steps are traced tread by tread and need none); 'step' is the tread pitch
+                tr = G.treads(f['poly'], f.get('run', 'x'), step=f.get('step', 10.0))
                 if tr: o['tr'] = [R(v) for v in tr]
                 if f.get('grey'): o['g'] = 1
         elif 'line' in f:
@@ -395,8 +453,11 @@ for feats in OUTF.values():
 bbox = [R(v) for v in bbox]
 ghost = []
 if '1F' in OUTF:
+    # Under the other floors the ground floor shows as a dashed footprint: all that stands on 1F, the areas without
+    # a printed outline ('outside') included. Taken from the outline alone, the footprint showed open ground
+    # between the gyms, where the 1F plan draws a closed block.
+    for rings in outline_rings(solid_polys(T['1F'], True)): ghost.append({'p': rings, 'fill': 1}); ghost.append({'p': rings})
     for f in OUTF['1F']:
-        if f['k'] == 'bldg': ghost.append({'p': f['p'], 'fill': 1}); ghost.append({'p': f['p']})
         if f['k'] == 'lawn': ghost.append({'p': f['p']})
 
 building = {'bbox': bbox, 'floors': [k for k in ('B1F', '1F', '2F', '3F') if k in OUTF], 'defaultFloor': '1F', 'ghost': ghost,

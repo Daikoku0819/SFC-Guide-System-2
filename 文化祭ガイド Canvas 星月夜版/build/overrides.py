@@ -47,14 +47,55 @@ def apply(f1, f2, fb3, log):
     # --- 1F: the small box of steps at the corner of the walkway towards 西校舎 is walked across.
     # It is drawn like a staircase but joins two parts of the same level-free walkway and leads to no other floor;
     # as stairs with closed sides it left a notch in the walkway and a stray building outline around it.
+    # It keeps its direction (run) so that its tread lines are drawn. The print divides the box into three treads:
+    # upright lines at x 1151 (its west edge), 1156.5 and 1161.5, and on its east side the thin edge of the walkway
+    # at 1166.5 (traced 1168), no wall (see below). Three treads on the 17 units of the trace put the two inner lines
+    # at 1156.5 and 1162.5.
     f = _find(f1, 'n-t-steps')
     if f and f['kind'] == 'stairs':
         f['kind'] = 'steps'
-        f.pop('run', None)
-        f['note'] = (f.get('note', '') + ' | override: outdoor steps, walkable').strip(' |')
+        f['step'] = 5.7
+        f['note'] = (f.get('note', '') + ' | override: outdoor steps, walkable; three treads as printed').strip(' |')
         n += 1
     else:
         log('OVERRIDE SKIPPED: n-t-steps not found or no longer stairs')
+
+    # --- 1F: the small steps n-t-steps have a wall on their north and on their south side.
+    # The print draws the top and the bottom of the box as thick as the walls they join: the wall from 教室棟
+    # (y 1017) runs on across the top of the box to the upright line at x 1166, and the bottom (y 1031-1034) is
+    # the same thick line that then turns down to the stair tower. Only the west and the east end are thin, like
+    # the tread lines between them: one walks through the box from west to east. While the box was a stairs
+    # polygon its own outline stood for the two walls. As walkable steps (above) it had none: routes cut through
+    # it from north to south across both printed walls, and the lift-first search slipped round its corner over
+    # one single cell, which is not reported as steps, instead of going round the stair tower.
+    # The two traced wall lines that end at the box are drawn on along its sides, as printed.
+    a = _find(f1, 'n-w-e1'); b = _find(f1, 'n-w-e2'); f = _find(f1, 'n-t-steps')
+    if a and b and f and a.get('line') == [[1096, 1017], [1151, 1017]] and b.get('line') == [[1168, 1033], [1168, 1058]] \
+            and f.get('poly') == [[1151, 1017], [1168, 1017], [1168, 1033], [1151, 1033]]:
+        a['line'] = [[1096, 1017], [1168, 1017]]
+        b['line'] = [[1151, 1033], [1168, 1033], [1168, 1058]]
+        for w, side in ((a, 'north'), (b, 'south')):
+            w['note'] = (w.get('note', '') + ' | override: runs on along the %s side of the small steps, as printed' % side).strip(' |')
+        n += 1
+    else:
+        log('OVERRIDE SKIPPED: n-w-e1 / n-w-e2 / n-t-steps not as traced')
+
+    # --- 1F: the grey block between and south of 第2体育館 and 第3体育館 is no part of the building outline.
+    # The print gives it no outline of its own: on its north edge (y 1589), its south edge (y 2267) and the lower
+    # part of its east edge (x 1874) the tint simply ends, and each of its other edges is the wall of a gym or of a
+    # neighbour of the gyms. Traced as a part of the building, with three openings that took the outline away
+    # again, it was drawn with a white line along those edges and a dark dot at the corner where two of them meet
+    # (the openings are painted over the outline, and their square ends leave its corner uncovered).
+    # Left out of the outline, the thick line runs round the gyms as printed, and the block ends in the thin line
+    # that every closed area has. The three openings have nothing left to open.
+    f = _find(f1, 'e-c-g23'); ops = [_find(f1, i) for i in ('e-o-g23-n', 'e-o-g23-s', 'e-o-g23-e')]
+    if f and f['kind'] == 'closed' and all(ops):
+        f['outside'] = True
+        for o in ops: f1.remove(o)
+        f['note'] = (f.get('note', '') + ' | override: outside the building outline; its three openings dropped').strip(' |')
+        n += 1
+    else:
+        log('OVERRIDE SKIPPED: e-c-g23 and its three openings not found as traced')
 
     # --- 1F: the caption 教室棟(プール側) is printed on a banner whose position on the page says nothing.
     # Its anchor sat on the south wall of the pool block; it goes onto the corridor of the classroom wing below.
@@ -72,6 +113,20 @@ def apply(f1, f2, fb3, log):
         n += 1
     else:
         log('OVERRIDE SKIPPED: f2-m-shodo not at its traced place')
+
+    # --- 2F: the box on the east side of the corridor from 共用棟 (page 932-975 x 1390-1551) is a closed area.
+    # The plan on p.9 prints it white, but walled in on every side, without a door and without a name; the detail
+    # map on p.25 prints the same box grey. As white floor it looked like a room or a passage that can be entered.
+    # The wall line that separated it from the corridor goes with it: a closed area has its own outline.
+    f = _find(f2, 'f2-fl-box'); w = _find(f2, 'f2-w-box')
+    if f and f['kind'] == 'floor' and w and w['kind'] == 'wall':
+        f['kind'] = 'closed'
+        f.pop('uncertain', None)
+        f['note'] = (f.get('note', '') + ' | override: closed, as on p.25').strip(' |')
+        f2.remove(w)
+        n += 1
+    else:
+        log('OVERRIDE SKIPPED: f2-fl-box / f2-w-box not found as traced')
 
     # --- doors between two closed areas are left out.
     # They are printed, but no visitor passes them, and a white door gap on two hatched areas reads as a stray

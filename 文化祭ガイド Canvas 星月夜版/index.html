@@ -10,28 +10,54 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- The home's opening (opening.js, opening.css) plays the first time the home is shown on this phone. Its starting
-     state, an empty white canvas, is set here before anything is drawn (the class op-first), so that the finished home
-     is not shown first and then taken away when the opening starts; opening.js takes the class off as it starts the
-     opening, and if it never runs, the class goes once the page's scripts are done. -->
-<!-- 星月夜版: the page's ground before anything else is drawn: the night, or, while the opening is to play (op-first,
-     set just below), its blank canvas, under the body too: a phone may paint the page before the home is in it, and
-     that first paint is then the canvas, not the night followed by the canvas. The night is body's background, which
-     the page's canvas takes from it, so that on a wide screen the starfield of theme-starry.css (body::before, under
-     body) shows round the column: a background on html would stand between them -->
-<style>body { background: #0a1230; } html.op-first, html.op-first body, html.op-first .app { background: #f1ece1; }</style>
+<!-- The starry mode (星月夜モード, starry.js): when it is on (the menu's switch keeps it on this phone), the page wears
+     the starry look from its first paint: the class starry is set here, before anything is drawn, with the night's
+     theme colour and colour scheme (theme-starry.css, opening-starry.css and the night twins of app.css and
+     theme-canvas.css are scoped to it). STARRY says what this copy is: 'mode' (the main guide: the switch),
+     'edition' (the 星月夜版, always starry: build/starry/edition.py writes it), 'none' (no starry mode: the main
+     version's single file, build/bundle.py). The mode's own styles and its opening's script are downloaded only when
+     the page starts in it (root.starryOn, read by the two loaders below); starry.js brings them on a switch.
+     The home's opening (opening.js and opening.css; in the starry mode opening-starry.js and opening-starry.css) plays
+     the first time the home is shown on this phone. Its starting state, an empty white canvas, is set here before
+     anything is drawn (the class op-first, or sop-first for the starry opening), so that the finished home is not
+     shown first and then taken away when the opening starts; the opening's script takes the class off as it starts
+     the opening, and if it never runs, the class goes once the page's scripts are done (the starry opening, which
+     waits for the page to load, says so by root.opWait). -->
+<style>html.starry body { background: #0a1230; } html.sop-first, html.sop-first body, html.sop-first .app { background: #f1ece1; }</style>
 <script>
 (function (d) {
+  var STARRY = 'edition';
+  var starry = STARRY === 'edition';
+  d.starryKind = STARRY;
+  try {
+    if (STARRY === 'mode') {
+      try { starry = window.localStorage.getItem('sfcfes35.starry') === '1'; } catch (e) { /* no storage: the main look */ }
+    }
+    if (starry) {
+      d.starryOn = true;
+      d.className += ' starry';
+      var head = document.head || document.getElementsByTagName('head')[0];
+      [['theme-color', '#0a1230'], ['color-scheme', 'dark']].forEach(function (m) {
+        if (document.querySelector('meta[name="' + m[0] + '"]')) return;
+        var n = document.createElement('meta');
+        n.setAttribute('name', m[0]);
+        n.setAttribute('content', m[1]);
+        n.setAttribute('data-starry', '');
+        head.appendChild(n);
+      });
+    }
+  } catch (e) { /* the main look */ }
+  var mark = starry ? 'sop-first' : 'op-first';
   try {
     // only the home's own address plays it at once: any other (another tab, a sheet, or a link that is not found
-    // and falls back to the home under a notice) shows its page at once (opening.js plays it on a later visit).
-    // The address is kept for opening.js: by the time it runs, app.js may have put #home in place of a lost link
+    // and falls back to the home under a notice) shows its page at once (the opening plays it on a later visit).
+    // The address is kept for the opening: by the time it runs, app.js may have put #home in place of a lost link
     d.opFirstHash = location.hash;
     if (!/^(#(home)?)?$/.test(location.hash)) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    try { if (window.localStorage.getItem('sfcfes35.opening.starry') === '1') return; } catch (e) { /* no storage: it plays */ }
-    d.className += ' op-first';
-    document.addEventListener('DOMContentLoaded', function () { if (!d.opWait) d.className = d.className.replace(/(^|\s)op-first(?=\s|$)/g, ''); });
+    try { if (window.localStorage.getItem(starry ? 'sfcfes35.opening.starry' : 'sfcfes35.opening') === '1') return; } catch (e) { /* no storage: it plays */ }
+    d.className += ' ' + mark;
+    document.addEventListener('DOMContentLoaded', function () { if (!d.opWait) d.className = d.className.replace(new RegExp('(^|\\s)' + mark + '(?=\\s|$)', 'g'), ''); });
   } catch (e) { /* the home simply appears */ }
 })(document.documentElement);
 </script>
@@ -40,6 +66,7 @@
 <link rel="stylesheet" href="tab-motion.css">
 <link rel="stylesheet" href="opening.css">
 <link rel="stylesheet" href="theme-starry.css">
+<link rel="stylesheet" href="opening-starry.css">
 </head>
 <body>
 <div class="app" id="app">
@@ -62,20 +89,6 @@
           <div class="paint c" aria-hidden="true"></div>
           <div class="paint d" aria-hidden="true"></div>
           <div class="paint e" aria-hidden="true"></div>
-          <!-- 星月夜版: the hero's painting (img/starry/*, drawn for this edition after the motifs of van Gogh's "The Starry
-               Night" by build/starry/paint.js, as WebP pictures by build/starry/raster.js): the sky, two drifting
-               swirls, the moon and stars with their glints, the hills, village and cypress -->
-          <div class="sky" id="sky" aria-hidden="true"><div class="sky-frame">
-            <img class="sky-l sky-base" src="img/starry/sky.webp" srcset="img/starry/sky.webp 960w, img/starry/sky@3x.webp 1440w" sizes="480px" alt="" decoding="async">
-            <img class="sky-l sky-swirl a" src="img/starry/swirl-a.webp" alt="" decoding="async">
-            <img class="sky-l sky-swirl b" src="img/starry/swirl-b.webp" alt="" decoding="async">
-            <img class="sky-moon" src="img/starry/moon.webp" alt="" decoding="async">
-            <img class="sky-star s1" src="img/starry/star-1.webp" alt="" decoding="async"><img class="sky-star s2" src="img/starry/star-2.webp" alt="" decoding="async"><img class="sky-star s3" src="img/starry/star-3.webp" alt="" decoding="async"><img class="sky-star s4" src="img/starry/star-4.webp" alt="" decoding="async"><img class="sky-star s5" src="img/starry/star-5.webp" alt="" decoding="async"><img class="sky-star s6" src="img/starry/star-6.webp" alt="" decoding="async"><img class="sky-star s7" src="img/starry/star-7.webp" alt="" decoding="async"><img class="sky-star s8" src="img/starry/star-8.webp" alt="" decoding="async"><img class="sky-star s9" src="img/starry/star-9.webp" alt="" decoding="async">
-            <i class="glint moon"></i><i class="glint s1"></i><i class="glint s2"></i><i class="glint s3"></i><i class="glint s4"></i><i class="glint s5"></i><i class="glint s6"></i><i class="glint s7"></i><i class="glint s8"></i><i class="glint s9"></i>
-            <img class="sky-l sky-land" src="img/starry/land.webp" alt="" decoding="async">
-            <img class="sky-l sky-cypress" src="img/starry/cypress.webp" alt="" decoding="async">
-          </div></div>
-          <p class="edition" id="hero-edition">星月夜版</p>
           <p class="school" id="hero-school"></p>
           <h1 id="home-title"><span id="hero-title"></span><span class="wordmark logo-box" id="hero-theme"><span class="vh" id="hero-theme-name"></span><span class="logo-clip"><img class="logo" id="hero-logo" src="img/canvas-logo.svg" width="671" height="451" alt="" aria-hidden="true"></span></span></h1>
           <p class="dates num" id="hero-dates"></p>
@@ -97,6 +110,11 @@
         <section class="sec" id="home-fav">
           <h2 class="sec-title">お気に入り <small id="home-fav-count"></small></h2>
           <div class="cards" id="home-fav-list"></div>
+        </section>
+
+        <section class="sec" id="home-seen">
+          <h2 class="sec-title" id="home-seen-title">回った企画 <small id="home-seen-count"></small></h2>
+          <div class="cards" id="home-seen-list"></div>
         </section>
 
       </div>
@@ -159,19 +177,25 @@
 
     <section class="view" id="v-stage" aria-labelledby="stage-title" hidden>
       <div class="view-pad" style="padding-top:14px">
-        <h1 class="sec-title" id="stage-title">ステージ企画 <small>タイムテーブル</small></h1>
+        <h1 class="sec-title" id="stage-title">ステージ企画</h1>
         <div class="seg" id="stage-days" role="group" aria-label="開催日"></div>
         <div class="tt" id="tt"></div>
         <p class="small muted" id="tt-note"></p>
-        <section class="panel" id="stage-admission"></section>
         <section class="panel" id="stage-notes"></section>
+        <section class="panel" id="stage-admission"></section>
       </div>
     </section>
 
     <section class="view" id="v-info" aria-labelledby="info-title" hidden>
-      <div class="view-pad" style="padding-top:14px">
-        <h1 class="sec-title" id="info-title">ご案内</h1>
-        <div id="info-body" class="sec" style="gap:14px"></div>
+      <!-- one open page to read (app.js renderInfo): the strip of section names that stays at the top, the title and
+           the index, the sections -->
+      <div class="view-pad gd">
+        <nav class="gd-jump" id="info-jump"></nav>
+        <header class="gd-head">
+          <h1 class="sec-title" id="info-title">ご案内</h1>
+          <nav class="gd-index" id="info-index"></nav>
+        </header>
+        <div id="info-body"></div>
       </div>
     </section>
 
@@ -204,12 +228,13 @@
 <script src="data/festival.js"></script>
 <script src="data/map.js"></script>
 <script src="app.js"></script>
+<script src="starry.js"></script>
 <script src="tab-motion.js"></script>
 <script src="opening.js"></script>
-<script src="starry.js"></script>
+<script src="opening-starry.js"></script>
 <script src="live.js"></script>
 <script src="live-github.js"></script>
 <script src="topbar.js"></script>
-<!-- 星月夜版: no admin of its own (admin.js, admin-github.js): starry.js points #admin to the main version -->
+<!-- 星月夜版: no admin view (admin-github.js, admin.js): #admin points to the main version's (starry.js) -->
 </body>
 </html>

@@ -12,7 +12,9 @@ meta = {
         {"id": "sat", "date": "2026-11-14", "label": "11/14", "dow": "土"},
         {"id": "sun", "date": "2026-11-15", "label": "11/15", "dow": "日"},
     ],
-    "source": "配布パンフレットの掲載情報をもとに作成",
+    # where the guide comes from, in one phrase. The page itself says it in full sentences (info_page: about, rows);
+    # the key stays for the English data, which mirrors it
+    "source": "配布パンフレットを撮影した写真をもとに作成",
 }
 
 theme = {
@@ -61,14 +63,23 @@ for n in range(207, 213):
 place("kokusai", "国際交流室", "共用棟", "1F", area="共用棟1階")
 place("lobby2", "教員室前ロビー", "共用棟", "2F", area="共用棟2階")
 place("rikab", "理科室B", "共用棟", "3F", area="共用棟3階")
-place("avca", "AVC-A教室", "事務室棟", "2F", area="事務室棟2階")
-place("hifuku", "家庭科被服室", "事務室棟", "2F", short="被服室", area="事務室棟2階")
+# The plan on p.9 and the detail map on p.25 do not agree on the south side of this corridor: on which side of the central
+# stairs the calligraphy display hangs, what lies between those stairs and 被服室, and how far west AVC-A教室 is. The index
+# (p.10-11) gives names only, so the pamphlet cannot settle it. The map follows the plan, like every other floor, and the
+# visitor is told. 技術室 is drawn alike on both pages and needs no note.
+# Each of the three places has one project, and for such a place the app opens the sheet of the project, which shows
+# the note of the project and not the note of the place: the projects b-pc, b-cook and t-sho carry the same text.
+OFFICE_2F_NOTE = "この場所は、パンフレット p.9の校舎全体平面図と p.25の詳細マップで位置が異なります。このガイドの地図は p.9の平面図に合わせています。会場の掲示でご確認ください。"
+place("avca", "AVC-A教室", "事務室棟", "2F", area="事務室棟2階", note=OFFICE_2F_NOTE)
+place("hifuku", "家庭科被服室", "事務室棟", "2F", short="被服室", area="事務室棟2階", note=OFFICE_2F_NOTE)
 place("gijutsu", "技術室", "事務室棟", "2F", area="事務室棟2階")
-place("jimu2f", "事務室棟2階廊下", "事務室棟", "2F", short="2階廊下", area="事務室棟2階")
+place("jimu2f", "事務室棟2階廊下", "事務室棟", "2F", short="2階廊下", area="事務室棟2階", note=OFFICE_2F_NOTE)
 place("bc", "BC会議室（文化祭本部）", "事務室棟", "1F", short="文化祭本部", area="事務室棟1階", kind="hq",
       note="迷子・落とし物・その他お困りの際はこちらへ。")
 place("jimu", "事務室", "事務室棟", "1F", area="事務室棟1階", note="公衆電話は事務室棟1階を入って事務室正面にあります。")
-place("uketsuke", "受付", "事務室棟", "1F", area="事務室棟1階")
+# The reception is a free-standing box outdoors, in front of the office wing at the foot of the courtyard steps
+# (p.8, and the sketches on p.15 and p.25), not a room on its ground floor.
+place("uketsuke", "受付", "事務室棟前", "1F", area="事務室棟前")
 place("r406", "406教室", "西校舎", "1F", short="406", area="西校舎1階")
 place("lawn-a", "芝生（教室棟側）", "芝生", "1F", short="芝生", area="芝生",
       note="雨天時は第1体育館内西側に移動します。")
@@ -91,6 +102,14 @@ def proj(id, group, org, title, type_, place_, page, desc=None, **kw):
     if desc: d["desc"] = desc
     d.update(kw)
     J.append(d)
+
+# the stage notes ask for no coming and going while the brass band, the chamber orchestra and the choir play: their
+# sheets say it too, as a note like the one of the day tickets (the user's request)
+PLAY_NOTE = "演奏中の出入りはお控えください。"
+
+# p.24 could only be photographed blurred. The note names the photograph of the pamphlet, so that it is not taken for a
+# picture shown by the project.
+BLUR_NOTE = "この紹介文は、パンフレットを撮影した写真がぶれていたため、読み取れた範囲で掲載しています。"
 
 # --- 1年生 校舎装飾
 proj("c-1a", "class", "1A", "The colors of SFC", "装飾", "deco-1a", 27,
@@ -185,17 +204,19 @@ proj("b-sosaku", "bunren", "創作部", "めにめにきゃんばす！", "展�
 proj("b-karuta", "bunren", "歌留多部", "ちはやふる", "体験", "r105", 16,
      "歌留多部の企画では、競技かるたの模擬試合や、百人一首を用いた遊びの体験を行っています。競技かるたを知らない方でも充分楽しめます！ぜひ見に来てください！")
 proj("b-sado", "bunren", "茶道部", "一期一会を感じる秋の茶会", "体験", "kokusai", 24,
-     "お菓子とお抹茶を楽しみながらおもてなしの心に触れられるお茶会を開催します。お茶券を販売しているので、普段触れる機会の少ないお茶会にぜひご参加ください！",
-     descNote="この紹介文は、ぶれた写真を補正して読み取ったものです。細かい表記が実際と違う場合があります。")
+     "お菓子とお抹茶を楽しみながらおもてなしの心に触れられるお茶会を開催します。お茶券を配布しているので、普段触れる機会の少ないお茶会にぜひご参加ください！",
+     descNote=BLUR_NOTE + "細かい表記が実際と違う場合があります。")
 proj("b-rika", "bunren", "理科部", "Step by オ Step！", "実演", "rikab", 24,
      "両日とも11時から「バイオソープ製作」、14時から「ウミホタルの発光」の演示実験を理科室Bで行います。部員の個人研究展示と共にどうぞご覧ください！",
-     descNote="この紹介文は、ぶれた写真を補正して読み取ったものです。時刻（11時・14時）を含め、実際と違う場合があります。")
+     descNote=BLUR_NOTE + "時刻（11時・14時）を含め、実際と違う場合があります。")
 proj("b-pc", "bunren", "コンピュータ部", "COMPASS", "体験", "avca", 25,
-     "部員たちが制作したゲーム、音楽、3Dモデルなどの多彩な作品を体験できます。コンピュータを駆使して生み出された力作の数々を、ぜひお楽しみください！")
+     "部員たちが制作したゲーム、音楽、3Dモデルなどの多彩な作品を体験できます。コンピュータを駆使して生み出された力作の数々を、ぜひお楽しみください！",
+     note=OFFICE_2F_NOTE)
 proj("b-denshi", "bunren", "電子工学研究部", "Circuit Canvas", "展示＆体験", "gijutsu", 25,
      "ロボットを主とした電子作品を展示・発表しています。部員たちの発想を筆に、電子回路を絵の具に、想像と技術が織りなすCanvasをご覧下さい。")
 proj("b-cook", "bunren", "クッキング部", "はらぺこ喫茶", "模擬店（内部のみ）", "hifuku", 25,
-     "事前販売の食券を持った在校生向けに焼き菓子を販売します。ひとつひとつ心を込めて作りました。ホッと一息どうぞ！なお、外部の方にはレシピを配布しています。")
+     "事前販売の食券を持った在校生向けに焼き菓子を販売します。ひとつひとつ心を込めて作りました。ホッと一息どうぞ！なお、外部の方にはレシピを配布しています。",
+     note=OFFICE_2F_NOTE)
 
 # --- ステージ企画
 def T(sat=None, sun=None):
@@ -218,16 +239,19 @@ proj("s-dance", "stage", "ダンス部", "Muse", "発表", "gym3", 14,
      times=T(("10:00", "11:00"), ("14:55", "15:55")))
 proj("s-brass", "stage", "吹奏楽部", "Autumn Concert '26", "発表", "gym3", 14,
      "吹奏楽オリジナル曲からお馴染みのポップス曲まで、吹奏楽の魅力を凝縮したステージです！私たちが奏でる、こだわりのサウンドをどうぞお聴き逃しなく！",
-     times=T(("12:05", "12:55"), ("12:40", "13:30")))
+     times=T(("12:05", "12:55"), ("12:40", "13:30")),
+     note=PLAY_NOTE)
 proj("s-keion", "stage", "軽音楽部", "軽音LIVE 2026", "発表", "gym3", 14,
      "軽音楽部ライブ2026開催！個性豊かなバンドによる生演奏で文化祭を盛り上げます。日頃の練習の成果が詰まったステージをぜひご覧ください！",
      times=T(("13:45", "14:45"), ("10:50", "11:50")))
 proj("s-chamber", "stage", "室内楽部", "室内秋の弦まつり2026", "発表", "r150", 15,
      "4種の弦楽器で、優雅なクラシックから誰もが知るPOPSまで、様々な曲を演奏します♬弦楽合奏の世界をぜひお楽しみください！",
-     times=T(("13:30", "14:15"), ("13:30", "14:15")))
+     times=T(("13:30", "14:15"), ("13:30", "14:15")),
+     note=PLAY_NOTE)
 proj("s-chorus", "stage", "合唱部", "It's 唱 time", "発表", "r150", 15,
      "ジブリメドレーやSEKAI NO OWARIの名曲をはじめ、心に響くさまざまな楽曲をお届けします！皆さんの心のキャンバスを彩るひとときをお楽しみください！",
-     times=T(("11:30", "12:30"), ("11:30", "12:30")))
+     times=T(("11:30", "12:30"), ("11:30", "12:30")),
+     note=PLAY_NOTE)
 proj("s-ouen", "stage", "應援指導委員会", "應援指導アトラクション", "発表＆体験", "r150", 15,
      "私たち應援指導委員会は、在校生や先生方、ご来校してくださった皆様に全力でエールを送ります！野球応援さながらの覇気で150番教室を溢れさせましょう！",
      times=T(("14:45", "15:15"), ("14:45", "15:15")), noTicket=True, alias=["応援指導委員会", "応援指導アトラクション", "応援団"])
@@ -253,9 +277,10 @@ proj("t-rika", "teacher", "理科", "理科の部屋", "展示", "r203", 18,
      "理科の授業で創意工夫を凝らした生徒の成果物をご覧いただけます。ぜひお立ち寄りください！")
 proj("t-joho", "teacher", "情報科", "情報科作品展示", "展示", "lobby2", 24,
      "生徒が授業の課題で作成した映像などを上映、展示します。",
-     descNote="この紹介文は、ぶれた写真を補正して読み取ったものです。細かい表記が実際と違う場合があります。")
+     descNote=BLUR_NOTE + "細かい表記が実際と違う場合があります。")
 proj("t-sho", "teacher", "国語科", "書作品展示", "展示", "jimu2f", 25,
-     "書道の授業での作品を展示しています。個性豊かな作品をご覧ください。")
+     "書道の授業での作品を展示しています。個性豊かな作品をご覧ください。",
+     note=OFFICE_2F_NOTE)
 
 # --- 有志企画
 proj("v-tosho", "volunteer", "図書委員会", "読んで試して閃いて", "展示＆体験", "r103", 16,
@@ -281,17 +306,18 @@ proj("f-tablier", "food", "タブリエ", "タブリエ", "飲食", "gym1", 28, 
 
 # ---------------------------------------------------------------- stage venues / tickets
 venues = [
-    {"place": "gym2", "name": "第2体育館", "ticket": "第1体育館前", "note": "土足禁止。入口で靴袋を配布します。"},
+    {"place": "gym2", "name": "第2体育館", "ticket": "第1体育館前", "note": "土足禁止です。入口で靴袋を配布します。"},
     {"place": "gym3", "name": "第3体育館", "ticket": "第3体育館前"},
     {"place": "r150", "name": "150番教室", "ticket": "150番教室前"},
 ]
 
+# the stage notes as printed; {…} marks the words set in bold (the user's choice; app.js rich)
 stage_notes = [
-    "開演15分前に開場いたしますが、5分前の時点での団体保護者席を除く空席は、自由席としてご案内いたします。チケットをお持ちの方は5分前までにご入場ください。",
-    "途中入退場は原則可能ですが、吹奏楽部/室内楽部/合唱部での演奏中の出入りはお控えください。",
-    "公演は完全入れ替え制となります。終演後は次の公演の準備を行いますので、速やかな退場にご協力ください。",
-    "写真および動画の撮影は公演団体の保護者の方以外はご遠慮ください。",
-    "第2体育館公演は土足禁止となっております。入口で靴袋を配布いたしますので、お履き物を脱いでご入場ください。",
+    "{開演15分前}に開場いたしますが、5分前の時点での団体保護者席を除く空席は、{自由席}としてご案内いたします。チケットをお持ちの方は{5分前まで}にご入場ください。",
+    "途中入退場は原則可能ですが、{吹奏楽部/室内楽部/合唱部}での{演奏中の出入りはお控えください}。",
+    "公演は{完全入れ替え制}となります。終演後は次の公演の準備を行いますので、{速やかな退場}にご協力ください。",
+    "{写真および動画の撮影}は公演団体の保護者の方以外は{ご遠慮ください}。",
+    "第2体育館公演は{土足禁止}となっております。入口で靴袋を配布いたしますので、{お履き物を脱いで}ご入場ください。",
 ]
 
 admission = [
@@ -312,7 +338,7 @@ food = {
     "place": "gym1",
     "hoursNote": "第1体育館内の全ての飲食販売で共通です。",
     "hours": FOOD_HOURS,
-    "seats": ["座席（210席）", "座席（78席）※晴天時のみ"],
+    "seats": ["座席（210席）※晴天時", "座席（78席）※雨天時"],   # the festival's correction of the printed note (the user)
     "notes": [
         "入場の際は、第1体育館中央にある飲食出入口にお並びください。出口は、飲食出入口・芝生側出口・第2体育館側出口の3箇所となっております。一方通行へのご協力をお願いいたします。",
         "ゴミ箱は2箇所、出口近くにございます。分別へのご協力をお願いいたします。",
@@ -352,18 +378,138 @@ information = [
 ]
 information_closing_en = "We hope you have a good time at our school festival."
 
+# Notes on what the guide holds, shown as a list in the last panel of ご案内. The visitor knows the pamphlet and, from the
+# sentence above the list, that the guide was made from photographs of it; nothing else about how it was made is named.
 missing = [
-    "p.24（共用棟）は写真がぶれているため、茶道部・理科部・情報科の紹介文は画像を補正して読み取りました。時刻や細かい表記が実際と違う場合があります。",
-    "p.30以降（生徒へのアンケート・ポスター応募作品集、バス時刻表、SNS・来場者アンケートQRコード）は元データに含まれていないため収録していません。",
-    "文化祭全体の開場・閉場時刻は元データに記載がないため掲載していません。",
+    "p.24（共用棟）は撮影した写真がぶれていたため、茶道部・理科部・情報科の紹介文は読み取れた範囲で掲載しています。時刻や細かい表記が実際と違う場合があります。",
+    "御挨拶（p.4〜5）は収録していません。",
+    "パンフレット p.30以降（生徒へのアンケート・ポスター応募作品集、バス時刻表、SNS・来場者アンケートQRコード）は収録していません。",
+    "文化祭全体の開場・閉場時刻は、収録したページに記載がないため掲載していません。",
 ]
+
+# ---------------------------------------------------------------- ご案内 (the wording of the info page)
+# The ご案内 page tells the notes, the food area, the shops, the barrier-free places and the ways of admission in a
+# wording written anew for reading on a phone: short sentences, the important thing first, one word for one thing
+# (か所, ラストオーダー, 〜ページ, 載せていません). No fact differs from the transcribed texts above (information, food,
+# campus_shops, admission, missing); those stay as printed, because the stage tab, the map's sheets and the English
+# version read them. Whoever corrects a fact corrects it in both places.
+# In a sentence, {…} marks the words the page sets in bold: few, so that they stand out (under a bold headline at
+# most one thing the headline does not say). In a headline (say), | stands between two phrases: the line may break
+# there and nowhere else inside the words, in every browser. kind: ban (禁止), must (注意), ask (お願い); a line without
+# a kind is plain information. sign names a pictogram of the page, place a place of the building map, part a section.
+# Left as printed and read from the data above: the theme's texts, the sellers' and shops' names and goods, hours,
+# the three titles of admission.
+info_page = {
+    "index": {
+        "label": "目次",                     # the list of sections under the title (its name for a screen reader)
+        "jump": "ご案内の項目へ移動",          # the same list as a strip that stays at the top while one reads
+        "top": "ページの先頭へ",
+        # one short name per section, in the index and in the strip
+        "names": {"notes": "注意事項", "food": "飲食販売", "shops": "店舗", "access": "バリアフリー",
+                  "tickets": "入場とチケット", "theme": "テーマ", "about": "このガイドについて"},
+    },
+    "kinds": {"ban": "禁止", "must": "注意", "ask": "お願い"},
+    "notes": {
+        # information[0] and [3]: the two rules that bind everyone
+        "rules": [
+            {"kind": "ban", "sign": "camera", "say": "学校内での|{撮影は禁止}です",
+             "more": "{許可された方}を除き、写真、動画撮影は禁止されています。ご理解ください。"},
+            {"kind": "ban", "sign": "smoke", "say": "中高等部の|敷地内では、|喫煙できません"},
+        ],
+        # information[1], [2], [6], [5], and a pointer to the section that tells [4]
+        "helpTitle": "こんなときは",
+        "help": [
+            {"sign": "help", "say": "迷子・落とし物・|その他|お困りの際",
+             "more": "文化祭本部（{事務室棟1階}のBC会議室）か、近くの腕章をつけた文化祭実行委員、または教員にお尋ねください。",
+             "place": "bc", "link": "文化祭本部を地図で見る"},
+            {"sign": "aid", "say": "お怪我をしたとき",
+             "more": "お怪我がありましたら、{腕章}をつけた文化祭実行委員または教員にお伝えください。"},
+            {"sign": "baby", "say": "ベビールームの|ご利用",
+             "more": "赤ちゃんのお世話でベビールームをご利用の方は、お近くの{腕章}をつけた文化祭実行委員にお声がけください。"},
+            {"sign": "phone", "say": "公衆電話",
+             "more": "公衆電話は事務室棟1階、{事務室正面}にあります。",
+             "place": "jimu", "link": "事務室を地図で見る"},
+            {"sign": "acc", "say": "バリアフリートイレと|エレベーター",
+             "more": "詳しくは「バリアフリー」ページをご確認ください。",
+             "part": "access", "link": "「バリアフリー」へ進む"},
+        ],
+    },
+    "food": {
+        "hoursTitle": "営業時間",
+        "bothDays": "",                       # after the two dates, when both days have the same hours (none: the user's choice)
+        "timeLabel": "営業時間の流れ",          # the line of time's name for a screen reader
+        "open": "開始", "lo": "ラストオーダー", "close": "終了",
+        "hoursNote": "",
+        "sellersTitle": "出店店舗", "colShop": "お店", "colWhat": "販売するもの",
+        "sellerNotes": {"f-subway": "SUBWAYは、大学構内でも営業しています。"},
+        "seatsTitle": "座席",
+        "seats": ["{210}席（晴天時）", "{78}席（雨天時）"],
+        # food["notes"] as the way through the food area: in, through, out, the bins; then whom to ask
+        "notesTitle": "飲食の注意事項",
+        "route": [
+            {"sign": "in", "label": "ご入場時", "say": "第1体育館の{中央にある飲食出入口}にお並びください。"},
+            {"sign": "oneway", "kind": "ask", "say": "{一方通行}へのご協力をお願いします。"},
+            {"sign": "out", "label": "ご退場時", "say": "お出口は{3か所}です。",
+             "list": ["飲食出入口", "芝生側出口", "第2体育館側出口"]},
+            {"sign": "bin", "label": "ゴミ箱", "say": "お出口の近くに、{2か所}あります。",
+             "ask": "ゴミの{分別}へのご協力をお願いします。"},
+        ],
+        "other": "御用がありましたら、遠慮なくお近くの{胸章}または{腕章}をつけた文化祭実行委員にお尋ねください。",
+        "map": "飲食エリアを地図で見る",
+    },
+    "shops": {
+        "lead": "",                      # no lead line (the user's choice)
+        # a shop's note in the page's wording, by the shop's name; the other notes are shown as printed
+        "notes": {"レディーバード": "11/14（土）のラストオーダーは14:00です。11/15（日）は{休業}です。"},
+        "map": "キャンパスマップを開く",
+    },
+    # information[4]
+    "access": {
+        "lead": "バリアフリートイレが{3か所}と、エレベーターがあります。",
+        "wc": {"title": "バリアフリートイレ", "count": "計{3}か所",
+               "where": [["共用棟", "2階　教員室の横"], ["南校舎", "地下1階"], ["南校舎", "1階"]],
+               "link": "バリアフリートイレを地図で見る"},
+        "ev": {"title": "エレベーター", "say": "",
+               "where": [["共用棟", ""], ["南校舎", ""]],
+               "link": "エレベーターを地図で見る"},
+    },
+    # admission, in its order; the titles are admission[i]["title"]
+    "tickets": {
+        "lead": "入場の方法は{3つ}あります。",
+        "ways": [
+            {"when": "事前予約",
+             "say": "生徒と保護者の方で、事前に配布したチケットをお持ちの方は、チケットを持って会場にお越しください。",
+             "must": "チケットの{再発行はできません}。紛失された際、お忘れになった際は、当日券または自由席をご利用ください。"},
+            {"when": "開演15分前まで",
+             "say": "すべての来場者の方に、当日券を校内3か所の{当日券配布ブース}で配布しています。",
+             "booths": True, "must": "当日券配布は、{開演15分前}に終了します。"},
+            {"when": "開演5分前",
+             "say": "{開演5分前}から、すべての空席を自由席としてご案内します。チケットをお持ちでない方もご入場が可能です。"},
+        ],
+        "colBooth": "配布する場所", "colShows": "配布するチケット",
+        # where which show's tickets are handed out: the venues' booths
+        "booths": [[v["ticket"], v["name"] + "の公演"] for v in venues],
+        "boothsMap": "当日券配布ブースを地図で見る",
+        # to the stage tab: its timetable (a button), and its notes further down that tab (a link in the text)
+        "stage": "タイムテーブルを見る",
+        "stageNotes": "ステージ企画注意事項を見る",
+    },
+    "about": {
+        "first": ["このガイドは、慶應義塾湘南藤沢中等部・高等部 第35回文化祭「Canvas」の公式ガイドです。"],
+        "rows": [
+            ["資料", meta["school"] + " " + meta["title"] + "「" + meta["theme"] + "」の配布パンフレットです。パンフレットから必要な情報のみを抜粋しています。"],
+            ["内容について", "配布されたパンフレットに掲載されている企画情報と同様のものを使用しています。企画ごとにパンフレットの掲載ページを併記しています。ご活用ください。"],
+            ["マップについて", "マップはパンフレットと同様のものを使用していますが、一部寸法などが異なる場合があります。ご了承ください。"],
+        ],
+    },
+}
 
 data = {
     "meta": meta, "theme": theme, "groups": groups, "places": P, "projects": J,
     "venues": venues, "stageNotes": stage_notes, "admission": admission,
     "timetableNotes": timetable_notes, "food": food, "campusShops": campus_shops,
     "information": information, "informationClosingEn": information_closing_en,
-    "missing": missing,
+    "missing": missing, "info": info_page,
 }
 
 # sanity checks
@@ -375,7 +521,13 @@ for j in J:
     assert j["place"] in ids, j
     if "rain" in j: assert j["rain"] in ids
 for v in venues: assert v["place"] in ids
+for h in info_page["notes"]["help"]:
+    if "place" in h: assert h["place"] in ids, h
+assert len(info_page["tickets"]["ways"]) == len(admission)
+for k in info_page["food"]["sellerNotes"]: assert k in jids, k
+for k in info_page["shops"]["notes"]: assert k in [c["name"] for c in campus_shops], k
 
-js = "/* 第35回文化祭ガイド: 掲載データ。パンフレットから転記。編集するときはこのファイルを書き換える。 */\nwindow.FESTIVAL = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n"
+# The header names the place to edit: this file is written out again at every run, a change made in it by hand is lost.
+js = "/* 第35回文化祭ガイド: 掲載データ。パンフレットから転記。build/make_data.py が書き出すファイル。直すときは build/make_data.py を編集して実行する。 */\nwindow.FESTIVAL = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n"
 open(OUT, "w", encoding="utf-8").write(js)
 print("places", len(P), "projects", len(J), "bytes", len(js.encode()))

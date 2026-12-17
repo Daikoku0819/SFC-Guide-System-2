@@ -22,7 +22,7 @@ def build(OUTF, log):
     def by_place(pl):
         return next((f for f in F1 if f.get('pl') == pl and 'p' in f), None)
     gym1, gym2, gym3, r150 = by_place('gym1'), by_place('gym2'), by_place('gym3'), by_place('r150')
-    note = '位置はパンフレットp.15の略図から読み取った目安です。'
+    note = '位置はパンフレット p.15の略図から読み取った目安です。'
 
     # ---- ticket booths
     if r150:
@@ -59,6 +59,20 @@ def build(OUTF, log):
         x0, y0, x1, y1 = _bbox(gym1); W = x1 - x0; H = y1 - y0
         LOD = 0.85     # shapes appear from this scale
         LMIN = 1.25    # labels appear from this scale
+        # The food entrance is the gym's own door on the west wall (p.29: 左上図中の扉マーク = 左下図中の☆マーク).
+        # The diagram is not to scale along that wall: it draws the entrance at 0.41..0.50 of its length, the
+        # 1F plan prints the door at 0.17..0.27. What stands on the west wall north of the entrance is placed
+        # relative to the traced door, in the diagram's order (lawn side: counter, bin | door | 生協), and the
+        # entrance label is anchored at the door.
+        DOOR_HALF = 21     # half the printed double door (y 1655..1698 on the 1F plan)
+        dy = None
+        for f in F1:
+            if f['k'] != 'opening' or not f.get('dr'): continue
+            l = f['l']
+            if abs(l[0] - x0) < 2 and abs(l[2] - x0) < 2 and y0 < min(l[1], l[3]) and max(l[1], l[3]) < y1:
+                dy = (l[1] + l[3]) / 2
+        if dy is None: log('EXTRAS: west door of gym 1 not found, interior left in the proportions of the diagram')
+        kn = (dy - DOOR_HALF - y0) / (0.41 * H) if dy is not None else 1.0   # squeeze of the stretch north of the door
         def rect(u0, u1, v0, v1):
             # u runs north -> south, v runs west -> east, both 0..1
             ax, bx = x0 + v0 * W, x0 + v1 * W; ay, by = y0 + u0 * H, y0 + u1 * H
@@ -75,17 +89,23 @@ def build(OUTF, log):
         zone('x-g1-shut', 'zone', 0.452, 1.0, 0.60, 1.0, None, 'shut')
         zone('x-g1-seat210', 'zone', 0.042, 0.926, 0.23, 0.55, ['座席', '210席'])
         zone('x-g1-seat78', 'zone', 0.044, 0.416, 0.662, 0.90, ['座席 78席', '晴天時のみ'])
-        zone('x-g1-stall-a', 'stall', 0.038, 0.277, 0.028, 0.075)
+        zone('x-g1-stall-a', 'stall', 0.038 * kn, 0.277 * kn, 0.028, 0.075)
         zone('x-g1-stall-b', 'stall', 0.626, 0.926, 0.010, 0.057)
-        zone('x-g1-bin-a', 'stall', 0.318, 0.41, 0.0, 0.067, None, 'bin')
+        zone('x-g1-bin-a', 'stall', 0.318 * kn, 0.41 * kn, 0.0, 0.067, None, 'bin')
         zone('x-g1-bin-b', 'stall', 0.953, 0.997, 0.36, 0.51, None, 'bin')
         def label(i, u, v, text, rot=0):
-            out['1F'].append({'i': i, 'k': 'label', 'a': [_R(x0 + v * W), _R(y0 + u * H)], 'n': [text], 'minS': LMIN, 'fs': 10.5, 'sub': 'note', **({'lr': rot} if rot else {})})
-        label('x-g1-l-stall-a', 0.158, 0.135, 'タブリエ・SUBWAY', 90)
+            out['1F'].append({'i': i, 'k': 'label', 'a': [_R(x0 + v * W), _R(y0 + u * H)], 'n': text if isinstance(text, list) else [text], 'minS': LMIN, 'fs': 10.5, 'sub': 'note', **({'lr': rot} if rot else {})})
+        if dy is not None: label('x-g1-l-stall-a', 0.158 * kn, 0.151, ['タブリエ', 'SUBWAY'])
+        else: label('x-g1-l-stall-a', 0.158, 0.135, 'タブリエ・SUBWAY', 90)
         label('x-g1-l-stall-b', 0.776, 0.117, '生協', 90)
-        label('x-g1-l-bin-a', 0.364, 0.125, 'ゴミ箱', 90)
+        if dy is not None: label('x-g1-l-bin-a', 0.364 * kn, 0.136, 'ゴミ箱')
+        else: label('x-g1-l-bin-a', 0.364, 0.125, 'ゴミ箱', 90)
         label('x-g1-l-bin-b', 0.93, 0.435, 'ゴミ箱')
-        out['1F'].append({'i': 'x-g1-l-in', 'k': 'label', 'a': [_R(x0 - 46), _R(y0 + 0.36 * H)], 'n': ['飲食出入口'], 'minS': LMIN, 'fs': 10.5, 'sub': 'note', 'lr': 90})
+        out['1F'].append({'i': 'x-g1-l-in', 'k': 'label', 'a': [_R(x0 - 22), _R(dy)] if dy is not None else [_R(x0 - 46), _R(y0 + 0.36 * H)], 'n': ['飲食出入口'], 'minS': LMIN, 'fs': 10.5, 'sub': 'note', 'lr': 90})
+        # The two side exits get their names and nothing else. The diagram on p.28 prints the names across wall
+        # lines that are not broken, and the 1F plan (p.8) draws both walls without a gap, so no door is drawn:
+        # its place and width would be invented. A gap would also be a way in for the route search, and p.29 lets
+        # visitors in at 飲食出入口 only (one-way traffic). The names stand where the diagram has them along the walls.
         label('x-g1-l-out-n', -0.035, 0.63, '芝生側出口')
         label('x-g1-l-out-s', 1.035, 0.57, '第2体育館側出口')
         # once the interior is drawn, the venue name moves to the top of the main seating zone

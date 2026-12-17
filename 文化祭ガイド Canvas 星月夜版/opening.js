@@ -9,7 +9,9 @@
 
    Nothing waits for it: the page can be used while it plays, and a tap, a key, the wheel or a scroll ends it at once
    in its end state, which is the home as it always is. With reduced motion it does not move (the replay fades the
-   hero in). The guide does not need this file: without it the home simply appears as before. */
+   hero in). The guide does not need this file: without it the home simply appears as before.
+   In the starry mode (starry.js) the opening is opening-starry.js's: this one plays only in the guide's own look, and
+   neither plays by itself once the look has been switched in this page load (the next launch plays its own). */
 (function () {
   'use strict';
   var G = window.GUIDE, doc = document, root = doc.documentElement;
@@ -20,10 +22,12 @@
   // decides not to), so nothing is drawn between the two
   function unmark() { root.className = root.className.replace(/(^|\s)op-first(?=\s|$)/g, ''); }
   if (!G || !hero || !('classList' in hero) || !hero.addEventListener) { unmark(); return; }
-  var KEY = 'sfcfes35.opening.starry';   // 星月夜版: its own key, so the main version's opening does not silence it
-  // the whole opening lasts about 2.9 s (opening.css); the end comes from the clock with some room, so that a phone
+  var KEY = 'sfcfes35.opening';
+  // the whole opening lasts about 2.2 s (opening.css); the end comes from the clock with some room, so that a phone
   // that started it late still sees it to its end
-  var TOTAL_MS = 3000;
+  var TOTAL_MS = 2300;
+  // the guide's own look now, and not switched in this page load (starry.js: G.starry)
+  function mine() { return !G.starry || (!G.starry.on() && !G.starry.switched()); }
   var still = null;
   try { still = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null; } catch (e) { still = null; }
   var seenHere = false;
@@ -38,112 +42,124 @@
   }
   function span(cls) { var s = doc.createElement('i'); s.className = cls; return s; }
   var parts = [], timer = 0, playing = false;
-  // 星月夜版: the night sky is painted onto the blank canvas. Broad strokes of the painted sky are laid across the
-  // hero one after another, each with a brushy leading edge (opening.css): a band of the hero's own sky picture that
-  // slides in while the picture inside it slides back, so the picture stands still and only the edge moves (only
-  // transforms move). The swirls, stars, moon, hills, cypress and logo are the hero's own layers; opening.css brings
-  // them in. The bands go once the opening is over, leaving the hero's own sky, which they match exactly.
-  var BANDS = [
-    // top and height of each band, in % of the painting's height; the side it starts from
-    [-2, 22, 'l'], [16, 22, 'r'], [33, 22, 'l'], [50, 22, 'r'], [64, 38, 'l']
-  ];
+  // the pieces of paint: drops and tide lines in the hero, the brush in the logo's box (only where the logo is the
+  // picture: when the file could not load, its name is written out and there is no stroke to paint)
   function build() {
-    var frame = hero.querySelector('.sky-frame'), base = frame && frame.querySelector('.sky-base');
-    if (!frame || !base) return;
     var layer = doc.createElement('div');
-    layer.className = 'op-sky';
+    layer.className = 'op-layer';
     layer.setAttribute('aria-hidden', 'true');
-    BANDS.forEach(function (b, i) {
-      var band = span('op-band ' + b[2] + ' n' + i), slide = span('op-slide'), img = doc.createElement('img');
-      band.style.setProperty('--t', b[0]);
-      band.style.setProperty('--h', b[1]);
-      img.className = 'op-img';
-      img.alt = '';
-      img.src = base.currentSrc || base.src;
-      slide.appendChild(img);
-      band.appendChild(slide);
-      layer.appendChild(band);
+    ['a', 'b', 'c', 'd', 'e'].forEach(function (k) {
+      layer.appendChild(span('op-ring ' + k));
+      layer.appendChild(span('op-drop ' + k));
     });
-    frame.insertBefore(layer, base.nextSibling);
+    hero.insertBefore(layer, hero.firstChild);
     parts.push(layer);
-    // the night over the canvas: three strokes under the painting, from a little above its foot (under its brushed
-    // edge) to the foot of the screen, and one across the top bar (opening.css)
-    // (wide screens and phones held sideways, where the painting hangs on the hero's right and the words stand on its
-    // left: from the hero's top, so that the canvas beside the painting is brushed over too, not cut away at the end)
-    var hr = hero.getBoundingClientRect(), fr = frame.getBoundingClientRect(), ht = home.getBoundingClientRect().top - home.scrollTop;
-    var top = Math.max(0, fr.left > hr.left + 8 ? hr.top - ht : hr.bottom - ht - 60);
-    var night = doc.createElement('div'), left = Math.max(home.clientHeight, window.innerHeight || 0) - top + 40;
-    night.className = 'op-night';
-    night.setAttribute('aria-hidden', 'true');
-    night.style.top = top + 'px';
-    night.style.height = Math.max(left, 120) + 'px';
-    [[-1, 36, 'l'], [33, 35, 'r'], [66, 35, 'l']].forEach(function (b, i) {
-      var band = span('op-band ' + b[2] + ' n' + (5 + i));
-      band.style.setProperty('--t', b[0]);
-      band.style.setProperty('--h', b[1]);
-      band.appendChild(span('op-slide'));
-      night.appendChild(band);
-    });
-    home.insertBefore(night, home.firstChild);
-    parts.push(night);
-    // and the strip of the hero above the painting (where the picture is less high than the hero), with the top bar
-    var gap = Math.round(frame.getBoundingClientRect().top - home.getBoundingClientRect().top + home.scrollTop);
-    if (gap > 0) {
-      var over = doc.createElement('div'), ob = span('op-band l n8');
-      over.className = 'op-night';
-      over.setAttribute('aria-hidden', 'true');
-      over.style.top = '0';
-      over.style.height = (gap + 4) + 'px';
-      ob.style.setProperty('--t', 0);
-      ob.style.setProperty('--h', 100);
-      ob.appendChild(span('op-slide'));
-      over.appendChild(ob);
-      home.insertBefore(over, home.firstChild);
-      parts.push(over);
-    }
-    var bar = doc.getElementById('topbar');
-    if (bar) {
-      var tb = span('op-topband'), tbb = span('op-band l');
-      tb.setAttribute('aria-hidden', 'true');
-      tbb.appendChild(span('op-slide'));
-      tb.appendChild(tbb);
-      bar.insertBefore(tb, bar.firstChild);
-      parts.push(tb);
+    placeDrops(layer);
+    var box = hero.querySelector('.logo-box');
+    if (box && box.querySelector('.logo-clip')) {
+      var brush = doc.createElement('span');
+      brush.className = 'op-brush';
+      brush.setAttribute('aria-hidden', 'true');
+      brush.appendChild(span('op-wet'));
+      var rail = span('op-rail');
+      rail.appendChild(span('op-head'));
+      brush.appendChild(rail);
+      ['a', 'b', 'c', 'd', 'e'].forEach(function (k) { brush.appendChild(span('op-spl ' + k)); });
+      box.appendChild(brush);
+      parts.push(brush);
     }
   }
-  // how much of an element can be seen (its own opacity and its ancestors'), 0 when it or one of them is hidden
-  function shown(n) {
-    var o = 1;
-    for (; n && n.nodeType === 1 && o > 0; n = n.parentNode) {
-      var cs = window.getComputedStyle(n);
-      if (cs.visibility === 'hidden' || cs.display === 'none') return 0;
-      o *= parseFloat(cs.opacity) || 0;
+  // The drops must not fall across the hero's words (the school's name, the heading, the dates and their day badges),
+  // and where the words stand depends on the width, the font and the language. opening.css puts each drop at the
+  // middle of its wash with a height to fall from; here a drop whose path (the falling drop and its flat splash) would
+  // touch a word is moved to the nearest clear landing point, keeping as much of its fall as it can: the washes are
+  // wide, so a drop may land a good way from a wash's middle and still burst into it.
+  function placeDrops(layer) {
+    var hb = hero.getBoundingClientRect(), W = hb.width, H = hb.height, words = [], landed = [];
+    function add(r) {
+      if (r.width < 1) return;
+      // 6 px of room, and the words rise into place from 10 px lower. The web font of the headings often arrives
+      // while the opening plays, set wider or narrower than the phone's own font (digits and Latin letters change,
+      // the kana and kanji are as wide in any font; the dates grew by a quarter in tests), so each word keeps up to
+      // a quarter of its width, at most 24 px, more on either side
+      var side = 6 + Math.min(r.width / 4, 24);
+      words.push({ l: r.left - hb.left - side, t: r.top - hb.top - 6, r: r.right - hb.left + side, b: r.bottom - hb.top + 16 });
     }
-    return o;
+    function text(el) {
+      if (!el || !doc.createRange) return;
+      var rg = doc.createRange();
+      rg.selectNodeContents(el);
+      Array.prototype.forEach.call(rg.getClientRects(), add);
+    }
+    text(hero.querySelector('.school'));
+    text(doc.getElementById('hero-title'));
+    // each day with its badge as one box: the badge moves along when the font changes the digits' width
+    Array.prototype.forEach.call(hero.querySelectorAll('.dates span'), function (n) { add(n.getBoundingClientRect()); });
+    function hits(l, t, r, b) {
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i];
+        if (l < w.r && r > w.l && t < w.b && b > w.t) return true;
+      }
+      return false;
+    }
+    // the drop is 24 x 30 px (narrower while it falls) and splashes out to 62 x 10 px where it lands; two drops do
+    // not land on one spot
+    function clear(x, y, fall) {
+      for (var i = 0; i < landed.length; i++) {
+        if (Math.abs(landed[i].x - x) < 48 && Math.abs(landed[i].y - y) < 36) return false;
+      }
+      return !hits(x - 13, y + fall - 18, x + 13, y + 18) && !hits(x - 32, y - 8, x + 32, y + 8);
+    }
+    // the landing points tried for a blocked drop: up to 40 px higher and 140 px lower, 4 px apart, nearest first
+    var DYS = [0], k;
+    for (k = 4; k <= 140; k += 4) { if (k <= 40) DYS.push(-k); DYS.push(k); }
+    Array.prototype.forEach.call(layer.querySelectorAll('.op-drop'), function (d) {
+      var cs = window.getComputedStyle(d);
+      var x0 = parseFloat(cs.left), y0 = parseFloat(cs.top), f0 = parseFloat(cs.getPropertyValue('--fall'));
+      if (isNaN(x0) || isNaN(y0) || isNaN(f0)) return;
+      if (clear(x0, y0, f0)) { landed.push({ x: x0, y: y0 }); return; }
+      // The nearest rows first (dy 0, -4, 4, -8, 8, ...), so that a good point is found early; a point's cost is never
+      // less than dx + |dy|, and the points that cannot do better are not tried. Of points that cost the same, the
+      // one with the smallest dy, then dx, then the left one is taken, so the choice is the one a search of every
+      // point would make, with a fraction of the work (this runs in the opening's first frame).
+      var best = null, x, y, f, cost, dx, dy, sgn, i;
+      for (i = 0; i < DYS.length; i++) {
+        dy = DYS[i];
+        if (best && Math.abs(dy) > best.cost) break;
+        for (dx = 0; dx <= 240; dx += 6) {
+          if (best && dx + Math.abs(dy) > best.cost) break;
+          for (sgn = -1; sgn <= 1; sgn += 2) {
+            x = x0 + sgn * dx; y = y0 + dy;
+            if (x < 16 || x > W - 16 || y < 24 || y > H - 14) continue;
+            // the longest fall, up to the drop's own, that keeps the path clear; a shorter fall weighs more than a
+            // longer way from the wash's middle
+            for (f = f0; f <= -14; f += 4) {
+              cost = dx + Math.abs(dy) + (f - f0) * 3;
+              if (best && cost > best.cost) break;
+              if (!clear(x, y, f)) continue;
+              if (!best || cost < best.cost || (cost === best.cost && (dy < best.dy || (dy === best.dy && (dx < best.dx || (dx === best.dx && sgn < best.sgn)))))) {
+                best = { x: x, y: y, f: f, cost: cost, dy: dy, dx: dx, sgn: sgn };
+              }
+              break;
+            }
+          }
+        }
+      }
+      // nowhere clear (a very small hero): this drop does not fall, its wash still blooms
+      if (!best) { d.style.display = 'none'; return; }
+      landed.push(best);
+      var ring = layer.querySelector('.op-ring.' + d.className.split(' ')[1]);
+      [d, ring].forEach(function (n) {
+        if (!n) return;
+        n.style.left = best.x + 'px';
+        n.style.top = best.y + 'px';
+      });
+      d.style.setProperty('--fall', best.f + 'px');
+    });
   }
   function clean() {
     parts.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
     parts = [];
-  }
-  // the control a press is on (a link, a button, a field), if any
-  function control(n) {
-    return n && n.closest ? n.closest('a, button, input, select, textarea, label, summary, [role="button"], [tabindex]') : null;
-  }
-  // A press that ends the opening ends it and does nothing else, unless it was on a control already shown: as the
-  // opening ends, the search, the buttons and the tab bar appear under the finger, and the tap (its mousedown, which
-  // would focus the search, and its click) must not reach one the visitor could not see when they pressed
-  function guard(pressed) {
-    var until = Date.now() + 1000;
-    function stop(e) {
-      if (e.type === 'click') off();
-      if (Date.now() > until || (pressed && control(e.target) === pressed)) return;
-      e.preventDefault();
-      e.stopPropagation();
-    }
-    function off() { window.removeEventListener('mousedown', stop, true); window.removeEventListener('click', stop, true); }
-    window.addEventListener('mousedown', stop, true);
-    window.addEventListener('click', stop, true);
-    window.setTimeout(off, 1000);
   }
   var SKIP = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
   function listen(on) {
@@ -157,15 +173,13 @@
   // a scroll by the visitor; the replay's own move to the top of the home (which arrives a frame later) is not one
   function scrolled() { if (home.scrollTop > 0) finish(); }
   // the end state at once: the opening's animations come off and the washes stay as they are (opening.css, op-done)
-  function finish(e) {
+  function finish() {
     window.clearTimeout(timer);
     if (!playing) return;
-    if (e && (e.type === 'pointerdown' || e.type === 'touchstart') && e.target) guard(shown(e.target) >= .5 ? control(e.target) : null);
     playing = false;
     markSeen();
     listen(false);
     home.classList.remove('op-play', 'op-fade');
-    root.classList.remove('op-on');
     home.classList.add('op-done');
     clean();
   }
@@ -188,7 +202,6 @@
     // the styles are worked out once without the class, so that a replay starts from its beginning
     void home.offsetWidth;
     home.classList.add('op-play');
-    root.classList.add('op-on');
     unmark();
     playing = true;
     // the scroll that brought a replay's home to its top, and the press that asked for it, are over by now
@@ -198,6 +211,7 @@
   // このガイドについて: オープニングをもう一度見る. The home opens at its top and plays it; the focus goes to the home's
   // heading, so that a keyboard or a screen reader goes on from there (the button itself is no longer shown).
   function replay() {
+    if (G.starry && G.starry.on()) return;   // the starry opening's button (opening-starry.js)
     G.go('home');
     home.scrollTop = 0;
     var h = doc.getElementById('home-title');
@@ -234,7 +248,7 @@
       if (G.tab() === 'home') seenHere = true;
       return;
     }
-    if (seen() || G.tab() !== 'home') return;
+    if (seen() || G.tab() !== 'home' || !mine()) return;
     if (doc.visibilityState === 'hidden') {
       if (waiting) return;
       waiting = true;
@@ -256,47 +270,7 @@
       else start();
     });
   }
-  // The page's last scripts (live.js, live-github.js, topbar.js) still run after this file, and the page is laid out
-  // again when they are done and when the web fonts' stylesheet comes in (app.js): an opening started now would stall
-  // in its first strokes while that work holds the page. So the first one starts in the frame after the page has
-  // loaded, or at most 0.9 s after its scripts are done; until then the head's mark (op-first) keeps the blank canvas,
-  // and root.opWait tells the head's own fallback not to take it off.
-  // A press, a key, the wheel or a scroll while the blank canvas waits ends the opening there, as it would while it
-  // plays: the home is shown as it always is, the opening counts as seen, and the press reaches nothing it could not
-  // see (guard).
-  if (doc.readyState === 'loading' && root.className.indexOf('op-first') >= 0) {
-    root.opWait = true;
-    var early = function (e) {
-      if (!root.opWait) return;
-      root.opWait = false;
-      quiet();
-      if (e && (e.type === 'pointerdown' || e.type === 'touchstart') && e.target) guard(shown(e.target) >= .5 ? control(e.target) : null);
-      if (!firstRoute && !seen() && G.tab() === 'home') { markSeen(); home.classList.add('op-done'); }
-      firstRoute = false;
-      seenHere = true;
-      unmark();
-    };
-    var earlyScroll = function () { if (home.scrollTop > 0) early(); };
-    var quiet = function () {
-      SKIP.forEach(function (t) { window.removeEventListener(t, early, { capture: true, passive: true }); });
-      home.removeEventListener('scroll', earlyScroll, { passive: true });
-    };
-    SKIP.forEach(function (t) { window.addEventListener(t, early, { capture: true, passive: true }); });
-    home.addEventListener('scroll', earlyScroll, { passive: true });
-    var go = function () {
-      if (!root.opWait) return;
-      (window.requestAnimationFrame || window.setTimeout)(function () {
-        if (!root.opWait) return;
-        root.opWait = false; quiet(); start(); unmark();
-      });
-    };
-    doc.addEventListener('DOMContentLoaded', function () {
-      if (doc.readyState === 'complete') go(); else window.addEventListener('load', go);
-      window.setTimeout(go, 900);
-    });
-  } else {
-    start();
-    unmark();
-  }
+  start();
+  unmark();
   G.playOpening = function () { play(true); };
 })();

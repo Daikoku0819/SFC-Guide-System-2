@@ -1,0 +1,184 @@
+/* opening-starry.css: the home's opening in the starry mode (星月夜モード) and the 星月夜版
+   The first time the home is shown on a phone in the starry mode (opening-starry.js; its own key,
+   sfcfes35.opening.starry; the main look's opening is opening.js and opening.css), the night is painted onto a blank
+   canvas: the home starts as an empty primed canvas; five broad strokes of the night sky are brushed across the hero
+   one after another (left, right, left ...), the swirls turn into place, the hills rise and the cypress grows up like
+   a flame, the stars are lit one by one, then the moon, and the logo comes last. As the sky is laid, the night is
+   brushed over the canvas under the hero and across the top bar in the same broad strokes (not faded: a cream fading
+   into the navy passes through a dull grey), and the search, the buttons, the cards, the bars' signs and the tab bar
+   come in. The page starts as a wholly blank canvas: the top bar is canvas too and the tab bar waits. About 2.9 s in
+   all; nothing waits for it. A tap, a key, the wheel or a scroll ends it at once (opening-starry.js swaps sop-play for
+   sop-done: the home as it always is). Only transforms and opacity move. The strokes are bands of the hero's own sky
+   picture (opening-starry.js) that match it exactly, so the end is seamless.
+   With reduced motion nothing moves: the first view is the end state, and the replay is a short fade of the hero.
+   Its classes (sop-first on the page, sop-play, sop-done, sop-fade on the home, sop-on on the page) and its keyframes
+   (sop-*) are its own, apart from the main opening's (op-*), and every rule is scoped to html.starry (weighing
+   nothing: see theme-starry.css). Without opening-starry.js none of these rules apply (the classes are never set). */
+
+:where(html.starry) .hero .logo-clip { display: block; }
+/* the primed canvas: a warm off-white with a faint weave */
+:root:where(.starry) { --op-canvas: #f1ece1; --op-weave: rgba(120, 100, 70, .06); }
+
+:where(html.starry) .op-sky { position: absolute; inset: 0; pointer-events: none; display: block; }
+:where(html.starry) .op-band { position: absolute; left: 0; right: 0; top: calc(var(--t) * 1%); height: calc(var(--h) * 1%); overflow: hidden; display: block; }
+/* (each stroke is a layer of its own from the start: one that became a layer only as it moved into its band would be
+   drawn then, and the screen would stand still for a frame or more as each stroke set off) */
+:where(html.starry) .op-slide { position: absolute; top: 0; bottom: 0; display: block; will-change: transform; }
+:where(html.starry) .op-band.l .op-slide { left: 0; right: -60px;
+  -webkit-mask: linear-gradient(#000, #000) 0 0 / calc(100% - 60px) 100% no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H14L22 4 16 9 30 13 20 19 38 24 24 30 44 35 28 41 40 47 22 52 36 58 18 63 32 69 20 75 34 80 16 86 26 92 12 100H0Z'/%3E%3Cg stroke='%23000' stroke-linecap='round' stroke-width='2.4'%3E%3Cpath d='M20 16h24M26 33h26M30 56h18M22 78h22'/%3E%3C/g%3E%3C/svg%3E") 100% 0 / 60px 100% no-repeat;
+  mask: linear-gradient(#000, #000) 0 0 / calc(100% - 60px) 100% no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H14L22 4 16 9 30 13 20 19 38 24 24 30 44 35 28 41 40 47 22 52 36 58 18 63 32 69 20 75 34 80 16 86 26 92 12 100H0Z'/%3E%3Cg stroke='%23000' stroke-linecap='round' stroke-width='2.4'%3E%3Cpath d='M20 16h24M26 33h26M30 56h18M22 78h22'/%3E%3C/g%3E%3C/svg%3E") 100% 0 / 60px 100% no-repeat;
+}
+:where(html.starry) .op-band.r .op-slide { left: -60px; right: 0;
+  -webkit-mask: linear-gradient(#000, #000) 100% 0 / calc(100% - 60px) 100% no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M60 0H46L38 5 44 10 30 15 40 21 22 26 36 32 16 37 32 43 20 49 38 54 24 60 42 65 28 71 40 77 26 82 44 88 34 94 48 100H60Z'/%3E%3Cg stroke='%23000' stroke-linecap='round' stroke-width='2.4'%3E%3Cpath d='M40 20H16M34 40H10M30 62H12M38 84H16'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 60px 100% no-repeat;
+  mask: linear-gradient(#000, #000) 100% 0 / calc(100% - 60px) 100% no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M60 0H46L38 5 44 10 30 15 40 21 22 26 36 32 16 37 32 43 20 49 38 54 24 60 42 65 28 71 40 77 26 82 44 88 34 94 48 100H60Z'/%3E%3Cg stroke='%23000' stroke-linecap='round' stroke-width='2.4'%3E%3Cpath d='M40 20H16M34 40H10M30 62H12M38 84H16'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 60px 100% no-repeat;
+}
+/* the band's own part of the sky picture, standing where the hero's sky stands */
+:where(html.starry) .op-img { position: absolute; display: block; width: calc(100% - 60px); top: calc(var(--t) / var(--h) * -100%); height: calc(10000% / var(--h)); max-width: none; }
+:where(html.starry) .op-band.l .op-img { left: 0; }
+:where(html.starry) .op-band.r .op-img { left: 60px; }
+/* the night's own strokes (opening-starry.js): under the hero, from the painting's foot to the foot of the screen, and across
+   the top bar; plain night, the colour the page has under them once the opening is over */
+:where(html.starry) .op-night { position: absolute; left: 0; right: 0; z-index: 0; pointer-events: none; display: block; }
+:where(html.starry) .op-night .op-slide, :where(html.starry) .op-topband .op-slide { background: var(--night-0); }
+:where(html.starry) .op-topband { position: absolute; inset: 0; z-index: -1; pointer-events: none; display: block; overflow: hidden; }
+:where(html.starry) .op-topband .op-band { top: 0; height: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* index.html's head marks the page sop-first when the opening will play: the home's first paint is already the
+     blank canvas, until opening-starry.js swaps the mark for sop-play */
+  :where(html.starry).sop-first #v-home, :where(html.starry) #v-home.sop-play { --op-cover: 1; }
+  :where(html.starry).sop-first #v-home::before, :where(html.starry) #v-home.sop-play::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: max(100%, 100vh); z-index: 0; pointer-events: none;
+    background: repeating-linear-gradient(90deg, var(--op-weave) 0 1px, transparent 1px 3px), repeating-linear-gradient(0deg, var(--op-weave) 0 1px, transparent 1px 3px), var(--op-canvas);
+  }
+  :where(html.starry).sop-first #v-home .sky, :where(html.starry) #v-home.sop-play .sky { background: transparent; }
+  /* (and not the tiny copy that stands in for the sky picture while it loads, theme-starry.css) */
+  :where(html.starry).sop-first #v-home .sky-frame, :where(html.starry) #v-home.sop-play .sky-frame { background: none; }
+  /* the painting's foot on the canvas is a brushed edge, strokes running out one below the other, not the straight
+     edge of a box; when the canvas has given way to the night it is the night under them, as it always is */
+  :where(html.starry).sop-first #v-home .sky, :where(html.starry) #v-home.sop-play .sky {
+    --op-foot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Crect width='200' height='16'/%3E%3Cg stroke='%23000' stroke-linecap='round'%3E%3Cpath stroke-width='7' d='M-4 19H150M168 19H204'/%3E%3Cpath stroke-width='6' stroke-opacity='.85' d='M-4 26H96M116 26H186'/%3E%3Cpath stroke-width='6' stroke-opacity='.7' d='M18 33H140M158 33H204'/%3E%3Cpath stroke-width='5' stroke-opacity='.55' d='M-4 40H60M82 40H170'/%3E%3Cpath stroke-width='4' stroke-opacity='.4' d='M30 47H122M140 47H190'/%3E%3Cpath stroke-width='3' stroke-opacity='.25' d='M-4 54H40M70 54H132'/%3E%3C/g%3E%3C/svg%3E");
+    -webkit-mask: var(--op-foot) 0 100% / 100% 60px no-repeat, linear-gradient(#000, #000) 0 0 / 100% calc(100% - 59px) no-repeat;
+    mask: var(--op-foot) 0 100% / 100% 60px no-repeat, linear-gradient(#000, #000) 0 0 / 100% calc(100% - 59px) no-repeat;
+  }
+  /* the glints breathe by an animation (theme-starry.css) that would outweigh a plain opacity: it waits too */
+  :where(html.starry).sop-first #v-home .glint { animation: none; }
+  :where(html.starry).sop-first #v-home :is(.sky-base, .sky-swirl, .sky-moon, .sky-star, .glint, .sky-land, .sky-cypress),
+  :where(html.starry).sop-first #v-home .sky::after,
+  :where(html.starry).sop-first #v-home .sky::before,
+  :where(html.starry).sop-first #v-home .hero :is(.edition, .school, #hero-title, .dates, .logo-clip),
+  :where(html.starry).sop-first #v-home .hero .wordmark.logo-box::before,
+  :where(html.starry).sop-first #v-home :is(#home-search, .quick, #home-now, #home-fav, #home-seen),
+  :where(html.starry).sop-first #v-home .view-pad::after { opacity: 0; }
+  /* (the home's foot, the village strip, waits too: on the blank canvas it showed alone for a frame) */
+  /* (the painting's pictures are drawn all but unseen on the blank canvas while it waits, at a 250th of their
+     strength (at most 3 of the screen's 255 steps of colour, too faint to see): so that they are decoded and drawn before the opening plays,
+     not in its first frames, where a phone would stall for a fifth of a second on them; at 0 they would not be drawn) */
+  :where(html.starry).sop-first #v-home :is(.sky-base, .sky-swirl, .sky-moon, .sky-star, .sky-land, .sky-cypress) { opacity: .004; }
+  /* what is not shown yet takes no touch and no focus: a tap on the blank canvas ends the opening and nothing else
+     (sop-vis below shows each as it rises in; opening-starry.js also lets the click that follows such a tap go) */
+  :where(html.starry).sop-first #v-home :is(#home-search, .quick, #home-now, #home-fav, #home-seen),
+  :where(html.starry).sop-first #v-home .view-pad::after { visibility: hidden; }
+  /* the blank canvas from edge to edge: the top bar is canvas too, its signs wait, and so does the tab bar */
+  /* (sop-on: set on the page by opening-starry.js while the opening plays, so that only the two bars' styles are worked out
+     again as it starts and ends, not the whole page's as a :has() on the home would) */
+  /* (:not(#op-none) only weighs the rule above theme-starry.css's bar on the home) */
+  :where(html.starry).sop-first #topbar:not(#op-none), :where(html.starry).sop-on #topbar:not(#op-none) {
+    --top-bg: repeating-linear-gradient(90deg, var(--op-weave) 0 1px, transparent 1px 3px), repeating-linear-gradient(0deg, var(--op-weave) 0 1px, transparent 1px 3px), var(--op-canvas);
+    box-shadow: none;
+  }
+  :where(html.starry).sop-first .topbar > *, :where(html.starry).sop-first .tabbar { opacity: 0; }
+  :where(html.starry).sop-first .topbar > *, :where(html.starry).sop-first .tabbar { visibility: hidden; }
+  :where(html.starry).sop-on #topbar > :not(.op-topband) { animation: sop-fade .45s 1.3s ease-out both; }
+  :where(html.starry).sop-on .tabbar { animation: sop-fade .45s 1.45s ease-out both, sop-vis .45s 1.45s both; }
+  /* while it plays the hero's own sky waits under the strokes (they are the same picture) */
+  :where(html.starry) #v-home.sop-play .sky-base { opacity: 0; }
+
+  /* the canvas goes the moment the night's strokes have covered it (none of it is seen going) */
+  :where(html.starry) #v-home.sop-play::before { animation: sop-gone 1ms 1.52s both; }
+  :where(html.starry) #v-home.sop-play .op-band .op-slide { animation: sop-in-l .62s cubic-bezier(.3, .3, .3, 1) both; }
+  :where(html.starry) #v-home.sop-play .op-band.l .op-img { animation: sop-back-l .62s cubic-bezier(.3, .3, .3, 1) both; }
+  :where(html.starry) #v-home.sop-play .op-band.r .op-slide { animation-name: sop-in-r; }
+  :where(html.starry) #v-home.sop-play .op-band.r .op-img { animation: sop-back-r .62s cubic-bezier(.3, .3, .3, 1) both; }
+  /* (the first at once, and every stroke is fast from its start: a stroke that crept in from outside its band would
+     leave the canvas standing still for the opening's first fifth of a second) */
+  :where(html.starry) #v-home.sop-play .op-band.n0 :is(.op-slide, .op-img) { animation-delay: 0s; }
+  :where(html.starry) #v-home.sop-play .op-band.n1 :is(.op-slide, .op-img) { animation-delay: .17s; }
+  :where(html.starry) #v-home.sop-play .op-band.n2 :is(.op-slide, .op-img) { animation-delay: .29s; }
+  :where(html.starry) #v-home.sop-play .op-band.n3 :is(.op-slide, .op-img) { animation-delay: .41s; }
+  :where(html.starry) #v-home.sop-play .op-band.n4 :is(.op-slide, .op-img) { animation-delay: .53s; }
+  /* the night over the canvas under the painting, three strokes; and across the top bar */
+  /* (the first, under the painting's brushed foot, goes with the sky's last stroke, so that the foot's strokes are
+     never seen on the bare canvas) */
+  :where(html.starry) #v-home.sop-play .op-night .op-band.n5 .op-slide { animation-delay: .53s; }
+  :where(html.starry) #v-home.sop-play .op-night .op-band.n6 .op-slide { animation-delay: .9s; animation-duration: .5s; }
+  :where(html.starry) #v-home.sop-play .op-night .op-band.n7 .op-slide { animation-delay: 1s; animation-duration: .5s; }
+  :where(html.starry) #v-home.sop-play .op-night .op-band.n8 .op-slide, :where(html.starry) .op-topband .op-slide { animation: sop-in-l .5s .95s cubic-bezier(.3, .3, .3, 1) both; }
+
+  /* the swirls turn into place */
+  :where(html.starry) #v-home.sop-play .sky-swirl.a { animation: sop-swirl-a 1.1s .75s cubic-bezier(.2, .7, .2, 1) both; }
+  :where(html.starry) #v-home.sop-play .sky-swirl.b { animation: sop-swirl-b 1s .9s cubic-bezier(.2, .7, .2, 1) both; }
+  /* the hills rise and the cypress grows up like a flame once the last stroke of the sky has landed under them, so
+     they never stand on the bare canvas */
+  :where(html.starry) #v-home.sop-play .sky-land, :where(html.starry) #v-home.sop-play .sky::after { animation: sop-rise-land .6s 1.12s cubic-bezier(.2, .8, .2, 1) both; }
+  /* (wide screens and phones held sideways: the night veil behind the words, theme-starry.css, comes in over the
+     painted sky, never over the bare canvas, where it would be a grey smudge) */
+  :where(html.starry) #v-home.sop-play .sky::before { animation: sop-fade .4s 1.4s ease-out both; }
+  :where(html.starry) #v-home.sop-play .sky-cypress { transform-origin: 18% 100%; animation: sop-grow .8s 1.08s cubic-bezier(.3, .7, .2, 1) both; }
+  /* the stars are lit one by one, then the moon */
+  :where(html.starry) #v-home.sop-play :is(.sky-star, .glint:not(.moon)) { animation: sop-star .5s cubic-bezier(.2, .9, .3, 1.3) both; }
+  :where(html.starry) #v-home.sop-play .glint:not(.moon) { animation-name: sop-glint; animation-duration: .8s; }
+  :where(html.starry) #v-home.sop-play :is(.sky-star, .glint).s2 { animation-delay: 1.25s; }
+  :where(html.starry) #v-home.sop-play :is(.sky-star, .glint).s5 { animation-delay: 1.34s; }
+  :where(html.starry) #v-home.sop-play :is(.sky-star, .glint).s1 { animation-delay: 1.43s; }
+  :where(html.starry) #v-home.sop-play :is(.sky-star, .glint).s3 { animation-delay: 1.52s; }
+  :where(html.starry) #v-home.sop-play :is(.sky-star, .glint).s7 { animation-delay: 1.61s; }
+  :where(html.starry) #v-home.sop-play :is(.sky-star, .glint).s4 { animation-delay: 1.7s; }
+  :where(html.starry) #v-home.sop-play :is(.sky-star, .glint).s6 { animation-delay: 1.79s; }
+  :where(html.starry) #v-home.sop-play :is(.sky-star, .glint).s8 { animation-delay: 1.88s; }
+  :where(html.starry) #v-home.sop-play :is(.sky-star, .glint).s9 { animation-delay: 1.94s; }
+  :where(html.starry) #v-home.sop-play .sky-moon { animation: sop-moon .6s 1.98s cubic-bezier(.2, .9, .3, 1.2) both; }
+  :where(html.starry) #v-home.sop-play .glint.moon { animation: sop-moonglow-in .7s 2.1s ease-out both; }
+  /* the glints and the swirls go on from where the opening leaves them: the glints breathe on from the middle of
+     their beat, where op-glint and op-moonglow-in end; the swirls' drift starts at 0deg (theme-starry.css) */
+  :where(html.starry) #v-home.sop-done .glint { animation-delay: -2.3s; }
+  :where(html.starry) #v-home.sop-done :is(.glint.s2, .glint.s6, .glint.s9) { animation-delay: -1.7s; }
+  :where(html.starry) #v-home.sop-done :is(.glint.s3, .glint.s5, .glint.s8) { animation-delay: -2.9s; }
+  :where(html.starry) #v-home.sop-done .glint.moon { animation-delay: -3.5s; }
+  /* the words under the painting, then the logo last in the swirl's eye */
+  :where(html.starry) #v-home.sop-play .hero .edition { animation: sop-rise .5s 1.5s cubic-bezier(.2, .8, .2, 1) both; }
+  :where(html.starry) #v-home.sop-play .hero .school { animation: sop-rise .5s 1.58s cubic-bezier(.2, .8, .2, 1) both; }
+  :where(html.starry) #v-home.sop-play .hero #hero-title { animation: sop-rise .5s 1.64s cubic-bezier(.2, .8, .2, 1) both; }
+  :where(html.starry) #v-home.sop-play .hero .dates { animation: sop-rise .5s 1.7s cubic-bezier(.2, .8, .2, 1) both; }
+  :where(html.starry) #v-home.sop-play .hero .wordmark.logo-box::before { animation: sop-fade .6s 2.05s ease-out both; }
+  :where(html.starry) #v-home.sop-play .hero .logo-clip { animation: sop-logo .75s 2.15s cubic-bezier(.2, .8, .2, 1) both; }
+  /* the search, the buttons and the cards come in as the canvas gives way to the night */
+  /* (each with op-vis beside it: hidden until it can be seen; a separate animation, so that the rise itself stays on
+     the compositor, which a keyframed visibility would not) */
+  :where(html.starry) #v-home.sop-play #home-search { animation: sop-rise .5s 1.3s cubic-bezier(.2, .8, .2, 1) both, sop-vis .5s 1.3s both; }
+  :where(html.starry) #v-home.sop-play .quick { animation: sop-rise .55s 1.42s cubic-bezier(.2, .8, .2, 1) both, sop-vis .55s 1.42s both; }
+  :where(html.starry) #v-home.sop-play :is(#home-now, #home-fav, #home-seen) { animation: sop-rise .5s 1.6s cubic-bezier(.2, .8, .2, 1) both, sop-vis .5s 1.6s both; }
+
+  @keyframes sop-gone { from { opacity: 1; } to { opacity: 0; } }
+  /* visibility: hidden until a third of the way in, so it takes a touch only once it can be seen */
+  @keyframes sop-vis { 0%, 34% { visibility: hidden; } 100% { visibility: visible; } }
+  @keyframes sop-moonglow-in { from { opacity: 0; transform: scale(.96); } to { opacity: .775; transform: none; } }
+  @keyframes sop-in-l { from { transform: translateX(-101%); } to { transform: none; } }
+  @keyframes sop-back-l { from { transform: translateX(calc(101% + 61px)); } to { transform: none; } }
+  @keyframes sop-in-r { from { transform: translateX(101%); } to { transform: none; } }
+  @keyframes sop-back-r { from { transform: translateX(calc(-101% - 61px)); } to { transform: none; } }
+  @keyframes sop-swirl-a { from { opacity: 0; transform: rotate(-70deg) scale(.7); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+  @keyframes sop-swirl-b { from { opacity: 0; transform: rotate(80deg) scale(.6); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+  @keyframes sop-rise-land { from { opacity: 0; transform: translateY(14%); } to { opacity: 1; transform: none; } }
+  @keyframes sop-grow { from { opacity: 0; transform: scaleY(.05) scaleX(.6); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+  @keyframes sop-star { from { opacity: 0; transform: scale(.15) rotate(-60deg); } 60% { opacity: 1; transform: scale(1.12); } to { opacity: 1; transform: none; } }
+  @keyframes sop-glint { 0% { opacity: 0; transform: scale(.3); } 40% { opacity: 1; transform: scale(1.5); } 100% { opacity: .575; transform: scale(.97); } }
+  @keyframes sop-moon { from { opacity: 0; transform: scale(.4) rotate(-30deg); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+  @keyframes sop-logo { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+  @keyframes sop-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes sop-fade { from { opacity: 0; } to { opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(html.starry) #v-home.sop-fade .hero { animation: sop-fade-in .4s ease-out both; }
+  @keyframes sop-fade-in { from { opacity: 0; } to { opacity: 1; } }
+}

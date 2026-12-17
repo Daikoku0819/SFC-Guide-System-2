@@ -12,15 +12,19 @@ if 'nav' in data:
     for n, fo in enumerate(data['nav'].pop('forced', [])):
         data['building']['layers'][fo['f']]['features'].append({'i': 'x-op-%d' % n, 'k': 'opening', 'l': fo['l']})
 # An opening is drawn as a short stroke in the colour of the floor that hides the wall line under it.
-# Where neither side is indoors (a gap in the outline of a covered walkway) it takes the colour of that surface instead.
+# Where no open floor lies on either side it takes the colour of the surface outdoors instead: a gap in the outline
+# of a covered walkway, or an edge between a closed (grey) area and the ground or a walkway. In floor colour such
+# an edge showed as a white line beside the hatching. (The grey block between the gyms, which the print leaves
+# without an outline, is kept out of the outline in overrides.py and needs no opening; the rule is for an opening
+# that is traced on an edge of this kind all the same.)
 def _surface_tags(layer):
     from shapely.geometry import Polygon, Point
     import math
-    INDOOR = ('floor', 'stairs', 'ev', 'room', 'venue', 'facility', 'closed', 'wc', 'wc_acc', 'water')
-    polys = {'in': [], 'walk': []}
+    INDOOR = ('floor', 'stairs', 'ev', 'room', 'venue', 'facility', 'wc', 'wc_acc', 'water')
+    polys = {'in': [], 'closed': [], 'walk': []}
     for f in layer['features']:
         if 'p' not in f: continue
-        kind = 'in' if f['k'] in INDOOR else 'walk' if f['k'] in ('walkway', 'steps') else None
+        kind = 'in' if f['k'] in INDOOR else 'closed' if f['k'] == 'closed' else 'walk' if f['k'] in ('walkway', 'steps') else None
         if not kind: continue
         a = f['p'][0]; P = Polygon([(a[i], a[i + 1]) for i in range(0, len(a), 2)], [[(r[i], r[i + 1]) for i in range(0, len(r), 2)] for r in f['p'][1:]])
         polys[kind].append(P if P.is_valid else P.buffer(0))
@@ -34,14 +38,16 @@ def _surface_tags(layer):
         sides = []
         for sgn in (1, -1):
             pt = Point(mx + nx * 3.5 * sgn, my + ny * 3.5 * sgn)
-            sides.append('in' if any(P.contains(pt) for P in polys['in']) else 'walk' if any(P.contains(pt) for P in polys['walk']) else 'ground')
+            sides.append(next((kind for kind in ('in', 'closed', 'walk') if any(P.contains(pt) for P in polys[kind])), 'ground'))
         if 'in' in sides: continue
+        if sides == ['closed', 'closed']:
+            print('opening', f['i'], 'lies between two closed areas: left in floor colour'); continue
         f['sub'] = 'on-walk' if 'walk' in sides else 'on-ground'; n += 1
     return n
 if 'building' in data:
     for k, layer in data['building']['layers'].items():
         n = _surface_tags(layer)
-        if n: print('openings outside any room on', k, ':', n)
+        if n: print('openings without open floor on either side on', k, ':', n, [(f['i'], f['sub']) for f in layer['features'] if f['k'] == 'opening' and f.get('sub')])
 head = '/* 校内マップの図形データ。パンフレットの平面図をなぞり直して作成。座標は1階平面図の画像ピクセルを基準にした相対値で、実寸ではない。 */\n'
 js = head + 'window.MAPDATA = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
 open(OUT, 'w', encoding='utf-8').write(js)

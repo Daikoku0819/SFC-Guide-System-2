@@ -75,7 +75,19 @@ for key in B['floors']:
     for f in feats:
         if f['k'] == 'stairs' and not f.get('g'): inner_lines += stair_sides(f)
     walls += inner_lines
-    gaps = [line_of(f).buffer(WALL_HALF + 1.2, cap_style=2) for f in feats if f['k'] == 'opening']
+    # An opening takes a wall away only where that wall runs along it. One that merely ends on a wall, or crosses one
+    # (the line where a corridor turns from open to closed, drawn up to the outer wall), opens nothing: the wall it
+    # touches stays whole. The page draws openings by the same rule.
+    walls_u = unary_union(walls) if walls else None
+    def gap_of(f):
+        l = line_of(f)
+        if walls_u is None: return None
+        along = walls_u.intersection(l.buffer(1.5, cap_style=2))
+        if along.length < 0.5 * l.length:
+            log('  opening', f['i'], 'on', key, 'lies on no wall (%.0f of %.0f units): nothing opened' % (along.length, l.length))
+            return None
+        return l.buffer(WALL_HALF + 1.2, cap_style=2)
+    gaps = [g_ for g_ in (gap_of(f) for f in feats if f['k'] == 'opening') if g_ is not None]
     wall_geom = unary_union(walls).buffer(WALL_HALF, cap_style=2) if walls else Polygon()
     gap_geom = unary_union(gaps) if gaps else Polygon()
     if key == '1F':
@@ -94,6 +106,9 @@ for key in B['floors']:
     X, Y = np.meshgrid(xs, ys)
     grid = shapely.contains_xy(walk, X, Y)
     geom[key]['grid'] = grid; geom[key]['g0'] = (gx0, gy0)
+    # cells on drawn steps or on a stair flight: level ground for nobody on wheels
+    stepped = [poly_of(f) for f in feats if 'p' in f and (f['k'] == 'steps' or (f['k'] == 'stairs' and not f.get('g')))]
+    geom[key]['step'] = shapely.contains_xy(unary_union(stepped), X, Y) if stepped else np.zeros_like(grid)
     geom[key]['X'] = X; geom[key]['Y'] = Y
     # cells closed by an inner wall line only (not by the outer wall of the building, a room or a closed area)
     outer = shapely.contains_xy(bu.boundary.buffer(WALL_HALF + 0.2), X, Y) if not bu.is_empty else np.zeros_like(grid)
@@ -111,20 +126,26 @@ def cell_of(key, x, y):
 def centre(key, c, r):
     gx0, gy0 = geom[key]['g0']
     return gx0 + (c + 0.5) * CELL, gy0 + (r + 0.5) * CELL
-def nearest_walk(key, x, y, maxr=14):
-    """Nearest walkable cell centre to (x,y) -> (px, py) or None."""
+def nearest_walk(key, x, y, maxr=14, level=False):
+    """Nearest walkable cell centre to (x,y) -> (px, py) or None.
+    With level=True a cell that is not on steps or on a stair flight is taken if there is one within reach:
+    a place is reached in front of the stairs it stands at, not on them."""
     grid = geom[key]['grid']; ny, nx = grid.shape
     c, r = cell_of(key, x, y)
-    best = None
-    for rad in range(0, maxr + 1):
-        for rr in range(r - rad, r + rad + 1):
-            for cc in range(c - rad, c + rad + 1):
-                if max(abs(rr - r), abs(cc - c)) != rad: continue
-                if 0 <= rr < ny and 0 <= cc < nx and grid[rr, cc]:
-                    px, py = centre(key, cc, rr)
-                    d = math.hypot(px - x, py - y)
-                    if best is None or d < best[0]: best = (d, px, py)
-        if best is not None and rad >= 1: break
+    def look(ok):
+        best = None
+        for rad in range(0, maxr + 1):
+            for rr in range(r - rad, r + rad + 1):
+                for cc in range(c - rad, c + rad + 1):
+                    if max(abs(rr - r), abs(cc - c)) != rad: continue
+                    if 0 <= rr < ny and 0 <= cc < nx and ok[rr, cc]:
+                        px, py = centre(key, cc, rr)
+                        d = math.hypot(px - x, py - y)
+                        if best is None or d < best[0]: best = (d, px, py)
+            if best is not None and rad >= 1: break
+        return best
+    best = look(grid & ~geom[key]['step']) if level else None
+    if best is None: best = look(grid)
     return None if best is None else (best[1], best[2])
 
 # ------------------------------------------------------------------ a lift is a dead end, not a passage
@@ -379,8 +400,14 @@ for key in order:
 # 150番教室: the 1F plan and the p.22 detail print no door. The sketch of the ticket booths on p.15 draws a double
 # door at the west end of the north wall, under the booth, and the index calls the foyer in front 150番教室前ホワイエ.
 ENTRANCE_AT = {'n-150': ('N', 0.20)}
+# Pins that the print draws in the empty space beside a staircase, with the tip on the stairs: the place is
+# reached on the level floor in front of those stairs, not on a landing between the flights.
+#   1A 「206-207階段前」: the passage that leads from the corridor to the stairs beside room 206
+#   1EF 「共用棟ガラス」: the hall of the shared building at the head of the stairs
+ARRIVE_AT = {'f2-m-1a': (370.0, 1050.0), 'f2-m-1ef': (796.0, 1648.0)}
 def entrance_candidates(key, f):
     g = geom[key]; cands = []
+    if f.get('i') in ARRIVE_AT: return [ARRIVE_AT[f['i']] + ('front',)]
     if f.get('i') in ENTRANCE_AT and 'p' in f:
         side, t = ENTRANCE_AT[f['i']]
         xs = f['p'][0][0::2]; ys = f['p'][0][1::2]
@@ -416,7 +443,7 @@ def find_entrances():
             if not pl: continue
             pts = []
             for x, y, how in entrance_candidates(key, f):
-                nw = nearest_walk(key, x, y)
+                nw = nearest_walk(key, x, y, level=True)
                 if nw and [round(nw[0], 1), round(nw[1], 1)] not in [p[:2] for p in pts]: pts.append([round(nw[0], 1), round(nw[1], 1), how])
             if not pts:
                 log('NO ENTRANCE', key, f['i'], pl); continue
@@ -478,7 +505,7 @@ for key in order:
         cands = entrance_candidates(key, f)
         if f['i'] in LIFT_MOUTH: cands = [LIFT_MOUTH[f['i']] + ('door',)] + list(cands)     # in front of the lift's door
         for x, y, how in cands:
-            nw = nearest_walk(key, x, y)
+            nw = nearest_walk(key, x, y, level=True)
             if nw: got = [key, round(nw[0], 1), round(nw[1], 1)]; break
         if got: feat_pts[f['i']] = got
         else: log('NO ARRIVAL POINT', key, f['i'], f['k'])
@@ -486,6 +513,9 @@ log('facility arrival points', len(feat_pts))
 
 for key in order:
     grid = geom[key]['grid']; ny, nx = grid.shape; gx0, gy0 = geom[key]['g0']
+    step = grid & geom[key]['step']
     floors_out[key] = {'x0': gx0, 'y0': gy0, 'nx': nx, 'ny': ny, 'bits': base64.b64encode(np.packbits(grid, axis=None).tobytes()).decode()}
+    if step.any(): floors_out[key]['steps'] = base64.b64encode(np.packbits(step, axis=None).tobytes()).decode()
+    log(key, 'cells on steps or stair flights', int(step.sum()))
 json.dump({'cell': CELL, 'floors': floors_out, 'links': links, 'entrances': entrances, 'feats': feat_pts, 'forced': FORCED}, open(f'{S}/out/nav.json', 'w'), ensure_ascii=False)
 open(f'{S}/out/nav.report.txt', 'w').write('\n'.join(REPORT) + '\n')

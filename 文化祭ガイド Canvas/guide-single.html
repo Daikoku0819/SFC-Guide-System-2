@@ -7593,7 +7593,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       // the notes come first (the user's order, in index.html); the ways in are told once, in the ご案内 tab, and
       // this panel leads there
       adm.appendChild(el('h2', { text: '入場方法について' }));
-      adm.appendChild(el('p', { text: '入場方法とチケット配布については、ご案内にまとめています。' }));
+      adm.appendChild(el('p', null, ['入場方法とチケット配布については、', el('wbr'), el('span', { style: 'white-space: nowrap', text: 'ご案内ページを' }), 'ご確認ください。']));
       adm.appendChild(el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { go('info'); scrollToPanel('panel-tickets'); } } }, [icon('ticket'), 'ご案内で入場方法を見る', icon('arrow')])));
       var notes = $('#stage-notes');
       notes.appendChild(el('h2', { text: 'ステージ企画注意事項' }));

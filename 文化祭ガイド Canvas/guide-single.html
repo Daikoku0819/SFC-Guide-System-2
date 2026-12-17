@@ -526,18 +526,26 @@ details > summary::-webkit-details-marker { display: none; }
   padding-bottom: env(safe-area-inset-bottom);
 }
 .fsheet:focus { outline: none; }
-/* A grab handle can be dragged (the sheet closes), so it is drawn as a control: 3:1 at least on the sheet (--grip), and
-   in CanvasText where the system sets the colours (a background would be dropped there) */
-.fs-grip { flex: none; width: 40px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: var(--grip); }
-@media (forced-colors: active) { .fs-grip, .sheet-grip::before { forced-color-adjust: none; background: CanvasText; } }
-/* the handle and the title row can be dragged down to close the sheet (app.js); a tap on a button there still works */
+/* A grab handle can be dragged (the sheet goes up to the top, down again or closes), so it is drawn as a control: 3:1 at
+   least on the sheet (--grip), and in CanvasText where the system sets the colours (a background would be dropped there).
+   It is a button too (上まで広げる / 元の高さに戻す, app.js pullSheet): the strip across the sheet's top, the bar drawn
+   where it was (8 px down, 5 px high), the title right under it as before. */
+.fs-grip { position: relative; flex: none; height: 15px; display: flex; justify-content: center; padding-top: 8px; cursor: grab; border-radius: var(--r-l) var(--r-l) 0 0; }
+.fs-grip::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: var(--grip); }
+@media (forced-colors: active) { .fs-grip::before, .sheet-grip::before { forced-color-adjust: none; background: CanvasText; } }
+.fs-grip:focus { outline: none; }
+.fs-grip:focus-visible { outline: 3px solid var(--focus, var(--accent)); outline-offset: -3px; }
+/* the handle and the title row can be dragged (app.js); a tap on a button there still works */
 .fs-grip, .fs-head { touch-action: none; }
-.fs-grip { position: relative; }
-.fs-grip::after { content: ""; position: absolute; inset: -8px -40px -4px; }
-.fsheet.dragging { transition: none; }
-.fsheet.settle { transition: transform .2s ease-out; }
-@media (prefers-reduced-motion: reduce) { .fsheet.settle { transition: none; } }
-.fs-head { flex: none; display: flex; align-items: center; gap: 4px; padding: 2px 6px 6px 20px; }
+.fs-grip::after { content: ""; position: absolute; left: calc(50% - 80px); right: calc(50% - 80px); top: -8px; bottom: -4px; }
+/* pulled up to the top: as high as the screen under the top bar but 6 px, as the project sheet (#sheet.full); the
+   chips scroll inside, 「N件を表示」 stays at the foot and the rest of the sheet is empty */
+.fsheet.full { height: calc(100% - var(--top-clear) - 6px); max-height: none; }
+.fsheet.sizing { transition: height .24s cubic-bezier(.2, .8, .2, 1); }
+.fsheet.sliding { transition: transform .24s cubic-bezier(.2, .8, .2, 1); }
+.fsheet.sizing.sliding { transition: height .24s cubic-bezier(.2, .8, .2, 1), transform .24s cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .fsheet.sizing, .fsheet.sliding, .fsheet.sizing.sliding { transition: none; } }
+.fs-head { flex: none; display: flex; align-items: center; gap: 4px; padding: 0 6px 6px 20px; }
 .fs-head h2 { flex: 1 1 auto; min-width: 0; font-family: var(--font-display); font-weight: var(--fw-display); font-size: 20px; }
 .fsheet .fs-clear { flex: none; padding: 0 8px; min-height: 44px; }
 .fsheet .fs-clear::after { inset: 0; }
@@ -6368,44 +6376,51 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
      go, a slow pull that stops near the first height settles there, one that stops further down closes it, and one that
      stops near the top springs back. What counts is the speed when the finger leaves, not the average of the pull. A tap on
      the handle brings it back from the top to its first height. For those who cannot drag, the handle is a button that does the same (a tap, Enter or the space bar).
+     The project sheet (#sheet) and the filter sheet (企画を絞り込む) both work this way: pullSheet below is shared.
      Over the map a sheet at the top covers the plan, so the plan behind it is out of reach until the sheet is lower
      again. Not on a phone held sideways, where the map's sheet is a panel at the side. */
-  var sheetGrip = $('#sheet-grip'), fullTimer = 0;
-  function sheetFullHeight() { return Math.max(0, sheet.parentNode.clientHeight - (parseFloat(window.getComputedStyle(sheet).bottom) || 0) - 6); }
-  function gripState() {
-    var full = sheet.classList.contains('full');
-    sheetGrip.setAttribute('aria-expanded', full ? 'true' : 'false');
-    sheetGrip.setAttribute('aria-label', full ? '元の高さに戻す' : '上まで広げる');
-  }
-  function setSheetFull(on, instant) {
-    var was = sheet.classList.contains('full'), from = sheet.offsetHeight;
-    window.clearTimeout(fullTimer);
-    sheet.classList.remove('sizing');
-    sheet.style.height = ''; sheet.style.maxHeight = '';
-    sheet.classList.toggle('full', !!on);
-    gripState();
-    if (sheet.hidden) return;
-    if (sheet.classList.contains('peek')) { setModal(!!on); if (!on && was) syncSheetInset(); }
-    if (instant || reduceMotion) return;
-    // from the height it had to the new one, then the style sheet's own rule again
-    var to = sheet.offsetHeight;
-    if (Math.abs(to - from) < 2) return;
-    sheet.style.maxHeight = 'none'; sheet.style.height = from + 'px';
-    void sheet.offsetHeight;
-    sheet.classList.add('sizing');
-    sheet.style.height = to + 'px';
-    fullTimer = window.setTimeout(function () { sheet.classList.remove('sizing'); sheet.style.height = ''; sheet.style.maxHeight = ''; }, 260);
-  }
-  (function sheetDrag() {
-    var startY = null, d = 0, t0 = 0, startH = 0, baseH = 0, wasFull = false, onGrip = false, trail = [], slideTimer = 0;
+  // o.el the sheet (the class .full puts it at the top; .sizing and .sliding are its moves), o.grip its handle,
+  // o.head its title row (both can be dragged), o.fullHeight() its height at the top, o.canDrag(e) false where it may
+  // not be pulled (e is missing for the keyboard), o.isHidden() true while it is not shown, o.onFull(on, was) after it
+  // went up or down, o.close() closes it, o.closeAt how far down from its first height a slow pull closes it, and
+  // o.springBack: let go short of that, it slides back instead of jumping, and o.keepOnCancel: a pull the system takes
+  // over (pointercancel: a system gesture, a call) never closes it, it settles instead.
+  function pullSheet(o) {
+    var pane = o.el, grip = o.grip, fullTimer = 0;
+    function gripState() {
+      var full = pane.classList.contains('full');
+      grip.setAttribute('aria-expanded', full ? 'true' : 'false');
+      grip.setAttribute('aria-label', full ? '元の高さに戻す' : '上まで広げる');
+    }
+    function setFull(on, instant) {
+      var was = pane.classList.contains('full'), from = pane.offsetHeight;
+      startY = null; // whatever sets the height ends a drag (also one whose finger was never seen leaving)
+      window.clearTimeout(fullTimer);
+      pane.classList.remove('sizing');
+      pane.style.height = ''; pane.style.maxHeight = '';
+      pane.classList.toggle('full', !!on);
+      gripState();
+      if (o.isHidden()) return;
+      if (o.onFull) o.onFull(!!on, was);
+      if (instant || reduceMotion) return;
+      // from the height it had to the new one, then the style sheet's own rule again
+      var to = pane.offsetHeight;
+      if (Math.abs(to - from) < 2) return;
+      pane.style.maxHeight = 'none'; pane.style.height = from + 'px';
+      void pane.offsetHeight;
+      pane.classList.add('sizing');
+      pane.style.height = to + 'px';
+      fullTimer = window.setTimeout(function () { pane.classList.remove('sizing'); pane.style.height = ''; pane.style.maxHeight = ''; }, 260);
+    }
+    var startY = null, pid = null, d = 0, t0 = 0, startH = 0, baseH = 0, wasFull = false, onGrip = false, trail = [], slideTimer = 0;
     // the first height, measured while the sheet is at the top (the class off and on again before anything is drawn)
     function firstHeight() {
-      var h = sheet.style.height, m = sheet.style.maxHeight;
-      sheet.style.height = ''; sheet.style.maxHeight = '';
-      sheet.classList.remove('full');
-      var b = sheet.offsetHeight;
-      sheet.classList.add('full');
-      sheet.style.height = h; sheet.style.maxHeight = m;
+      var h = pane.style.height, m = pane.style.maxHeight;
+      pane.style.height = ''; pane.style.maxHeight = '';
+      pane.classList.remove('full');
+      var b = pane.offsetHeight;
+      pane.classList.add('full');
+      pane.style.height = h; pane.style.maxHeight = m;
       return b;
     }
     // the speed downwards (px per ms) over the last tenth of a second before the finger left: about 0 when it stopped
@@ -6416,64 +6431,79 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       if (now - trail[trail.length - 1].t > 100) return 0;
       return (y - trail[i].y) / (now - trail[i].t);
     }
+    // a tap with a finger or a pen is followed by a click where the finger was; with reduced motion the sheet has
+    // already changed height by then, so the click would land on whatever is there now (a chip, the scrim): it is
+    // dropped. Only that one click: it is gone after it came, at the next press, or after 0.4 s.
+    function eatClick() {
+      var t = 0;
+      function done() { window.removeEventListener('click', eat, true); window.removeEventListener('pointerdown', done, true); window.clearTimeout(t); }
+      function eat(ev) { ev.preventDefault(); ev.stopPropagation(); done(); }
+      window.addEventListener('click', eat, true);
+      window.addEventListener('pointerdown', done, true);
+      t = window.setTimeout(done, 400);
+    }
     function down(e) {
-      if ((e.target.closest('button') && e.currentTarget !== sheetGrip) || sheetIsSide()) return;
-      startY = e.clientY; d = 0; t0 = e.timeStamp; onGrip = e.currentTarget === sheetGrip;
+      // one finger at a time: a second one landing on the handle or the title row does not take the drag over
+      if (startY != null && e.pointerId !== pid) return;
+      if ((e.target.closest('button') && e.currentTarget !== grip) || !o.canDrag(e)) return;
+      startY = e.clientY; pid = e.pointerId; d = 0; t0 = e.timeStamp; onGrip = e.currentTarget === grip;
       trail = [{ t: e.timeStamp, y: e.clientY }];
-      window.clearTimeout(fullTimer); window.clearTimeout(slideTimer); sheet.classList.remove('sizing', 'sliding');
-      startH = sheet.offsetHeight; wasFull = sheet.classList.contains('full');
+      window.clearTimeout(fullTimer); window.clearTimeout(slideTimer); pane.classList.remove('sizing', 'sliding');
+      startH = pane.offsetHeight; wasFull = pane.classList.contains('full');
       baseH = wasFull ? firstHeight() : startH;
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     }
     function move(e) {
-      if (startY == null) return;
+      if (startY == null || e.pointerId !== pid) return;
       d = e.clientY - startY;
       trail.push({ t: e.timeStamp, y: e.clientY });
       if (trail.length > 24) trail.shift();
-      var full = sheetFullHeight();
+      var full = o.fullHeight();
       if (d < 0 || wasFull) {
         // upwards the sheet grows with the finger; from the top it shrinks with it, and below its smallest height it slides
         var h = Math.min(full, startH - d), low = Math.min(120, baseH);
-        sheet.style.maxHeight = 'none';
-        sheet.style.height = Math.max(low, h) + 'px';
-        sheet.style.transform = h < low ? 'translateY(' + (low - h) + 'px)' : '';
+        pane.style.maxHeight = 'none';
+        pane.style.height = Math.max(low, h) + 'px';
+        pane.style.transform = h < low ? 'translateY(' + (low - h) + 'px)' : '';
       } else {
-        sheet.style.height = ''; sheet.style.maxHeight = '';
-        sheet.style.transform = 'translateY(' + d + 'px)';
+        pane.style.height = ''; pane.style.maxHeight = '';
+        pane.style.transform = 'translateY(' + d + 'px)';
       }
     }
     // let go while it slid below its smallest height and settling higher: it slides back up as it grows, not in one jump
     function slideBack(t) {
-      sheet.style.transform = t;
-      void sheet.offsetHeight;
-      sheet.classList.add('sliding');
-      sheet.style.transform = '';
-      slideTimer = window.setTimeout(function () { sheet.classList.remove('sliding'); }, 260);
+      pane.style.transform = t;
+      void pane.offsetHeight;
+      pane.classList.add('sliding');
+      pane.style.transform = '';
+      slideTimer = window.setTimeout(function () { pane.classList.remove('sliding'); }, 260);
     }
     function up(e) {
-      if (startY == null) return;
+      if (startY == null || e.pointerId !== pid) return;
       var dt = Math.max(1, e.timeStamp - t0), speed = Math.abs(d) / dt, fast = Math.abs(d) > 24 && speed > 0.6;
       var tap = onGrip && Math.abs(d) < 6 && e.type === 'pointerup';
-      var vEnd = e.type === 'pointerup' ? releaseSpeed(e) : 0, slid = sheet.style.transform;
+      var vEnd = e.type === 'pointerup' ? releaseSpeed(e) : 0, slid = pane.style.transform;
+      var mayClose = !(o.keepOnCancel && e.type === 'pointercancel');
       startY = null;
-      sheet.style.transform = '';
-      if (tap) { setSheetFull(!wasFull); return; }
+      pane.style.transform = '';
+      if (tap) { if (e.pointerType !== 'mouse') eatClick(); setFull(!wasFull); return; }
       if (wasFull) {
         // from the top: a flick downwards closes it; otherwise the nearest of the top, the first height and closed,
         // nudged a little the way the finger was still going
-        if (d > 24 && vEnd > 0.45) { closeToOverview(); return; }
-        var top = sheetFullHeight(), at = startH - d - vEnd * 120;
-        if (at < baseH / 2) { closeToOverview(); return; }
+        if (d > 24 && vEnd > 0.45) { o.close(); return; }
+        var top = o.fullHeight(), at = startH - d - vEnd * 120;
+        if (at < baseH / 2 && mayClose) { o.close(); return; }
         var toTop = top - at < at - baseH;
-        setSheetFull(toTop);
+        setFull(toTop);
         if (slid && !toTop && !reduceMotion) slideBack(slid);
         return;
       }
-      if (d < -48 || (d < 0 && fast)) { setSheetFull(true); return; }
-      sheet.style.height = ''; sheet.style.maxHeight = '';
-      if (d > 90 || (d > 0 && fast)) closeToOverview();
+      if (d < -48 || (d < 0 && fast)) { setFull(true); return; }
+      pane.style.height = ''; pane.style.maxHeight = '';
+      if (mayClose && (d > o.closeAt || (d > 0 && fast))) { o.close(); return; }
+      if (o.springBack && slid && !reduceMotion) slideBack(slid);
     }
-    [sheetGrip, $('.sheet-head', sheet)].forEach(function (h) {
+    [grip, o.head].forEach(function (h) {
       h.style.touchAction = 'none';
       h.addEventListener('pointerdown', down);
       h.addEventListener('pointermove', move);
@@ -6481,16 +6511,26 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       h.addEventListener('pointercancel', up);
     });
     // the handle as a button: the same without a drag
-    sheetGrip.removeAttribute('aria-hidden');
-    sheetGrip.setAttribute('role', 'button');
-    sheetGrip.setAttribute('tabindex', '0');
+    grip.removeAttribute('aria-hidden');
+    grip.setAttribute('role', 'button');
+    grip.setAttribute('tabindex', '0');
     gripState();
-    sheetGrip.addEventListener('keydown', function (e) {
+    grip.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
       e.preventDefault();
-      if (!sheetIsSide()) setSheetFull(!sheet.classList.contains('full'));
+      if (o.canDrag()) setFull(!pane.classList.contains('full'));
     });
-  })();
+    return { setFull: setFull };
+  }
+  var sheetPull = pullSheet({
+    el: sheet, grip: $('#sheet-grip'), head: $('.sheet-head', sheet), closeAt: 90,
+    fullHeight: function () { return Math.max(0, sheet.parentNode.clientHeight - (parseFloat(window.getComputedStyle(sheet).bottom) || 0) - 6); },
+    canDrag: function () { return !sheetIsSide(); },
+    isHidden: function () { return sheet.hidden; },
+    onFull: function (on, was) { if (sheet.classList.contains('peek')) { setModal(on); if (!on && was) syncSheetInset(); } },
+    close: function () { closeToOverview(); }
+  });
+  function setSheetFull(on, instant) { sheetPull.setFull(on, instant); }
 
   function timesBlock(p) {
     if (!p.times || !p.times.length) return null;
@@ -7268,7 +7308,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   // A dialog at the foot of the screen over the list, in a layer of its own on the page (as the menu is): what lies
   // behind it is inert while it is open. It has an entry of its own in the history (same address), so the back button
   // closes it; closed on screen, the entry is taken back. The focus stays inside, and goes back to the filter button.
-  var fs = { layer: null, sheet: null, open: false, pushed: false, expectPop: 0, timer: 0 };
+  // Like the project sheet it can be pulled up to the top (under the top bar) by its handle or its title row and down
+  // again, or closed with a pull down (pullSheet); the chips then scroll inside it and 「N件を表示」 stays at its foot.
+  var fs = { layer: null, sheet: null, open: false, pushed: false, expectPop: 0, timer: 0, pull: null };
   function buildFilterSheet() {
     var close = el('button', { type: 'button', class: 'fs-close', 'aria-label': '閉じる' }, icon('x'));
     var clr = el('button', { type: 'button', class: 'link-btn fs-clear' }, '条件をクリア');
@@ -7286,7 +7328,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       ]);
     }
     fs.sheet = el('div', { class: 'fsheet', id: 'list-fsheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'list-fs-title', tabindex: '-1' }, [
-      el('div', { class: 'fs-grip', 'aria-hidden': 'true' }),
+      el('div', { class: 'fs-grip', id: 'list-fs-grip', 'aria-hidden': 'true' }),
       el('div', { class: 'fs-head' }, [el('h2', { id: 'list-fs-title', text: '企画を絞り込む' }), clr, close]),
       el('div', { class: 'fs-body' }, [
         section('list-fs-kinds', 'grid', '種類', 'list-groups'),
@@ -7299,48 +7341,24 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     scr.addEventListener('click', function () { closeFilters(); });
     fs.layer = el('div', { class: 'fs-layer', hidden: true }, [scr, fs.sheet]);
     doc.body.appendChild(fs.layer);
-    dragToClose($('.fs-grip', fs.sheet), $('.fs-head', fs.sheet));
+    if (window.PointerEvent) {
+      fs.pull = pullSheet({
+        el: fs.sheet, grip: $('.fs-grip', fs.sheet), head: $('.fs-head', fs.sheet), closeAt: 80, springBack: true, keepOnCancel: true,
+        // as high as the page under the top bar but 6 px, as the project sheet
+        fullHeight: function () { var bar = $('#topbar'); return Math.max(0, fs.layer.clientHeight - (bar ? bar.offsetHeight : 0) - 6); },
+        canDrag: function (e) { return fs.open && !(e && e.button != null && e.button !== 0); },
+        isHidden: function () { return !fs.open; },
+        close: function () { closeFilters(); }
+      });
+    }
     fs.sheet.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeFilters(); return; }
       if (e.key !== 'Tab') return;
-      var f = $$('button:not([disabled])', fs.sheet).filter(function (n) { return n.getClientRects().length > 0; });
+      var f = $$('button:not([disabled]), [role="button"][tabindex="0"]', fs.sheet).filter(function (n) { return n.getClientRects().length > 0; });
       if (!f.length) return;
       var i = f.indexOf(doc.activeElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
       else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
-    });
-  }
-  /* The handle invites a pull down: the sheet follows the finger (or the pen, or the mouse) from the handle or the
-     title row, and closes past 80 px; short of that it goes back. A press that starts on a button is the button's.
-     The keyboard has Escape and the X. */
-  function dragToClose(grip, head) {
-    var y0 = null, dy = 0, id = null;
-    function down(e) {
-      if (!fs.open || (e.button != null && e.button !== 0) || (e.target.closest && e.target.closest('button'))) return;
-      y0 = e.clientY; dy = 0; id = e.pointerId;
-      try { e.currentTarget.setPointerCapture(id); } catch (err) { /* not captured: moves still come while over it */ }
-      fs.sheet.classList.remove('settle');
-      fs.sheet.classList.add('dragging');
-    }
-    function move(e) {
-      if (y0 == null || e.pointerId !== id) return;
-      dy = Math.max(0, e.clientY - y0);
-      fs.sheet.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
-    }
-    function up(e) {
-      if (y0 == null || e.pointerId !== id) return;
-      y0 = null;
-      fs.sheet.classList.remove('dragging');
-      if (dy > 80 && e.type === 'pointerup') { fs.sheet.style.transform = ''; closeFilters(); return; }
-      fs.sheet.classList.add('settle');
-      fs.sheet.style.transform = '';
-    }
-    [grip, head].forEach(function (n) {
-      if (!n || !window.PointerEvent) return;
-      n.addEventListener('pointerdown', down);
-      n.addEventListener('pointermove', move);
-      n.addEventListener('pointerup', up);
-      n.addEventListener('pointercancel', up);
     });
   }
   function openFilters() {
@@ -7350,6 +7368,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     $('#app').setAttribute('inert', '');
     $('#list-filter').setAttribute('aria-expanded', 'true');
     try { window.history.pushState({ listFilter: 1 }, ''); fs.pushed = true; } catch (e) { fs.pushed = false; }
+    // it opens at its first height, whatever height it was left at
+    if (fs.pull) fs.pull.setFull(false, true);
     $('.fs-body', fs.sheet).scrollTop = 0;
     try { fs.sheet.focus({ preventScroll: true }); } catch (e) { fs.sheet.focus(); }
   }
@@ -7358,7 +7378,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (!fs.open) return;
     fs.open = false;
     fs.layer.hidden = true;
-    fs.sheet.classList.remove('settle', 'dragging');
+    if (fs.pull) fs.pull.setFull(false, true);
+    fs.sheet.classList.remove('sliding');
     fs.sheet.style.transform = '';
     $('#list-fs-count').textContent = '';
     $('#app').removeAttribute('inert');

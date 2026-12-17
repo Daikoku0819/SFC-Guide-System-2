@@ -496,18 +496,26 @@ details > summary::-webkit-details-marker { display: none; }
   padding-bottom: env(safe-area-inset-bottom);
 }
 .fsheet:focus { outline: none; }
-/* A grab handle can be dragged (the sheet closes), so it is drawn as a control: 3:1 at least on the sheet (--grip), and
-   in CanvasText where the system sets the colours (a background would be dropped there) */
-.fs-grip { flex: none; width: 40px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: var(--grip); }
-@media (forced-colors: active) { .fs-grip, .sheet-grip::before { forced-color-adjust: none; background: CanvasText; } }
-/* the handle and the title row can be dragged down to close the sheet (app.js); a tap on a button there still works */
+/* A grab handle can be dragged (the sheet goes up to the top, down again or closes), so it is drawn as a control: 3:1 at
+   least on the sheet (--grip), and in CanvasText where the system sets the colours (a background would be dropped there).
+   It is a button too (上まで広げる / 元の高さに戻す, app.js pullSheet): the strip across the sheet's top, the bar drawn
+   where it was (8 px down, 5 px high), the title right under it as before. */
+.fs-grip { position: relative; flex: none; height: 15px; display: flex; justify-content: center; padding-top: 8px; cursor: grab; border-radius: var(--r-l) var(--r-l) 0 0; }
+.fs-grip::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: var(--grip); }
+@media (forced-colors: active) { .fs-grip::before, .sheet-grip::before { forced-color-adjust: none; background: CanvasText; } }
+.fs-grip:focus { outline: none; }
+.fs-grip:focus-visible { outline: 3px solid var(--focus, var(--accent)); outline-offset: -3px; }
+/* the handle and the title row can be dragged (app.js); a tap on a button there still works */
 .fs-grip, .fs-head { touch-action: none; }
-.fs-grip { position: relative; }
-.fs-grip::after { content: ""; position: absolute; inset: -8px -40px -4px; }
-.fsheet.dragging { transition: none; }
-.fsheet.settle { transition: transform .2s ease-out; }
-@media (prefers-reduced-motion: reduce) { .fsheet.settle { transition: none; } }
-.fs-head { flex: none; display: flex; align-items: center; gap: 4px; padding: 2px 6px 6px 20px; }
+.fs-grip::after { content: ""; position: absolute; left: calc(50% - 80px); right: calc(50% - 80px); top: -8px; bottom: -4px; }
+/* pulled up to the top: as high as the screen under the top bar but 6 px, as the project sheet (#sheet.full); the
+   chips scroll inside, 「N件を表示」 stays at the foot and the rest of the sheet is empty */
+.fsheet.full { height: calc(100% - var(--top-clear) - 6px); max-height: none; }
+.fsheet.sizing { transition: height .24s cubic-bezier(.2, .8, .2, 1); }
+.fsheet.sliding { transition: transform .24s cubic-bezier(.2, .8, .2, 1); }
+.fsheet.sizing.sliding { transition: height .24s cubic-bezier(.2, .8, .2, 1), transform .24s cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .fsheet.sizing, .fsheet.sliding, .fsheet.sizing.sliding { transition: none; } }
+.fs-head { flex: none; display: flex; align-items: center; gap: 4px; padding: 0 6px 6px 20px; }
 .fs-head h2 { flex: 1 1 auto; min-width: 0; font-family: var(--font-display); font-weight: var(--fw-display); font-size: 20px; }
 .fsheet .fs-clear { flex: none; padding: 0 8px; min-height: 44px; }
 .fsheet .fs-clear::after { inset: 0; }

@@ -2897,12 +2897,18 @@ svg.pict { fill: currentColor; stroke: none; }
    names (.tt-heads, as wide as the bleed) is paper only inside the sheet's rounded corners. Painted after the panels
    (z-index), so their headings, positioned for their strokes, need no layers of their own over the pinned names */
 .tt { isolation: isolate; z-index: 1; --sheet-x: min(10px, calc(var(--bleed, 12px) - 2px)); }
-.tt::before { content: ""; position: absolute; z-index: -1; inset: -6px calc(-1 * var(--sheet-x)) -10px; border-radius: 18px 15px 19px 16px / 16px 19px 15px 18px; background: var(--surface); box-shadow: 0 0 0 1px rgb(var(--madder) / var(--madder-rim)), 0 4px 14px -8px var(--shade); pointer-events: none; }
+.tt::before { content: ""; position: absolute; z-index: -1; inset: -6px calc(-1 * var(--sheet-x)) -10px; border-radius: 18px 15px 19px 16px / 16px 19px 15px 18px; background: var(--surface); box-shadow: 0 4px 14px -8px var(--shade); pointer-events: none; }   /* no madder rim (the user's choice) */
 .tt-head { background: var(--surface); }
 .tt-heads { background: linear-gradient(var(--surface), var(--surface)) 50% 0 / calc(100% - 2 * var(--bleed, 0px) + 2 * var(--sheet-x) - 10px) 100% no-repeat; }
 .tt-col { border-left: 0; border-radius: 8px; background: rgb(var(--indigo-lift) / calc(var(--a-tint) * var(--tt-col))); }
-.tt-ev { z-index: 2; background: rgb(var(--cs, var(--indigo))); border-left-color: var(--cd); border-radius: 3px 9px 8px 3px / 3px 7px 9px 3px; }
-.tt-ev:not(.done, .lv-off), .tt-ev:not(.done, .lv-off) :is(.t, .nt) { color: var(--tag-ink); }
+/* each slot is white paper with black words (the user's choice): its group's paint stays as a thin outline and the
+   deep ink as the bar on its left, so the kinds still read apart; the name and the title in bold, a size up */
+.tt-ev { z-index: 2; background: var(--surface); box-shadow: inset 0 0 0 1px rgb(var(--cs, var(--indigo)) / .6); border-left-color: var(--cd); border-radius: 3px 9px 8px 3px / 3px 7px 9px 3px; }
+.tt-ev:not(.done, .lv-off) { color: var(--ink); }
+.tt-ev:not(.done, .lv-off) :is(.t, .nt) { color: var(--ink-2); }
+.tt-ev b { font-size: 13px; }
+.tt-ev .ti { font-size: 12px; font-weight: 700; }
+.tt-ev.tight b { font-size: 12px; }
 /* on the day: the now line passes under the slots, never through their words; a finished slot turns to paper with a
    dashed edge, its words in the second ink (app.css faded it whole). :not(.lv-off): as specific as app.css's plain
    finished block where live statuses come in, so this look wins; a slot called off keeps its stripes, in the ink. The

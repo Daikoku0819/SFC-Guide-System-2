@@ -411,7 +411,7 @@ info_page = {
         # information[1], [2], [6], [5], and a pointer to the section that tells [4]
         "helpTitle": "こんなときは",
         "help": [
-            {"sign": "help", "say": "迷子・落とし物・|そのほか|困ったときは、|本部か委員、|教員へ",
+            {"sign": "help", "say": "迷子・落とし物・|その他|お困りの際",
              "more": "文化祭本部（{事務室棟1階}のBC会議室）か、近くの腕章をつけた文化祭実行委員、または教員にお尋ねください。",
              "place": "bc", "link": "文化祭本部を地図で見る"},
             {"sign": "aid", "say": "ケガをしたら、|委員か教員へ",

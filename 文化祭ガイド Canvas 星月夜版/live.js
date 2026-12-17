@@ -1,4 +1,4 @@
-/* 文化祭ガイド Canvas: 運営からの最新情報（お知らせ、企画の状況、ステージの遅れと中止、雨天プログラム、掲載内容の修正、企画の画像）。 */
+/* 文化祭ガイド Canvas: 運営からの最新情報（お知らせ、企画の状況、ステージの遅れと中止、雨天時プログラム、掲載内容の修正、企画の画像）。 */
 /*
   window.LIVE: what the festival staff change during the event, read from the platform's shared store (db) and laid over the
   printed contents. Without the platform (signed out, opened outside claude.ai, the tests, the single-file copy, or
@@ -544,7 +544,7 @@
         el('span', { class: 'lv-when', text: timeText(st.at) + ' 更新' + (h === 'stale' ? '（最新の情報を確認できていません）' : '') })]));
     }
     var to = placeOf(p);
-    if (to) top.push(lineEl('lv-rainline', [el('b', { text: '雨天プログラム' }), el('span', { text: rainWhere(p, to) + 'で開催しています。' })]));
+    if (to) top.push(lineEl('lv-rainline', [el('b', { text: '雨天時プログラム' }), el('span', { text: rainWhere(p, to) + 'で開催しています。' })]));
     // the printed note about the rain (what will happen) steps aside while the line above says what is happening
     if (p.rainNote) $$('.callout', block).forEach(function (c) { if (c.textContent === p.rainNote) c.hidden = !!to; });
     var img = photo(p.id, 'lv-img');
@@ -581,7 +581,7 @@
     var ps = movedTo(cfg.id);
     if (!ps.length) return;
     body.insertBefore(el('div', { class: 'sec lv lv-moved' }, [
-      el('h3', { class: 'small muted', text: '雨天プログラムでこの場所に移動している企画' }),
+      el('h3', { class: 'small muted', text: '雨天時プログラムでこの場所に移動している企画' }),
       el('div', { class: 'cards' }, ps.map(function (q) { return G.projectCard(q); }))
     ]), body.firstChild);
   }
@@ -728,7 +728,7 @@
     if (rainOn()) {
       var ps = F.projects.filter(function (p) { return !!placeOf(p); });
       kids.push(el('section', { class: 'lv-banner lv-rain-banner', 'aria-labelledby': 'lv-rain-h' }, [
-        el('h2', { id: 'lv-rain-h', class: 'lv-bh' }, [G.icon('umbrella'), '雨天プログラムで開催しています']),
+        el('h2', { id: 'lv-rain-h', class: 'lv-bh' }, [G.icon('umbrella'), '雨天時プログラムで開催しています']),
         el('p', { class: 'lv-bt', text: '次の企画は、雨天時の会場に移動しています。' }),
         el('div', { class: 'lv-moves' }, ps.map(function (p) {
           var b = el('button', { type: 'button', class: 'lv-move', 'data-lvp': p.id }, [el('span', { class: 'lv-mt', text: p.org + ' ' + p.title }),

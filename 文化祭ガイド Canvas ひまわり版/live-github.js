@@ -391,10 +391,10 @@
       });
     });
   }
-  var KIND = { news: 'お知らせ', status: '企画の状況', stage: 'ステージの遅れ・中止', settings: '雨天プログラムの設定', edits: '掲載内容の修正', images: '企画の画像' };
+  var KIND = { news: 'お知らせ', status: '企画の状況', stage: 'ステージの遅れ・中止', settings: '雨天時プログラムの設定', edits: '掲載内容の修正', images: '企画の画像' };
   function messageFor(path, body) {
     var name = path.split('/')[0];
-    if (name === 'settings') return '管理画面: ' + (body && body.rain ? '雨天プログラムに切り替え' : '通常のプログラムに戻す');
+    if (name === 'settings') return '管理画面: ' + (body && body.rain ? '雨天時プログラムに切り替え' : '通常のプログラムに戻す');
     return '管理画面: ' + (KIND[name] || 'データ') + 'を' + (body === null ? '削除' : '保存') + ' (' + path + ')';
   }
   function words(e, verb, what) {

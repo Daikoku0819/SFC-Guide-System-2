@@ -350,7 +350,7 @@
     sec: '回ったかどうか', not: 'まだ回っていない企画', yes: '回った企画',   // the filter sheet's section and its two chips
     noneYet: '回った企画はまだありません。企画を開いて「回った」をタップすると記録できます。',
     // the home's section of the visited projects: what it shows with none yet, and its button that shows or hides the cards
-    homeNone: '企画の「回った」をタップ', show: '一覧を表示', hide: '一覧を閉じる',
+    homeNone: '企画の靴マークをタップ', show: '一覧を表示', hide: '一覧を閉じる',
     allDone: 'すべての企画を回りました。',
     stored: '回った企画の記録も、この端末のブラウザにだけ保存されます。',
     notStored: 'この環境では回った企画を保存できません。ページを閉じると消えます。',

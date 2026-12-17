@@ -6139,7 +6139,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     sec: '回ったかどうか', not: 'まだ回っていない企画', yes: '回った企画',   // the filter sheet's section and its two chips
     noneYet: '回った企画はまだありません。企画を開いて「回った」をタップすると記録できます。',
     // the home's section of the visited projects: what it shows with none yet, and its button that shows or hides the cards
-    homeNone: '企画の「回った」をタップ', show: '一覧を表示', hide: '一覧を閉じる',
+    homeNone: '企画の靴マークをタップ', show: '一覧を表示', hide: '一覧を閉じる',
     allDone: 'すべての企画を回りました。',
     stored: '回った企画の記録も、この端末のブラウザにだけ保存されます。',
     notStored: 'この環境では回った企画を保存できません。ページを閉じると消えます。',
@@ -11792,7 +11792,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
 
 </script>
 <script>
-/* 文化祭ガイド Canvas: 運営からの最新情報（お知らせ、企画の状況、ステージの遅れと中止、雨天プログラム、掲載内容の修正、企画の画像）。 */
+/* 文化祭ガイド Canvas: 運営からの最新情報（お知らせ、企画の状況、ステージの遅れと中止、雨天時プログラム、掲載内容の修正、企画の画像）。 */
 /*
   window.LIVE: what the festival staff change during the event, read from the platform's shared store (db) and laid over the
   printed contents. Without the platform (signed out, opened outside claude.ai, the tests, the single-file copy, or
@@ -12338,7 +12338,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         el('span', { class: 'lv-when', text: timeText(st.at) + ' 更新' + (h === 'stale' ? '（最新の情報を確認できていません）' : '') })]));
     }
     var to = placeOf(p);
-    if (to) top.push(lineEl('lv-rainline', [el('b', { text: '雨天プログラム' }), el('span', { text: rainWhere(p, to) + 'で開催しています。' })]));
+    if (to) top.push(lineEl('lv-rainline', [el('b', { text: '雨天時プログラム' }), el('span', { text: rainWhere(p, to) + 'で開催しています。' })]));
     // the printed note about the rain (what will happen) steps aside while the line above says what is happening
     if (p.rainNote) $$('.callout', block).forEach(function (c) { if (c.textContent === p.rainNote) c.hidden = !!to; });
     var img = photo(p.id, 'lv-img');
@@ -12375,7 +12375,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     var ps = movedTo(cfg.id);
     if (!ps.length) return;
     body.insertBefore(el('div', { class: 'sec lv lv-moved' }, [
-      el('h3', { class: 'small muted', text: '雨天プログラムでこの場所に移動している企画' }),
+      el('h3', { class: 'small muted', text: '雨天時プログラムでこの場所に移動している企画' }),
       el('div', { class: 'cards' }, ps.map(function (q) { return G.projectCard(q); }))
     ]), body.firstChild);
   }
@@ -12522,7 +12522,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (rainOn()) {
       var ps = F.projects.filter(function (p) { return !!placeOf(p); });
       kids.push(el('section', { class: 'lv-banner lv-rain-banner', 'aria-labelledby': 'lv-rain-h' }, [
-        el('h2', { id: 'lv-rain-h', class: 'lv-bh' }, [G.icon('umbrella'), '雨天プログラムで開催しています']),
+        el('h2', { id: 'lv-rain-h', class: 'lv-bh' }, [G.icon('umbrella'), '雨天時プログラムで開催しています']),
         el('p', { class: 'lv-bt', text: '次の企画は、雨天時の会場に移動しています。' }),
         el('div', { class: 'lv-moves' }, ps.map(function (p) {
           var b = el('button', { type: 'button', class: 'lv-move', 'data-lvp': p.id }, [el('span', { class: 'lv-mt', text: p.org + ' ' + p.title }),
@@ -13294,10 +13294,10 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       });
     });
   }
-  var KIND = { news: 'お知らせ', status: '企画の状況', stage: 'ステージの遅れ・中止', settings: '雨天プログラムの設定', edits: '掲載内容の修正', images: '企画の画像' };
+  var KIND = { news: 'お知らせ', status: '企画の状況', stage: 'ステージの遅れ・中止', settings: '雨天時プログラムの設定', edits: '掲載内容の修正', images: '企画の画像' };
   function messageFor(path, body) {
     var name = path.split('/')[0];
-    if (name === 'settings') return '管理画面: ' + (body && body.rain ? '雨天プログラムに切り替え' : '通常のプログラムに戻す');
+    if (name === 'settings') return '管理画面: ' + (body && body.rain ? '雨天時プログラムに切り替え' : '通常のプログラムに戻す');
     return '管理画面: ' + (KIND[name] || 'データ') + 'を' + (body === null ? '削除' : '保存') + ' (' + path + ')';
   }
   function words(e, verb, what) {
@@ -14741,7 +14741,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   outside it, signed out, the tests, the single-file copy) the view says why it cannot be used.
 
   SECTIONS, in the order of use during the event: 企画の状況, ステージ, お知らせ (with an English draft of a notice, asked
-  through the platform's sample capability), 雨天プログラム, 掲載内容の修正, 企画の画像 (the platform's assets, which it
+  through the platform's sample capability), 雨天時プログラム, 掲載内容の修正, 企画の画像 (the platform's assets, which it
   grants to editors only; the section stays hidden without them) and who sees what. A bar at the top keeps the state of
   the store and of the last save in view. Each form checks its values before it writes, keeps its button disabled while
   its write is pending and says next to it, in Japanese, how the write went (a live region). Deleting, resetting and the
@@ -15841,20 +15841,20 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     };
   }
 
-  /* ================================================================ 雨天プログラム */
+  /* ================================================================ 雨天時プログラム */
   function rainSection() {
-    var s = section('rain', '雨天プログラム', null);
+    var s = section('rain', '雨天時プログラム', null);
     var moved = F.projects.filter(function (p) { return p.rain && G.placeById[p.rain]; });
     var did = nid('rd');
     var stateLine = el('p', { class: 'adm-current' });
-    var sw = actBtn([el('span', { class: 'adm-sw-l', text: '雨天プログラム' }), el('span', { class: 'adm-sw-v', 'aria-hidden': 'true' }), el('span', { class: 'adm-track', 'aria-hidden': 'true' }, el('span', { class: 'adm-knob' }))], 'adm-switch', flip);
+    var sw = actBtn([el('span', { class: 'adm-sw-l', text: '雨天時プログラム' }), el('span', { class: 'adm-sw-v', 'aria-hidden': 'true' }), el('span', { class: 'adm-track', 'aria-hidden': 'true' }, el('span', { class: 'adm-knob' }))], 'adm-switch', flip);
     sw.setAttribute('role', 'switch');
     sw.setAttribute('aria-describedby', did);
     var msg = msgBox();
     append(s.node, [
       stateLine,
       el('div', { id: did, class: 'adm-rain-x' }, [
-        el('p', { text: '雨天プログラムにすると、雨天時の会場が決まっている次の企画が、企画の一覧と詳細、地図、行き方で雨天時の会場に表示され、ホームに「雨天プログラムで開催しています」と表示されます。' }),
+        el('p', { text: '雨天時プログラムにすると、雨天時の会場が決まっている次の企画が、企画の一覧と詳細、地図、行き方で雨天時の会場に表示され、ホームに「雨天時プログラムで開催しています」と表示されます。' }),
         el('ul', { class: 'adm-moves' }, moved.map(function (p) {
           return el('li', null, [el('b', { text: pname(p) }), el('span', { text: '：' + G.where(G.placeById[p.place]) + ' → ' + G.where(G.placeById[p.rain]) + (p.rainNote ? '（' + p.rainNote + '）' : '') })]);
         }))
@@ -15865,13 +15865,13 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     function flip(b) {
       var to = !on();
       ask(to
-        ? { title: '雨天プログラムに切り替えますか？', text: nameList(moved) + 'が雨天時の会場に表示されます。' + (GH ? GH.SOON : '訪問者の画面にすぐに反映されます。'), yes: '雨天プログラムにする' }
+        ? { title: '雨天時プログラムに切り替えますか？', text: nameList(moved) + 'が雨天時の会場に表示されます。' + (GH ? GH.SOON : '訪問者の画面にすぐに反映されます。'), yes: '雨天時プログラムにする' }
         : { title: '通常のプログラムに戻しますか？', text: nameList(moved) + 'が、パンフレットの会場の表示に戻ります。', yes: '通常に戻す' }
       ).then(function (yes) {
         if (!yes) return;
         run(b, msg, function () { return L.write.rain(to); }, {
           busy: '切り替えています…',
-          done: to ? '雨天プログラムに切り替えました。' : '通常のプログラムに戻しました。'
+          done: to ? '雨天時プログラムに切り替えました。' : '通常のプログラムに戻しました。'
         });
       });
     }
@@ -15880,7 +15880,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       var r = on();
       sw.setAttribute('aria-checked', r ? 'true' : 'false');
       sw.querySelector('.adm-sw-v').textContent = r ? 'オン' : 'オフ';
-      stateLine.textContent = r ? 'いまは雨天プログラムです。' : 'いまは通常のプログラムです。';
+      stateLine.textContent = r ? 'いまは雨天時プログラムです。' : 'いまは通常のプログラムです。';
     };
     return s;
   }
@@ -16534,7 +16534,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (main && !main.hidden) stickH();
     if (!root) {
       root = el('div', { class: 'view-pad adm', lang: 'ja' }, [
-        el('header', { class: 'adm-head' }, [el('h1', { class: 'sec-title', text: '管理画面' }), el('p', { class: 'adm-lead', text: '運営スタッフ用：お知らせ、企画の状況、ステージの遅れと中止、雨天プログラム、掲載内容の修正、企画の画像' })])
+        el('header', { class: 'adm-head' }, [el('h1', { class: 'sec-title', text: '管理画面' }), el('p', { class: 'adm-lead', text: '運営スタッフ用：お知らせ、企画の状況、ステージの遅れと中止、雨天時プログラム、掲載内容の修正、企画の画像' })])
       ]);
       gate = el('div', { class: 'adm-gate', hidden: true });
       root.appendChild(gate);

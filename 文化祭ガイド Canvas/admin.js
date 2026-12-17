@@ -10,7 +10,7 @@
   outside it, signed out, the tests, the single-file copy) the view says why it cannot be used.
 
   SECTIONS, in the order of use during the event: 企画の状況, ステージ, お知らせ (with an English draft of a notice, asked
-  through the platform's sample capability), 雨天プログラム, 掲載内容の修正, 企画の画像 (the platform's assets, which it
+  through the platform's sample capability), 雨天時プログラム, 掲載内容の修正, 企画の画像 (the platform's assets, which it
   grants to editors only; the section stays hidden without them) and who sees what. A bar at the top keeps the state of
   the store and of the last save in view. Each form checks its values before it writes, keeps its button disabled while
   its write is pending and says next to it, in Japanese, how the write went (a live region). Deleting, resetting and the
@@ -1110,20 +1110,20 @@
     };
   }
 
-  /* ================================================================ 雨天プログラム */
+  /* ================================================================ 雨天時プログラム */
   function rainSection() {
-    var s = section('rain', '雨天プログラム', null);
+    var s = section('rain', '雨天時プログラム', null);
     var moved = F.projects.filter(function (p) { return p.rain && G.placeById[p.rain]; });
     var did = nid('rd');
     var stateLine = el('p', { class: 'adm-current' });
-    var sw = actBtn([el('span', { class: 'adm-sw-l', text: '雨天プログラム' }), el('span', { class: 'adm-sw-v', 'aria-hidden': 'true' }), el('span', { class: 'adm-track', 'aria-hidden': 'true' }, el('span', { class: 'adm-knob' }))], 'adm-switch', flip);
+    var sw = actBtn([el('span', { class: 'adm-sw-l', text: '雨天時プログラム' }), el('span', { class: 'adm-sw-v', 'aria-hidden': 'true' }), el('span', { class: 'adm-track', 'aria-hidden': 'true' }, el('span', { class: 'adm-knob' }))], 'adm-switch', flip);
     sw.setAttribute('role', 'switch');
     sw.setAttribute('aria-describedby', did);
     var msg = msgBox();
     append(s.node, [
       stateLine,
       el('div', { id: did, class: 'adm-rain-x' }, [
-        el('p', { text: '雨天プログラムにすると、雨天時の会場が決まっている次の企画が、企画の一覧と詳細、地図、行き方で雨天時の会場に表示され、ホームに「雨天プログラムで開催しています」と表示されます。' }),
+        el('p', { text: '雨天時プログラムにすると、雨天時の会場が決まっている次の企画が、企画の一覧と詳細、地図、行き方で雨天時の会場に表示され、ホームに「雨天時プログラムで開催しています」と表示されます。' }),
         el('ul', { class: 'adm-moves' }, moved.map(function (p) {
           return el('li', null, [el('b', { text: pname(p) }), el('span', { text: '：' + G.where(G.placeById[p.place]) + ' → ' + G.where(G.placeById[p.rain]) + (p.rainNote ? '（' + p.rainNote + '）' : '') })]);
         }))
@@ -1134,13 +1134,13 @@
     function flip(b) {
       var to = !on();
       ask(to
-        ? { title: '雨天プログラムに切り替えますか？', text: nameList(moved) + 'が雨天時の会場に表示されます。' + (GH ? GH.SOON : '訪問者の画面にすぐに反映されます。'), yes: '雨天プログラムにする' }
+        ? { title: '雨天時プログラムに切り替えますか？', text: nameList(moved) + 'が雨天時の会場に表示されます。' + (GH ? GH.SOON : '訪問者の画面にすぐに反映されます。'), yes: '雨天時プログラムにする' }
         : { title: '通常のプログラムに戻しますか？', text: nameList(moved) + 'が、パンフレットの会場の表示に戻ります。', yes: '通常に戻す' }
       ).then(function (yes) {
         if (!yes) return;
         run(b, msg, function () { return L.write.rain(to); }, {
           busy: '切り替えています…',
-          done: to ? '雨天プログラムに切り替えました。' : '通常のプログラムに戻しました。'
+          done: to ? '雨天時プログラムに切り替えました。' : '通常のプログラムに戻しました。'
         });
       });
     }
@@ -1149,7 +1149,7 @@
       var r = on();
       sw.setAttribute('aria-checked', r ? 'true' : 'false');
       sw.querySelector('.adm-sw-v').textContent = r ? 'オン' : 'オフ';
-      stateLine.textContent = r ? 'いまは雨天プログラムです。' : 'いまは通常のプログラムです。';
+      stateLine.textContent = r ? 'いまは雨天時プログラムです。' : 'いまは通常のプログラムです。';
     };
     return s;
   }
@@ -1803,7 +1803,7 @@
     if (main && !main.hidden) stickH();
     if (!root) {
       root = el('div', { class: 'view-pad adm', lang: 'ja' }, [
-        el('header', { class: 'adm-head' }, [el('h1', { class: 'sec-title', text: '管理画面' }), el('p', { class: 'adm-lead', text: '運営スタッフ用：お知らせ、企画の状況、ステージの遅れと中止、雨天プログラム、掲載内容の修正、企画の画像' })])
+        el('header', { class: 'adm-head' }, [el('h1', { class: 'sec-title', text: '管理画面' }), el('p', { class: 'adm-lead', text: '運営スタッフ用：お知らせ、企画の状況、ステージの遅れと中止、雨天時プログラム、掲載内容の修正、企画の画像' })])
       ]);
       gate = el('div', { class: 'adm-gate', hidden: true });
       root.appendChild(gate);

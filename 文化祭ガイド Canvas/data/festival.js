@@ -1640,7 +1640,7 @@ window.FESTIVAL = {
    "lo": "ラストオーダー",
    "close": "終了",
    "hoursNote": "",
-   "sellersTitle": "販売するお店",
+   "sellersTitle": "出店店舗",
    "colShop": "お店",
    "colWhat": "販売するもの",
    "sellerNotes": {
@@ -1661,12 +1661,12 @@ window.FESTIVAL = {
     {
      "sign": "oneway",
      "kind": "ask",
-     "say": "{一方通行}にご協力をお願いします。"
+     "say": "{一方通行}へのご協力をお願いします。"
     },
     {
      "sign": "out",
      "label": "ご退場時",
-     "say": "出口は{3か所}です。",
+     "say": "お出口は{3か所}です。",
      "list": [
       "飲食出入口",
       "芝生側出口",

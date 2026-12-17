@@ -439,7 +439,7 @@ info_page = {
         "timeLabel": "営業時間の流れ",          # the line of time's name for a screen reader
         "open": "開始", "lo": "ラストオーダー", "close": "終了",
         "hoursNote": "",
-        "sellersTitle": "販売するお店", "colShop": "お店", "colWhat": "販売するもの",
+        "sellersTitle": "出店店舗", "colShop": "お店", "colWhat": "販売するもの",
         "sellerNotes": {"f-subway": "SUBWAYは、大学構内でも営業しています。"},
         "seatsTitle": "座席",
         "seats": ["{210}席（晴天時）", "{78}席（雨天時）"],
@@ -447,8 +447,8 @@ info_page = {
         "notesTitle": "飲食の注意事項",
         "route": [
             {"sign": "in", "label": "ご入場時", "say": "第1体育館の{中央にある飲食出入口}にお並びください。"},
-            {"sign": "oneway", "kind": "ask", "say": "{一方通行}にご協力をお願いします。"},
-            {"sign": "out", "label": "ご退場時", "say": "出口は{3か所}です。",
+            {"sign": "oneway", "kind": "ask", "say": "{一方通行}へのご協力をお願いします。"},
+            {"sign": "out", "label": "ご退場時", "say": "お出口は{3か所}です。",
              "list": ["飲食出入口", "芝生側出口", "第2体育館側出口"]},
             {"sign": "bin", "label": "ゴミ箱", "say": "{2か所}、出口の近くにあります。",
              "ask": "ゴミの{分別}にご協力をお願いします。"},

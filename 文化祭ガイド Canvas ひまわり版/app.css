@@ -1475,6 +1475,9 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .lv-banner { padding: 12px 14px 14px; border-radius: var(--r-m); background: var(--m-water); }
 .lv-bh { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; line-height: 1.4; }
 .lv-bh svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lv-rain-word { color: #1d5fc0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lv-rain-word { color: #82b0ff; } }
+:root:is([data-theme="dark"], .starry) .lv-rain-word { color: #82b0ff; }
 .lv-bt { font-size: 13px; line-height: 1.6; margin-top: 4px; }
 .lv-moves { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .lv-move {

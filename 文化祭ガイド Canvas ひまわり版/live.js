@@ -727,8 +727,7 @@
     if (rainOn()) {
       var ps = F.projects.filter(function (p) { return !!placeOf(p); });
       kids.push(el('section', { class: 'lv-banner lv-rain-banner', 'aria-labelledby': 'lv-rain-h' }, [
-        el('h2', { id: 'lv-rain-h', class: 'lv-bh' }, [G.icon('umbrella'), '雨天時プログラムで開催しています']),
-        el('p', { class: 'lv-bt', text: '次の企画は、雨天時の会場に移動しています。' }),
+        el('h2', { id: 'lv-rain-h', class: 'lv-bh' }, [G.icon('umbrella'), el('span', null, [el('span', { class: 'lv-rain-word', text: '雨天時プログラム' }), 'で開催しています'])]),
         el('div', { class: 'lv-moves' }, ps.map(function (p) {
           var b = el('button', { type: 'button', class: 'lv-move', 'data-lvp': p.id }, [el('span', { class: 'lv-mt', text: p.org + ' ' + p.title }),
             el('span', { class: 'lv-mw', text: shortName(p.place) + ' → ' + shortName(placeOf(p)) }), G.icon('arrow')]);

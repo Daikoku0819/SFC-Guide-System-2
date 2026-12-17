@@ -1511,6 +1511,9 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .lv-banner { padding: 12px 14px 14px; border-radius: var(--r-m); background: var(--m-water); }
 .lv-bh { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; line-height: 1.4; }
 .lv-bh svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lv-rain-word { color: #1d5fc0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lv-rain-word { color: #82b0ff; } }
+:root[data-theme="dark"] .lv-rain-word { color: #82b0ff; }
 .lv-bt { font-size: 13px; line-height: 1.6; margin-top: 4px; }
 .lv-moves { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .lv-move {
@@ -12521,8 +12524,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (rainOn()) {
       var ps = F.projects.filter(function (p) { return !!placeOf(p); });
       kids.push(el('section', { class: 'lv-banner lv-rain-banner', 'aria-labelledby': 'lv-rain-h' }, [
-        el('h2', { id: 'lv-rain-h', class: 'lv-bh' }, [G.icon('umbrella'), '雨天時プログラムで開催しています']),
-        el('p', { class: 'lv-bt', text: '次の企画は、雨天時の会場に移動しています。' }),
+        el('h2', { id: 'lv-rain-h', class: 'lv-bh' }, [G.icon('umbrella'), el('span', null, [el('span', { class: 'lv-rain-word', text: '雨天時プログラム' }), 'で開催しています'])]),
         el('div', { class: 'lv-moves' }, ps.map(function (p) {
           var b = el('button', { type: 'button', class: 'lv-move', 'data-lvp': p.id }, [el('span', { class: 'lv-mt', text: p.org + ' ' + p.title }),
             el('span', { class: 'lv-mw', text: shortName(p.place) + ' → ' + shortName(placeOf(p)) }), G.icon('arrow')]);

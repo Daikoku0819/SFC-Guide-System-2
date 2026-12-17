@@ -354,8 +354,8 @@
 #stage-days { background: linear-gradient(var(--glass-sheen), transparent 60%), var(--glass-tint); }
 #stage-admission { --pw: var(--viridian-lift); --pr: var(--viridian); --pd: var(--g-deco-d); }
 #stage-notes { --pw: var(--indigo-lift); --pr: var(--madder); --pd: var(--g-stage-d); }
-/* no rim round the two panels under the timetable (the user's choice); the wash and the shade stay */
-#stage-admission, #stage-notes { --a-rim: 0; }
+/* the two panels under the timetable: white paper with no rim and no wash (the user's choice); the shade stays */
+#stage-admission, #stage-notes { --a-rim: 0; background: var(--surface); }
 /* the timetable on a sheet of paper; venues as faint columns, each slot laid thick in its group's deep paint (the
    cards' squares: the stage navy, the teachers violet, the plays indigo, the rest of the classes Prussian), its words
    in white (at night the slot's deep night tone and the ink), its edge the group's deep ink. The sheet reaches 10 px

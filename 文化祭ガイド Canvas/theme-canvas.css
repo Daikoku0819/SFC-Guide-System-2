@@ -348,12 +348,14 @@
 .group-h .sw { flex: none; width: 15px; height: 15px; border-radius: 52% 44% 56% 46% / 46% 56% 44% 52%; }
 .facility-hit { border: 0; border-radius: 14px 12px 15px 12px / 12px 15px 12px 14px; background: radial-gradient(120% 110% at 100% 0, rgb(var(--teal-lift) / var(--a-wash)), transparent 70%), var(--surface); box-shadow: 0 0 0 1px rgb(var(--teal) / var(--a-rim)), 0 4px 12px -6px var(--shade); }
 
-/* ======== stage: a Prussian title, the timetable on a sheet with a madder rim, the notes framed in madder */
+/* ======== stage: a Prussian title, the timetable on a sheet, the notes and the way to the ways in as unframed panels */
 #stage-days { --sg: var(--k-day); }
 /* the day not shown sits on the tab bar's grey glass (the user's choice), the chosen day stays a white lens on it */
 #stage-days { background: linear-gradient(var(--glass-sheen), transparent 60%), var(--glass-tint); }
 #stage-admission { --pw: var(--viridian-lift); --pr: var(--viridian); --pd: var(--g-deco-d); }
-#stage-notes { --pw: var(--indigo-lift); --pr: var(--madder); --pd: var(--g-stage-d); --a-rim: var(--madder-rim); }
+#stage-notes { --pw: var(--indigo-lift); --pr: var(--madder); --pd: var(--g-stage-d); }
+/* no rim round the two panels under the timetable (the user's choice); the wash and the shade stay */
+#stage-admission, #stage-notes { --a-rim: 0; }
 /* the timetable on a sheet of paper; venues as faint columns, each slot laid thick in its group's deep paint (the
    cards' squares: the stage navy, the teachers violet, the plays indigo, the rest of the classes Prussian), its words
    in white (at night the slot's deep night tone and the ink), its edge the group's deep ink. The sheet reaches 10 px

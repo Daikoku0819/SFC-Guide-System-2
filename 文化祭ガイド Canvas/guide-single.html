@@ -2888,12 +2888,14 @@ svg.pict { fill: currentColor; stroke: none; }
 .group-h .sw { flex: none; width: 15px; height: 15px; border-radius: 52% 44% 56% 46% / 46% 56% 44% 52%; }
 .facility-hit { border: 0; border-radius: 14px 12px 15px 12px / 12px 15px 12px 14px; background: radial-gradient(120% 110% at 100% 0, rgb(var(--teal-lift) / var(--a-wash)), transparent 70%), var(--surface); box-shadow: 0 0 0 1px rgb(var(--teal) / var(--a-rim)), 0 4px 12px -6px var(--shade); }
 
-/* ======== stage: a Prussian title, the timetable on a sheet with a madder rim, the notes framed in madder */
+/* ======== stage: a Prussian title, the timetable on a sheet, the notes and the way to the ways in as unframed panels */
 #stage-days { --sg: var(--k-day); }
 /* the day not shown sits on the tab bar's grey glass (the user's choice), the chosen day stays a white lens on it */
 #stage-days { background: linear-gradient(var(--glass-sheen), transparent 60%), var(--glass-tint); }
 #stage-admission { --pw: var(--viridian-lift); --pr: var(--viridian); --pd: var(--g-deco-d); }
-#stage-notes { --pw: var(--indigo-lift); --pr: var(--madder); --pd: var(--g-stage-d); --a-rim: var(--madder-rim); }
+#stage-notes { --pw: var(--indigo-lift); --pr: var(--madder); --pd: var(--g-stage-d); }
+/* no rim round the two panels under the timetable (the user's choice); the wash and the shade stay */
+#stage-admission, #stage-notes { --a-rim: 0; }
 /* the timetable on a sheet of paper; venues as faint columns, each slot laid thick in its group's deep paint (the
    cards' squares: the stage navy, the teachers violet, the plays indigo, the rest of the classes Prussian), its words
    in white (at night the slot's deep night tone and the ink), its edge the group's deep ink. The sheet reaches 10 px
@@ -3847,8 +3849,8 @@ svg.pict { fill: currentColor; stroke: none; }
         <div class="seg" id="stage-days" role="group" aria-label="開催日"></div>
         <div class="tt" id="tt"></div>
         <p class="small muted" id="tt-note"></p>
-        <section class="panel" id="stage-admission"></section>
         <section class="panel" id="stage-notes"></section>
+        <section class="panel" id="stage-admission"></section>
       </div>
     </section>
 
@@ -4962,7 +4964,8 @@ window.FESTIVAL = {
      "start": "12:40",
      "end": "13:30"
     }
-   ]
+   ],
+   "note": "演奏中の出入りはお控えください。"
   },
   {
    "id": "s-keion",
@@ -5006,7 +5009,8 @@ window.FESTIVAL = {
      "start": "13:30",
      "end": "14:15"
     }
-   ]
+   ],
+   "note": "演奏中の出入りはお控えください。"
   },
   {
    "id": "s-chorus",
@@ -5028,7 +5032,8 @@ window.FESTIVAL = {
      "start": "11:30",
      "end": "12:30"
     }
-   ]
+   ],
+   "note": "演奏中の出入りはお控えください。"
   },
   {
    "id": "s-ouen",
@@ -7585,11 +7590,11 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     $('#tt-note').textContent = '※' + F.timetableNotes[day];
     var adm = $('#stage-admission');
     if (!adm.firstChild) {
+      // the notes come first (the user's order, in index.html); the ways in are told once, in the ご案内 tab, and
+      // this panel leads there
       adm.appendChild(el('h2', { text: '入場方法について' }));
-      adm.appendChild(el('ol', { class: 'steps' }, F.admission.map(function (a) { return el('li', null, [el('b', { text: a.title }), el('span', { text: a.text })]); })));
-      if (map.hasFacility('ticket')) {
-        adm.appendChild(el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { showFacilityOnMap('ticket'); } } }, [icon('ticket'), '当日券配布ブースを地図で見る'])));
-      }
+      adm.appendChild(el('p', { text: '入場方法とチケット配布については、ご案内にまとめています。' }));
+      adm.appendChild(el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { go('info'); scrollToPanel('panel-tickets'); } } }, [icon('ticket'), 'ご案内で入場方法を見る', icon('arrow')])));
       var notes = $('#stage-notes');
       notes.appendChild(el('h2', { text: 'ステージ企画注意事項' }));
       notes.appendChild(el('ul', { class: 'note-list' }, F.stageNotes.map(function (t) { return el('li', { text: t }); })));

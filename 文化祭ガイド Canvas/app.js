@@ -1897,11 +1897,11 @@
     $('#tt-note').textContent = '※' + F.timetableNotes[day];
     var adm = $('#stage-admission');
     if (!adm.firstChild) {
+      // the notes come first (the user's order, in index.html); the ways in are told once, in the ご案内 tab, and
+      // this panel leads there
       adm.appendChild(el('h2', { text: '入場方法について' }));
-      adm.appendChild(el('ol', { class: 'steps' }, F.admission.map(function (a) { return el('li', null, [el('b', { text: a.title }), el('span', { text: a.text })]); })));
-      if (map.hasFacility('ticket')) {
-        adm.appendChild(el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { showFacilityOnMap('ticket'); } } }, [icon('ticket'), '当日券配布ブースを地図で見る'])));
-      }
+      adm.appendChild(el('p', { text: '入場方法とチケット配布については、ご案内にまとめています。' }));
+      adm.appendChild(el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn', on: { click: function () { go('info'); scrollToPanel('panel-tickets'); } } }, [icon('ticket'), 'ご案内で入場方法を見る', icon('arrow')])));
       var notes = $('#stage-notes');
       notes.appendChild(el('h2', { text: 'ステージ企画注意事項' }));
       notes.appendChild(el('ul', { class: 'note-list' }, F.stageNotes.map(function (t) { return el('li', { text: t }); })));

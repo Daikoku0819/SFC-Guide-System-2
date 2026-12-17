@@ -103,6 +103,10 @@ def proj(id, group, org, title, type_, place_, page, desc=None, **kw):
     d.update(kw)
     J.append(d)
 
+# the stage notes ask for no coming and going while the brass band, the chamber orchestra and the choir play: their
+# sheets say it too, as a note like the one of the day tickets (the user's request)
+PLAY_NOTE = "演奏中の出入りはお控えください。"
+
 # p.24 could only be photographed blurred. The note names the photograph of the pamphlet, so that it is not taken for a
 # picture shown by the project.
 BLUR_NOTE = "この紹介文は、パンフレットを撮影した写真がぶれていたため、読み取れた範囲で掲載しています。"
@@ -235,16 +239,19 @@ proj("s-dance", "stage", "ダンス部", "Muse", "発表", "gym3", 14,
      times=T(("10:00", "11:00"), ("14:55", "15:55")))
 proj("s-brass", "stage", "吹奏楽部", "Autumn Concert '26", "発表", "gym3", 14,
      "吹奏楽オリジナル曲からお馴染みのポップス曲まで、吹奏楽の魅力を凝縮したステージです！私たちが奏でる、こだわりのサウンドをどうぞお聴き逃しなく！",
-     times=T(("12:05", "12:55"), ("12:40", "13:30")))
+     times=T(("12:05", "12:55"), ("12:40", "13:30")),
+     note=PLAY_NOTE)
 proj("s-keion", "stage", "軽音楽部", "軽音LIVE 2026", "発表", "gym3", 14,
      "軽音楽部ライブ2026開催！個性豊かなバンドによる生演奏で文化祭を盛り上げます。日頃の練習の成果が詰まったステージをぜひご覧ください！",
      times=T(("13:45", "14:45"), ("10:50", "11:50")))
 proj("s-chamber", "stage", "室内楽部", "室内秋の弦まつり2026", "発表", "r150", 15,
      "4種の弦楽器で、優雅なクラシックから誰もが知るPOPSまで、様々な曲を演奏します♬弦楽合奏の世界をぜひお楽しみください！",
-     times=T(("13:30", "14:15"), ("13:30", "14:15")))
+     times=T(("13:30", "14:15"), ("13:30", "14:15")),
+     note=PLAY_NOTE)
 proj("s-chorus", "stage", "合唱部", "It's 唱 time", "発表", "r150", 15,
      "ジブリメドレーやSEKAI NO OWARIの名曲をはじめ、心に響くさまざまな楽曲をお届けします！皆さんの心のキャンバスを彩るひとときをお楽しみください！",
-     times=T(("11:30", "12:30"), ("11:30", "12:30")))
+     times=T(("11:30", "12:30"), ("11:30", "12:30")),
+     note=PLAY_NOTE)
 proj("s-ouen", "stage", "應援指導委員会", "應援指導アトラクション", "発表＆体験", "r150", 15,
      "私たち應援指導委員会は、在校生や先生方、ご来校してくださった皆様に全力でエールを送ります！野球応援さながらの覇気で150番教室を溢れさせましょう！",
      times=T(("14:45", "15:15"), ("14:45", "15:15")), noTicket=True, alias=["応援指導委員会", "応援指導アトラクション", "応援団"])

@@ -1315,7 +1315,7 @@
       var pickLabel = el('span', { text: '画像を選ぶ' });
       var pickBtn = el('label', { for: fileId, class: 'btn adm-file' }, [ic('image'), pickLabel]);
       var cropBox = el('div', { class: 'adm-cropbox', hidden: true });
-      var alt = textField({ label: '画像の説明（代替テキスト）', max: LIM.imageAlt, required: true, hint: '何が写っているかを短く書いてください。画面の読み上げに使われます。' });
+      var alt = textField({ label: '画像の説明（代替テキスト）', max: LIM.imageAlt, hint: '任意です。何が写っているかを短く書くと、画面の読み上げに使われます。' });
       var save = actBtn('保存', 'primary', doSave);
       save.setAttribute('data-act', 'save');
       var drop = el('button', { type: 'button', class: 'btn', hidden: true, text: '選んだ画像をやめる' });

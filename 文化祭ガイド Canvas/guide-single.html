@@ -55,7 +55,7 @@
   --accent-ink: #b5321a;
   --on-accent: #ffffff;
   --focus: #1b4fd8;
-  /* the kinds of a note on the ご案内 page: a ban (禁止), a rule to follow (きまり), a request (お願い). As text on the
+  /* the kinds of a note on the ご案内 page: a ban (禁止), a rule to follow (注意), a request (お願い). As text on the
      page 6.5, 6.7 and 6.6:1 (night 8.4, 10.2, 9.5); never alone: the kind's word and a mark of its own outline go with
      each. Plain information is ink. */
   --rule-ban: #b3261e;
@@ -914,7 +914,7 @@ details > summary::-webkit-details-marker { display: none; }
 .gd-first { font-size: 16.5px; font-weight: 700; line-height: 1.65; }
 .gd-first span { display: block; }
 .gd-colophon dl { margin-top: 16px; }
-.gd-colophon dl > div { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); column-gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+.gd-colophon dl > div { display: grid; grid-template-columns: 7.4em minmax(0, 1fr); column-gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
 .gd-colophon dt { font-weight: 700; color: var(--ink-2); }
 .gd-colophon h3 { font-size: 15.5px; margin-top: 28px; }
 .gd-list { display: grid; gap: 9px; }
@@ -5459,7 +5459,7 @@ window.FESTIVAL = {
   },
   "kinds": {
    "ban": "禁止",
-   "must": "きまり",
+   "must": "注意",
    "ask": "お願い"
   },
   "notes": {
@@ -5616,13 +5616,13 @@ window.FESTIVAL = {
     },
     {
      "when": "開演15分前まで",
-     "say": "すべての来場者の方に、校内3か所の{当日券配布ブース}で配布します。",
+     "say": "すべての来場者の方に、校内3か所の{当日券配布ブース}で配布しています。",
      "booths": true,
      "must": "配布は、{開演15分前}に終わります。"
     },
     {
-     "when": "開演5分前から",
-     "say": "{開演5分前}から、すべての空席を自由席としてご案内します。チケットをお持ちでない方も入場できます。"
+     "when": "開演5分前",
+     "say": "{開演5分前}から、すべての空席を自由席としてご案内します。チケットをお持ちでない方もご入場が可能です。"
     }
    ],
    "colBooth": "配布する場所",
@@ -5647,29 +5647,21 @@ window.FESTIVAL = {
   },
   "about": {
    "first": [
-    "会場の掲示と係の案内を優先してください。",
-    "このガイドは、学校の公式サイトではありません。"
+    "このガイドは、慶應義塾湘南藤沢中等部・高等部 第35回文化祭「Canvas」の公式ガイドです。"
    ],
    "rows": [
     [
-     "もとの資料",
-     "慶應義塾湘南藤沢中等部・高等部 第35回文化祭「Canvas」の配布パンフレットです。パンフレットを撮影した写真をもとに作成しました。"
+     "資料",
+     "慶應義塾湘南藤沢中等部・高等部 第35回文化祭「Canvas」の配布パンフレットです。パンフレットから必要な情報のみを抜粋しています。"
     ],
     [
-     "文章",
-     "ご案内の文章は、スマートフォンで読みやすいように書き直しました。内容は変えていません。テーマの文章と販売品目は、パンフレットのままです。"
+     "内容について",
+     "配布されたパンフレットに掲載されている企画情報と同様のものを使用しています。企画ごとにパンフレットの掲載ページを併記しています。ご活用ください。"
     ],
     [
-     "地図",
-     "パンフレットの平面図をもとに、線を引き直しました。寸法や位置は目安です。"
+     "マップについて",
+     "マップはパンフレットと同様のものを使用していますが、一部寸法などが異なる場合があります。ご了承ください。"
     ]
-   ],
-   "missingTitle": "載せていないこと、不確かなこと",
-   "missing": [
-    "パンフレット24ページ（共用棟）は、撮影した写真がぶれていました。茶道部・理科部・情報科の紹介文は、読み取れた範囲で載せています。時刻や細かい表記が、実際と違う場合があります。",
-    "御挨拶（4〜5ページ）は載せていません。",
-    "パンフレットの30ページ以降は載せていません。生徒へのアンケート・ポスター応募作品集、バス時刻表、SNS・来場者アンケートQRコードのページです。",
-    "文化祭全体の開場・閉場時刻は載せていません。収録したページに記載がないためです。"
    ]
   }
  }
@@ -5785,7 +5777,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     check: ['M5.5 12.5l4 4 9-9.5'],
     /* the ご案内 page: the signs of its sections (a megaphone for the notes, a shop, a sheet of paper), the arrows of
        its strip and pointers, the stops of the way through the food area (in, on in one direction, out, a bin), and
-       the marks of the kinds of a note: a ring with a stroke (禁止), a triangle (きまり), a raised hand (お願い) */
+       the marks of the kinds of a note: a ring with a stroke (禁止), a triangle (注意), a raised hand (お願い) */
     notes: ['M4 10v4h3l7 4V6l-7 4z', 'M17.5 9.3a3.6 3.6 0 0 1 0 5.4'],
     shop: ['M5.2 4.5h13.6L20.5 9a2.75 2.75 0 0 1-5.5.4 3 3 0 0 1-6 0A2.75 2.75 0 0 1 3.5 9z', 'M5.5 12.4V20h13v-7.6', 'M10 20v-4.4h4V20'],
     doc: ['M6.5 3.5h7.5l3.5 3.5v13.5h-11z', 'M14 3.5V7h3.5M9.5 11.5h5M9.5 15h5'],
@@ -7754,7 +7746,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       sv('path', { class: 'sg-slash', d: 'M12 12l40 40' })
     ]);
   }
-  // the word of a note's kind (禁止, きまり, お願い) with the kind's mark before it: colour never says it alone
+  // the word of a note's kind (禁止, 注意, お願い) with the kind's mark before it: colour never says it alone
   function kindWord(kind) { return el('span', { class: 'gd-kind' }, [icon(kind), F.info.kinds[kind]]); }
   // a link in the text of the page: to a place on the map, or (part) down to another section
   // a link's words and its arrow: the arrow stays on the line of the last two characters when the words wrap
@@ -7961,8 +7953,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     box.appendChild(infoSection('about', 'doc', 'このガイドについて', el('div', { class: 'gd-colophon' }, [
       el('p', { class: 'gd-first' }, ab.first.map(function (t) { return el('span', { text: t }); })),
       el('dl', null, ab.rows.map(function (r) { return el('div', null, [el('dt', { text: r[0] }), el('dd', null, keepWhole(r[1], F.meta.title))]); })),
-      el('h3', { text: ab.missingTitle }),
-      el('ul', { class: 'gd-list' }, ab.missing.map(function (t) { return el('li', { text: t }); })),
+      // what the guide leaves out, only when the data lists it (the official guide's data lists nothing)
+      ab.missing && ab.missing.length ? el('h3', { text: ab.missingTitle }) : null,
+      ab.missing && ab.missing.length ? el('ul', { class: 'gd-list' }, ab.missing.map(function (t) { return el('li', { text: t }); })) : null,
       el('p', { class: 'gd-fav', id: 'fav-note', text: favNote() }),
       el('p', { id: 'visit-note', text: visitNote() }),
       // the home's opening once more (opening.js shows the button and plays it; without that file it stays hidden)

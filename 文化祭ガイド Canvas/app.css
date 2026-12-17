@@ -25,7 +25,7 @@
   --accent-ink: #b5321a;
   --on-accent: #ffffff;
   --focus: #1b4fd8;
-  /* the kinds of a note on the ご案内 page: a ban (禁止), a rule to follow (きまり), a request (お願い). As text on the
+  /* the kinds of a note on the ご案内 page: a ban (禁止), a rule to follow (注意), a request (お願い). As text on the
      page 6.5, 6.7 and 6.6:1 (night 8.4, 10.2, 9.5); never alone: the kind's word and a mark of its own outline go with
      each. Plain information is ink. */
   --rule-ban: #b3261e;
@@ -884,7 +884,7 @@ details > summary::-webkit-details-marker { display: none; }
 .gd-first { font-size: 16.5px; font-weight: 700; line-height: 1.65; }
 .gd-first span { display: block; }
 .gd-colophon dl { margin-top: 16px; }
-.gd-colophon dl > div { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); column-gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+.gd-colophon dl > div { display: grid; grid-template-columns: 7.4em minmax(0, 1fr); column-gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
 .gd-colophon dt { font-weight: 700; color: var(--ink-2); }
 .gd-colophon h3 { font-size: 15.5px; margin-top: 28px; }
 .gd-list { display: grid; gap: 9px; }

@@ -101,7 +101,7 @@
     check: ['M5.5 12.5l4 4 9-9.5'],
     /* the ご案内 page: the signs of its sections (a megaphone for the notes, a shop, a sheet of paper), the arrows of
        its strip and pointers, the stops of the way through the food area (in, on in one direction, out, a bin), and
-       the marks of the kinds of a note: a ring with a stroke (禁止), a triangle (きまり), a raised hand (お願い) */
+       the marks of the kinds of a note: a ring with a stroke (禁止), a triangle (注意), a raised hand (お願い) */
     notes: ['M4 10v4h3l7 4V6l-7 4z', 'M17.5 9.3a3.6 3.6 0 0 1 0 5.4'],
     shop: ['M5.2 4.5h13.6L20.5 9a2.75 2.75 0 0 1-5.5.4 3 3 0 0 1-6 0A2.75 2.75 0 0 1 3.5 9z', 'M5.5 12.4V20h13v-7.6', 'M10 20v-4.4h4V20'],
     doc: ['M6.5 3.5h7.5l3.5 3.5v13.5h-11z', 'M14 3.5V7h3.5M9.5 11.5h5M9.5 15h5'],
@@ -2070,7 +2070,7 @@
       sv('path', { class: 'sg-slash', d: 'M12 12l40 40' })
     ]);
   }
-  // the word of a note's kind (禁止, きまり, お願い) with the kind's mark before it: colour never says it alone
+  // the word of a note's kind (禁止, 注意, お願い) with the kind's mark before it: colour never says it alone
   function kindWord(kind) { return el('span', { class: 'gd-kind' }, [icon(kind), F.info.kinds[kind]]); }
   // a link in the text of the page: to a place on the map, or (part) down to another section
   // a link's words and its arrow: the arrow stays on the line of the last two characters when the words wrap
@@ -2277,8 +2277,9 @@
     box.appendChild(infoSection('about', 'doc', 'このガイドについて', el('div', { class: 'gd-colophon' }, [
       el('p', { class: 'gd-first' }, ab.first.map(function (t) { return el('span', { text: t }); })),
       el('dl', null, ab.rows.map(function (r) { return el('div', null, [el('dt', { text: r[0] }), el('dd', null, keepWhole(r[1], F.meta.title))]); })),
-      el('h3', { text: ab.missingTitle }),
-      el('ul', { class: 'gd-list' }, ab.missing.map(function (t) { return el('li', { text: t }); })),
+      // what the guide leaves out, only when the data lists it (the official guide's data lists nothing)
+      ab.missing && ab.missing.length ? el('h3', { text: ab.missingTitle }) : null,
+      ab.missing && ab.missing.length ? el('ul', { class: 'gd-list' }, ab.missing.map(function (t) { return el('li', { text: t }); })) : null,
       el('p', { class: 'gd-fav', id: 'fav-note', text: favNote() }),
       el('p', { id: 'visit-note', text: visitNote() }),
       // the home's opening once more (opening.js shows the button and plays it; without that file it stays hidden)

@@ -387,7 +387,7 @@ missing = [
 # version read them. Whoever corrects a fact corrects it in both places.
 # In a sentence, {…} marks the words the page sets in bold: few, so that they stand out (under a bold headline at
 # most one thing the headline does not say). In a headline (say), | stands between two phrases: the line may break
-# there and nowhere else inside the words, in every browser. kind: ban (禁止), must (きまり), ask (お願い); a line without
+# there and nowhere else inside the words, in every browser. kind: ban (禁止), must (注意), ask (お願い); a line without
 # a kind is plain information. sign names a pictogram of the page, place a place of the building map, part a section.
 # Left as printed and read from the data above: the theme's texts, the sellers' and shops' names and goods, hours,
 # the three titles of admission.
@@ -400,7 +400,7 @@ info_page = {
         "names": {"notes": "注意事項", "food": "飲食販売", "shops": "店舗", "access": "バリアフリー",
                   "tickets": "入場とチケット", "theme": "テーマ", "about": "このガイドについて"},
     },
-    "kinds": {"ban": "禁止", "must": "きまり", "ask": "お願い"},
+    "kinds": {"ban": "禁止", "must": "注意", "ask": "お願い"},
     "notes": {
         # information[0] and [3]: the two rules that bind everyone
         "rules": [
@@ -473,10 +473,10 @@ info_page = {
              "say": "生徒と保護者の方で、事前に配布したチケットをお持ちの方は、チケットを持って会場にお越しください。",
              "must": "チケットの{再発行はできません}。なくしたとき、忘れたときは、当日券または自由席をご利用ください。"},
             {"when": "開演15分前まで",
-             "say": "すべての来場者の方に、校内3か所の{当日券配布ブース}で配布します。",
+             "say": "すべての来場者の方に、校内3か所の{当日券配布ブース}で配布しています。",
              "booths": True, "must": "配布は、{開演15分前}に終わります。"},
-            {"when": "開演5分前から",
-             "say": "{開演5分前}から、すべての空席を自由席としてご案内します。チケットをお持ちでない方も入場できます。"},
+            {"when": "開演5分前",
+             "say": "{開演5分前}から、すべての空席を自由席としてご案内します。チケットをお持ちでない方もご入場が可能です。"},
         ],
         "colBooth": "配布する場所", "colShows": "配布するチケット",
         # where which show's tickets are handed out: the venues' booths
@@ -487,19 +487,11 @@ info_page = {
         "stageNotes": "ステージ企画注意事項を見る",
     },
     "about": {
-        "first": ["会場の掲示と係の案内を優先してください。", "このガイドは、学校の公式サイトではありません。"],
+        "first": ["このガイドは、慶應義塾湘南藤沢中等部・高等部 第35回文化祭「Canvas」の公式ガイドです。"],
         "rows": [
-            ["もとの資料", meta["school"] + " " + meta["title"] + "「" + meta["theme"] + "」の配布パンフレットです。パンフレットを撮影した写真をもとに作成しました。"],
-            ["文章", "ご案内の文章は、スマートフォンで読みやすいように書き直しました。内容は変えていません。テーマの文章と販売品目は、パンフレットのままです。"],
-            ["地図", "パンフレットの平面図をもとに、線を引き直しました。寸法や位置は目安です。"],
-        ],
-        # missing, in its order
-        "missingTitle": "載せていないこと、不確かなこと",
-        "missing": [
-            "パンフレット24ページ（共用棟）は、撮影した写真がぶれていました。茶道部・理科部・情報科の紹介文は、読み取れた範囲で載せています。時刻や細かい表記が、実際と違う場合があります。",
-            "御挨拶（4〜5ページ）は載せていません。",
-            "パンフレットの30ページ以降は載せていません。生徒へのアンケート・ポスター応募作品集、バス時刻表、SNS・来場者アンケートQRコードのページです。",
-            "文化祭全体の開場・閉場時刻は載せていません。収録したページに記載がないためです。",
+            ["資料", meta["school"] + " " + meta["title"] + "「" + meta["theme"] + "」の配布パンフレットです。パンフレットから必要な情報のみを抜粋しています。"],
+            ["内容について", "配布されたパンフレットに掲載されている企画情報と同様のものを使用しています。企画ごとにパンフレットの掲載ページを併記しています。ご活用ください。"],
+            ["マップについて", "マップはパンフレットと同様のものを使用していますが、一部寸法などが異なる場合があります。ご了承ください。"],
         ],
     },
 }
@@ -524,7 +516,6 @@ for v in venues: assert v["place"] in ids
 for h in info_page["notes"]["help"]:
     if "place" in h: assert h["place"] in ids, h
 assert len(info_page["tickets"]["ways"]) == len(admission)
-assert len(info_page["about"]["missing"]) == len(missing)
 for k in info_page["food"]["sellerNotes"]: assert k in jids, k
 for k in info_page["shops"]["notes"]: assert k in [c["name"] for c in campus_shops], k
 

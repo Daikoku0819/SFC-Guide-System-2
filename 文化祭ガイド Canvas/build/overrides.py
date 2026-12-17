@@ -128,6 +128,20 @@ def apply(f1, f2, fb3, log):
     else:
         log('OVERRIDE SKIPPED: f2-fl-box / f2-w-box not found as traced')
 
+    # --- 1F: the food entrance of 第1体育館 (飲食出入口) is the double door in the middle of the hall's west wall.
+    # The 1F plan prints the door at 0.17..0.27 of that wall (y 1668..1684 of 1589..1985); the notes of p.29 say
+    # 「第1体育館中央にある飲食出入口」, and the organisers asked for the entrance near the middle of the left side
+    # (「飲食入り口とゴミ箱を現在の位置から左の辺の中央付近へ移動」). The door keeps its width; its middle goes to the
+    # middle of the wall. extras.py places the bin, the counters and the label from the door as it is here.
+    f = _find(f1, 'e-d-g1'); g = _find(f1, 'e-gym1')
+    if f and f['kind'] == 'door' and g and abs(f['at'][0] - 1048) < 1 and abs(f['at'][1] - 1676) < 2:
+        ys = [p[1] for p in g['poly']]
+        f['at'] = [f['at'][0], (min(ys) + max(ys)) / 2.0]
+        f['note'] = (f.get('note', '') + ' | override: in the middle of the west wall (p.29, the organisers)').strip(' |')
+        n += 1
+    else:
+        log('OVERRIDE SKIPPED: e-d-g1 / e-gym1 not as traced')
+
     # --- doors between two closed areas are left out.
     # They are printed, but no visitor passes them, and a white door gap on two hatched areas reads as a stray
     # mark at overview zoom (comparison of the 3F plan). 1F: office wing, y 2138; 3F: north wing, y 1250.

@@ -78,7 +78,7 @@
     Removing one: LIVE.remove.image, then LIVE.deleteAsset.
 
   WHAT VISITORS SEE: app.js calls LIVE.card, LIVE.block, LIVE.sheet, LIVE.timetable, LIVE.placeOf and LIVE.slot (liveHook);
-  this file also keeps the banners of the home tab (#home-live) and the rain marks on the map. topbar.js may set
+  this file also keeps the banners of the home tab (#home-live) and, on the map, the places the rain programme has emptied (faded). topbar.js may set
   GUIDE.openNotice = function (id) {...}: the banners and the project sheets call it to open a notice (else they open #news).
   Tests only: window.__LIVE_TEST = { timeoutMs } set before the page loads shortens the 10 s wait for the store.
 
@@ -434,23 +434,17 @@
   function placeOf(p) { return rainOn() && p && p.rain && G.placeById[p.rain] ? p.rain : null; }
   function movedTo(placeId) { return F.projects.filter(function (p) { return placeOf(p) === placeId; }); }
   function shortName(id) { var pl = G.placeById[id]; return pl ? pl.short || pl.name : ''; }
-  // the marks on the map: one at each rain venue, with the classes that move there; the pins they leave are faded
-  function syncMarks() {
-    var marks = [], away = [], by = Object.create(null), order = [];
+  // the map while it rains: the places that the projects have left are drawn faded and say where they went (the map
+  // itself shows the boxes of 4A and 4B in their rain venue, app.js holds)
+  function syncAway() {
+    var away = [];
     if (rainOn()) F.projects.forEach(function (p) {
       var to = placeOf(p);
       if (!to || !G.map.hasPlace(to)) return;
-      if (!by[to]) { by[to] = []; order.push(to); }
-      by[to].push(p);
       var rest = (G.projsByPlace[p.place] || []).filter(function (o) { return !placeOf(o); });
       if (!rest.length) away.push({ place: p.place, note: '雨天のため' + shortName(to) + 'に移動しています' });
     });
-    order.forEach(function (to) {
-      var ps = by[to], note = ps[0].rainNote || '';
-      marks.push({ place: to, side: /西側/.test(note) ? 'west' : /東側/.test(note) ? 'east' : null,
-        code: ps.map(function (p) { return p.org; }).join('・'), icon: 'umbrella', caption: '雨天時の会場', cls: G.gclass(ps[0]) });
-    });
-    G.map.setMarks(marks, away);
+    G.map.setAway(away);
   }
 
   /* ---------------------------------------------------------------- images */
@@ -775,7 +769,7 @@
       ids.forEach(function (pid) { var p = G.projById[pid]; if (p) G.map.relabel(p.place); });
     }
     // the rain programme moves projects (4A and 4B to 第1体育館): the favourites' marks follow them before the away notes are drawn
-    if (name === 'settings') { G.map.syncFavs(); syncMarks(); }
+    if (name === 'settings') { G.map.syncFavs(); syncAway(); }
     // a corrected text, a new venue or a performance moved or called off changes the whole sheet (its 公演中 and まもなく
     // marks too): it is drawn again where it stands
     if ((name === 'edits' || name === 'settings' || name === 'stage') && sheetShows(name === 'settings' ? pids.concat(rainVenues()) : pids)) refreshSheet();

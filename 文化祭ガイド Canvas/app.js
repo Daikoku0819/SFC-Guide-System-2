@@ -912,10 +912,14 @@
     for (var i = 0; i < F.venues.length; i++) if (F.venues[i].place === p.place) return F.venues[i];
     return null;
   }
-  function actionRow(placeId, extra) {
-    var kids = [];
-    if (map.hasPlace(placeId) && !(currentTab === 'map' && map.selectedPlace() === placeId)) {
-      kids.push(el('button', { type: 'button', class: 'btn primary', on: { click: function () { showOnMap(placeId); } } }, [icon('map'), '地図で見る']));
+  // mapId: the place to show on the map, where that is not placeId (a class project in its box in its rain venue:
+  // map.placeOf); the route goes to placeId
+  function actionRow(placeId, extra, mapId) {
+    var kids = [], at = mapId || placeId;
+    // (not where the selected shape already shows it: the faded square of 4A on the lawn, tapped while it rains, does
+    // not, and the button then goes to its box in 第1体育館)
+    if (map.hasPlace(at) && !(currentTab === 'map' && map.selectedPlace() === at && map.selectedHolds())) {
+      kids.push(el('button', { type: 'button', class: 'btn primary', on: { click: function () { showOnMap(at); } } }, [icon('map'), '地図で見る']));
     }
     if (extra) kids = kids.concat(extra);
     var rb = routeButton({ place: placeId });
@@ -932,7 +936,7 @@
       extra.push(el('button', { type: 'button', class: 'btn', on: { click: function () { showOnMap(p.rain); } } }, [icon('map'), '雨天時の場所']));
     }
     var others = (projsByPlace[p.place] || []).filter(function (o) { return o.id !== p.id && o.group !== 'food' && p.group !== 'food' && !(o.times && p.times); });
-    var body = [projectBlock(p), actionRow(here, extra)];
+    var body = [projectBlock(p), actionRow(here, extra, map.placeOf(p))];
     if (others.length) {
       body.push(el('div', { class: 'sec' }, [
         el('h3', { class: 'small muted', text: '同じ場所の企画' }),
@@ -1397,7 +1401,7 @@
       if (sheetState && sheetState.kind === 'project' && sheetState.id === r.proj && !sheet.hidden) return;
       if (r.tab === 'map') {
         map.whenReady(function () {
-          map.showPlace(rpl);
+          map.showPlace(map.placeOf(rp));
           openProject(r.proj, null, { keepFocus: true });
           map.refocusSelection();
         });
@@ -2781,6 +2785,9 @@
     var built = false, ready = false, readyQueue = [];
     var featIndex = Object.create(null);
     var placeFeat = Object.create(null);
+    // the places whose projects stand in a box of their own while it rains (a shape with wx 'rain' and the place:
+    // 4A and 4B in 第1体育館, build/extras.py)
+    var rainBox = Object.create(null);
     var facilityIndex = Object.create(null);
     var selected = null, facility = null, sheetInset = 0, sheetInsetR = 0;
     var legendBox = null, legendBtn = null;     // the 凡例 panel and its button (buildLegend)
@@ -2903,7 +2910,7 @@
       var any = false;
       for (var k in layers) (layers[k].labels || []).forEach(function (lb) {
         any = true;
-        if (lb.cands) lb.cands.forEach(function (c) { c.em = widest(c.lines); });
+        if (lb.cands) lb.cands.forEach(function (c) { c.em = candEm(c); });
         else if (lb.lines) lb.em = widest(lb.lines);
       });
       if (any && ready) relayout();
@@ -2913,6 +2920,35 @@
     } catch (e) { /* the estimate made at the start stays */ }
 
     /* ---- build */
+    /* The names of a box that stands in another place in the rain (4A, 4B in 第1体育館): its projects, without the name
+       of the place they have left. The boxes stand side by side and are the same size: each name is measured as wide as
+       the widest of all of them (peers), so that the boxes show their names at one size (a longer title would make its
+       own smaller). */
+    function boxNames(id) {
+      var projs = projsByPlace[id] || [], orgs = [];
+      projs.forEach(function (p) { if (orgs.indexOf(p.org) < 0) orgs.push(p.org); });
+      if (!projs.length) return [];
+      var cands = [];
+      if (projs.length === 1) cands.push({ lines: [orgs[0], projs[0].title], sub: [1], minW: 80 });
+      cands.push({ lines: [orgs.join('・')], sub: [] });
+      return cands;
+    }
+    function boxCands(id) {
+      var cands = boxNames(id), others = [];
+      for (var b in rainBox) if (b !== id) others.push(boxNames(b));
+      cands.forEach(function (c, i) {
+        c.peers = [c.lines];
+        others.forEach(function (o) { if (o[i] && o[i].lines.length === c.lines.length) c.peers.push(o[i].lines); });
+        c.em = candEm(c);
+      });
+      return cands;
+    }
+    function candEm(c) {
+      if (!c.peers) return widest(c.lines);
+      var em = 0;
+      c.peers.forEach(function (ls) { em = Math.max(em, widest(ls)); });
+      return em;
+    }
     function labelCandidates(f) {
       var cands = [];
       var pl = f.pl ? placeById[f.pl] : null;
@@ -2924,6 +2960,7 @@
         var orgs = [];
         projs.forEach(function (p) { if (orgs.indexOf(p.org) < 0) orgs.push(p.org); });
         var num = pl.short || pl.name;
+        if (f.wx) return boxCands(pl.id);
         // nf: the shape's own name lines come first, as one name (教員室前ロビー: 情報科 / 生徒会・体連, the words of the
         // pamphlet's mark there, which build/lobby.py writes); the names of its projects follow where they do not fit.
         // Only while those words still name the groups of its projects (each word the start of one group's name, every
@@ -3044,6 +3081,7 @@
       f._floor = key;
       featIndex[f.i] = f;
       if (f.pl) (placeFeat[f.pl] = placeFeat[f.pl] || []).push(f);
+      if (f.pl && f.wx === 'rain') rainBox[f.pl] = true;
       var fk = f.k === 'wcp' ? 'wc' : f.k === 'accp' ? 'wc_acc' : f.k === 'evp' ? 'ev' : f.k;
       for (var name in FACILITY_KINDS) if (FACILITY_KINDS[name].indexOf(fk) >= 0) (facilityIndex[name] = facilityIndex[name] || []).push(f);
       if (f.pl === 'gym1' && f.k !== 'marker') (facilityIndex.food = facilityIndex.food || []).push(f);
@@ -3058,7 +3096,11 @@
         // The code of a marker is said once: it is left out where it is the name of the group as well (5D, 1E/F),
         // which is read out with the project.
         if (code && projs.some(function (p) { return String(p.org).replace(/[\/・\s]/g, '') === code; })) code = '';
-        return favSaid((code ? code + '：' : '') + where(pl) + (projs.length ? '。' + projs.map(function (p) { return p.org + ' ' + p.title; }).join('、') : ''), favAt[pl.id]);
+        var said = projs.map(function (p) { return p.org + ' ' + p.title; }).join('、');
+        // the box of a class project in its rain venue says where it stands, not the lawn it has left
+        var rv = f.wx === 'rain' && projs.length ? placeById[projs[0].rain] : null;
+        if (rv) return favSaid(said + '（雨天時の会場：' + where(rv) + '）', favAt[pl.id] && holds(f));
+        return favSaid((code ? code + '：' : '') + where(pl) + (projs.length ? '。' + said : ''), favAt[pl.id] && holds(f));
       }
       var names = { wc: 'トイレ', wc_acc: 'バリアフリートイレ', ev: 'エレベーター', info: '文化祭案内所', ticket: '当日券配布ブース', closed: '立入禁止エリア', wcp: 'トイレ', accp: 'バリアフリートイレ', evp: 'エレベーター' };
       return (facilityTitle(f) || names[f.k] || '') + (f.n && f.k === 'closed' ? ' ' + f.n.join('') : '');
@@ -3115,13 +3157,14 @@
         var tr = treadLines(f); if (tr) gShape.appendChild(tr);
         if (f.p && (f.n || pl || f.ic) && f.k !== 'floor' && f.k !== 'walkway' && f.k !== 'bldg') {
           // the ink of a name follows the colour of its room (light or dark, app.css)
-          // (a zone's name stands on the white wash of the zone in the food hall: .lbl.zone in app.css)
-          var lb = makeLabel(f, f.k === 'closed' ? 'closed' + (onWater(f) ? ' on-water' : '') : f.k === 'zone' ? 'zone' : pc && pc.length === 1 ? pc[0] : '');
-          if (lb) { L.labels.push(lb); gLabels.appendChild(lb.g); f._lb = lb; }
+          // (a zone's name stands on the white wash of the zone in the food hall, a stall's (SUBWAY) on the food colour:
+          // both in the food ink, .lbl.zone in app.css)
+          var lb = makeLabel(f, f.k === 'closed' ? 'closed' + (onWater(f) ? ' on-water' : '') : f.k === 'zone' || f.k === 'stall' ? 'zone' : pc && pc.length === 1 ? pc[0] : '');
+          if (lb) { L.labels.push(lb); gLabels.appendChild(lb.g); f._lb = lb; if (f.wx) f._wxl = lb; }
         }
       });
       feats.filter(function (f) { return f.a; }).forEach(function (f) {
-        if (f.k === 'label') { var al = makeAreaLabel(f); L.labels.push(al); gLabels.appendChild(al.g); return; }
+        if (f.k === 'label') { var al = makeAreaLabel(f); L.labels.push(al); gLabels.appendChild(al.g); if (f.wx) f._wxl = al; return; }
         var pl = f.pl ? placeById[f.pl] : null, pc = mapKinds(pl);
         // a marker has the colour of the kind of its project, as a room has; the ink of its code follows in app.css
         var pg = pinGlyph(f, pc ? pc[0] : (f.k === 'marker' ? 'mk-class' : ''));
@@ -3186,7 +3229,7 @@
         var tr = treadLines(f); if (tr) gShape.appendChild(tr);
       });
       C.features.filter(function (f) { return f.a; }).forEach(function (f) {
-        if (f.k === 'label') { var al = makeAreaLabel(f); L.labels.push(al); gLabels.appendChild(al.g); return; }
+        if (f.k === 'label') { var al = makeAreaLabel(f); L.labels.push(al); gLabels.appendChild(al.g); if (f.wx) f._wxl = al; return; }
         var pg = sv('g', { class: 'pin k-poi' });
         pg.appendChild(sv('circle', { class: 'hit', r: 20 }));
         pg.appendChild(sv('path', { class: 'drop', d: 'M0 0C-6 -8-9 -12-9 -16a9 9 0 0 1 18 0C9 -12 6 -8 0 0z', style: 'fill: var(--accent); stroke: var(--surface); stroke-width: 1.5' }));
@@ -3322,14 +3365,13 @@
       for (i = 0; i < lods.length; i++) lods[i].node.style.display = s >= lods[i].min ? '' : 'none';
       var rp = L.routePins || [];
       for (i = 0; i < rp.length; i++) rp[i].g.setAttribute('transform', 'translate(' + rp[i].x + ' ' + rp[i].y + ') scale(' + inv + ')');
-      var rings = $$('.ringg', L.gSel).concat(L.gMarks ? $$('.ringg', L.gMarks) : []);
+      var rings = $$('.ringg', L.gSel);
       for (i = 0; i < rings.length; i++) {
         // the ring around a pin moves with the pin
         var rf = rings[i].getAttribute('data-pin'), rpin = rf && featIndex[rf] ? featIndex[rf]._pin : null;
         rings[i].setAttribute('transform', 'translate(' + rings[i].getAttribute('data-x') + ' ' + rings[i].getAttribute('data-y') + ') scale(' + inv + ')' +
           (rpin && (rpin.ox || rpin.oy) ? ' translate(' + rpin.ox + ' ' + rpin.oy + ')' : ''));
       }
-      placeMarks(L, s);
       declutter(L, s);
     }
     /* The pins that are shown only from near by (nearOnly). They come in once the map is zoomed in to NEAR_IN times the
@@ -3340,7 +3382,7 @@
        1.5 times it still crowds them (1E/F touched the marker the 2F lobby then had; 4A and 4B, pins then, touched
        on the lawn and pushed its name off), and there they wait for about a double tap. Away, they fade out (.pin.far
        in app.css), take no tap and no focus, and the layout of the others does not count them (spreadTops,
-       declutter, placeMarks). A pin stays whatever the scale while the visitor is on it: selected, its sheet open, an
+       declutter). A pin stays whatever the scale while the visitor is on it: selected, its sheet open, an
        end of the route, a favourite (its badge says where the favourite is), or holding the focus. */
     var NEAR_IN = 1.5, NEAR_OUT = 1.3, NEAR_MIN = 0.17, nearNow = false, routeEnds = null, nearRef = { key: '', s: 0 }, nearHeld = null;
     /* The overview's scale without a sheet (a sheet makes the overview smaller, and opening one must not bring the pins
@@ -3377,105 +3419,6 @@
       if (st.kind === 'project') return projById[st.id] ? placeIdOf(projById[st.id]) : null;
       return (st.kind === 'place' || st.kind === 'route') && placeById[st.id] ? st.id : null;
     }
-    /* A mark (drawMarks) points at its spot from just above it. Where its place is smaller on screen than a fingertip
-       (the whole school seen on a phone held sideways), the box shows its icon alone. When the box would cover a pin
-       that always stays (an information desk, a ticket booth), it rises on a longer pointer until it clears them, by up
-       to 40 px; failing that, it takes the height where it covers least. Its box is then an obstacle for declutter. */
-    function compactMark(m, small) {
-      if (m.small === small) return;
-      m.small = small;
-      var w = small ? 22 : m.w;
-      m.frame.setAttribute('x', -w / 2);
-      m.frame.setAttribute('width', w);
-      m.ico.setAttribute('transform', 'translate(' + (small ? -6 : -m.w / 2 + 8) + ' -26) scale(.5)');
-      m.code.style.display = small ? 'none' : '';
-    }
-    /* The box of a mark is raised clear of the pins that always stay (lift). It never stands on a small area that pins
-       keep clear of (L.clears, f.clr: 5D, 4A and 4B): seen from afar, the mark of 4A・4B at the west side of 第1体育館
-       would lie on 4B, faded on the lawn while it rains. Where it would, the whole mark, box and point, moves within its
-       side of the place (m.dx, m.dy, in px, in steps of 2 and never closer than 3 px to the place's edge) to the nearest
-       spot from which it stands clear, as a pin does (offClear), raised clear of the pins there if it can be, else over
-       them or below the spot; where no spot is clear, it stays. */
-    function placeMarks(L, s) {
-      var ms = L.marks || [], tops = [], i, j, n;
-      if (!ms.length) return;
-      for (i = 0; i < L.pins.length; i++) {
-        var p = L.pins[i];
-        if (p.rank !== RANK_TOP || p.far || p.g.style.display === 'none') continue;
-        var e = p.ext || (p.ext = pinExtent(p.f)), qx = p.x * s + (p.ox || 0), qy = p.y * s + (p.oy || 0);
-        tops.push([qx + e[0], qy + e[1], qx + e[2], qy + e[3]]);
-      }
-      // the areas to keep clear of, as spreadTops sees them (clearMin)
-      var cr = (L.clears || []).map(function (c) {
-        var b = c.b, cx = (b[0] + b[2]) / 2 * s, cy = (b[1] + b[3]) / 2 * s, r = clearMin(c), hw = Math.max((b[2] - b[0]) * s / 2, r), hh = Math.max((b[3] - b[1]) * s / 2, r);
-        return [cx - hw, cy - hh, cx + hw, cy + hh];
-      });
-      // how much of the mark (its box raised by lift, and its point) lies on such an area, with 2 px to spare
-      function onClear(ax, ay, bw, lift) {
-        var a = 0;
-        for (var k = 0; k < cr.length; k++) {
-          var c = cr[k], bx = Math.min(ax + bw / 2 + 2, c[2]) - Math.max(ax - bw / 2 - 2, c[0]), by = Math.min(ay - 7 - lift, c[3]) - Math.max(ay - 33 - lift, c[1]);
-          var tx = Math.min(ax + 7.5, c[2]) - Math.max(ax - 7.5, c[0]), ty = lift < 0 ? Math.min(ay - lift - 28, c[3]) - Math.max(ay - 2, c[1]) : Math.min(ay + 2, c[3]) - Math.max(ay - 12 - lift, c[1]);
-          if (bx > 0 && by > 0) a += bx * by;
-          if (tx > 0 && ty > 0) a += tx * ty;
-        }
-        return a;
-      }
-      // how much of the box, raised by lift, lies on the pins: [area, the lift that would clear the box of them]
-      function onTops(ax, ay, bw, lift) {
-        var x0 = ax - bw / 2 - 2, x1 = ax + bw / 2 + 2, y0 = ay - 33 - lift, y1 = ay - 7 - lift, area = 0, need = 0;
-        for (var k = 0; k < tops.length; k++) {
-          var t = tops[k], ox = Math.min(x1, t[2]) - Math.max(x0, t[0]), oy = Math.min(y1, t[3]) - Math.max(y0, t[1]);
-          if (ox > 0 && oy > 0) { area += ox * oy; need = Math.max(need, ay - 7 - t[1]); }
-        }
-        return [area, need];
-      }
-      // the lift that keeps the box off the pins at (ax, ay): [lift, the area it still covers]
-      function liftAt(ax, ay, bw) {
-        var lift = 0, best = 0, least = Infinity;
-        for (var n = 0; n < 6; n++) {
-          var o = onTops(ax, ay, bw, lift);
-          if (o[0] < least) { least = o[0]; best = lift; }
-          if (!o[0] || o[1] > 40) break;
-          lift = o[1];
-        }
-        return [best, least];
-      }
-      for (i = 0; i < ms.length; i++) {
-        var m = ms[i], ax = m.x * s, ay = m.y * s, dx = 0, dy = 0;
-        if (m.ico) compactMark(m, m.pw * s < 24);
-        var bw = m.small ? 22 : m.w, got = liftAt(ax, ay, bw), best = got[0];
-        if (cr.length && onClear(ax, ay, bw, best)) {
-          // the part of the place the mark points at (its side), less 3 px at each edge
-          var pb = m.bb, mid = (pb[0] + pb[2]) / 2 * s, lx = (m.side === 'east' ? mid : pb[0] * s) + 3, rx = (m.side === 'west' ? mid : pb[2] * s) - 3;
-          var ty = pb[1] * s + 3, by = pb[3] * s - 3, pick = null;
-          for (j = -CLEAR_MAX; j <= CLEAR_MAX; j += 2) for (n = -CLEAR_MAX; n <= CLEAR_MAX; n += 2) {
-            var qx = ax + j, qy = ay + n;
-            if (qx < lx || qx > rx || qy < ty || qy > by) continue;
-            // the move alone costs as much as the best found: nothing here can do better (saves the search on the pins)
-            if (pick && j * j + n * n >= pick.cost) continue;
-            // raised clear of the pins, or else not raised (a pin under the box is better than the area), or below
-            // the spot, pointing up at it (MARK_DOWN): where neither is clear (the overview of a phone held sideways),
-            // or the box above would hide a pin that the box below leaves free (the ticket booth of 第1体育館 at the
-            // overview of a narrow phone); the pins it covers count for more than its own move
-            var q = liftAt(qx, qy, bw), lifts = [q[0], 0, MARK_DOWN];
-            for (var k = 0; k < 3; k++) {
-              if (onClear(qx, qy, bw, lifts[k])) continue;
-              var cost = j * j + n * n + (k ? onTops(qx, qy, bw, lifts[k])[0] : q[1]) * 100 + (k === 2 ? 3 * CLEAR_MAX * CLEAR_MAX : 0);
-              if (!pick || cost < pick.cost) pick = { dx: j, dy: n, lift: lifts[k], cost: cost };
-            }
-          }
-          if (pick) { dx = pick.dx; dy = pick.dy; best = pick.lift; }
-        }
-        if (best !== m.lift || dx !== (m.dx || 0) || dy !== (m.dy || 0)) {
-          m.lift = best; m.dx = dx; m.dy = dy;
-          m.tip.setAttribute('d', tipPath(best));
-          m.tip.setAttribute('transform', 'translate(' + dx + ' ' + dy + ')');
-          m.box.setAttribute('transform', 'translate(' + dx + ' ' + (dy - best) + ')');
-        }
-        m.rect = [ax + dx - bw / 2, ay + dy - 31 - best, ax + dx + bw / 2, ay + dy - 9 - best];
-      }
-    }
     /* The pins that always stay (markers of projects, information desks, ticket booths, the places on the campus
        map) can sit so close that their symbols touch when the map is zoomed out. They are then drawn a little apart
        (p.ox, p.oy, in px): each pair that overlaps is pushed apart along the axis on which that takes less, over a few
@@ -3490,7 +3433,7 @@
        reaches where the area holds a favourite, whose badge then has room to stand on it (placeFavBadges); else nothing
        more than the area itself. (Always the badge's reach: from afar the ticket booth by 5D, pushed off that reach, was
        drawn 14 to 18 px from its spot where 5D was no favourite.) */
-    function clearMin(c) { return c.f && favAt[c.f.pl] ? FAV_R : 0; }
+    function clearMin(c) { return c.f && favAt[c.f.pl] && holds(c.f) ? FAV_R : 0; }
     function spreadTops(L, s) {
       var tops = [], rp = (L.routePins || []).slice(), cr = [], i, j;
       (L.clears || []).forEach(function (c) {
@@ -3799,10 +3742,6 @@
         }
         items.push({ rank: lb.rank || 5, node: lb.g, lb: lb, x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 });
       }
-      var ms = L.marks || [];
-      // a mark keeps 2 px round it free: a name's box is worked out from its letters' widths and can be a little short
-      // of what is drawn (図書室 touched the rain mark of 4A・4B at 320 x 640)
-      for (i = 0; i < ms.length; i++) if (ms[i].rect) items.push({ rank: RANK_TOP + 1, node: null, x0: ms[i].rect[0] - 2, y0: ms[i].rect[1] - 2, x1: ms[i].rect[2] + 2, y1: ms[i].rect[3] + 2 });
       items.sort(function (a, b) { return b.rank - a.rank; });
       var kept = [], inv = 1 / s;
       for (i = 0; i < items.length; i++) {
@@ -4062,6 +4001,8 @@
       return true;
     }
     function layoutLabel(lb, s, inv) {
+      // a name of the other weather (syncWeather)
+      if (lb.off) { lb.g.style.display = 'none'; lb.cur = -1; return; }
       if (!lb.cands) {
         var vis = (!lb.minS || s >= lb.minS) && (!lb.maxS || s <= lb.maxS);
         lb.g.style.display = vis ? '' : 'none';
@@ -4753,7 +4694,9 @@
        colour. The campus map has the school as one shape: its 飲食エリア pin stands for 第1体育館 and is marked when
        that holds a favourite. The button of a floor that holds any shows the badge too, and its name says how many.
        With no favourites nothing is drawn. */
-    var favAt = Object.create(null), favFloors = {}, favOnCampus = false, favKey = null;
+    // favAt: the places marked on the plans of the floors, by mapPlace (while it rains the place of 4A on the lawn: its box
+    // in 第1体育館 is marked); favGo: by where the project takes place (placeIdOf: 第1体育館 then), for the campus map
+    var favAt = Object.create(null), favGo = Object.create(null), favFloors = {}, favOnCampus = false, favKey = null;
     // the star of the icons (ICONS.star), 11 px across, round its middle
     var BADGE_STAR = 'M0 -5.6L1.65 -2.24 5.32 -1.74 2.66 .86 3.29 4.53 0 2.82-3.29 4.53-2.66 .86-5.32-1.74-1.65-2.24z';
     function badgeShapes() { return [sv('circle', { class: 'fb-disc', r: 7.5 }), sv('path', { class: 'fb-star', d: BADGE_STAR })]; }
@@ -4780,16 +4723,17 @@
       if (drop) { pin.favRing = sv('path', { class: 'favring', d: drop.getAttribute('d'), transform: drop.getAttribute('transform') || '' }); pin.g.insertBefore(pin.favRing, drop); }
     }
     function syncFavs() {
-      favAt = Object.create(null);
-      F.projects.forEach(function (p) { if (isFav(p.id)) favAt[placeIdOf(p)] = true; });
+      favAt = Object.create(null); favGo = Object.create(null);
+      F.projects.forEach(function (p) { if (isFav(p.id)) { favAt[mapPlace(p)] = true; favGo[placeIdOf(p)] = true; } });
       if (!built) return;
+      syncWeather();
       favFloors = {}; favOnCampus = false;
       for (var k in layers) {
         var L = layers[k], seen = {};
         if (L.gFav) clear(L.gFav);
         L.favs = [];
         L.feats.forEach(function (f) {
-          var pid = k === 'campus' ? f.go : f.pl, on = !!(pid && favAt[pid] && placeById[pid]);
+          var pid = k === 'campus' ? f.go : f.pl, on = !!(pid && (k === 'campus' ? favGo : favAt)[pid] && placeById[pid] && (k === 'campus' || holds(f)));
           if (!f._node) return;
           if (f._node.getAttribute('aria-label') != null) f._node.setAttribute('aria-label', k === 'campus' ? favSaid(f.t || '', on) : ariaFor(f));
           if (f._pin) setPinFav(f._pin, on ? pid : null);
@@ -4822,9 +4766,9 @@
       });
       floorWords();
       syncFavKey();
-      // drawMarks: the names were set again above; it gives the places the rain programme has emptied their note again
+      // drawAway: the names were set again above; it gives the places the rain programme has emptied their note again
       // (「（雨天のため…に移動しています）」) and lays the map out
-      if (ready) drawMarks();
+      if (ready) drawAway();
     }
     // the legend's row for the favourites, on the map that shows any
     function syncFavKey() { if (favKey) favKey.hidden = !(mode === 'campus' ? favOnCampus : Object.keys(favFloors).length); }
@@ -4842,7 +4786,7 @@
       }
       var L = curLayer(), items = [];
       L.feats.forEach(function (f) {
-        if (!f.pl || !favAt[f.pl] || !f._node) return;
+        if (!f.pl || !favAt[f.pl] || !f._node || !holds(f)) return;
         // a pin with room for its badge above and to the right
         var pe = f._pin && (f._pin.ext || (f._pin.ext = pinExtent(f)));
         if (pe) items.push({ p: [f._pin.x, f._pin.y], e: [-pe[0] + 6, -pe[1] + 16, pe[2] + 16, pe[3] + 6] });
@@ -5212,60 +5156,65 @@
       return true;
     }
 
-    /* ---- marks laid on the map from outside: live.js shows where projects go while the rain programme is on.
-       A mark is { place, side ('west', 'east' or none: the part of the place's shape it stands in), code, icon, caption,
-       cls }: a box with the icon and the code, pointing at the spot; the caption is its text for assistive technology
-       (no line of text of its own, which would run into the names on the map). The pins of the places named in `away`
-       are drawn faded and say why. The marks are .ringg groups, which relayout keeps at their size on screen. They are
-       drawn above the pins and captions (L.gMarks): placeMarks raises a box clear of the pins that always stay, and
-       declutter leaves out the lesser pins and captions under it. */
-    var extraMarks = [], awayPlaces = [];
-    // (lift MARK_DOWN: the box below the spot; the point, drawn under it, shows above it, about 15 px of it, a little
-    // more than the 10 px of a box above the spot, so that it is not lost under the box)
-    var MARK_DOWN = -48;
-    function tipPath(lift) { return 'M-5.5 ' + (-10 - lift) + 'L0 0L5.5 ' + (-10 - lift) + 'z'; }
-    function drawMarks() {
-      for (var k in layers) {
-        $$('.livemark', layers[k].g).forEach(function (n) { n.parentNode.removeChild(n); });
-        layers[k].marks = [];
+    /* ---- the rain programme (live.js). Some shapes hold in one weather only (f.wx 'dry' or 'rain', build/extras.py):
+       the seats of 第1体育館 (288 in fair weather, 210 in the rain) and, in the rain, the boxes of 4A and 4B where the
+       78 seats of fair weather stand, with the class projects' own door and its name. A box of that kind has the place
+       of its projects (pl lawn-a, lawn-b): while it rains it is where the map shows that place (holds, mapPlace:
+       favourites, 地図で見る, a link to the place), and the place's own square on the lawn is drawn faded, saying why
+       (setAway: the places that live.js names). Shapes of the other weather are not drawn (.wx-off in app.css), take no
+       tap and no focus, and their names are not laid out (lb.off). */
+    var wxRain = false, awayPlaces = [];
+    function rainNow() { var LV = window.LIVE; return !!(LV && typeof LV.rain === 'function' && LV.rain()); }
+    // does the shape stand for its place as the map is now? Not in the other weather, and not a place's own shape
+    // while the rain moves its projects into a box of their own
+    function holds(f) {
+      if (f.wx) return (f.wx === 'rain') === rainNow();
+      return !(f.pl && rainBox[f.pl] && rainNow());
+    }
+    // the place whose shape the map marks for a project: its rain box's place while it rains (4A, 4B: lawn-a, lawn-b,
+    // drawn in 第1体育館), else where it takes place (placeIdOf)
+    function mapPlace(p) {
+      var at = placeIdOf(p);
+      return at !== p.place && rainBox[p.place] ? p.place : at;
+    }
+    function syncWeather() {
+      var was = wxRain;
+      wxRain = rainNow();
+      for (var k in layers) layers[k].feats.forEach(function (f) {
+        if (!f.wx) return;
+        var off = (f.wx === 'rain') !== wxRain;
+        if (f._node) f._node.classList.toggle('wx-off', off);
+        if (f._wxl) f._wxl.off = off;
+      });
+      // when the weather changes, what is selected follows its place to the shape that stands for it now (a link to 4B
+      // opened before the store said that it rains: the box in 第1体育館, not the faded square on the lawn); a shape of
+      // the other weather is let go. (The faded square tapped while it rains stays selected.)
+      if (selected && !holds(selected) && (was !== wxRain || selected.wx)) {
+        var alt = selected.pl ? (placeFeat[selected.pl] || []).filter(holds)[0] : null;
+        if (alt) { select(alt); if (ready && built) ensureVisible(alt, false, true); } else if (selected.wx) clearSel();
       }
+    }
+    function drawAway() {
+      syncWeather();
       $$('#map .away').forEach(function (n) {
         n.classList.remove('away');
         var f0 = featIndex[n.getAttribute('data-fid')];
         if (f0) n.setAttribute('aria-label', ariaFor(f0));
       });
-      extraMarks.forEach(function (m) {
-        var fs = placeFeat[m.place] || [], f = fs.filter(function (x) { return !!x.p; })[0] || fs[0];
-        var L = f ? layers[f._floor] : null;
-        if (!L) return;
-        var bb = bboxOf(f), dx = (bb[2] - bb[0]) * 0.15;
-        var x = m.side === 'west' ? bb[0] + dx : m.side === 'east' ? bb[2] - dx : (bb[0] + bb[2]) / 2, y = (bb[1] + bb[3]) / 2;
-        var ic = m.icon && ICONS[m.icon] ? 14 : 0, w = Math.max(32, emWidth(m.code) * 11.5 + 16 + ic);
-        var tip = sv('path', { class: 'lm-tip', d: tipPath(0) });
-        var frame = sv('rect', { class: 'lm-box', x: -w / 2, y: -31, width: w, height: 22, rx: 11 });
-        var ico = ic ? sv('g', { class: 'lm-ico', transform: 'translate(' + (-w / 2 + 8) + ' -26) scale(.5)' }, ICONS[m.icon].map(function (p) { return typeof p === 'string' ? sv('path', { d: p }) : sv(p[0], p[1]); })) : null;
-        var code = sv('text', { class: 'lm-code', x: ic / 2, y: -16, text: m.code });
-        var box = sv('g', null, [frame, ico, code]);
-        var g = sv('g', { class: 'ringg livemark ' + (m.cls || ''), 'data-x': x, 'data-y': y, transform: 'translate(' + x + ' ' + y + ') scale(' + (1 / view.s) + ')' }, [
-          m.caption ? sv('title', { text: m.code + ' ' + m.caption }) : null, tip, box
-        ]);
-        if (!L.gMarks) { L.gMarks = sv('g'); L.g.insertBefore(L.gMarks, L.gRouteTop || null); }
-        L.gMarks.appendChild(g);
-        L.marks.push({ x: x, y: y, w: w, pw: bb[2] - bb[0], bb: bb, side: m.side, tip: tip, box: box, frame: frame, ico: ico, code: code, lift: -1, small: null, rect: null });
-      });
       awayPlaces.forEach(function (a) {
         (placeFeat[a.place] || []).forEach(function (f) {
-          if (!f._node || f._node.getAttribute('aria-label') == null) return;
+          // (the place's box in its rain venue is where it is now)
+          if (f.wx || !f._node || f._node.getAttribute('aria-label') == null) return;
           f._node.classList.add('away');
           f._node.setAttribute('aria-label', ariaFor(f) + '（' + a.note + '）');
         });
       });
       relayout();
     }
-    function setMarks(marks, away) {
-      extraMarks = marks || [];
+    // away: [{ place, note }], the places the rain programme has emptied (live.js)
+    function setAway(away) {
       awayPlaces = away || [];
-      if (ready) drawMarks(); else if (readyQueue.indexOf(drawMarks) < 0) readyQueue.push(drawMarks);
+      if (ready) drawAway(); else if (readyQueue.indexOf(drawAway) < 0) readyQueue.push(drawAway);
     }
     // the names on a place have changed (a correction made during the festival): its caption is laid out again
     function relabel(placeId) {
@@ -5276,7 +5225,7 @@
       (placeFeat[placeId] || []).forEach(function (f) {
         if (f._node && f._node.getAttribute('aria-label') != null && !f._node.classList.contains('away')) f._node.setAttribute('aria-label', ariaFor(f));
       });
-      if (ready) { drawMarks(); }
+      if (ready) { drawAway(); }
     }
 
     /* ---- lifecycle */
@@ -5463,9 +5412,11 @@
       hasFacility: function (key) { return !!(facilityIndex[key] && facilityIndex[key].length); },
       hasCampus: function () { return !!C; },
       selectedPlace: function () { return selected ? selected.pl : null; },
+      // does the selected shape stand for its place as the map is now (holds)?
+      selectedHolds: function () { return !!selected && holds(selected); },
       showPlace: function (id, quiet) {
         var fs = placeFeat[id]; if (!fs || !fs.length) return false;
-        var f = fs[0];
+        var f = fs.filter(holds)[0] || fs[0];
         if (!quiet) { if (f._floor === 'campus') setMode('campus'); else { setMode('building'); if (floor !== f._floor) setFloor(f._floor); } }
         select(f);
         return true;
@@ -5524,7 +5475,8 @@
         $('#zoom').style.transform = ty; $('#floors').style.transform = sheetInsetR ? 'translateX(' + (-sheetInsetR) + 'px)' : ty;
         if (changed && ready) settle();
       },
-      setMarks: setMarks,
+      setAway: setAway,
+      placeOf: mapPlace,
       relabel: relabel,
       state: function () { return { mode: mode, floor: floor, view: view, size: size, wide: wide, facility: facility, selected: selected ? selected.i : null, route: routeNow, routeSeg: routeSeg, picking: !!picker, limits: limits(), free: freeRect() }; },
       _targetAt: function (x, y) { var t = targetAt(x, y); return t.seg != null ? 'seg:' + t.seg : t.feat ? t.feat.i : null; },

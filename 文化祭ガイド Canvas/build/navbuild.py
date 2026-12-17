@@ -87,7 +87,10 @@ for key in B['floors']:
             log('  opening', f['i'], 'on', key, 'lies on no wall (%.0f of %.0f units): nothing opened' % (along.length, l.length))
             return None
         return l.buffer(WALL_HALF + 1.2, cap_style=2)
-    gaps = [g_ for g_ in (gap_of(f) for f in feats if f['k'] == 'opening') if g_ is not None]
+    # The openings that extras.py draws in the walls of 第1体育館 (x-g1-d-: the lawn-side exit, and the class projects'
+    # door in the rain) are drawings only and open nothing: p.29 lets visitors in at 飲食出入口 only, and the grid is the
+    # same in every weather.
+    gaps = [g_ for g_ in (gap_of(f) for f in feats if f['k'] == 'opening' and not f['i'].startswith('x-g1-d-')) if g_ is not None]
     wall_geom = unary_union(walls).buffer(WALL_HALF, cap_style=2) if walls else Polygon()
     gap_geom = unary_union(gaps) if gaps else Polygon()
     if key == '1F':
@@ -440,7 +443,8 @@ def find_entrances():
     for key in B['floors']:
         for f in geom[key]['feats']:
             pl = f.get('pl')
-            if not pl: continue
+            # the boxes of 4A and 4B inside 第1体育館 stand there in the rain only (wx): no way in for a route
+            if not pl or f.get('wx'): continue
             pts = []
             for x, y, how in entrance_candidates(key, f):
                 nw = nearest_walk(key, x, y, level=True)

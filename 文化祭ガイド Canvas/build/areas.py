@@ -7,7 +7,8 @@ Why: the organisers asked for it (「5Dはピンをやめて、今引かれて�
 拡大したら企画名を出せるようにして。4A/4Bは芝生に推定サイズの長方形を作って、教室企画のような処理を施して。」).
 Each area is a shape of kind 'room' with the place's id (pl): the map paints it in the colour of its projects' kind
 (class), names it as it names a classroom (the class code; with the project's name when zoomed in far enough), a tap
-opens the place, and selection, favourites, routes and the rain marks treat it as they treat a room.
+opens the place, and selection, favourites and routes treat it as they treat a room (in the rain 4A and 4B are
+shown by boxes of their own in 第1体育館, extras.py).
 
 Where the numbers come from (plan units, the pixels of the traced 1F plan maps/1F.png, y downwards):
   5D   The print draws only a short line in the hall south of rooms 166-164, with the balloon of 5D hanging under it
@@ -22,8 +23,9 @@ Where the numbers come from (plan units, the pixels of the traced 1F plan maps/1
        each is a square the size of the classrooms of the 教室棟 just north of the lawn (room 105, n-r105: 104 x 104),
        standing where its balloon stands: its lower side on the balloon's tip (the spot the print points at), the two
        in one column on the middle of the two balloons, to the whole unit (x 1074; their middles are 3.5 apart,
-       within the reading of the print). Both lie wholly on the lawn (e-lawn) with 20 or more to spare. In the rain they move into the west
-       side of 第1体育館 (p.26), which is 136 x 396 for the two together: a classroom each fits that too.
+       within the reading of the print). Both lie wholly on the lawn (e-lawn) with 20 or more to spare. In the rain they
+       move into 第1体育館: extras.py draws a box for each there (where the 78 seats of fair weather are), and these
+       squares are drawn faded.
        The lawn's own name (芝生) stands between them, as in the print: its anchor c is moved to the middle of the
        gap between the two squares, and its box (lh) is as tall as that gap (121), so that the name stands there only
        where it fits between them (seen from afar it would lie across both). Below that (scale 0.117, the overview of a

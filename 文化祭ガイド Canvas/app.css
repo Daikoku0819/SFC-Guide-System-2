@@ -1497,13 +1497,13 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .lv-imp .lv-news { border-color: var(--accent-ink); border-left-width: 4px; }
 .lv-health { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); padding: 8px 12px; border: 1px dashed var(--line-2); border-radius: var(--r-s); }
 .lv-health svg { width: 16px; height: 16px; flex: none; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-/* the map while the rain programme is on: a mark at the rain venue, and the places left behind drawn faded */
-#map .livemark { pointer-events: none; }
-#map .livemark .lm-box { fill: var(--surface); stroke: var(--c, var(--accent)); stroke-width: 2.5; }
-#map .livemark .lm-tip { fill: var(--c, var(--accent)); }
-#map .livemark .lm-code { font-family: var(--font-body); font-weight: 700; font-size: 12px; fill: var(--m-label); text-anchor: middle; }
-#map .livemark .lm-cap { font-family: var(--font-body); font-weight: 700; font-size: 10.5px; fill: var(--m-label); text-anchor: middle; paint-order: stroke; stroke: var(--m-floor); stroke-width: 3px; stroke-linejoin: round; }
+/* a shape of the other weather (app.js syncWeather: the seats of 第1体育館, 4A and 4B in it while it rains) */
+#map .wx-off { display: none !important; }
+/* the places the rain programme has emptied (live.js) */
 #map .away { opacity: .45; }
+/* a room so emptied (4A and 4B on the lawn, whose boxes stand in 第1体育館) is outlined in dashes, so that it is not taken
+   for the box of the same name (at night the faded square's colour is close to that of the box) */
+#map .k-room.away { stroke-dasharray: 5 3; stroke-width: 1.6; }
 /* neighbouring swatches are painted a little differently, as by hand */
 .card:nth-child(3n+2) .ph::before { transform: rotate(4deg); top: 33%; left: 6%; right: 10%; }
 .card:nth-child(3n) .ph::before { transform: rotate(-2deg) skewX(-10deg); top: 28%; height: 45%; }
@@ -1978,8 +1978,6 @@ textarea.adm-input { resize: vertical; min-height: 5.5em; }
 /* 混雑 and 待ち on a card: drawn, not filled, so that they are not taken for the kind of a project (the other states keep
    their dark fill) */
 .tag.lv-st.lv-busy, .tag.lv-st.lv-wait { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink-2); }
-/* the rain mark on the map (app.js drawMarks): the umbrella in its box, in the colour of the names on the map */
-#map .livemark .lm-ico { fill: none; stroke: var(--m-label); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 /* A finished performance in the timetable no longer fades as a whole: on a festival day its words fell to 2.3-3.3:1
    (also in the copies before this one). Its block turns plain instead, so that it still reads as over: the page's
    colour inside a thin frame, the group's colour kept in its left edge, the words in the second ink. A performance

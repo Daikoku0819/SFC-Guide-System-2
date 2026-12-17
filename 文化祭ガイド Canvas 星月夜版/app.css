@@ -793,7 +793,9 @@ details > summary::-webkit-details-marker { display: none; }
 .k-ask .gd-sign .sg-slash { stroke-width: 3; }
 .k-ask .gd-sign .sg-cut { stroke-width: 6.4; }
 .gd-say { font-size: 19.5px; font-weight: 700; line-height: 1.45; text-wrap: pretty; }
-.gd-key .gd-say { margin-top: 1px; }
+.gd-key .gd-say { margin-top: 0; }
+/* the sentence sits centred beside its sign, not at the top of the sign's height with a blank under it */
+.gd-key-t { align-self: center; min-height: 0; }
 .gd-more { grid-column: 2; margin-top: 6px; }
 .gd-key > .k-ban::after { content: ""; position: absolute; left: -11px; top: 4px; bottom: 12px; width: 5px; border-radius: 3px; background: var(--rule-ban); }
 /* on a phone the rest of the rule runs under the sign too: a line holds more and the two rules stay on the first screen */

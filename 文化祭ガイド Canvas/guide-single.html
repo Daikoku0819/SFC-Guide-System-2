@@ -6860,7 +6860,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
           el('div', { class: 'route-from-row' }, [el('label', { for: 'route-from', text: '出発地' }), sel]),
           el('div', { class: 'route-opts' }, [pickBtn, evBtn]),
           stepsBox,
-          el('p', { class: 'footnote', text: '経路はパンフレットの平面図から自動で求めた目安です。出入口や階段の位置、通れる場所が実際と異なることがあります。平面図に描かれていない段差は分かりません。会場の掲示と係の案内を優先してください。' })
+          el('p', { class: 'footnote', text: '出入口や階段の位置、通れる場所が実際と異なる可能性があります。ご案内が必要な方は、お近くの胸章または腕章をつけた文化祭実行委員までお尋ねください。' })
         ],
         onClose: function () { map.pick(null); map.drawRoute(null); map.setRouting(false); sheet.classList.remove('noline'); if (hint.parentNode) hint.parentNode.removeChild(hint); }
       }, opts.opener);

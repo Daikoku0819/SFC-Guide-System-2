@@ -1837,6 +1837,14 @@ textarea.adm-input { resize: vertical; min-height: 5.5em; }
 .dr-new { flex: none; width: 9px; height: 9px; margin-left: auto; border-radius: 50%; background: var(--accent); }
 .dr-sub { display: flex; flex-direction: column; margin: 2px 0 4px 25px; padding-left: 12px; border-left: 1.5px solid var(--line); }
 .dr-item.dr-part { min-height: 44px; padding: 0 10px; font-size: 13.5px; font-weight: 400; color: var(--ink-2); }
+/* ご案内 and the arrow that folds its parts out (topbar.js) */
+.dr-has-sub { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 2px; }
+.dr-has-sub > .dr-sub { grid-column: 1 / -1; }
+.dr-toggle { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--ink-2); }
+.dr-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+.dr-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+@media (hover: hover) { .dr-toggle:hover { background: var(--surface-2); } }
+@media (prefers-reduced-motion: reduce) { .dr-toggle svg { transition: none; } }
 @media (prefers-reduced-motion: no-preference) {
   .drawer { animation: dr-in .24s cubic-bezier(.2, .8, .2, 1); }
   .dr-scrim { animation: dr-fade .2s ease-out; }

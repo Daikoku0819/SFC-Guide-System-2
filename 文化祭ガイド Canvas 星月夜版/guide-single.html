@@ -1904,6 +1904,14 @@ textarea.adm-input { resize: vertical; min-height: 5.5em; }
 .dr-new { flex: none; width: 9px; height: 9px; margin-left: auto; border-radius: 50%; background: var(--accent); }
 .dr-sub { display: flex; flex-direction: column; margin: 2px 0 4px 25px; padding-left: 12px; border-left: 1.5px solid var(--line); }
 .dr-item.dr-part { min-height: 44px; padding: 0 10px; font-size: 13.5px; font-weight: 400; color: var(--ink-2); }
+/* ご案内 and the arrow that folds its parts out (topbar.js) */
+.dr-has-sub { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 2px; }
+.dr-has-sub > .dr-sub { grid-column: 1 / -1; }
+.dr-toggle { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--ink-2); }
+.dr-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+.dr-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+@media (hover: hover) { .dr-toggle:hover { background: var(--surface-2); } }
+@media (prefers-reduced-motion: reduce) { .dr-toggle svg { transition: none; } }
 /* 星月夜モード (topbar.js, starry.js): a switch, the whole row its target; on the right its track, the knob to the right
    and the track in the accent while the mode is on. The track's edge is the controls' edge (3:1 and more on the menu) */
 .dr-switch .dr-toggle {
@@ -14981,6 +14989,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
 
   /* ---------------------------------------------------------------- the menu */
   var drawerLayer = null, drawer = null, drawerNav = null, drawerOpen = false, isAdmin = false;
+  // the parts of ご案内 in the menu fold out under its item, with the arrow beside it; closed until opened
+  var infoPartsOpen = false;
   function buildDrawer() {
     if (drawerLayer) return;
     var close = el('button', { type: 'button', class: 'dr-close', 'data-wl': 'close', 'data-key': 'close' }, ic('close'));
@@ -15053,7 +15063,19 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         b.addEventListener('click', function () { closeDrawer('none', function () { showPart(sec); }); });
         return el('li', null, b);
       }));
-      $('li:last-child', nav.lastChild).appendChild(sub);
+      sub.id = 'dr-sub-info';
+      sub.hidden = !infoPartsOpen;
+      var tg = el('button', { type: 'button', class: 'dr-toggle', 'data-key': 'info-parts', 'aria-controls': 'dr-sub-info',
+        'aria-expanded': infoPartsOpen ? 'true' : 'false', 'aria-label': w('infoParts') }, ic('next'));
+      tg.addEventListener('click', function () {
+        infoPartsOpen = !infoPartsOpen;
+        sub.hidden = !infoPartsOpen;
+        tg.setAttribute('aria-expanded', infoPartsOpen ? 'true' : 'false');
+      });
+      var host = $('li:last-child', nav.lastChild);
+      host.classList.add('dr-has-sub');
+      host.appendChild(tg);
+      host.appendChild(sub);
     }
     // the item of the admin view, for the people who can edit the guide: right after the views, so that it shows without
     // a scroll of the menu on a phone

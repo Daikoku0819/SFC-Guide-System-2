@@ -302,6 +302,8 @@
 
   /* ---------------------------------------------------------------- the menu */
   var drawerLayer = null, drawer = null, drawerNav = null, drawerOpen = false, isAdmin = false;
+  // the parts of ご案内 in the menu fold out under its item, with the arrow beside it; closed until opened
+  var infoPartsOpen = false;
   function buildDrawer() {
     if (drawerLayer) return;
     var close = el('button', { type: 'button', class: 'dr-close', 'data-wl': 'close', 'data-key': 'close' }, ic('close'));
@@ -374,7 +376,19 @@
         b.addEventListener('click', function () { closeDrawer('none', function () { showPart(sec); }); });
         return el('li', null, b);
       }));
-      $('li:last-child', nav.lastChild).appendChild(sub);
+      sub.id = 'dr-sub-info';
+      sub.hidden = !infoPartsOpen;
+      var tg = el('button', { type: 'button', class: 'dr-toggle', 'data-key': 'info-parts', 'aria-controls': 'dr-sub-info',
+        'aria-expanded': infoPartsOpen ? 'true' : 'false', 'aria-label': w('infoParts') }, ic('next'));
+      tg.addEventListener('click', function () {
+        infoPartsOpen = !infoPartsOpen;
+        sub.hidden = !infoPartsOpen;
+        tg.setAttribute('aria-expanded', infoPartsOpen ? 'true' : 'false');
+      });
+      var host = $('li:last-child', nav.lastChild);
+      host.classList.add('dr-has-sub');
+      host.appendChild(tg);
+      host.appendChild(sub);
     }
     // the item of the admin view, for the people who can edit the guide: right after the views, so that it shows without
     // a scroll of the menu on a phone

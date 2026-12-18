@@ -151,7 +151,8 @@
       qrBtn.setAttribute('aria-expanded', qrOpen ? 'true' : 'false');
       qrBtn.textContent = qrOpen ? '団体の QR を閉じる' : '団体の QR を出す';
       qrBox.hidden = !qrOpen;
-      if (!qrOpen || qrBox.firstChild) return;
+      if (!qrOpen) return;
+      if (qrBox.firstChild) { qrSeen(); return; }
       var code = O.qr && me.code ? O.qr.code('G', me.code) : null;
       if (!code) { qrBox.appendChild(K.note('QR を作れませんでした。団体コード（' + (me.code || '') + '）を口頭で伝えてください。', 'warn')); return; }
       qrBox.appendChild(el('p', { class: 'adm-hint', role: 'status', text: 'QR を作っています…' }));
@@ -160,12 +161,15 @@
         K.clear(qrBox);
         qrBox.appendChild(q.svg({ px: 220, label: me.name + ' の QR コード' }));
         qrBox.appendChild(el('p', { class: 'ops-work-code', text: code }));
+        qrSeen();
       }, function () {
         if (dead) return;
         K.clear(qrBox);
         qrBox.appendChild(K.note('QR を作れませんでした。団体コード（' + me.code + '）を口頭で伝えてください。', 'warn'));
       });
     }
+    // the QR opens below the button, at the foot of the page: bring it onto the screen (above the bar at the foot), or the press seems to do nothing
+    function qrSeen() { if (!qrOpen) return; try { qrBox.scrollIntoView({ block: 'center' }); } catch (e) { /* an old browser */ } }
     function mapNow(spots) {
       if (!spots) { if (map) { map.remove(); map = null; } return; }
       if (!map) map = O.map.draw(mapHost, { spots: spots, mode: 'one' });

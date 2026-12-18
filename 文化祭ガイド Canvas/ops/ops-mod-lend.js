@@ -779,7 +779,8 @@
         if (p[marks[i]] === null && marks[i] === 'rdy' && own(p, 'st')) continue;
         if (!isObj(p[marks[i]]) || p[marks[i]].by !== who(me) || !near(p[marks[i]].at) || !O.can(marks[i] === 'rdy' ? 'req:ready' : 'req:hand', me)) return false;
         if (w.before !== undefined && (!was || !/^(?:ok|part)$/.test(String(was.st)))) return 'この申請は、まだ承認されていません。';
-        if (was && isObj(was[marks[i]])) return marks[i] === 'done' ? 'この受け渡しは、もう記録されています。' : true;
+        // (用意できました once more on a claim that has it changes nothing that matters; the rest of the write is still asked)
+        if (was && isObj(was[marks[i]]) && marks[i] === 'done') return 'この受け渡しは、もう記録されています。';
       }
     }
     return true;

@@ -647,7 +647,8 @@
     // 本部総務 (the table lets no other member of the committee here): a correction of the document itself
     if (me && me.kind === 'staff') return true;
     if (!me || w.kind !== 'update' || !isObj(w.patch) || !onlyKeys(w.patch, ['d'])) return false;
-    if (w.patch.d == null) return true;
+    // (no d: nothing is written. d: null would put nothing in the place of every day's reports, so it is not an object and is refused below)
+    if (!own(w.patch, 'd')) return true;
     if (!isObj(w.patch.d)) return false;
     var now = C.now(), today = C.ymd(now), seen = w.before !== undefined, day, k, pd, bd, pm, bm, am, st, locked;
     for (day in w.patch.d) if (own(w.patch.d, day)) {
@@ -686,7 +687,7 @@
   function ruleFix(w, me) {
     if (w.kind !== 'update') return true;
     if (!me || !isObj(w.patch) || !onlyKeys(w.patch, ['d'])) return false;
-    if (w.patch.d == null) return true;
+    if (!own(w.patch, 'd')) return true;
     if (!isObj(w.patch.d)) return false;
     var now = C.now(), day, k, m;
     for (day in w.patch.d) if (own(w.patch.d, day)) {
@@ -707,7 +708,8 @@
     if (!me) return false;
     if (w.kind !== 'update') return me.soumu ? true : 'この記録を置き換えられるのは、本部総務だけです。';
     if (!isObj(w.patch) || !onlyKeys(w.patch, ['r'])) return false;
-    if (w.patch.r == null) return true;
+    // (no r: nothing is written. r: null would empty every room's record of the day, whoever wrote it: refused below)
+    if (!own(w.patch, 'r')) return true;
     if (!isObj(w.patch.r)) return false;
     var now = C.now(), today = C.ymd(now), me0 = who(me), seen = w.before !== undefined, pid, p, L, r;
     if (!C.ymdOk(w.id)) return false;

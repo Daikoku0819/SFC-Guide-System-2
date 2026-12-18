@@ -121,7 +121,7 @@
       K.run(b, msg, function () { return setClock(null); }, { busy: '切り替えています…', done: '実際の時刻に戻しました。', fail: '切り替えられませんでした。' }).then(line);
     })));
     host.appendChild(msg);
-    host.appendChild(el('div', { class: 'ops-btns' }, el('a', { class: 'btn', href: A.me() ? '#menu' : '#me', text: A.me() ? 'メニューへ戻る' : 'ログインの画面へ' })));
+    host.appendChild(el('div', { class: 'ops-btns' }, el('a', { class: 'btn', href: '#me', text: A.me() ? 'アカウントへ（役割を試す）' : 'ログインの画面へ' })));
     return { refresh: function () { line(); } };
   }
   O.register({ id: 'trial', title: 'お試し', views: [{ id: 'trial', title: 'お試し: 日時を変える', mount: mountTrial }] });

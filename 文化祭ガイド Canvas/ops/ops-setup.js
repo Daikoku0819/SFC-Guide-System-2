@@ -530,7 +530,8 @@
       if (focus) K.focusEl(panelNode);
     }
     var row = K.tabRow('ops-subtabs', '設定の項目', items, function (key) { pick(key, false); });
-    host.appendChild(row);
+    // (in the heading row beside 設定 on a PC)
+    if (ctx && typeof ctx.headTabs === 'function') ctx.headTabs(row); else host.appendChild(row);
     host.appendChild(panelNode);
     pick(lastTab, false);
     openTab = function (key) { pick(key, true); };

@@ -70,6 +70,11 @@
 .ops-fmtbtn.fmt-c { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; font-weight: 700; }
 .ops-fmtbtn:hover { background: var(--adm-wash); }
 
-/* the number of unread threads beside 掲示板 in the tabs (the mark itself is the board's .bd-badge) */
-.ops-tab .bd-badge { margin-left: 4px; }
+/* the number of unread threads on 掲示板 in the shell's menu (drawn by the shell: .ops-badge, with the board's class) */
+.ops-side .ops-tab .bd-badge { margin-left: auto; }
 .ops-wait { margin: 12px 0; color: var(--ink-2); }
+/* a narrow PC window (the menu at the left takes 220 px): the list a little narrower, so that the thread beside it has room */
+@media (max-width: 1099px) {
+  .ops-board.adm-pc .bd-split { grid-template-columns: minmax(300px, 46%) minmax(0, 1fr); }
+  .ops-board.adm-pc .bd-right { padding-left: 20px; }
+}

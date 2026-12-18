@@ -3,7 +3,8 @@
   Everything is under .ops (the page's root), so that a stylesheet of the guide's folder loaded beside it (the board's
   admin-board.css) keeps its own rules. The names of the tokens are the guide's (app.css), so those rules find them.
   Light is the bare :root; dark follows the device, or the person's choice (data-theme on <html>).
-  A phone first (one column, tabs at the foot); a PC at 900 px wide and 540 px tall or more (tabs under the header).
+  A phone first (one column; a thin bar at the top, the menu comes in from the left over the dimmed page); a PC at
+  900 px wide and 540 px tall or more (K.PC_Q: the menu stands at the left, the chosen screen alone at its right).
 */
 :root {
   color-scheme: light dark;
@@ -20,7 +21,7 @@
   --r-s: 6px; --r-m: 12px; --r-l: 18px; --fw-display: 700;
   --font-body: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", Meiryo, sans-serif;
   --font-display: var(--font-body);
-  --ops-bar: 58px; --ops-max: 1200px; --adm-stick-h: 0px;
+  --ops-max: 1200px; --ops-rail: 220px; --ops-barh: 52px; --adm-stick-h: 0px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -62,41 +63,117 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var
 
 /* ------------------------------------------------------------------ the frame */
 .ops { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
-.ops-skip { position: absolute; left: 8px; top: -60px; z-index: 30; padding: 10px 14px; background: var(--ink); color: var(--canvas) !important; font-weight: 700; }
+.ops .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ops-skip { position: absolute; left: 8px; top: -60px; z-index: 40; padding: 10px 14px; background: var(--ink); color: var(--canvas) !important; font-weight: 700; }
 .ops-skip:focus { top: 8px; }
+/* not logged in: a header across the page (運営システム, today's phase) */
 .ops-head { border-bottom: 2px solid var(--adm-rule); background: var(--canvas); padding-top: env(safe-area-inset-top, 0px); }
-.ops-head-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 14px; max-width: var(--ops-max); margin: 0 auto;
-  padding: 6px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); }
-.ops-head-in > .ops-phase { grid-column: 1 / -1; grid-row: 2; }
+.ops:not(.ops-in) .ops-head { display: flex; flex-direction: column; gap: 0; padding: calc(6px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px), calc((100% - var(--ops-max)) / 2 + 16px)) 8px max(16px, env(safe-area-inset-left, 0px), calc((100% - var(--ops-max)) / 2 + 16px)); }
 .ops-title { font-size: 18px; line-height: 1.4; font-weight: 700; letter-spacing: .02em; }
 .ops-phase { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .ops-phase-w { font-weight: 700; color: var(--ink); }
-.ops-who { grid-column: 2; grid-row: 1; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: flex-end; font-size: 14px; font-weight: 700; max-width: 46vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ops-phase-d + .ops-phase-t { margin-left: -4px; }
 .ops-lines { max-width: var(--ops-max); width: 100%; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
 .ops-band, .ops-notice, .ops-say { margin-top: 10px !important; padding: 8px 12px; font-size: 14px; line-height: 1.6; font-weight: 700; border-left: 4px solid var(--ops-warn); background: var(--ops-warn-w); }
 .ops-band.err { border-left-color: var(--ops-err); background: var(--ops-err-w); }
 .ops-notice { border-left-color: var(--ops-go); background: var(--ops-go-w); font-weight: 400; }
 .ops-say { border-left-color: var(--ops-ok); background: var(--ops-ok-w); }
 .ops-say.err { border-left-color: var(--ops-err); background: var(--ops-err-w); }
+.ops-body { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
 .ops-main { flex: 1 1 auto; width: 100%; max-width: var(--ops-max); margin: 0 auto; padding: 16px max(16px, env(safe-area-inset-right, 0px)) 32px max(16px, env(safe-area-inset-left, 0px)); }
-.ops.ops-in .ops-main { padding-bottom: calc(var(--ops-bar) + env(safe-area-inset-bottom, 0px) + 28px); }
+.ops.ops-in .ops-main { padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
 .ops-main:focus { outline: none; }
 .ops-loading { color: var(--ink-2); padding: 24px 0; }
 .ops-unsure .ops-view-in { opacity: .92; }
 
-/* ------------------------------------------------------------------ the tabs */
-.ops-tabs { display: none; }
-.ops-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; background: var(--canvas); border-top: 2px solid var(--adm-rule);
-  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
-.ops-tabbar .ops-tab { flex: 1 1 0; min-width: 0; min-height: var(--ops-bar); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-  color: var(--ink-2); text-decoration: none; font-size: 11.5px; line-height: 1.3; font-weight: 700; border-top: 4px solid transparent; margin-top: -2px; }
-.ops-tabbar .ops-tab[aria-current] { color: var(--adm-key); border-top-color: var(--adm-key); }
-.ops-tab-l { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
+/* ------------------------------------------------------------------ the menu (a phone: the bar at the top, the menu over the page) */
+/* the bar: stays at the top while the page scrolls (one tap to the menu, wherever the page is) */
+.ops.ops-in .ops-rail { position: -webkit-sticky; position: sticky; top: 0; z-index: 30; }
+.ops.ops-in .ops-head { display: flex; align-items: center; gap: 8px; min-height: calc(var(--ops-barh) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0 max(2px, env(safe-area-inset-left, 0px)); }
+.ops.ops-in .ops-title { flex: 0 1 auto; min-width: 0; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ops.ops-in .ops-head .ops-phase { flex: 0 1 auto; min-width: 0; margin-left: auto; flex-wrap: nowrap; gap: 0 8px; font-size: 13px; white-space: nowrap; }
+.ops.ops-in .ops-head .ops-phase-w { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ops.ops-in .ops-head .ops-phase-d { display: none; }
+.ops.ops-in .ops-head .ops-phase-t { flex: none; margin-left: 0; }
+html.ops-html-in { scroll-padding-top: calc(var(--ops-barh) + 8px + env(safe-area-inset-top, 0px)); }
+html.ops-locked, html.ops-locked body { overflow: hidden; }
+.ops-menu-btn { flex: none; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  width: 52px; min-height: 50px; margin: 0; padding: 2px 0 0; border: 0; border-radius: var(--r-s); background: none; color: var(--ink);
+  font: inherit; font-size: 11.5px; font-weight: 700; line-height: 1.25; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ops-menu-btn:hover { background: var(--surface-2); }
+.ops-menu-btn .ops-ic { width: 26px; height: 26px; }
+.ops-menu-w { display: block; }
+/* the mark on the button: a dot, and the sum of the numbers beside it */
+.ops-menu-dot { position: absolute; top: 3px; left: 31px; display: inline-flex; align-items: center; gap: 2px; min-height: 12px; padding: 0 4px 0 2px;
+  border-radius: 999px; background: var(--canvas); color: var(--ink); font-size: 12px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ops-menu-dot::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: rgb(var(--madder)); box-shadow: 0 0 0 1.5px var(--canvas); }
+.ops-menu-dot:not(.n) { padding: 0; background: none; }
+/* the menu: in from the left, over the dimmed page */
+.ops-scrim { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1; background: var(--scrim); }
+.ops-drawer { display: flex; flex-direction: column; }
+.ops.ops-in .ops-drawer { position: fixed; top: 0; bottom: 0; left: 0; z-index: 2; width: min(320px, 86vw); background: var(--canvas); box-shadow: var(--shadow);
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  transform: translateX(-100%); visibility: hidden; }
+.ops.ops-in.ops-drawer-open .ops-drawer { transform: none; visibility: visible; }
+.ops-drawer-top { flex: none; display: flex; align-items: center; gap: 8px; min-height: calc(var(--ops-barh) + 4px); padding: 4px 4px 4px 16px; border-bottom: 2px solid var(--adm-rule); }
+.ops-drawer-tt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.ops-drawer-t { font-size: 17px; line-height: 1.35; font-weight: 700; }
+.ops-drawer-d { font-size: 13.5px; line-height: 1.45; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ops-drawer-x { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 0; padding: 0; border: 0;
+  border-radius: var(--r-s); background: none; color: var(--ink); cursor: pointer; }
+.ops-drawer-x:hover { background: var(--surface-2); }
+/* the items: the screens of the person */
+.ops-side { flex: 1 0 auto; padding: 6px 0; }
+.ops-side-list li { margin: 0; }
+.ops-side-sep { margin-top: 6px !important; padding-top: 6px; border-top: 1px solid var(--line-2); }
+.ops-side .ops-tab { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 14px 4px 12px; border-left: 4px solid transparent;
+  color: var(--ink-2); text-decoration: none; font-size: 16px; line-height: 1.35; font-weight: 700; -webkit-tap-highlight-color: transparent; }
+.ops-side .ops-tab:hover { background: var(--surface-2); color: var(--ink); }
+.ops-side .ops-tab[aria-current] { border-left-color: var(--adm-key); background: var(--adm-wash); color: var(--ink); }
+.ops-side .ops-tab[aria-current] .ops-ic { color: var(--adm-key); }
+.ops-side .ops-tab:focus-visible { outline-offset: -3px; }
+.ops-tab-l { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ops-side-off { margin-left: auto; flex: none; font-size: 13px; color: var(--ops-warn); }
+.ops-badge + .ops-side-off { margin-left: 8px; }
+/* a mark on an item: a dot and the number (掲示板の未読, 新しいヘルプの申請), or「!」(sent out to help) */
+.ops .ops-badge { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 14px; line-height: 1.2; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ops .ops-badge::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: rgb(var(--madder)); box-shadow: 0 0 0 1.5px var(--canvas); }
+.ops .ops-badge-alert { color: var(--ops-err); }
+/* the foot: who is in, ログアウト */
+.ops-side-foot { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line-2); }
+.ops-who { display: flex; flex-direction: column; justify-content: center; min-height: 48px; margin: 0 -16px; padding: 4px 16px 4px 12px; border-left: 4px solid transparent;
+  color: var(--ink) !important; text-decoration: none; }
+.ops-who:hover { background: var(--surface-2); }
+.ops-who[aria-current] { border-left-color: var(--adm-key); background: var(--adm-wash); }
+.ops-who-n { font-size: 15px; line-height: 1.45; font-weight: 700; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.ops-who-r { font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.ops-who:focus-visible { outline-offset: -3px; }
 .ops-ic { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* a phone turned sideways (low): a lower bar, the button with its icon only */
+@media (max-height: 539.98px) {
+  :root { --ops-barh: 44px; }
+  .ops-menu-btn { width: 48px; min-height: 44px; padding: 0; }
+  .ops-menu-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ops-menu-dot { top: 4px; left: 28px; }
+}
+/* a phone of 480 px or more (and a tablet held upright): the date in the bar too */
+@media (min-width: 480px) {
+  .ops.ops-in .ops-head .ops-phase-d { display: inline; }
+}
+@media (max-width: 340px) {
+  .ops.ops-in .ops-title { font-size: 16px; }
+  .ops.ops-in .ops-head { gap: 6px; }
+}
 
 /* ------------------------------------------------------------------ a screen */
 .ops-view { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .ops-h { font-size: 21px; line-height: 1.4; font-weight: 700; padding-bottom: 6px; border-bottom: 2px solid var(--adm-rule); }
+/* the heading row: the title, then the screen's own tabs (ctx.headTabs; beside the title on a PC) */
+.ops-vhead { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ops-vhead-tabs { min-width: 0; }
+.ops-vhead-tabs:empty { display: none; }
 .ops-h:focus { outline: none; }
 .ops-h:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .ops-view-body, .ops-view-in { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -180,8 +257,6 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var
 .ops-soon { padding: 12px 0; display: flex; flex-direction: column; gap: 8px; }
 .ops-soon-t { font-weight: 700; }
 .ops-soon-l { padding-left: 1.3em !important; list-style: disc !important; color: var(--ink-2); font-size: 15px; }
-.ops-menu-a { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; min-height: 48px; color: var(--ink) !important; text-decoration: none; font-weight: 700; }
-.ops-menu-n { margin-left: auto; font-size: 13px; color: var(--ops-warn); }
 .ops-map { display: flex; flex-direction: column; gap: 6px; }
 .ops-map-l li { padding: 4px 0; }
 .ops-map-n { font-weight: 700; }
@@ -210,30 +285,58 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var
 .ops-trial-band b { font-weight: 700; }
 .ops-trial-band .btn { min-height: 44px; margin-left: auto; }
 
-/* ------------------------------------------------------------------ a PC */
+/* ------------------------------------------------------------------ a PC: the menu at the left, the chosen screen at its right */
 @media (min-width: 900px) and (min-height: 540px) {
-  .ops-head-in { display: flex; align-items: baseline; padding-top: 12px; padding-bottom: 10px; }
-  .ops-who { margin-left: auto; align-self: center; }
+  .ops:not(.ops-in) .ops-head { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 16px; padding-top: calc(12px + env(safe-area-inset-top, 0px)); padding-bottom: 10px; }
   .ops-title { font-size: 20px; }
-  .ops-tabbar { display: none; }
-  .ops-tabs:not([hidden]) { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0 2px; max-width: var(--ops-max); width: 100%; margin: 0 auto; padding: 0 16px; border-bottom: 1px solid var(--line-2); }
-  .ops-tabs .ops-tab { min-height: 46px; display: inline-flex; align-items: center; padding: 0 14px; color: var(--ink-2); text-decoration: none; font-size: 15px; font-weight: 700; border-bottom: 4px solid transparent; margin-bottom: -1px; }
-  .ops-tabs .ops-tab[aria-current] { color: var(--adm-key); border-bottom-color: var(--adm-key); }
-  .ops-tabs-gap { flex: 1 1 auto; }
+  .ops.ops-in { display: grid; grid-template-columns: var(--ops-rail) minmax(0, 1fr); align-items: start; }
+  /* the column at the left: as high as the window, standing still while the page scrolls */
+  .ops.ops-in .ops-rail { grid-column: 1; grid-row: 1; position: -webkit-sticky; position: sticky; top: 0; z-index: 20; height: 100vh; height: 100dvh;
+    display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--line-2); background: var(--canvas); padding-left: env(safe-area-inset-left, 0px); }
+  .ops.ops-in .ops-head { flex: none; display: block; min-height: 0; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 10px; }
+  .ops.ops-in .ops-title { font-size: 18px; white-space: normal; }
+  .ops.ops-in .ops-head .ops-phase { display: flex; flex-wrap: wrap; margin: 4px 0 0; gap: 0 6px; font-size: 13.5px; line-height: 1.5; white-space: normal; }
+  .ops.ops-in .ops-head .ops-phase-w { flex: 1 1 100%; font-size: 14px; overflow: visible; }
+  .ops.ops-in .ops-head .ops-phase-d { display: inline; }
+  .ops.ops-in .ops-menu-btn, .ops.ops-in .ops-scrim, .ops.ops-in .ops-drawer-top { display: none !important; }
+  .ops.ops-in .ops-drawer { position: static; flex: 1 1 auto; min-height: 0; width: auto; padding: 0; box-shadow: none; background: none; overflow: visible;
+    transform: none; visibility: visible; transition: none; }
+  /* (in a window too low for every item: the items alone scroll, the foot stays) */
+  .ops.ops-in .ops-side { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 8px 0; }
+  .ops.ops-in .ops-side .ops-tab { min-height: 44px; font-size: 15px; gap: 10px; padding-left: 12px; }
+  .ops.ops-in .ops-side .ops-ic { width: 22px; height: 22px; }
+  .ops.ops-in .ops-side-foot { padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .ops.ops-in .ops-who { min-height: 44px; }
+  /* the right: the lines, the screen (as wide as before at most, from the left) */
+  .ops.ops-in .ops-body { grid-column: 2; grid-row: 1; min-width: 0; min-height: 100vh; min-height: 100dvh; }
+  .ops.ops-in .ops-lines, .ops.ops-in .ops-main { max-width: var(--ops-max); margin: 0; padding-left: 24px; padding-right: max(24px, env(safe-area-inset-right, 0px)); }
   .ops.ops-in .ops-main { padding-bottom: 48px; }
+  html.ops-html-in { scroll-padding-top: 8px; }
   .ops-main { padding-top: 22px; }
   .ops-h { font-size: 23px; }
-  .ops-who { max-width: 24em; }
+  /* the heading row: the title and the screen's own tabs on one line, on one rule */
+  .ops-vhead { flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 0 24px; border-bottom: 2px solid var(--adm-rule); }
+  .ops-vhead > .ops-h { border-bottom: 0; flex: none; }
+  .ops-vhead-tabs { flex: 1 1 auto; }
+  .ops-vhead-tabs > .ops-subtabs { border-bottom: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .ops .btn, .ops-tab { transition: background-color .12s, border-color .12s, color .12s; }
+  /* (it comes in moving; it goes at once: the screen chosen shows without waiting) */
+  .ops.ops-in.ops-drawer-open .ops-drawer { transition: transform .18s ease; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 540px) {
+  .ops.ops-in.ops-drawer-open .ops-drawer { transition: none; }
 }
 @media (forced-colors: active) {
   .ops .btn, .ops .adm-input, .ops .adm-radio { border-color: CanvasText; }
-  .ops-tab[aria-current] { border-color: Highlight; }
+  .ops-side .ops-tab[aria-current], .ops-who[aria-current] { border-left-color: Highlight; }
+  .ops.ops-in .ops-drawer { border-right: 2px solid CanvasText; }
+  .ops .ops-badge::before, .ops-menu-dot::before { forced-color-adjust: none; background: CanvasText; }
 }
 @media print {
-  .ops-tabbar, .ops-tabs, .ops-skip, .ops-band, .ops-trial-band, .ops-btns, .ops-who { display: none !important; }
-  .ops-main { padding: 0 !important; max-width: none; }
+  .ops-rail, .ops-menu-btn, .ops-scrim, .ops-drawer, .ops-skip, .ops-band, .ops-trial-band, .ops-btns { display: none !important; }
+  .ops.ops-in { display: block; }
+  .ops-main, .ops.ops-in .ops-main { padding: 0 !important; max-width: none; margin: 0; }
   body { background: #fff; color: #000; }
 }

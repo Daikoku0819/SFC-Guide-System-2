@@ -419,6 +419,11 @@
       }
     }
     mark('help', n ? '(ヘルプ' + n + ')' : flag);
+    // the marks on the items of the shell's menu: 本部 (new asks, 本部総務), いま (sent out to help)
+    if (O.shell && typeof O.shell.badge === 'function') {
+      O.shell.badge('hq', n ? (n > 99 ? '99+' : String(n)) : '', n ? '新しいヘルプの申請 ' + n + '件' : '');
+      O.shell.badge('now', flag ? '!' : '', flag ? 'ヘルプの呼び出しがあります' : '');
+    }
     var sig = JSON.stringify(lines);
     if (!top.node) top.node = el('div', { class: 'ops-shift-top' });
     if (lines.length && top.node.parentNode !== slot) slot.appendChild(top.node);

@@ -1,13 +1,16 @@
-/* 文化祭ガイド Canvas 運営システム: 骨組み（見出し・タブ・画面の切り替え・ログインの画面・アカウント・メニュー）。 */
+/* 文化祭ガイド Canvas 運営システム: 骨組み（左のメニュー・画面の切り替え・ログインの画面・アカウント）。 */
 /*
   window.OPS.shell. Loaded last of the ops files: by then every part has registered its screens (OPS.register).
 
-  THE PAGE
-    A header (運営システム, today's phase, who is in), a status line, the screen, and the tabs: at the foot on a phone
-    (four of them and メニュー), in a row under the header on a PC (900 px wide and 540 px tall or more: every screen).
+  THE PAGE (design: work/opsside/DESIGN.md)
+    Logged in: a menu at the left (運営システム and today's phase at its top, the person's screens, the account and
+    ログアウト at its foot) and the chosen screen alone at its right. On a PC (900 px wide and 540 px tall or more,
+    K.PC_Q) the menu stands fixed at the left of the window; narrower or lower, a thin bar stays at the top with the
+    メニュー button at its left, and the menu comes in from the left over the dimmed page (the page behind is inert
+    while it is open; ×, Esc, the dimmed part or an item close it). Not logged in: a header across the page.
     The screen is chosen by the address's #name (plain lower-case letters: #now #work #lock #scan #stock #req #hq #shift
-    #board #setup #me #menu, and #trial in the trial). Not logged in: the login screen, whatever the name; after the
-    login, the screen that was asked for.
+    #board #setup #me, and #trial in the trial; #menu, from old links, opens the menu over the screen that was shown).
+    Not logged in: the login screen, whatever the name; after the login, the screen that was asked for.
 
   WHICH TABS (design §5.0): by the person's kind (OPS.me().persona). A screen shows when the person may see it
   (OPS.can('view:<id>')), its part says so (view.show(me)), and the day's phase has its feature (view.feat; 本部総務
@@ -15,7 +18,8 @@
 
   A SCREEN (what a part registers): { id, feat, title, show(me), mount(host, ctx) }
     mount(host, ctx) builds the screen into host and may return { refresh(why), unmount() } (or a function: unmount).
-    ctx: { view, me, phase, day, readOnly, offPhase, setTitle(text) }
+    ctx: { view, me, phase, day, readOnly, offPhase, setTitle(text), headTabs(row) (a row of the screen's own tabs, put
+    in the heading row beside the title on a PC) }
     refresh(why): 'tick' (the minute), 'phase', 'cfg', 'clock' (the trial's clock), 'me', 'roster', 'status'
 
   A PART'S start(me) AND stop(): start when a person is in (after the login, or when the page opens already logged in;
@@ -23,7 +27,9 @@
   screen are opened and closed there.
 
   OPS.shell.go(id), current(), visible(id), ids() (the person's screens, in order), say(text, kind), slot(name) ('top':
-  under the header, 'login': under the login form, 'menu': the foot of メニュー), theme(v) ('' | 'light' | 'dark')
+  above the screen, 'login': under the login form, 'menu': near the foot of アカウント), theme(v) ('' | 'light' | 'dark'),
+  badge(id, value, words) (a mark on a screen's item of the menu: a number or '!', and its words for a screen reader;
+  '' takes it away), menu(open) (the menu over the page on a phone: true / false; nothing on a PC), menuOpen()
 */
 (function () {
   'use strict';
@@ -40,35 +46,65 @@
   };
   var LABEL = { now: 'いま', work: '作業', lock: '鍵閉め', scan: '貸出', stock: '在庫', req: '申請', hq: '本部', shift: 'シフト', board: '掲示板', setup: '設定', me: 'アカウント', menu: 'メニュー', trial: 'お試し' };
   var LABEL_BY = { soumu: { work: '総務' }, group: { req: '備品' } };
-  var CORE = { me: 1, menu: 1 };
+  // (メニュー is no screen now: #menu opens the menu; it stays a name that needs no login of its own)
+  var CORE = { me: 1 };
 
-  var root = null, main = null, phaseLine = null, whoLink = null, band = null, noticeLine = null, sayLine = null, tabsPc = null, tabbar = null, slots = {};
+  var root = null, main = null, phaseLine = null, band = null, noticeLine = null, sayLine = null, slots = {};
+  var skip = null, rail = null, head = null, body = null, menuBtn = null, menuDot = null, menuVh = null, scrim = null, drawer = null, drawerDay = null,
+    sideList = null, whoLink = null, whoName = null, whoRole = null;
   var cur = { id: '', handle: null, node: null }, started = false, wanted = '', lastMinute = -1, lastDay = '', lastPhase = '', saidOnce = '', loginHint = null;
+  var navSig = '', badges = {}, drawerOpen = false;
 
   /* ---------------------------------------------------------------- the frame */
+  /*
+    div#ops.ops(.ops-in)
+      a.ops-skip
+      div.ops-rail                      PC: the column at the left / phone: the bar at the top, and the menu's holder
+        header.ops-head                 button.ops-menu-btn (phone), h1, p#ops-phase
+        div.ops-scrim                   phone, while the menu is open
+        div.ops-drawer#ops-drawer       div.ops-drawer-top (phone), nav.ops-side > ul.ops-side-list, div.ops-side-foot
+      div.ops-body                      div.ops-lines (slot top, band, notice, say), main#ops-main
+  */
   function build() {
     root = doc.getElementById('ops');
     if (!root) { root = el('div', { id: 'ops', class: 'ops' }); doc.body.appendChild(root); }
     clear(root);
     root.className = 'ops';
     phaseLine = el('p', { class: 'ops-phase', id: 'ops-phase' });
-    whoLink = el('a', { class: 'ops-who', href: '#me', hidden: true });
     slots.top = el('div', { class: 'ops-slot-top' });
     band = el('p', { class: 'ops-band', role: 'status', hidden: true });
     noticeLine = el('p', { class: 'ops-notice', hidden: true });
     sayLine = el('p', { class: 'ops-say', role: 'status', hidden: true });
-    tabsPc = el('nav', { class: 'ops-tabs', 'aria-label': '画面', hidden: true });
-    tabbar = el('nav', { class: 'ops-tabbar', 'aria-label': '画面', hidden: true });
     main = el('main', { class: 'ops-main', id: 'ops-main', tabindex: '-1' });
-    root.appendChild(el('a', { class: 'ops-skip', href: '#ops-main', text: '本文へ進む', on: { click: function (e) { e.preventDefault(); K.focusEl(main); } } }));
-    root.appendChild(el('header', { class: 'ops-head' }, el('div', { class: 'ops-head-in' }, [
-      el('h1', { class: 'ops-title', text: '運営システム' }), phaseLine, whoLink
-    ])));
-    root.appendChild(tabsPc);
-    root.appendChild(el('div', { class: 'ops-lines' }, [slots.top, band, noticeLine, sayLine]));
-    root.appendChild(main);
-    root.appendChild(tabbar);
+    skip = el('a', { class: 'ops-skip', href: '#ops-main', text: '本文へ進む', on: { click: function (e) { e.preventDefault(); K.focusEl(main); } } });
+    menuDot = el('span', { class: 'ops-menu-dot', 'aria-hidden': 'true', hidden: true });
+    menuVh = el('span', { class: 'vh' });
+    menuBtn = el('button', { type: 'button', class: 'ops-menu-btn', id: 'ops-menu-btn', 'aria-controls': 'ops-drawer', 'aria-expanded': 'false', hidden: true,
+      on: { click: function () { if (drawerOpen) closeMenu(true); else openMenu(); } } },
+      [K.ic('menu'), el('span', { class: 'ops-menu-w', text: LABEL.menu }), menuDot, menuVh]);
+    head = el('header', { class: 'ops-head' }, [menuBtn, el('h1', { class: 'ops-title', text: '運営システム' }), phaseLine]);
+    scrim = el('div', { class: 'ops-scrim', hidden: true, on: { click: function () { closeMenu(true); } } });
+    drawerDay = el('p', { class: 'ops-drawer-d' });
+    sideList = el('ul', { class: 'ops-side-list' });
+    whoName = el('span', { class: 'ops-who-n' });
+    whoRole = el('span', { class: 'ops-who-r' });
+    // (its name for a screen reader: アカウント, then the words that show)
+    whoLink = el('a', { class: 'ops-who', href: '#me', on: { click: pickItem } }, [el('span', { class: 'vh', text: 'アカウント: ' }), whoName, whoRole]);
+    drawer = el('div', { class: 'ops-drawer', id: 'ops-drawer', hidden: true }, [
+      el('div', { class: 'ops-drawer-top' }, [
+        el('div', { class: 'ops-drawer-tt' }, [el('span', { class: 'ops-drawer-t', id: 'ops-drawer-t', text: LABEL.menu }), drawerDay]),
+        el('button', { type: 'button', class: 'ops-drawer-x', 'aria-label': 'メニューを閉じる', on: { click: function () { closeMenu(true); } } }, K.ic('x'))
+      ]),
+      el('nav', { class: 'ops-side', 'aria-label': '画面' }, sideList),
+      el('div', { class: 'ops-side-foot' }, [whoLink, el('div', { class: 'ops-btns' }, K.btn('ログアウト', 'adm-small ops-out', function () { closeMenu(false); A.logout(); }))])
+    ]);
+    rail = el('div', { class: 'ops-rail' }, [head, scrim, drawer]);
+    body = el('div', { class: 'ops-body' }, [el('div', { class: 'ops-lines' }, [slots.top, band, noticeLine, sayLine]), main]);
+    root.appendChild(skip);
+    root.appendChild(rail);
+    root.appendChild(body);
     main.appendChild(el('p', { class: 'ops-loading', text: '読み込み中…' }));
+    doc.addEventListener('keydown', drawerKeys, true);
   }
   function slot(name) { return slots[name] || null; }
 
@@ -86,15 +122,23 @@
     return v;
   }
 
-  /* ---------------------------------------------------------------- the lines under the header */
+  /* ---------------------------------------------------------------- the phase, the time, who is in */
   function headNow() {
-    var day = O.phase.today(), ph = O.phase.now();
+    var day = O.phase.today(), ph = O.phase.now(), dt = O.clock.dayText(day), tt = O.clock.timeText(O.clock.now());
     clear(phaseLine);
+    // (the date is left out of the thin bar of a phone: it is at the top of the menu there)
     phaseLine.appendChild(el('span', { class: 'ops-phase-w', text: O.phase.word(ph) }));
-    phaseLine.appendChild(el('span', { class: 'ops-phase-d', text: O.clock.dayText(day) + ' ' + O.clock.timeText(O.clock.now()) }));
+    phaseLine.appendChild(doc.createTextNode(' '));
+    phaseLine.appendChild(el('span', { class: 'ops-phase-d', text: dt }));
+    phaseLine.appendChild(doc.createTextNode(' '));
+    phaseLine.appendChild(el('span', { class: 'ops-phase-t', text: tt }));
+    drawerDay.textContent = O.phase.word(ph) + ' ' + dt + ' ' + tt;
     var me = A.me();
-    whoLink.hidden = !me;
-    if (me) { whoLink.textContent = me.name; whoLink.setAttribute('aria-label', 'アカウント: ' + me.name + '（' + me.roleWord + '）'); }
+    if (me) {
+      whoName.textContent = me.name;
+      whoName.setAttribute('title', me.name);
+      whoRole.textContent = me.roleWord + (me.trial ? '（お試し）' : '');
+    }
   }
   var BAND = {
     loading: '読み込み中…',
@@ -159,26 +203,163 @@
     var by = me && LABEL_BY[me.persona];
     return (by && by[id]) || LABEL[id] || (viewInfo(id) && viewInfo(id).title) || id;
   }
-  function tabLink(id, me, withIcon) {
-    var a = el('a', { class: 'ops-tab', href: '#' + id, 'data-view': id }, [withIcon ? K.ic(id) : null, el('span', { class: 'ops-tab-l', text: label(id, me) })]);
-    if (id === cur.id) a.setAttribute('aria-current', 'page');
-    return a;
+  /* ---------------------------------------------------------------- the menu: its items */
+  // the groups, a line between them (no words): the bar of NAV (the screens used most, in the order the fingers know),
+  // the rest, then 設定
+  function groupsOf(me) {
+    var n = navOf(me);
+    return [n.bar, n.menu.filter(function (id) { return id !== 'setup'; }), n.menu.filter(function (id) { return id === 'setup'; })];
+  }
+  function itemOf(id, me, sep) {
+    var a = el('a', { class: 'ops-tab', href: '#' + id, 'data-view': id, on: { click: pickItem } }, [K.ic(id), el('span', { class: 'ops-tab-l', text: label(id, me) })]);
+    if (mode(id, me) === 'off') a.appendChild(el('span', { class: 'ops-side-off', text: '期間外' }));
+    return el('li', { class: sep ? 'ops-side-sep' : null }, a);
   }
   function navNow() {
-    var me = A.me(), inside = !!me && A.state() === 'in', n = navOf(inside ? me : null);
-    clear(tabsPc);
-    clear(tabbar);
-    tabsPc.hidden = tabbar.hidden = !inside;
+    var me = A.me(), inside = !!me && A.state() === 'in';
     root.classList.toggle('ops-in', inside);
-    if (!inside) return;
-    n.bar.concat(n.menu).forEach(function (id) { tabsPc.appendChild(tabLink(id, me, false)); });
-    tabsPc.appendChild(el('span', { class: 'ops-tabs-gap' }));
-    tabsPc.appendChild(tabLink('me', me, false));
-    n.bar.forEach(function (id) { tabbar.appendChild(tabLink(id, me, true)); });
-    var m = tabLink('menu', me, true);
-    // (メニュー stands for the screens it lists)
-    if (cur.id !== 'menu' && n.bar.indexOf(cur.id) < 0 && cur.id) m.setAttribute('aria-current', 'true');
-    tabbar.appendChild(m);
+    doc.documentElement.classList.toggle('ops-html-in', inside);
+    menuBtn.hidden = drawer.hidden = !inside;
+    if (!inside) {
+      closeMenu(false);
+      if (navSig) { clear(sideList); navSig = ''; }
+      badges = {};
+      badgesNow();
+      return;
+    }
+    var g = groupsOf(me);
+    var sig = JSON.stringify(g.map(function (list) { return list.map(function (id) { return id + '|' + label(id, me) + '|' + mode(id, me); }); }));
+    if (sig !== navSig) {
+      // (built again only when the items change: a change of screen moves the mark alone, and the focus stays)
+      var ae = doc.activeElement, back = ae && sideList.contains(ae) ? ae.getAttribute('data-view') : '';
+      navSig = sig;
+      clear(sideList);
+      var any = false;
+      g.forEach(function (list) {
+        list.forEach(function (id, i) { sideList.appendChild(itemOf(id, me, any && i === 0)); });
+        if (list.length) any = true;
+      });
+      if (back) K.focusEl(sideList.querySelector('a[data-view="' + back + '"]') || sideList.querySelector('a'));
+    }
+    K.$$('a.ops-tab', sideList).forEach(function (a) {
+      if (a.getAttribute('data-view') === cur.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (cur.id === 'me') whoLink.setAttribute('aria-current', 'page'); else whoLink.removeAttribute('aria-current');
+    badgesNow();
+  }
+  // an item chosen: the menu over the page closes (the new screen's heading takes the focus); the screen already shown
+  // gives no change of the address, so it is closed here
+  function pickItem(e) {
+    var id = (this.getAttribute('href') || '').replace(/^#/, '');
+    if (id && id === hashName()) {
+      e.preventDefault();
+      closeMenu(false);
+      if (id !== cur.id) route(true);
+      else if (cur.node) K.focusEl(cur.node.querySelector('.ops-h'));
+      return;
+    }
+    closeMenu(false);
+  }
+
+  /* ---------------------------------------------------------------- the menu: its marks */
+  function badge(id, value, words) {
+    var v = value === undefined || value === null || value === 0 || value === false ? '' : String(value);
+    var old = badges[id];
+    if (!v) { if (!old) return; delete badges[id]; } else {
+      if (old && old.v === v && old.w === (words || '')) return;
+      badges[id] = { v: v, w: words || '' };
+    }
+    badgesNow();
+  }
+  function badgesNow() {
+    if (!sideList) return;
+    var shown = [], sum = 0, more = false;
+    K.$$('a.ops-tab', sideList).forEach(function (a) {
+      var id = a.getAttribute('data-view'), b = badges[id], old = a.querySelector('.ops-badge');
+      if (b) {
+        shown.push(b.w || label(id));
+        var n = parseInt(b.v, 10);
+        if (n > 0) { sum += n; if (/\+$/.test(b.v)) more = true; }
+      }
+      if (old && b && old.getAttribute('data-n') === b.v && old.getAttribute('data-w') === b.w) return;   // (already there: nothing is touched)
+      if (old) a.removeChild(old);
+      if (!b) return;
+      var mark = el('span', { class: 'ops-badge bd-badge' + (b.v === '!' ? ' ops-badge-alert' : ''), 'data-n': b.v, 'data-w': b.w }, [
+        el('span', { 'aria-hidden': 'true', text: b.v }),
+        el('span', { class: 'vh', text: '（' + (b.w || b.v) + '）' })
+      ]);
+      var off = a.querySelector('.ops-side-off');
+      if (off) a.insertBefore(mark, off); else a.appendChild(mark);
+    });
+    // the menu's button (a phone): a dot, the sum of the numbers beside it, the words for a screen reader
+    menuDot.hidden = !shown.length;
+    var txt = sum ? (sum > 99 || more ? '99+' : String(sum)) : '';
+    if (menuDot.textContent !== txt) menuDot.textContent = txt;
+    menuDot.className = 'ops-menu-dot' + (txt ? ' n' : '');
+    var vh = shown.length ? '（' + shown.join('、') + '）' : '';
+    if (menuVh.textContent !== vh) menuVh.textContent = vh;
+  }
+
+  /* ---------------------------------------------------------------- the menu over the page (a phone) */
+  function canDrawer() { return !!root && root.classList.contains('ops-in') && !K.isWide(); }
+  function setInert(on) {
+    [skip, head, body].forEach(function (n) {
+      if (!n) return;
+      if (on) { n.setAttribute('inert', ''); n.setAttribute('aria-hidden', 'true'); } else { n.removeAttribute('inert'); n.removeAttribute('aria-hidden'); }
+    });
+  }
+  function openMenu() {
+    if (drawerOpen) return;
+    if (!canDrawer()) {
+      // (a PC: the menu is there already; the focus goes to the item of the screen shown)
+      if (root && root.classList.contains('ops-in')) K.focusEl(sideList.querySelector('a[aria-current]') || sideList.querySelector('a'));
+      return;
+    }
+    drawerOpen = true;
+    root.classList.add('ops-drawer-open');
+    doc.documentElement.classList.add('ops-locked');
+    menuBtn.setAttribute('aria-expanded', 'true');
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-modal', 'true');
+    drawer.setAttribute('aria-labelledby', 'ops-drawer-t');
+    scrim.hidden = false;
+    setInert(true);
+    K.focusEl(sideList.querySelector('a[aria-current]') || (whoLink.getAttribute('aria-current') ? whoLink : null) || sideList.querySelector('a') || whoLink);
+  }
+  function closeMenu(back) {
+    if (!drawerOpen) return;
+    drawerOpen = false;
+    root.classList.remove('ops-drawer-open');
+    doc.documentElement.classList.remove('ops-locked');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    drawer.removeAttribute('role');
+    drawer.removeAttribute('aria-modal');
+    drawer.removeAttribute('aria-labelledby');
+    scrim.hidden = true;
+    setInert(false);
+    if (back) K.focusEl(menuBtn);
+  }
+  function focusables() {
+    return K.$$('a[href], button:not([disabled])', drawer).filter(function (n) { return n.offsetWidth > 0 || n.offsetHeight > 0; });
+  }
+  function drawerKeys(e) {
+    if (!drawerOpen) return;
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      if (e.defaultPrevented) return;
+      e.preventDefault();
+      closeMenu(true);
+      return;
+    }
+    // (a browser without inert: Tab goes round inside the menu)
+    if (e.key === 'Tab') {
+      var all = focusables();
+      if (!all.length) return;
+      var i = all.indexOf(doc.activeElement), last = all.length - 1;
+      if (i < 0 || (!e.shiftKey && i === last) || (e.shiftKey && i === 0)) {
+        e.preventDefault();
+        K.focusEl(i < 0 ? all[0] : e.shiftKey ? all[last] : all[0]);
+      }
+    }
   }
 
   /* ---------------------------------------------------------------- showing a screen */
@@ -196,9 +377,11 @@
   function frame(id, title) {
     var hid = 'ops-v-' + id + '-h';
     var h = el('h2', { class: 'ops-h', id: hid, tabindex: '-1', text: title });
-    var body = el('div', { class: 'ops-view-body' });
-    var node = el('section', { class: 'ops-view', id: 'ops-v-' + id, 'aria-labelledby': hid, 'data-view': id }, [h, body]);
-    return { node: node, head: h, body: body };
+    var tabs = el('div', { class: 'ops-vhead-tabs' });
+    var bd = el('div', { class: 'ops-view-body' });
+    // the heading row: the title, and the screen's own tabs where it gives them (ctx.headTabs)
+    var node = el('section', { class: 'ops-view', id: 'ops-v-' + id, 'aria-labelledby': hid, 'data-view': id }, [el('div', { class: 'ops-vhead' }, [h, tabs]), bd]);
+    return { node: node, head: h, tabs: tabs, body: bd };
   }
   function show(id, focus) {
     var me = A.me(), v = viewInfo(id), md0 = mode(id, me);
@@ -212,7 +395,8 @@
     if (md0 === 'ro') f.body.appendChild(K.note('運営システムの期間ではないため、見るだけです。', 'warn'));
     var host = el('div', { class: 'ops-view-in' });
     f.body.appendChild(host);
-    var ctx = { view: id, me: me, phase: O.phase.now(), day: O.phase.today(), readOnly: md0 === 'ro', offPhase: md0 === 'off', setTitle: function (t) { f.head.textContent = t; } };
+    var ctx = { view: id, me: me, phase: O.phase.now(), day: O.phase.today(), readOnly: md0 === 'ro', offPhase: md0 === 'off', setTitle: function (t) { f.head.textContent = t; },
+      headTabs: function (row) { if (row) f.tabs.appendChild(row); } };
     try { cur.handle = v.mount(host, ctx) || null; } catch (e) { K.report(e); host.appendChild(K.note('この画面を表示できませんでした。ページを開き直してください。', 'err')); }
     navNow();
     O.emit('route', id);
@@ -239,6 +423,14 @@
     // (the screen that was asked for before the login)
     if (!name && wanted && visible(wanted)) { name = wanted; setHash(name); }
     wanted = '';
+    // #menu (old links, メニュー of before): the screen that was shown, and the menu opened over it
+    if (name === 'menu') {
+      name = cur.id && cur.id !== 'trial' && visible(cur.id) ? cur.id : firstView();
+      setHash(name);
+      if (name !== cur.id || cur.handle === null) show(name, false); else navNow();
+      openMenu();
+      return;
+    }
     if (!name || !visible(name)) {
       var first = firstView();
       if (hashName() !== first) { setHash(first); }
@@ -332,7 +524,7 @@
     ]);
   }
 
-  /* ---------------------------------------------------------------- アカウント and メニュー (the shell's own screens) */
+  /* ---------------------------------------------------------------- アカウント (the shell's own screen) */
   function mountMe(host) {
     var me = A.me();
     if (!me) return null;
@@ -359,29 +551,16 @@
     var th = K.radios('明るさ', [{ value: '', label: '端末の設定に合わせる' }, { value: 'light', label: '明るい' }, { value: 'dark', label: '暗い' }], function (v) { theme(v); });
     th.set(themeNow());
     host.appendChild(th.node);
+    // (what メニュー's screen held besides the list of screens: the trial's 役割を試す)
+    slots.menu = el('div', { class: 'ops-menu-extra' });
+    host.appendChild(slots.menu);
+    O.emit('menuscreen', { node: slots.menu });
     host.appendChild(K.sub('ログアウト'));
     host.appendChild(el('div', { class: 'ops-btns' }, K.btn('ログアウト', '', function () { A.logout(); })));
     return null;
   }
-  function mountMenu(host) {
-    var me = A.me(), n = navOf(me);
-    var items = n.menu.concat(['me']).map(function (id) {
-      return el('a', { class: 'ops-menu-a', href: '#' + id }, [K.ic(id), el('span', { text: label(id, me) }), mode(id, me) === 'off' ? el('span', { class: 'ops-menu-n', text: '期間外' }) : null]);
-    });
-    host.appendChild(el('nav', { 'aria-label': 'メニュー' }, K.rows(items)));
-    if (n.bar.length) {
-      host.appendChild(K.sub('下のタブにある画面'));
-      host.appendChild(el('nav', { 'aria-label': '下のタブにある画面' }, K.rows(n.bar.map(function (id) { return el('a', { class: 'ops-menu-a', href: '#' + id }, [K.ic(id), el('span', { text: label(id, me) })]); }))));
-    }
-    slots.menu = el('div', { class: 'ops-menu-extra' });
-    host.appendChild(slots.menu);
-    O.emit('menuscreen', { node: slots.menu });
-    host.appendChild(el('div', { class: 'ops-btns' }, K.btn('ログアウト', '', function () { A.logout(); })));
-    return null;
-  }
   O.register({ id: 'shell', title: '骨組み', views: [
-    { id: 'me', title: 'アカウント', mount: mountMe },
-    { id: 'menu', title: 'メニュー', mount: mountMenu }
+    { id: 'me', title: 'アカウント', mount: mountMe }
   ] });
 
   /* ---------------------------------------------------------------- the clock, the store, the person: what follows */
@@ -421,10 +600,12 @@
       headNow();
       bandNow();
       if (!started) return;
+      // (another person: the marks of the one before go; the parts started for the new one give theirs)
+      if (who !== lastWho) { badges = {}; badgesNow(); }
       partsNow();
       if (who !== lastWho) {
-        // just logged in from アカウント or メニュー (the login screen was shown there): on to the person's first screen
-        if (who && !lastWho && A.state() === 'in' && CORE[hashName()]) setHash(firstView());
+        // just logged in from アカウント or #menu (the login screen was shown there): on to the person's first screen
+        if (who && !lastWho && A.state() === 'in' && (CORE[hashName()] || hashName() === 'menu')) setHash(firstView());
         // logged out: the next person does not start on the screen this one left
         if (!who) { wanted = ''; if (hashName() && hashName() !== 'trial') setHash(''); }
         lastWho = who; say(''); leave(); cur.id = ''; route(true); return;
@@ -432,8 +613,11 @@
       navNow();
       refresh('me');
     });
-    window.addEventListener('hashchange', function () { route(true); });
-    K.onWide(function () { navNow(); });
+    // (another screen: the menu over the page closes first, so that the new heading can take the focus)
+    window.addEventListener('hashchange', function () { closeMenu(false); route(true); });
+    // (the browser's back: the menu over the page closes; the screen before comes back by the address, as before)
+    window.addEventListener('popstate', function () { if (drawerOpen) closeMenu(true); });
+    K.onWide(function () { if (K.isWide()) closeMenu(false); navNow(); });
     window.setInterval(tick, 5000);
     doc.addEventListener('visibilitychange', function () { if (!doc.hidden) tick(); });
     var slow = window.setTimeout(function () { if (!started) { band.hidden = false; band.textContent = BAND.slow; band.className = 'ops-band err'; } }, S.TIMEOUT);
@@ -469,6 +653,7 @@
     if (key) O.mods.forEach(function (m) { if (m.start) { try { m.start(me); } catch (e) { K.report(e); } } });
   }
 
-  O.shell = { go: go, current: function () { return cur.id; }, visible: visible, mode: mode, ids: ids, label: label, say: say, slot: slot, theme: theme, themeNow: themeNow, refresh: refresh, route: route, NAV: NAV };
+  O.shell = { go: go, current: function () { return cur.id; }, visible: visible, mode: mode, ids: ids, label: label, say: say, slot: slot, theme: theme, themeNow: themeNow, refresh: refresh, route: route, NAV: NAV,
+    badge: badge, menu: function (open) { if (open) openMenu(); else closeMenu(false); }, menuOpen: function () { return drawerOpen; } };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
 })();

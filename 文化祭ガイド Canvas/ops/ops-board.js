@@ -453,27 +453,19 @@
       }
     };
   }
-  // the number of unread threads: after 掲示板 in the shell's tabs, and at the start of the page's title
-  var unread = 0, navWatch = null;
+  // the number of unread threads: on 掲示板 in the shell's menu (the shell draws the mark and keeps it), and at the
+  // start of the page's title
+  var unread = 0;
   function badgeNow() {
     var want = unread ? (unread > 99 ? '99+' : String(unread)) : '';
-    K.$$('.ops-tab[data-view="board"] .ops-tab-l').forEach(function (l) {
-      var old = l.querySelector('.bd-badge');
-      if ((old ? old.getAttribute('data-n') : '') === want) return;   // (already there: nothing is touched)
-      if (old) l.removeChild(old);
-      if (want) l.appendChild(el('span', { class: 'bd-badge', 'data-n': want }, [el('span', { 'aria-hidden': 'true', text: want }), el('span', { class: 'vh', text: '（未読 ' + unread + '件）' })]));
-    });
+    if (O.shell && typeof O.shell.badge === 'function') O.shell.badge('board', want, want ? '掲示板の未読 ' + unread + '件' : '');
     if (O.shift && typeof O.shift.mark === 'function') O.shift.mark('board', want ? '(掲示板' + want + ')' : '');
   }
   function badge(n) {
     unread = typeof n === 'number' && n > 0 ? Math.floor(n) : 0;
-    if (!navWatch && window.MutationObserver) {
-      // (the shell builds its tabs again on every change of screen: the mark is put back)
-      navWatch = new window.MutationObserver(function () { badgeNow(); });
-      K.$$('.ops-tabs, .ops-tabbar').forEach(function (n2) { navWatch.observe(n2, { childList: true }); });
-    }
     badgeNow();
   }
+  // (a new person: the shell took the marks away; the count of the board is given again)
   O.on('route', function () { window.setTimeout(badgeNow, 0); });
   function kit() {
     return {

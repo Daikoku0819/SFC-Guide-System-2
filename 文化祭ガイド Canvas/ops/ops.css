@@ -105,7 +105,7 @@ html.ops-locked, html.ops-locked body { overflow: hidden; }
 .ops-menu-btn .ops-ic { width: 26px; height: 26px; }
 .ops-menu-w { display: block; }
 /* the mark on the button: a dot, and the sum of the numbers beside it */
-.ops-menu-dot { position: absolute; top: 3px; left: 31px; display: inline-flex; align-items: center; gap: 2px; min-height: 12px; padding: 0 4px 0 2px;
+.ops-menu-dot { position: absolute; top: 3px; right: 1px; display: inline-flex; align-items: center; gap: 2px; min-height: 12px; padding: 0 4px 0 2px;
   border-radius: 999px; background: var(--canvas); color: var(--ink); font-size: 12px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
 .ops-menu-dot::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: rgb(var(--madder)); box-shadow: 0 0 0 1.5px var(--canvas); }
 .ops-menu-dot:not(.n) { padding: 0; background: none; }
@@ -156,7 +156,7 @@ html.ops-locked, html.ops-locked body { overflow: hidden; }
   :root { --ops-barh: 44px; }
   .ops-menu-btn { width: 48px; min-height: 44px; padding: 0; }
   .ops-menu-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .ops-menu-dot { top: 4px; left: 28px; }
+  .ops-menu-dot { top: 3px; right: 0; }
 }
 /* a phone of 480 px or more (and a tablet held upright): the date in the bar too */
 @media (min-width: 480px) {

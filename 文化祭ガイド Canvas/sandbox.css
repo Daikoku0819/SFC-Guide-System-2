@@ -1,0 +1,24 @@
+/* 文化祭ガイド Canvas: お試し版の表示（sandbox.js）。お試し版でないときは、ここの指定に当てはまる要素はありません。
+   The line at the top of the admin view (.sbx-note: words with a bar at the left, no box) and the small line at the end
+   of the menu (.dr-sbx). Loaded after the admin's own styles. */
+.sbx-note {
+  display: flex; flex-direction: column; gap: 4px; margin: 2px 0 0; padding: 2px 0 2px 12px;
+  border-left: 3px solid var(--accent-ink); font-size: 13.5px; line-height: 1.6; color: var(--ink);
+}
+.sbx-t b { font-weight: 700; margin-right: .25em; }
+.sbx-t2 { color: var(--ink-2); font-size: 12.5px; }
+.sbx-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.sbx-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.sbx-tools:empty { display: none; }
+/* 「役割を試す」 (admin.js): the label and its select on one line */
+.sbx-role-f { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.sbx-role-f .sbx-role { width: auto; max-width: 18em; min-height: 36px; font-size: 13px; }
+.sbx-clear { min-height: 36px; padding: 0 14px; font-size: 13px; }
+.sbx-msg { font-size: 12.5px; color: var(--ink-2); }
+.sbx-msg:empty { display: none; }
+/* on a PC: one row under the header, the button at its right */
+.adm-pc > .sbx-note { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 12px 0 0; }
+.adm-pc > .sbx-note .sbx-t { flex: 1 1 auto; min-width: 0; }
+
+/* the menu: the last line, small and quiet */
+.dr-sbx { margin-top: 12px; padding: 0 12px 0 10px; border-left: 2px solid var(--accent-ink); font-size: 12px; line-height: 1.55; color: var(--ink-2); }

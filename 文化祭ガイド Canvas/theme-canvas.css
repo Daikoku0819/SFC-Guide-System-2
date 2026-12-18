@@ -608,7 +608,7 @@
 
 @media (prefers-color-scheme: dark) {
   /* a project's wait or crowd in its sheet glows as a viridian line at night (a block of paint turned olive) */
-  :root:not([data-theme="light"]) .lv-status:not(.lv-paused, .lv-cancelled, .lv-ticket-out, .lv-sold-out, .lv-closed) {
+  :root:not([data-theme="light"]) .lv-status:not(.lv-paused, .lv-cancelled, .lv-ticket-out, .lv-closed) {
     background: rgb(var(--viridian) / var(--k-warm-tint)); box-shadow: inset 0 0 0 1px rgb(var(--viridian) / var(--madder-rim));
   }
 }

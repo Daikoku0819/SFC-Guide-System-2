@@ -5,6 +5,7 @@
   after live.js. On the platform, in the single file opened from the phone (file://) and on any other host it does nothing.
 
   WHEN (decided once, at load)
+    - not the trial (window.ADMIN_SANDBOX !== true: sandbox.js is the source there), AND
     - no window.claude (live.js found no platform), AND
     - the page is on <owner>.github.io over https: the repository is in the address (below), OR
     - tests only: the host is a loopback name (127.0.0.1, localhost, [::1]) and window.__LIVE_GH = { owner, repo, folder,
@@ -47,13 +48,27 @@
     login()                who the token belongs to, if GitHub said ('' otherwise)
     lastSave()             { at: Date, rev, published: boolean } of this page's last commit of data.json, or null
     on(fn) -> off()        fn({ type: 'token' | 'saved' | 'published' })
+  For the admin view's members (admin-github.js; the file live/members.json, members-crypto.js):
+    useToken(t)            Promise<as check()>: a token held in this page's memory only (never kept in a storage): the one
+                           the members' list holds, opened with a member's password
+    eraseKept()            the token kept on this device by the older way in (password + token) goes from both storages
+    members.pages()        Promise<{ status: 'none' | 'ok' | 'error', text }>: GitHub Pages' copy (same origin)
+    members.api()          Promise<{ status: 'none' | 'ok', sha, text }>: the repository's copy (a checked token)
+    members.write(fn, message)   one commit of members.json, in the same queue as data.json: fn({ sha, text }, token)
+                           -> Promise<new text>; a conflict reads again and calls fn again (up to 4 tries); rejects with
+                           fn's own refusal, or { outcome, code, message } as the other writes
+    setMode('members')     the words of a refused write about the token say to ask 総務 (no token is entered here)
+    probe(t)               Promise<{ status: 'push' | 'read' | 'dead' | 'unknown' }>: another token asked about (GET of the
+                           repository with it), the one in use stays: before a new token is registered, the old one
+                           must be 'dead' (deleted on GitHub)
   Tests only: window.__LIVE_TEST.ghEveryMs, .ghAgainMs, .ghPollMs shorten the 3 minutes, the 45 s and the 20 s.
 */
 (function () {
   'use strict';
 
   var L = window.LIVE, doc = document;
-  if (!L || typeof L.attach !== 'function' || L.github || window.claude) return;
+  // (the trial, sandbox.js: never GitHub, not even on github.io)
+  if (!L || typeof L.attach !== 'function' || L.github || window.claude || window.ADMIN_SANDBOX === true) return;
 
   var API = 'https://api.github.com';
   var TEST = window.__LIVE_TEST || {};
@@ -62,7 +77,7 @@
   var AGAIN = TEST.ghAgainMs > 0 ? TEST.ghAgainMs : 45000;
   var POLL = TEST.ghPollMs > 0 ? TEST.ghPollMs : 20000;
   var ABORT = 20000, MAX_FILE = 2 * 1024 * 1024, MAX_IMG = 5 * 1024 * 1024, POLL_FOR = 15 * 60000;
-  var DATA = 'live/data.json', IMG_DIR = 'live/img/';
+  var DATA = 'live/data.json', IMG_DIR = 'live/img/', MEMBERS = 'live/members.json', MAX_MEMBERS = 256 * 1024;
   var TOKEN_KEY = 'sfcfes35.ghToken';
   var TOKEN = /^(?:github_pat_[A-Za-z0-9_]{20,255}|gh[pousr]_[A-Za-z0-9]{20,255})$/;
   var OWNER = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/, REPO = /^[A-Za-z0-9._-]{1,100}$/, BRANCH = /^[A-Za-z0-9._\/-]{1,200}$/;
@@ -264,8 +279,9 @@
   function api(method, path, o) {
     o = o || {};
     if (!guard()) return Promise.reject({ status: 0, code: 'stopped' });
-    if (!token) return Promise.reject({ status: 401, code: 'no_token' });
-    var h = { 'Accept': o.accept || 'application/vnd.github+json', 'Authorization': 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28' };
+    var tk = o.token || token;
+    if (!tk) return Promise.reject({ status: 401, code: 'no_token' });
+    var h = { 'Accept': o.accept || 'application/vnd.github+json', 'Authorization': 'Bearer ' + tk, 'X-GitHub-Api-Version': '2022-11-28' };
     if (o.body) h['Content-Type'] = 'application/json';
     return within(API + path, { method: method, headers: h, body: o.body ? JSON.stringify(o.body) : undefined, cache: 'no-store',
       credentials: 'omit', referrerPolicy: 'no-referrer', mode: 'cors' }).then(function (r) {
@@ -346,6 +362,28 @@
     });
   }
 
+  // a token for this page load only (the members' list holds it): checked, never kept in a storage
+  function useToken(t) {
+    t = typeof t === 'string' ? t.trim() : '';
+    if (!TOKEN.test(t)) return Promise.resolve({ ok: false, outcome: 'denied', code: 'wrong', message: SAY.wrong });
+    token = t; kept = null; tokenOk = false; login = '';
+    return check();
+  }
+  var membersMode = false;
+  // another token, asked about without being used (the one in use stays): 'push' (it can write to this repository),
+  // 'read' (it cannot), 'dead' (GitHub does not take it: deleted or expired), 'unknown' (no answer: the network, a limit)
+  function probe(t) {
+    t = typeof t === 'string' ? t.trim() : '';
+    if (!TOKEN.test(t)) return Promise.resolve({ status: 'dead' });
+    return api('GET', repoPath(), { token: t }).then(function (res) {
+      if (res.status === 200 && isObj(res.body)) return { status: isObj(res.body.permissions) && res.body.permissions.push === true ? 'push' : 'read' };
+      if (limited(res)) return { status: 'unknown' };
+      if (res.status === 401) return { status: 'dead' };
+      if (res.status === 404) return { status: 'read' };
+      return { status: 'unknown' };
+    }, function () { return { status: 'unknown' }; });
+  }
+
   /* ---------------------------------------------------------------- writing data.json */
   // the repository's copy of data.json: { sha, rev, docs } (sha null: no file yet)
   function readFile() {
@@ -371,14 +409,14 @@
   var KIND = { news: 'お知らせ', status: '企画の状況', stage: 'ステージの遅れ・中止', settings: '雨天時プログラムの設定', edits: '掲載内容の修正', images: '企画の画像' };
   function messageFor(path, body) {
     var name = path.split('/')[0];
-    if (name === 'settings') return '管理画面: ' + (body && body.rain ? '雨天時プログラムに切り替え' : '通常のプログラムに戻す');
+    if (name === 'settings') return '管理画面: ' + (body && body.rain ? '雨天時プログラムに切り替え' : '晴天時プログラムに戻す');
     return '管理画面: ' + (KIND[name] || 'データ') + 'を' + (body === null ? '削除' : '保存') + ' (' + path + ')';
   }
   function words(e, verb, what) {
     var n = limited(e), v = verb || '保存';
     if (e && e.status === 0) return { outcome: 'offline', code: 'network', message: 'インターネットに接続できないため' + v + 'できませんでした。接続を確かめてから、もう一度お試しください。' };
     if (n) return { outcome: 'busy', code: 'rate_limited', wait: n, message: busyWords(n, v + 'できませんでした') };
-    if (e && e.status === 401) return { outcome: 'denied', code: 'token', message: 'GitHub のトークンが使えないため' + v + 'できませんでした。有効期限が切れていないか確かめて、「トークンを削除」から入力し直してください。' };
+    if (e && e.status === 401) return { outcome: 'denied', code: 'token', message: 'GitHub のトークンが使えないため' + v + 'できませんでした。' + (membersMode ? '総務に連絡してください（登録されているトークンの有効期限が切れている可能性があります）。' : '有効期限が切れていないか確かめて、「トークンを削除」から入力し直してください。') };
     if (e && (e.status === 403 || e.status === 404)) return { outcome: 'denied', code: 'no_write', message: 'このトークンには書き込みの権限がないため' + v + 'できませんでした。Contents を Read and write にしたトークンを入力し直してください。' };
     if (conflict(e)) return { outcome: 'failed', code: 'conflict', message: 'ほかの端末の保存と重なったため' + v + 'できませんでした。もう一度お試しください。' };
     if (e && e.status === 413) return { outcome: what === 'image' ? 'too_large' : 'failed', code: 'too_large', message: what === 'image' ? '画像が大きすぎます。別の画像でお試しください。' : v + 'できませんでした。' };
@@ -498,6 +536,49 @@
     return localImg[s] || IMG_DIR + s;
   }
 
+  /* ---------------------------------------------------------------- the members' list (live/members.json) */
+  // GitHub Pages' copy, as every visitor could read it (only the admin view's gate asks for it)
+  function membersPages() {
+    if (!guard()) return Promise.resolve({ status: 'error', text: null });
+    return within(MEMBERS + '?v=' + Math.floor(Date.now() / 60000), { credentials: 'same-origin', cache: 'no-cache' }).then(function (r) {
+      if (r.status === 404) return { status: 'none', text: null };
+      if (!r.ok) return { status: 'error', text: null };
+      return r.text().then(function (t) { return { status: 'ok', text: t.length <= MAX_MEMBERS ? t : '' }; });
+    }, function () { return { status: 'error', text: null }; });
+  }
+  // the repository's copy (inside the queue: no other commit crosses it)
+  function membersFile() {
+    return api('GET', filePath(MEMBERS) + '?ref=' + enc(branch)).then(function (res) {
+      if (res.status === 404) return { status: 'none', sha: null, text: null };
+      var b = res.body;
+      if (res.status !== 200 || !isObj(b) || typeof b.sha !== 'string' || typeof b.content !== 'string' || b.encoding !== 'base64') throw res;
+      var t = fromB64(b.content);
+      return { status: 'ok', sha: b.sha, text: t.length <= MAX_MEMBERS ? t : '' };
+    });
+  }
+  function membersApi() {
+    if (!tokenOk || !guard()) return Promise.reject(words({ status: 401 }, '読み込み'));
+    return serial(membersFile).then(null, function (e) { throw e && e.outcome ? e : words(e, '読み込み'); });
+  }
+  function membersWrite(fn, message) {
+    if (!tokenOk || !guard()) return Promise.reject(words({ status: 401 }, '保存'));
+    return serial(function () {
+      return retrying(function () {
+        return membersFile().then(function (cur) {
+          return Promise.resolve(fn(cur, token)).then(function (text) {
+            if (typeof text !== 'string') return null;
+            var put = { message: message, content: toB64(text), branch: branch };
+            if (cur.sha) put.sha = cur.sha;
+            return api('PUT', filePath(MEMBERS), { body: put }).then(function (res) {
+              if (res.status !== 200 && res.status !== 201) throw res;
+              return { ok: true };
+            });
+          });
+        });
+      });
+    }).then(null, function (e) { throw e && e.status === undefined && (e.outcome || e.code) ? e : words(e, '保存'); });
+  }
+
   /* ---------------------------------------------------------------- attach */
   hooks = L.attach({
     health: health,
@@ -518,6 +599,11 @@
     setToken: setToken,
     forget: forget,
     login: function () { return login; },
+    useToken: useToken,
+    probe: probe,
+    eraseKept: function () { keep('', null); if (kept) { kept = null; tell('token'); } },
+    members: { pages: membersPages, api: membersApi, write: membersWrite },
+    setMode: function (m) { membersMode = m === 'members'; },
     lastSave: function () { return saved ? { at: saved.at, rev: saved.rev, published: saved.published } : null; },
     on: function (fn) { listeners.push(fn); return function () { var i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); }; }
   };

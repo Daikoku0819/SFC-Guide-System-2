@@ -23,6 +23,11 @@
   --p-orange: #e67417;
   --accent: var(--p-vermilion);
   --accent-ink: #b5321a;
+  /* the colours the festival staff may give words they write (GUIDE.fmt: .fmt-c). Each 4.5:1 or more on every paper the
+     texts lie on (light: #fff, #f3f0f6, #fbecc0, the notices' wash; night: #13152a to #2b3756), and told apart from the
+     ink and from one another with every kind of colour vision as far as four colours at that contrast allow (admin
+     DESIGN: CIEDE2000 9 or more for protan and deutan). A theme gives its own four values under the same names. */
+  --fmt-red: #c0174a; --fmt-orange: #9a5200; --fmt-green: #08705a; --fmt-blue: #1d5fc0;
   --on-accent: #ffffff;
   --focus: #1b4fd8;
   /* the kinds of a note on the ご案内 page: a ban (禁止), a rule to follow (注意), a request (お願い). As text on the
@@ -118,6 +123,7 @@
     --p-turquoise: #3fc0d3;
     --p-orange: #f79a4a;
     --accent-ink: #ff8a70;
+    --fmt-red: #ffa0a8; --fmt-orange: #e6a640; --fmt-green: #3cb985; --fmt-blue: #82b0ff;
     --on-accent: #1a0d09;
     --focus: #9db8ff;
     --rule-ban: #ff9482;
@@ -184,6 +190,7 @@
   --p-turquoise: #3fc0d3;
   --p-orange: #f79a4a;
   --accent-ink: #ff8a70;
+  --fmt-red: #ffa0a8; --fmt-orange: #e6a640; --fmt-green: #3cb985; --fmt-blue: #82b0ff;
   --on-accent: #1a0d09;
   --focus: #9db8ff;
   --rule-ban: #ff9482;
@@ -1444,7 +1451,7 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 /* ------------------------------------------------------------ live data (live.js) */
 /* the state of a project, in words; the colour only groups them: going on / over for today / stopped */
 .tag.lv-st { background: var(--g-deco-t); color: var(--ink); }
-.tag.lv-ticket-out, .tag.lv-sold-out, .tag.lv-closed { background: var(--ink-2); color: var(--surface); }
+.tag.lv-ticket-out, .tag.lv-closed { background: var(--ink-2); color: var(--surface); }
 .tag.lv-paused, .tag.lv-cancelled { background: var(--accent-ink); color: var(--on-accent); }
 .tag.lv-rain { background: var(--m-water); color: var(--ink); }
 .lv-shift { margin-left: 6px; font-weight: 700; color: var(--accent-ink); white-space: nowrap; }
@@ -1453,7 +1460,7 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .lv-when { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lv-line .lv-when { margin-left: auto; }
 .lv-status { background: var(--g-deco-t); }
-.lv-status.lv-paused, .lv-status.lv-cancelled, .lv-status.lv-ticket-out, .lv-status.lv-sold-out, .lv-status.lv-closed { background: var(--surface-2); box-shadow: inset 4px 0 0 var(--accent-ink); }
+.lv-status.lv-paused, .lv-status.lv-cancelled, .lv-status.lv-ticket-out, .lv-status.lv-closed { background: var(--surface-2); box-shadow: inset 4px 0 0 var(--accent-ink); }
 .lv-rainline { background: var(--m-water); }
 .lv-fix { background: none; padding: 0; font-size: 12.5px; color: var(--ink-2); align-items: center; }
 .tag.lv-fixtag { background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); }
@@ -1481,9 +1488,6 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .lv-banner { padding: 12px 14px 14px; border-radius: var(--r-m); background: var(--m-water); }
 .lv-bh { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; line-height: 1.4; }
 .lv-bh svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.lv-rain-word { color: #1d5fc0; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lv-rain-word { color: #82b0ff; } }
-:root[data-theme="dark"] .lv-rain-word { color: #82b0ff; }
 .lv-bt { font-size: 13px; line-height: 1.6; margin-top: 4px; }
 .lv-moves { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .lv-move {
@@ -1587,6 +1591,68 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .adm-count { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .adm-count.over { color: var(--accent-ink); font-weight: 700; }
 .adm-hint { font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
+/* the tools of a field that takes formatting (admin.js fmtBar): a row of small buttons above the field, the one that
+   is on filled with the theme's Prussian blue (as a chosen choice); the colours in a short list under 色 */
+.adm-fmtwrap { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.adm-fmtbar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.adm-fmtbtn, .adm-palbtn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; font: inherit; font-size: 13.5px;
+  color: var(--ink); background: var(--surface); border: 1px solid var(--edge, var(--line-2)); border-radius: var(--r-s); cursor: pointer;
+}
+.adm-fmtbtn[aria-pressed="true"] { background: rgb(var(--prussian, 18 72 130)); border-color: rgb(var(--prussian, 18 72 130)); color: var(--canvas); }
+.adm-fmtico { font-family: Georgia, "Times New Roman", serif; font-size: 15px; line-height: 1; min-width: 10px; text-align: center; }
+.adm-fmtico.b { font-weight: 700; }
+.adm-fmtico.i { font-style: italic; }
+.adm-fmtcaret { font-size: 11px; color: inherit; }
+.adm-swatch { flex: none; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--edge, var(--line-2)); background: var(--surface); }
+.adm-swatch.none { background: linear-gradient(to top right, transparent 45%, var(--ink-2) 45% 55%, transparent 55%), var(--surface); }
+.adm-swatch.fmt-sw-red { background: var(--fmt-red); }
+.adm-swatch.fmt-sw-orange { background: var(--fmt-orange); }
+.adm-swatch.fmt-sw-green { background: var(--fmt-green); }
+.adm-swatch.fmt-sw-blue { background: var(--fmt-blue); }
+.adm-fmtpal {
+  /* (above the tools: the words to colour, under them, stay in sight) */
+  position: absolute; z-index: 5; bottom: calc(100% + 4px); left: 0; display: grid; grid-template-columns: repeat(5, auto); gap: 6px;
+  padding: 8px; background: var(--surface); border: 1px solid var(--edge, var(--line-2)); border-radius: var(--r-s); box-shadow: 0 6px 18px -8px var(--shade, rgba(0, 0, 0, .3));
+}
+.adm-fmtpal[hidden] { display: none; }
+.adm-fmtpal { width: max-content; max-width: calc(100vw - 32px); }
+.adm-palbtn { font-weight: 700; white-space: nowrap; }
+/* (the advice under the colours takes the list's width, never widens it) */
+.adm-paltip { grid-column: 1 / -1; width: 0; min-width: 100%; margin: 2px 2px 0; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+/* a mark without its partner, full-width brackets: said under the field as it is typed */
+.adm-fmtwarn { font-size: 12.5px; line-height: 1.5; color: var(--accent-ink); font-weight: 700; }
+.adm-fmtwarn[hidden] { display: none; }
+.adm-palbtn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px rgb(var(--prussian, 18 72 130)); }
+.adm-fmtmsg { font-size: 12.5px; line-height: 1.5; color: var(--accent-ink); font-weight: 700; }
+.adm-fmtmsg:empty { display: none; }
+.adm-fmtpv { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.adm-fmtpv-v > .callout, .adm-fmtpv-v > .pj-desc { margin: 0; }
+.adm-fmtpv[hidden] { display: none; }
+/* the line of a state or of a performance in the preview, as the project's sheet draws it */
+.adm-prev > .adm-prev-line { flex: 1 1 14em; min-width: 0; margin: 0; }
+.adm-prev > .lv-shift-line { display: flex; flex-wrap: wrap; gap: 0 8px; }
+/* a one-line field (a note): the tools in the row of its name, on a line of their own under the name, or beside it
+   where the field is wide enough (then the field stays as low as before: 保存 of the status stays in sight on a PC) */
+.adm-fmtfield { container: fmtf / inline-size; }
+.adm-lrow-fmt { flex-wrap: wrap; align-items: center; row-gap: 6px; }
+.adm-lrow-fmt > .adm-fmtwrap { order: 3; flex: 1 0 100%; }
+.adm-lrow-fmt > .adm-count { margin-left: auto; }
+@container fmtf (min-width: 440px) {
+  .adm-lrow-fmt > .adm-fmtwrap { order: 0; flex: 0 1 auto; margin-left: 12px; }
+}
+/* one row in a narrow field (a phone, a column of three on a PC): the B and I signs step aside (the words say it) */
+@container fmtf (max-width: 340px) {
+  .adm-fmtbar { gap: 4px; }
+  .adm-fmtbtn { padding: 0 8px; }
+  .adm-fmtico { display: none; }
+  .adm-fmtpal { grid-template-columns: repeat(3, auto); }
+}
+@media (forced-colors: active) {
+  .adm-fmtbtn[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .adm-palbtn[aria-pressed="true"] { outline: 2px solid Highlight; }
+  .adm-swatch { forced-color-adjust: none; }
+}
 .adm-input {
   width: 100%; min-height: 44px; padding: 9px 12px; font: inherit; font-size: 16px; line-height: 1.5;
   color: var(--ink); background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-s);
@@ -1928,6 +1994,18 @@ textarea.adm-input { resize: vertical; min-height: 5.5em; }
 .nw-dmain { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .nw-dtitle { font-size: 19px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
 .nw-dbody { font-size: 15px; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
+/* the staff's formatting of what they write (GUIDE.fmt): bold, italics (an oblique of the Japanese face where it has
+   none), four colours. In forced colours a colour becomes the text's own: a dotted line under the words keeps them
+   apart from the rest (bold and italics stay as they are) */
+.fmt-b { font-weight: 700; }
+.fmt-i { font-style: italic; }
+.fmt-red { color: var(--fmt-red); }
+.fmt-orange { color: var(--fmt-orange); }
+.fmt-green { color: var(--fmt-green); }
+.fmt-blue { color: var(--fmt-blue); }
+@media (forced-colors: active) {
+  .fmt-c { color: CanvasText; text-decoration: underline dotted; text-underline-offset: .2em; }
+}
 .nw-rel { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 .nw-rel-h { font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
 /* the projects a notice names, by their names: the admin view's preview of a notice (GUIDE.noticeLook) */

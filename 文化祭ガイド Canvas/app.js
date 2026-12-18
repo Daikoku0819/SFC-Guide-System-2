@@ -491,7 +491,8 @@
       // last, so that it never counts as a line of the card (app.css lays it on the square)
       isVisited(p.id) ? visitMark() : null
     ]);
-    main.addEventListener('click', function () { openProject(p.id, main); });
+    // (opts.onOpen: the admin view's preview of the list opens its own editor instead of the project's sheet)
+    main.addEventListener('click', function () { if (opts.onOpen) opts.onOpen(p.id, main); else openProject(p.id, main); });
     var media = cardMedia(p);
     media.addEventListener('click', function () { main.click(); });
     // a fourth line (a show's times, a stall's menu) leaves the title one line, so every card keeps its height (app.css)
@@ -894,14 +895,17 @@
         markPair(p)
       ]));
     }
-    if (p.desc) kids.push(el('p', { class: 'pj-desc', text: p.desc }));
+    // a description or note the festival staff corrected keeps their formatting (live.js: applyEdit; p.desc and p.note
+    // hold the same words without it, for the search, the lists and the cards)
+    var fx = p._fmt || {};
+    if (p.desc) kids.push(el('p', { class: 'pj-desc' }, fx.desc ? fmt.nodes(fx.desc) : p.desc));
     else if (p.descMissing) kids.push(el('p', { class: 'pj-desc none', text: '紹介文は元の写真が不鮮明で読み取れなかったため、収録していません。' }));
     if (p.desc && p.descNote) kids.push(el('p', { class: 'pj-desc none', text: p.descNote }));
     var tb = timesBlock(p) || hoursBlock(p);
     if (tb) kids.push(tb);
     if (p.noTicket) kids.push(el('p', { class: 'callout', text: 'チケットの配布はありません。' }));
     if (p.rainNote) kids.push(el('p', { class: 'callout', text: p.rainNote }));
-    if (p.note) kids.push(el('p', { class: 'callout', text: p.note }));
+    if (p.note) kids.push(el('p', { class: 'callout' }, fx.note ? fmt.nodes(fx.note) : p.note));
     var venue = venueOf(p);
     if (venue && !p.noTicket && p.times) kids.push(el('p', { class: 'callout' }, ['当日券は', el('b', { text: venue.ticket }), 'の配布ブースで、開演15分前まで配布します。']));
     if (venue && venue.note) kids.push(el('p', { class: 'callout', text: venue.note }));
@@ -2197,6 +2201,186 @@
     if (at < text.length) out.push(text.slice(at));
     return out;
   }
+  /* The formatting of the words the festival staff write in the admin view (a notice's body, a corrected description or
+     note, the note of a state or of a performance): a small markup of the saved text, never HTML. [[太字:…]] bold,
+     [[斜体:…]] italic, [[赤:…]] [[オレンジ:…]] [[緑:…]] [[青:…]] a colour of the palette (app.css: .fmt-c, a value for
+     each theme). Up to 3 levels inside one another; deeper, unclosed, unknown or stray marks stay as the characters
+     they are, so a text without the marks reads exactly as before. \[[ and \]] write the brackets themselves.
+     (rich() above is the guide's own wording, F.info, and never sees these texts.) Shared by live.js (its checks),
+     topbar.js (the notices) and admin.js (the editor): GUIDE.fmt. */
+  var FMT_KINDS = { '太字': ['b'], '斜体': ['i'], '赤': ['c', 'red'], 'オレンジ': ['c', 'orange'], '緑': ['c', 'green'], '青': ['c', 'blue'] };
+  var FMT_COLORS = [{ id: 'red', name: '赤' }, { id: 'orange', name: 'オレンジ' }, { id: 'green', name: '緑' }, { id: 'blue', name: '青' }];
+  var FMT_DEPTH = 3, FMT_RAW = 3, FMT_OPEN = /^\[\[(太字|斜体|赤|オレンジ|緑|青):/;
+  // the marks of a text in order: text runs, opening and closing marks, each with where it stands in the raw string
+  function fmtTokens(s) {
+    var toks = [], i = 0, run = '', runAt = 0, m;
+    function flush(at) { if (run) toks.push({ t: 'x', v: run, a: runAt, b: at }); run = ''; }
+    while (i < s.length) {
+      var c = s.charAt(i);
+      if (c === '\\' && (s.substr(i + 1, 2) === '[[' || s.substr(i + 1, 2) === ']]')) {
+        if (!run) runAt = i;
+        run += s.substr(i + 1, 2); i += 3; continue;
+      }
+      if (c === '[' && s.charAt(i + 1) === '[' && (m = FMT_OPEN.exec(s.slice(i, i + 8)))) {
+        flush(i); toks.push({ t: 'o', name: m[1], a: i, b: i + m[0].length }); i += m[0].length; continue;
+      }
+      if (c === ']' && s.charAt(i + 1) === ']') { flush(i); toks.push({ t: 'c', a: i, b: i + 2 }); i += 2; continue; }
+      if (!run) runAt = i;
+      run += c; i += 1;
+    }
+    flush(i);
+    // pair the marks; what has no partner, or stands too deep, is text again
+    var stack = [];
+    toks.forEach(function (k) {
+      if (k.t === 'o') stack.push(k);
+      else if (k.t === 'c') {
+        if (!stack.length) { k.t = 'x'; k.v = ']]'; k.stray = true; return; }
+        var o = stack.pop();
+        o.pair = k; k.pair = o;
+      }
+    });
+    stack.forEach(function (o) { o.t = 'x'; o.v = s.slice(o.a, o.b); o.stray = true; });
+    // the depth of each pair among the pairs (an unclosed mark round it does not count)
+    var d = 0;
+    toks.forEach(function (k) { if (k.t === 'o') k.depth = ++d; else if (k.t === 'c') d--; });
+    toks.forEach(function (k) {
+      if (k.t === 'o' && k.depth > FMT_DEPTH) { k.t = 'x'; k.v = s.slice(k.a, k.b); k.pair.t = 'x'; k.pair.v = ']]'; k.stray = k.pair.stray = true; }
+    });
+    return toks;
+  }
+  // the tree: strings and { k: 'b'|'i'|'c', c: colour, kids, a, b (the opening mark), d, e (the closing one), depth }
+  function fmtParse(s) {
+    s = typeof s === 'string' ? s : '';
+    var root = { kids: [] }, cur = root, up = [];
+    fmtTokens(s).forEach(function (k) {
+      if (k.t === 'x') {
+        var last = cur.kids[cur.kids.length - 1];
+        if (typeof last === 'string') cur.kids[cur.kids.length - 1] = last + k.v; else cur.kids.push(k.v);
+      } else if (k.t === 'o') {
+        var kind = FMT_KINDS[k.name], n = { k: kind[0], c: kind[1] || null, name: k.name, kids: [], a: k.a, b: k.b, d: k.pair.a, e: k.pair.b, depth: k.depth };
+        cur.kids.push(n); up.push(cur); cur = n;
+      } else cur = up.pop();
+    });
+    return root.kids;
+  }
+  function fmtPlain(s) {
+    var out = '';
+    (function walk(list) { list.forEach(function (n) { if (typeof n === 'string') out += n; else walk(n.kids); }); })(fmtParse(s));
+    return out;
+  }
+  // the spans of a text, flat, outer ones first (for the editor: where each one's marks stand)
+  function fmtSpans(s) {
+    var out = [];
+    (function walk(list) { list.forEach(function (n) { if (typeof n !== 'string') { out.push(n); walk(n.kids); } }); })(fmtParse(s));
+    return out;
+  }
+  // each character shown, with where it stands in the raw string (a..b) and how it looks: bo (bold), it (italics), c (the
+  // colour of the innermost colour span, or null). For the editor, which changes how characters look (admin.js fmtEdit)
+  function fmtChars(s) {
+    s = typeof s === 'string' ? s : '';
+    var out = [], stack = [];
+    function look() {
+      var o = { bo: false, it: false, c: null };
+      stack.forEach(function (name) { var k = FMT_KINDS[name]; if (k[0] === 'b') o.bo = true; else if (k[0] === 'i') o.it = true; else o.c = k[1]; });
+      return o;
+    }
+    function add(ch, a, b, lk) { out.push({ ch: ch, a: a, b: b, bo: lk.bo, it: lk.it, c: lk.c }); }
+    fmtTokens(s).forEach(function (k) {
+      if (k.t === 'o') { stack.push(k.name); return; }
+      if (k.t === 'c') { stack.pop(); return; }
+      var lk = look(), i = k.a;
+      if (k.stray) { for (; i < k.b; i++) add(s.charAt(i), i, i + 1, lk); return; }
+      while (i < k.b) {
+        if (s.charAt(i) === '\\' && (s.substr(i + 1, 2) === '[[' || s.substr(i + 1, 2) === ']]')) {
+          add(s.charAt(i + 1), i, i + 2, lk); add(s.charAt(i + 2), i + 2, i + 3, lk); i += 3;
+        } else { add(s.charAt(i), i, i + 1, lk); i += 1; }
+      }
+    });
+    return out;
+  }
+  // the raw text of characters that look as given ({ ch, bo, it, c }): the colour outermost, then bold, then italics; the
+  // characters that would be read as marks are written as characters (\[[, \]]). A backslash just before a mark, or a ]
+  // just before a closing one, cannot be written: a caller compares fmtChars of the result (admin.js fmtEdit)
+  function fmtEsc(t) {
+    var o = '', i = 0;
+    while (i < t.length) {
+      var c = t.charAt(i);
+      // (a row of ] is written in pairs from its end, an odd one first: a mark after it, ]] or [[, stays a mark)
+      if (c === ']' && t.charAt(i + 1) === ']') {
+        var k = 0;
+        while (t.charAt(i + k) === ']') k++;
+        if (k % 2) { o += ']'; i += 1; k -= 1; }
+        for (; k > 0; k -= 2) { o += '\\]]'; i += 2; }
+        continue;
+      }
+      if (c === '[' && t.charAt(i + 1) === '[' && (FMT_OPEN.test(t.slice(i, i + 8)) || (i > 0 && t.charAt(i - 1) === '\\'))) { o += '\\[['; i += 2; continue; }
+      o += c; i += 1;
+    }
+    return o;
+  }
+  function fmtBuild(chars) {
+    var out = '', open = [], run = '', names = {};
+    FMT_COLORS.forEach(function (c) { names[c.id] = c.name; });
+    function flush() { out += fmtEsc(run); run = ''; }
+    chars.forEach(function (x) {
+      var want = [];
+      if (x.c && names[x.c]) want.push(names[x.c]);
+      if (x.bo) want.push('太字');
+      if (x.it) want.push('斜体');
+      var k = 0;
+      while (k < open.length && k < want.length && open[k] === want[k]) k++;
+      if (k < open.length || k < want.length) {
+        flush();
+        while (open.length > k) { out += ']]'; open.pop(); }
+        while (open.length < want.length) { open.push(want[open.length]); out += '[[' + open[open.length - 1] + ':'; }
+      }
+      run += x.ch;
+    });
+    flush();
+    while (open.length) { out += ']]'; open.pop(); }
+    return out;
+  }
+  // the characters and their looks as one string, to compare two texts as visitors see them
+  function fmtLook(s) { return fmtChars(s).map(function (x) { return x.ch + (x.bo ? 'b' : '-') + (x.it ? 'i' : '-') + (x.c || '-'); }).join('|'); }
+  // a text cut to max characters shown (its marks with them at most RAW times max), its formatting kept where it can be
+  function fmtCut(s, max) {
+    var ch = fmtChars(s), n = Math.min(max, ch.length), out;
+    for (;;) {
+      out = fmtBuild(ch.slice(0, n));
+      if (out.length <= max * FMT_RAW || n === 0) break;
+      n = Math.floor(n * 0.9);
+    }
+    var want = ch.slice(0, n).map(function (x) { return x.ch; }).join('');
+    // (formatting that cannot be written: the words without it)
+    if (fmtPlain(out) !== want) out = fmtEsc(want);
+    return out;
+  }
+  function fmtTree(list) {
+    var out = [];
+    list.forEach(function (n) {
+      if (typeof n === 'string') { out.push(n); return; }
+      var kids = fmtTree(n.kids);
+      if (!kids.length) return;
+      out.push(n.k === 'b' ? el('strong', { class: 'fmt-b' }, kids) : n.k === 'i' ? el('em', { class: 'fmt-i' }, kids)
+        : el('span', { class: 'fmt-c fmt-' + n.c }, kids));
+    });
+    return out;
+  }
+  var fmt = {
+    COLORS: FMT_COLORS, DEPTH: FMT_DEPTH, RAW: FMT_RAW, KINDS: FMT_KINDS,
+    parse: fmtParse, plain: fmtPlain, spans: fmtSpans,
+    // the marks that are shown as characters (unclosed, without a partner, too deep): { a, b } in the raw string
+    strays: function (s) { return fmtTokens(typeof s === 'string' ? s : '').filter(function (k) { return k.stray; }).map(function (k) { return { a: k.a, b: k.b }; }); },
+    // the text as nodes for el(): text nodes, <strong>, <em> and the colour spans, never HTML
+    nodes: function (s) { return fmtTree(fmtParse(s)); },
+    len: function (s) { return fmtPlain(s).length; },
+    has: function (s) { return fmtSpans(s).length > 0; },
+    // a formatted text within its limit: the characters shown at most max, the marks with them at most RAW times max
+    fits: function (s, max) { return typeof s === 'string' && s.length <= max * FMT_RAW && fmtPlain(s).length <= max; },
+    // (for the editor and the checks: see fmtChars, fmtBuild, fmtCut) escape: words that show as they are, marks and all
+    chars: fmtChars, build: fmtBuild, look: fmtLook, cut: fmtCut,
+    escape: function (t) { return fmtEsc(typeof t === 'string' ? t : ''); }
+  };
   // a sentence in which a few words stay on one line (the festival's name: 第35回文化祭 is not cut after 第)
   function keepWhole(text, words) {
     var out = [], at = 0, i = text.indexOf(words);
@@ -2908,12 +3092,18 @@
     function remeasure() {
       latinEm = Object.create(null);
       var any = false;
-      for (var k in layers) (layers[k].labels || []).forEach(function (lb) {
-        any = true;
-        if (lb.cands) lb.cands.forEach(function (c) { c.em = candEm(c); });
-        else if (lb.lines) lb.em = widest(lb.lines);
+      var all = [];
+      for (var k in layers) all.push(layers[k]);
+      all.concat(copyLayers).forEach(function (Lr) {
+        (Lr.labels || []).forEach(function (lb) {
+          if (!Lr.copy) any = true;
+          if (lb.cands) lb.cands.forEach(function (c) { c.em = candEm(c); });
+          else if (lb.lines) lb.em = widest(lb.lines);
+        });
       });
       if (any && ready) relayout();
+      // a copy of the map is drawn again by its owner (mapCopy)
+      copies.forEach(function (c) { if (c.onStale) c.onStale(); });
     }
     try {
       if (doc.fonts && doc.fonts.addEventListener) doc.fonts.addEventListener('loadingdone', remeasure);
@@ -3107,10 +3297,22 @@
     }
     // The name of a place that holds a favourite says so at its end, as a sentence of its own.
     function favSaid(name, on) { return on ? name + (/[。！？!?]$/.test(name) ? '' : '。') + 'お気に入りの企画があります' : name; }
-    function buildFloor(key, feats) {
+    /* copy: a second, separate drawing of the floor for a copy of the map (mapCopy): nothing of it is kept on the
+       features or in layers, it takes no focus and no tap; the places' nodes are kept on it (L.tap) for the places the
+       rain programme empties, and the shapes of one weather only with their names (L.wx) for the weather it is drawn in */
+    function buildFloor(key, feats, copy) {
       var g = sv('g', { class: 'layer', 'data-layer': key });
       var gGhost = sv('g'), gShape = sv('g'), gFav = sv('g', { class: 'favs' }), gSel = sv('g'), gRoute = sv('g'), gPins = sv('g'), gLabels = sv('g'), gRouteTop = sv('g');
-      var L = { key: key, g: g, gFav: gFav, gSel: gSel, gRoute: gRoute, gRouteTop: gRouteTop, routePins: [], labels: [], pins: [], lods: [], feats: feats, bbox: null, favs: [] };
+      var L = { key: key, g: g, gFav: gFav, gSel: gSel, gRoute: gRoute, gRouteTop: gRouteTop, routePins: [], labels: [], pins: [], lods: [], feats: feats, bbox: null, favs: [], copy: !!copy, tap: copy ? Object.create(null) : null, wx: copy ? [] : null };
+      // (a box of the rain venue, with the place of its projects, is not faded with the place's own square: drawAway)
+      function tapNode(f, n) { if (f.pl && !f.wx) (L.tap[f.pl] = L.tap[f.pl] || []).push(n); }
+      // the shape of one weather only on a copy, its node and its name (mapCopy draw: syncWeather on the visitor's map)
+      function wxOf(f) {
+        for (var i = 0; i < L.wx.length; i++) if (L.wx[i].f === f) return L.wx[i];
+        var w = { f: f, rain: f.wx === 'rain', node: null, lb: null };
+        L.wx.push(w);
+        return w;
+      }
       // the areas that pins keep clear of (spreadTops): the places drawn where the print has a balloon, 5D, 4A and 4B
       // (f.clr, build/areas.py)
       L.clears = feats.filter(function (f) { return f.clr && f.p; }).map(function (f) { return { b: bboxOf(f), f: f }; });
@@ -3144,14 +3346,16 @@
         // a toilet is painted blue and red, a man's and a woman's half; red alone where the plan says 女子 (app.css)
         var cls = 'f k-' + f.k + (pc ? ' ' + pc[0] : '') + (f.g ? ' grey' : '') + (f.sub ? ' ' + f.sub : '') + (f.k === 'wc' && facilityTag(f) === '女子' ? ' wc-w' : '');
         var node = f.p ? sv('path', { class: cls, d: ringsToD(f.p), 'fill-rule': 'evenodd' }) : sv('path', { class: cls, d: lineToD(f.l) });
-        if (pc && pc.length > 1 && f.p) node.style.fill = 'url(#' + mixGradient(pc[0], pc[1]) + ')';
-        if (f.p && (TAPPABLE[f.k] && (pl || f.k !== 'lawn'))) {
+        if (pc && pc.length > 1 && f.p) node.style.fill = 'url(#' + (copy ? COPY_ID : '') + mixGradient(pc[0], pc[1]) + ')';
+        if (copy) { if (f.p && TAPPABLE[f.k] && pl) tapNode(f, node); }
+        else if (f.p && (TAPPABLE[f.k] && (pl || f.k !== 'lawn'))) {
           node.setAttribute('data-fid', f.i);
           if (pl || f.k === 'wc' || f.k === 'wc_acc' || f.k === 'ev') {
             node.setAttribute('tabindex', '0'); node.setAttribute('role', 'button'); node.setAttribute('aria-label', ariaFor(f));
           }
         }
-        f._node = node;
+        if (!copy) f._node = node;
+        else if (f.wx) wxOf(f).node = node;
         gShape.appendChild(node);
         if (f.lod) L.lods.push({ node: node, min: f.lod });
         var tr = treadLines(f); if (tr) gShape.appendChild(tr);
@@ -3160,21 +3364,28 @@
           // (a zone's name stands on the white wash of the zone in the food hall, a stall's (SUBWAY) on the food colour:
           // both in the food ink, .lbl.zone in app.css)
           var lb = makeLabel(f, f.k === 'closed' ? 'closed' + (onWater(f) ? ' on-water' : '') : f.k === 'zone' || f.k === 'stall' ? 'zone' : pc && pc.length === 1 ? pc[0] : '');
-          if (lb) { L.labels.push(lb); gLabels.appendChild(lb.g); f._lb = lb; if (f.wx) f._wxl = lb; }
+          if (lb) { L.labels.push(lb); gLabels.appendChild(lb.g); if (!copy) { f._lb = lb; if (f.wx) f._wxl = lb; } else if (f.wx) wxOf(f).lb = lb; }
         }
       });
       feats.filter(function (f) { return f.a; }).forEach(function (f) {
-        if (f.k === 'label') { var al = makeAreaLabel(f); L.labels.push(al); gLabels.appendChild(al.g); if (f.wx) f._wxl = al; return; }
+        if (f.k === 'label') {
+          var al = makeAreaLabel(f); L.labels.push(al); gLabels.appendChild(al.g);
+          if (f.wx) { if (copy) wxOf(f).lb = al; else f._wxl = al; }
+          return;
+        }
         var pl = f.pl ? placeById[f.pl] : null, pc = mapKinds(pl);
         // a marker has the colour of the kind of its project, as a room has; the ink of its code follows in app.css
         var pg = pinGlyph(f, pc ? pc[0] : (f.k === 'marker' ? 'mk-class' : ''));
-        pg.setAttribute('data-fid', f.i);
-        pg.setAttribute('tabindex', '0'); pg.setAttribute('role', 'button'); pg.setAttribute('aria-label', ariaFor(f));
-        f._node = pg;
+        if (copy) { tapNode(f, pg); if (f.wx) wxOf(f).node = pg; }
+        else {
+          pg.setAttribute('data-fid', f.i);
+          pg.setAttribute('tabindex', '0'); pg.setAttribute('role', 'button'); pg.setAttribute('aria-label', ariaFor(f));
+          f._node = pg;
+        }
         var pinObj = { g: pg, x: f.a[0], y: f.a[1], f: f, rank: pinRank(f), ext: pinExtent(f), body: pinBody(f), ox: 0, oy: 0, near: nearOnly(f, feats) };
         // (it starts away: the map opens at its overview, and it is not to fade out there on the first view)
         if (pinObj.near) { pinObj.far = true; pg.setAttribute('class', pg.getAttribute('class') + ' nearonly far'); }
-        f._pin = pinObj;
+        if (!copy) f._pin = pinObj;
         L.pins.push(pinObj);
         gPins.appendChild(pg);
         if (f.k === 'marker' && f.n && f.n[0].length > 3) {
@@ -3191,7 +3402,8 @@
       // the marks of favourites (favband, favbadge) lie on the rooms and under everything else
       append(g, [gGhost, gShape, gFav, gSel, gRoute, gPins, gLabels, gRouteTop]);
       // the layer comes into the document when it is shown (showLayers)
-      layers[key] = L;
+      if (!copy) layers[key] = L;
+      return L;
     }
     var mixes = {};
     function mixGradient(a, b) {
@@ -3351,8 +3563,12 @@
     function relayout() {
       var L = curLayer(); if (!L) return;
       lodScale = view.s;
-      var s = view.s, inv = 1 / s, i;
-      nearPins(L, s);
+      nearPins(L, view.s);
+      layLayer(L, view.s);
+    }
+    // the pins, names and marks of the layer L laid out for the scale s (the visitor's map, and a copy of it: mapCopy)
+    function layLayer(L, s) {
+      var inv = 1 / s, i;
       spreadTops(L, s);
       for (i = 0; i < L.labels.length; i++) layoutLabel(L.labels[i], s, inv);
       for (i = 0; i < L.pins.length; i++) {
@@ -3715,7 +3931,7 @@
         if (p.hidden) continue;
         var e = p.ext || (p.ext = pinExtent(p.f));
         var qx = p.x * s + (p.ox || 0), qy = p.y * s + (p.oy || 0);
-        items.push({ rank: selected && selected.i === p.f.i ? RANK_TOP : (p.rank || 2), node: p.g, pin: p, x0: qx + e[0], y0: qy + e[1], x1: qx + e[2], y1: qy + e[3] });
+        items.push({ rank: !L.copy && selected && selected.i === p.f.i ? RANK_TOP : (p.rank || 2), node: p.g, pin: p, x0: qx + e[0], y0: qy + e[1], x1: qx + e[2], y1: qy + e[3] });
       }
       for (i = 0; i < L.labels.length; i++) {
         var lb = L.labels[i];
@@ -3754,7 +3970,8 @@
                go off the screen or under the bar at the top, which the visitor could not read (the view decides
                this once, as the scale changes; a pan keeps the side). */
             // (the campus map has no row of facility buttons: its bar is one row high, as on a phone held sideways)
-            var top = (mode === 'campus' ? FIT_PAD_WIDE.t : clearPad().t) - view.y, left = -view.x, right = size.w - view.x;
+            // (a copy of the map, mapCopy: the edges of its own picture, L.frame)
+            var fr = L.frame, top = fr ? fr.t : (mode === 'campus' ? FIT_PAD_WIDE.t : clearPad().t) - view.y, left = fr ? fr.l : -view.x, right = fr ? fr.r : size.w - view.x;
             for (j = 1; j < it.lb.sides.length && hit; j++) {
               var bw = it.x1 - it.x0, bh = it.y1 - it.y0, q = captionAt(it.lb, it.lb.sides[j], bw, bh);
               var nx = it.lb.x * s + (own.ox || 0) + q[0], ny = it.lb.y * s + (own.oy || 0) + q[1];
@@ -3771,6 +3988,9 @@
             }
           }
         }
+        // (a copy of the map, mapCopy: a name that would be cut at the edge of its picture is left out, as the copy
+        // cannot be moved to show the rest of it; the shapes are cut there, as a crop of the map)
+        if (!hit && it.lb && L.copy && L.frame && (it.x0 < L.frame.l || it.y0 < L.frame.t || it.x1 > L.frame.r || it.y1 > L.frame.b)) hit = true;
         if (it.pin) it.pin.hidden = hit;
         if (it.lb && it.lb.sides && !hit) placeCaption(it.lb, inv, (it.x0 + it.x1) / 2 - it.lb.x * s, (it.y0 + it.y1) / 2 - it.lb.y * s);
         // where a name stands now: the badge of a favourite room is put beside it (placeFavBadges)
@@ -5228,6 +5448,145 @@
       if (ready) { drawAway(); }
     }
 
+    /* ---- a copy of the map
+       The admin view (admin.js, 雨天時プログラム) shows the staff the map as visitors see it, with the rain programme on
+       or off. It is drawn by the code above, as a second drawing of a floor (buildFloor with copy) in an <svg> of its own:
+       the visitor's map (its view, selection, focus, favourites, address) is not touched, and nothing of it is built for
+       this. The copy shows no favourite, selection or route (a visitor who has none), takes no tap and no focus
+       (aria-hidden: the page says in words what it shows), and is laid out once for its size, as a still view of the map.
+       Its look is that of #map: the rules of the page's style sheets for #map are copied once for svg.mapcopy
+       (copyStyles), and the patterns and gradients of #map's <defs> are copied into it under ids of their own (COPY_ID),
+       as those of a hidden <svg> are not painted. */
+    var COPY_ID = 'mc-', copyCss = false, copyLayers = [], copies = [];
+    // a list of selectors, split at its top-level commas (not those inside :is(...) or [...])
+    function selParts(t) {
+      var out = [], depth = 0, start = 0, ch;
+      for (var i = 0; i < t.length; i++) {
+        ch = t.charAt(i);
+        if (ch === '(' || ch === '[') depth++;
+        else if (ch === ')' || ch === ']') depth--;
+        else if (ch === ',' && !depth) { out.push(t.slice(start, i)); start = i + 1; }
+      }
+      out.push(t.slice(start));
+      return out;
+    }
+    /* (to the authors of app.css: a rule for the map is copied only where its selector names #map; the copy's
+       selector, svg.mapcopy, is less specific than #map, so a rule for the map's elements without #map, as .lbl or .pin
+       alone, could win over a #map rule in the copy and not on the visitor's map: write the map's rules with #map. The
+       rules are read once, at the first copy: a style sheet for #map added later is not followed. The rules under the
+       state classes of .map-wrap (.quiet-focus, .picking) do not apply to the copy, which has neither.) */
+    function copyStyles() {
+      if (copyCss) return;
+      copyCss = true;
+      var MAP_SEL = /#map(?![\w-])/;
+      function walk(rules) {
+        var o = [];
+        for (var i = 0; i < rules.length; i++) {
+          var r = rules[i], inner;
+          if (r.selectorText != null && r.style) {
+            var parts = selParts(r.selectorText).filter(function (x) { return MAP_SEL.test(x); });
+            if (parts.length) {
+              o.push(parts.map(function (x) { return x.replace(/#map(?![\w-])/g, 'svg.mapcopy'); }).join(',') +
+                '{' + r.style.cssText.replace(/url\(\s*(["']?)#/g, 'url($1#' + COPY_ID) + '}');
+            }
+          } else if (r.cssRules && (r.media || r.conditionText != null)) {
+            try { inner = walk(r.cssRules); } catch (e) { inner = []; }
+            if (inner.length) o.push((r.media ? '@media ' + r.media.mediaText : '@supports ' + r.conditionText) + '{' + inner.join('') + '}');
+          }
+        }
+        return o;
+      }
+      var out = [];
+      Array.prototype.forEach.call(doc.styleSheets, function (sh) {
+        // (a sheet of another origin cannot be read: none of the map's rules are there)
+        try { out = out.concat(walk(sh.cssRules || [])); } catch (e) { /* skipped */ }
+      });
+      doc.head.appendChild(el('style', { id: 'mapcopy-css', text: out.join('\n') }));
+    }
+    function mapCopy(onStale) {
+      copyStyles();
+      var defsC = sv('defs'), vpC = sv('g');
+      var node = sv('svg', { class: 'mapcopy', 'aria-hidden': 'true', focusable: 'false' }, [defsC, vpC]);
+      var built = Object.create(null);
+      function syncDefs() {
+        $$('defs > [id]', svg).forEach(function (d) {
+          if (defsC.querySelector('[id="' + COPY_ID + d.id + '"]')) return;
+          var c = d.cloneNode(true);
+          c.setAttribute('id', COPY_ID + d.id);
+          defsC.appendChild(c);
+        });
+      }
+      function layer(key) {
+        if (!built[key] && B.layers[key]) {
+          built[key] = buildFloor(key, B.layers[key].features, true);
+          copyLayers.push(built[key]);
+        }
+        return built[key] || null;
+      }
+      var api = {
+        node: node,
+        onStale: onStale || null,
+        // the floor and the box (in the map's units) of the places ids (those on the floor of the first one)
+        area: function (ids) {
+          var fl = null, b = [Infinity, Infinity, -Infinity, -Infinity];
+          ids.forEach(function (id) {
+            (placeFeat[id] || []).forEach(function (f) {
+              if (f._floor === 'campus' || (fl && f._floor !== fl)) return;
+              fl = f._floor;
+              var q = bboxOf(f);
+              b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])];
+            });
+          });
+          return fl ? { floor: fl, box: b } : null;
+        },
+        /* o: { floor, box (null: the whole plan), w, h (px), pad (px), rain (true: the map in the rain programme, its
+           shapes of one weather as syncWeather draws them), away (as setAway takes them) }.
+           Returns the scale it is drawn at, or 0 where there is nothing to draw. */
+        draw: function (o) {
+          var L = layer(o.floor);
+          if (!L || !(o.w > 0) || !(o.h > 0)) return 0;
+          syncDefs();
+          $$('.away', L.g).forEach(function (n) { n.classList.remove('away'); });
+          L.wx.forEach(function (w) {
+            var off = w.rain !== !!o.rain;
+            if (w.node) w.node.classList.toggle('wx-off', off);
+            if (w.lb) w.lb.off = off;
+          });
+          (o.away || []).forEach(function (a) { (L.tap[a.place] || []).forEach(function (n) { n.classList.add('away'); }); });
+          var bb = o.box || B.bbox, pad = o.pad == null ? 12 : o.pad, W = o.w, H = o.h;
+          var s = Math.max(0.01, Math.min((W - 2 * pad) / (bb[2] - bb[0]), (H - 2 * pad) / (bb[3] - bb[1])));
+          var x = (W - (bb[2] - bb[0]) * s) / 2 - bb[0] * s, y = (H - (bb[3] - bb[1]) * s) / 2 - bb[1] * s;
+          node.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+          vpC.setAttribute('transform', 'matrix(' + s + ' 0 0 ' + s + ' ' + x + ' ' + y + ')');
+          if (vpC.firstChild !== L.g) { clear(vpC); vpC.appendChild(L.g); }
+          // the pins shown only from near by come in as on the visitor's map: at 1.5 times the scale of the whole plan
+          // (the overview is the whole plan in the same picture with the same margin: drawn so, they stay away, as on
+          // the visitor's map at its overview, overviewScale)
+          var ov = Math.max(0.01, Math.min((W - 2 * pad) / (B.bbox[2] - B.bbox[0]), (H - 2 * pad) / (B.bbox[3] - B.bbox[1])));
+          var near = s * (1 + 1e-6) >= Math.max(ov, NEAR_MIN / NEAR_IN) * NEAR_IN;
+          L.pins.forEach(function (p) { if (p.near && !near !== !!p.far) { p.far = !near; p.g.classList.toggle('far', p.far); } });
+          // (the captions of pins keep inside the picture: declutter)
+          L.frame = { t: -y, l: -x, r: W - x, b: H - y };
+          layLayer(L, s);
+          return s;
+        },
+        // the names of places have changed (a correction): the copy is built again at its next draw
+        reset: function () {
+          for (var k in built) { var i = copyLayers.indexOf(built[k]); if (i >= 0) copyLayers.splice(i, 1); }
+          built = Object.create(null);
+          clear(vpC);
+        },
+        // the copy is no longer used: what it keeps is let go (its owner disconnects its own observers)
+        dispose: function () {
+          api.reset();
+          var i = copies.indexOf(api); if (i >= 0) copies.splice(i, 1);
+          if (node.parentNode) node.parentNode.removeChild(node);
+        }
+      };
+      copies.push(api);
+      return api;
+    }
+
     /* ---- lifecycle */
     function measure() {
       var r = wrap.getBoundingClientRect();
@@ -5478,6 +5837,7 @@
       setAway: setAway,
       placeOf: mapPlace,
       relabel: relabel,
+      copy: mapCopy,
       state: function () { return { mode: mode, floor: floor, view: view, size: size, wide: wide, facility: facility, selected: selected ? selected.i : null, route: routeNow, routeSeg: routeSeg, picking: !!picker, limits: limits(), free: freeRect() }; },
       _targetAt: function (x, y) { var t = targetAt(x, y); return t.seg != null ? 'seg:' + t.seg : t.feat ? t.feat.i : null; },
       // the overview of 元の位置に戻す, with its motion (none where the visitor asks for less motion)
@@ -5527,6 +5887,8 @@
     hayOf: hayOf, hayPlus: hayPlus,
     // the list's rule for the words typed: the admin view finds projects with it (admin.js)
     tokensOf: tokensOf, hasAll: hasAll,
+    // the list's filters (the places, the short names of the kinds): the admin view's lists of projects use them too
+    listAreas: AREAS, kindName: kindName,
     projectCard: projectCard, openProject: openProject, openPlace: openPlace, openRoute: openRoute, canRouteTo: canRouteTo, showOnMap: showOnMap,
     go: go, tab: function () { return currentTab; }, onTab: function (fn) { tabListeners.push(fn); }, notice: notice,
     sheet: function () { return sheet.hidden ? null : { cfg: sheetState, node: sheet, body: sheetBody }; },
@@ -5540,6 +5902,8 @@
     openPanel: function (id) { panelLeave(); return openPanel(id); },
     renderFavs: renderFavs, refreshNow: function () { nowShown = null; renderNow(); },
     renderStage: renderStage, stageDay: function () { return stageShown ? stageShown.day : null; },
+    // the staff's formatting of the texts they write (see fmtTokens)
+    fmt: fmt,
     map: map, nav: nav
   };
 

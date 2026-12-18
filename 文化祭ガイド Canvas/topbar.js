@@ -27,6 +27,8 @@
   'use strict';
 
   var G = window.GUIDE, doc = document;
+  // the staff's formatting of a notice's body (GUIDE.fmt); with an app.js older than this file, the words as they are
+  var FMT = G.fmt || { plain: function (s) { return s; }, nodes: function (s) { return [s]; } };
   if (!G || typeof G.lang === 'function') return;
   var el = G.el, clear = G.clear;
   var $ = function (s, r) { return (r || doc).querySelector(s); };
@@ -56,6 +58,7 @@
     favs: { ja: 'お気に入り', en: 'Favorites' },
     about: { ja: 'このガイドについて', en: 'About this guide' },
     admin: { ja: '管理画面', en: 'Admin' },
+    sandbox: { ja: 'お試し版: このブラウザで加えた変更を表示しています。', en: 'Trial copy: it shows the changes made in this browser.' },
     back: { ja: '戻る', en: 'Back' },
     toList: { ja: 'お知らせ一覧に戻る', en: 'Back to notifications' },
     kinds: { ja: 'お知らせの種類', en: 'Kinds of notifications' },
@@ -393,6 +396,8 @@
       LANG_CHOOSER ? item('lang', 'globe', 'var(--p-turquoise)', function () { openChooser(menuBtn); }, { moves: true }) : null,
       item('about', 'doc', 'var(--ink-2)', function () { showPart($('#panel-about')); }, { moves: true })
     ]));
+    // the trial (sandbox.js): one small line at the end of the menu, that what shows includes this browser's own changes
+    if (window.SANDBOX && window.SANDBOX.on === true) nav.appendChild(el('p', { class: 'dr-sbx', text: w('sandbox') }));
     syncDrawerNews();
     if (had) focus($('[data-key="' + had + '"]', drawer));
   }
@@ -551,8 +556,9 @@
     var m = G.toMin(sg.start) + sg.delay, hm = Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + (m % 60);
     return dayWords(sg.day) + ': starts about ' + hm + ' instead of ' + sg.start + ' (' + sg.delay + ' min late)';
   }
+  // the start of a text, on one line and without the staff's formatting (GUIDE.fmt)
   function excerpt(s) {
-    var t = String(s || '').replace(/\s+/g, ' ').trim();
+    var t = FMT.plain(String(s || '')).replace(/\s+/g, ' ').trim();
     return t.length > 80 ? t.slice(0, 80) + '…' : t;
   }
   function isFavNotice(n, favs) {
@@ -628,7 +634,8 @@
         ])
       ]),
       jaTitle || jaBody ? el('p', { class: 'nw-note', text: w('jaOnlyNote', null, c) }) : null,
-      body ? el('div', { class: 'nw-dbody', lang: jaBody ? 'ja' : null, text: body }) : null,
+      // the body with the staff's bold, italics and colours (GUIDE.fmt: elements and text nodes, no HTML)
+      body ? el('div', { class: 'nw-dbody', lang: jaBody ? 'ja' : null }, FMT.nodes(body)) : null,
       relBox
     ]);
   }

@@ -1,0 +1,6997 @@
+{
+ "version": 1,
+ "generated": "2026-12-17T05:09Z",
+ "about": "Glossary for the English version of the festival guide (data: festival.js, map.js). One English name per place, organization and term. en = the name in sheets, lists and running text; short = the form for map labels and tight labels (only where it differs). count = occurrences of the Japanese (regex in match) in festival.js strings, map.js labels (n, t), map.js texts (d, lb) and app.js string literals; where = a few of the paths (festival/<section>/<id or index>/<field>, map/<floor or campus>/<feature id>/<field>/<index>).",
+ "conventions": [
+  {
+   "topic": "Language",
+   "rule": "American English, plain and friendly (restroom, elevator, trash can, hallway, fries, math, canceled). Sentence case for descriptions, notes and generic labels (Restroom, Same-day ticket booth); Title Case for the names of projects, clubs, committees, events, buildings and named rooms (Art Club, Main Building, Room BC, Food Area)."
+  },
+  {
+   "topic": "One name",
+   "rule": "Every building, room, facility, club and term has ONE English name: the en of this glossary, the same in map labels, project places, notes, the information section and the app. The short form is only for plans and tight labels (chips, timetable cells); the short org of a project (festival_en.json projects/<id>/orgShort) is this short form."
+  },
+  {
+   "topic": "Pamphlet English",
+   "rule": "Text printed in English stays exactly as printed (English project titles, KITE, AVC-A, SUBWAY, Light, the English descriptions of the English Department). The INFORMATION page's English (FESTIVAL.information[].en, informationClosingEn) is taken unchanged as the translation of its items and is the source of the names it uses: Main Building, South Building, Main Office, School Festival Headquarters (Room BC), restrooms with wheelchair access, public phone, festival committee member, armband."
+  },
+  {
+   "topic": "Gaps in the official English",
+   "rule": "The INFORMATION English is shorter than its Japanese (and once longer): information[1] leaves out lost children, 'Office Building, 1st floor' and 'or ask a festival committee member wearing an armband or a teacher'; information[2] says 'staff member' and adds 'Keio' to the armbands, and leaves out teachers; information[4] leaves out the accessible restroom on South Building B1F (3 in all), the South Building elevator and 'in front of the Main Building stairs'; information[5] leaves out 'enter the Office Building, 1st floor'; information[6] calls the baby room 'a private space'. It stays unchanged there (decided style), but translations elsewhere (places, notes, map) must not copy these omissions. The guide gives what is missing as a separate English text shown under the pamphlet English: festival_en.json information/<i>/supplement for items 1, 2, 4 and 5, translated from the Japanese."
+  },
+  {
+   "topic": "Classes and rooms",
+   "rule": "Class names stay as printed (1A, 1E/F, 5B/E; the map writes 1EF, 5BE). 5年F組 = class 5F. Room numbers stay: 161教室 = Room 161, 150番教室 = Room 150; on plans only the number (161). A class and its room: 'Class 6A, Room 161'. As a project org the English says 'Class 2A' / 'Classes 1E/F' (2F-6F alone read as floors); the bare code is the short form (orgShort, map plan)."
+  },
+  {
+   "topic": "Building and floor",
+   "rule": "Write '<Building>, <floor>': 南校舎1階 = South Building, 1st floor; 南校舎地下1階 = South Building, B1F (basement level 1); 教室棟（プール側）2階 = Classroom Building (Pool Side), 2nd floor. Short: 'South Bldg 1F'. The pamphlet index form 教室棟2階(207) = Classroom Building 2F (Room 207)."
+  },
+  {
+   "topic": "Floors",
+   "rule": "1階 = 1st floor (American: the ground floor), 2階 = 2nd floor, 3階 = 3rd floor, 地下1階 = basement level 1. The floor codes B1F, 1F, 2F, 3F stay (the app's floor buttons, labels). Beware: 2F-6F are also class names."
+  },
+  {
+   "topic": "Times",
+   "rule": "24-hour times exactly as printed (9:45, 14:50; 11時 = 11:00). Ranges with an ASCII hyphen and no spaces: 11:00-15:30. LO / ラストオーダー = last order: (last order 15:00). No a.m./p.m., no new times."
+  },
+  {
+   "topic": "Days and dates",
+   "rule": "土 = Sat, 日 = Sun; day labels 'Sat 11/14', 'Sun 11/15' (month/day as printed, also the American order); 14日（土） = Sat 11/14. A full date in running text: Saturday, November 14 / Sunday, November 15 (2026). 両日 = both days."
+  },
+  {
+   "topic": "Page references",
+   "rule": "パンフレット p.9 = pamphlet p. 9; p.4〜5 = pp. 4-5; p.30以降 = p. 30 onward."
+  },
+  {
+   "topic": "Punctuation",
+   "rule": "ASCII punctuation only: straight quotes \"...\" for 「」 and 『』, (), /, -, commas and periods. No 、。「」『』（）・〜※ in English. ・ between items = a comma (or / in labels); ※ = 'Note:' or nothing; ♡ ♬ × in titles are kept where the Japanese has them (the only non-ASCII characters allowed); … = \"...\"; curly quotes = straight quotes, also in English printed in the pamphlet."
+  },
+  {
+   "topic": "Abbreviations",
+   "rule": "Only in short forms: Bldg, Dept., Intl., Env., Cmte., Orch., Assn., HQ, WC, EV, Jr/Sr (Jr Drama, Sr Drama), Info, Home Ec. Not JH/SH (not known to American visitors). Spell out in running text (Building, Department, School Festival Headquarters, Restroom, Elevator)."
+  },
+  {
+   "topic": "Names of shops and brands",
+   "rule": "Their own Latin spelling: SUBWAY, LAWSON, Tablier, Ladybird. A name whose Latin spelling cannot be confirmed is romanized (Hepburn, no macrons) and marked uncertain in this glossary."
+  },
+  {
+   "topic": "Romanization",
+   "rule": "Hepburn without macrons: Keio, Shonan Fujisawa, Shonandai, karuta, Hyakunin Isshu, Keio Daigaku Honkanmae."
+  },
+  {
+   "topic": "Tickets",
+   "rule": "Same-day tickets, advance lottery tickets, shoe bags, recipes and club magazines are handed out (配布): never 'sell', 'buy' or 'free' unless the Japanese says 販売 or 無料. 当日券 = same-day ticket; 指定席 = reserved seat; 自由席 = open seating (never 'free seats')."
+  },
+  {
+   "topic": "No added information",
+   "rule": "Do not add prices, US grade levels, a first-aid point, the festival's opening hours (the pamphlet pages in the guide do not give them) or explanations the Japanese does not give. A short gloss of a Japanese word that a visitor cannot know (karuta, bento, matcha) is allowed once, in parentheses, where there is room."
+  },
+  {
+   "topic": "Map label length",
+   "rule": "Short forms are never more than about 14 characters for a room and aim at about 1.5 times the number of Japanese characters; names of 2-3 kanji mostly come out 2-3 times as wide in English, so for them the 14-character cap is the rule that can be kept. Buildings and areas have a little more room (they are drawn along the building). Labels that name several things have short_lines (one item per line). The map translator measures the rendered width."
+  },
+  {
+   "topic": "Polite forms",
+   "rule": "ご〜ください = Please ...; ご遠慮ください / お控えください = Please do not ...; ぜひ〜ください = Come and ... / Please enjoy ... (friendly, without new claims). 〜いたします / 〜しております = plain present tense."
+  },
+  {
+   "topic": "Search aliases",
+   "rule": "projects[].alias are search words: give English search words (the English name, common variants), not translations of the Japanese spelling variants."
+  },
+  {
+   "topic": "Numbers",
+   "rule": "Digits for times, dates, prices, seats, minutes, pages, rooms and classes (15 minutes, 210 seats, p. 9, Room 161). A small count of things in running text may be a word (three exits, trash cans in two places). Never change a number."
+  },
+  {
+   "topic": "Information tags",
+   "rule": "FESTIVAL.information[].tag: 撮影 = Photos and videos; 迷子・落とし物 = Lost children and lost items; ケガ = Injuries; 禁煙 = No smoking; バリアフリー = Accessibility; 公衆電話 = Public phone; ベビールーム = Baby care."
+  },
+  {
+   "topic": "Recurring sentences",
+   "rule": "Notes that repeat word for word (kind 'phrase' in this glossary: the location note of the Office Building 2F places, the rain note, the blurred-photo note, the ticket booth notes, the Gym 2 shoe note) get the same English every time, as given there."
+  }
+ ],
+ "counts_by_kind": {
+  "school": 9,
+  "festival": 4,
+  "building": 12,
+  "floor": 5,
+  "room": 15,
+  "area": 20,
+  "facility": 20,
+  "shop": 7,
+  "club": 19,
+  "committee": 9,
+  "subject": 10,
+  "group": 8,
+  "type": 12,
+  "term": 39,
+  "people": 9,
+  "day": 9,
+  "word": 69,
+  "food": 13,
+  "name": 7,
+  "phrase": 10
+ },
+ "entries": [
+  {
+   "id": "school.full",
+   "ja": "慶應義塾湘南藤沢中等部・高等部",
+   "variants": [
+    "湘南藤沢中・高等部"
+   ],
+   "en": "Keio Shonan Fujisawa Junior & Senior High School",
+   "short": "SFC Jr/Sr High",
+   "kind": "school",
+   "source": "school's own English site: the page titles of https://www.sfc-js.keio.ac.jp/en/ ('Keio Shonan Fujisawa Junior & Senior High School: Greeting'), /en/schoollife.html and /en/history.html, as returned by a web search on 2026-12-09",
+   "note": "The official name, as the school's English pages write it (no hyphen, with '&'). Use it for 慶應義塾湘南藤沢中等部・高等部 and for the shorter 湘南藤沢中・高等部 (the label on the campus map, map.js c-poi-school). In running text 'and' may replace '&' only if a sentence needs it; keep '&' in titles and labels. Short form for the campus map label only. The pamphlet itself prints no English name of the school; it calls the school 'SFC' in its English lines (see school.sfc). Wikipedia writes 'Keio Shonan-Fujisawa Junior and Senior High School': do not use that form. The pages themselves could not be opened from this machine (the network blocks sfc-js.keio.ac.jp), only the search result titles were read.",
+   "count": {
+    "festival": 3,
+    "map_label": 1,
+    "map_text": 1,
+    "total": 5,
+    "app_js": 1
+   },
+   "where": [
+    "festival/meta/school",
+    "festival/info/about/first/0",
+    "festival/info/about/rows/0/1",
+    "map/campus/c-poi-school/d/0",
+    "map/campus/c-lb-school/n/0"
+   ],
+   "match": "慶應義塾湘南藤沢中等部・高等部|湘南藤沢中・高等部"
+  },
+  {
+   "id": "school.sfc",
+   "ja": "SFC",
+   "en": "SFC",
+   "kind": "school",
+   "source": "pamphlet English: projects t-kite.desc \"English camps run by SFC students\", t-eroom.desc \"how we study English at SFC\", c-1a.title \"The colors of SFC\"",
+   "note": "The pamphlet's own short name for the school (Shonan Fujisawa Campus). Keep 'SFC' where the Japanese says SFC (SFCの中学1年生, SFCで過ごす6年間, 広大なSFC ...). Note: in Keio usage SFC also means the whole campus with the university; where the Japanese clearly means the school, 'SFC' stays as it is (the pamphlet does the same).",
+   "count": {
+    "festival": 13,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 13,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/c-1a/title",
+    "festival/projects/c-1a/desc",
+    "festival/projects/c-1b/desc",
+    "festival/projects/c-2b/desc",
+    "festival/projects/c-4b/desc"
+   ],
+   "where_more": 8,
+   "match": "SFC"
+  },
+  {
+   "id": "school.sfc-chuko",
+   "ja": "SFC中高",
+   "en": "SFC",
+   "kind": "school",
+   "source": "choice (pamphlet English uses SFC for the school)",
+   "note": "中高 = junior and senior high school. 'school life at SFC' reads naturally; 'SFC Junior & Senior High School' if the sentence needs the full form.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/v-seitokai/desc"
+   ],
+   "match": "SFC中高"
+  },
+  {
+   "id": "school.chukotobu",
+   "ja": "中高等部",
+   "en": "junior and senior high school",
+   "kind": "school",
+   "source": "pamphlet English, INFORMATION page (p.00): information[3].en \"the junior and senior high school grounds\" (中高等部敷地内)",
+   "note": "Lower case in running text. In 慶應湘南藤沢中高等部オリジナルマーク (campusShops[2].note) it is part of the school name: use 'Keio Shonan Fujisawa Junior & Senior High School'.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/campusShops/2/note",
+    "festival/information/3/ja",
+    "festival/info/notes/rules/1/say"
+   ],
+   "match": "中高等部"
+  },
+  {
+   "id": "school.chutobu",
+   "ja": "中等部",
+   "en": "junior high school",
+   "short": "Junior High",
+   "kind": "school",
+   "source": "choice; the drama club logo on p.14 reads \"KEIO SFC DRAMA CLUB -secondary school-\"",
+   "note": "Years 1-3 of this six-year school (US grades 7-9). In names: 中等部演劇部 = Junior High Drama Club. Do not use 'secondary school' (the logo's wording) in running text: it is ambiguous in American English.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/s-jdrama/org",
+    "festival/projects/s-jdrama/desc",
+    "festival/projects/t-shakai/desc"
+   ],
+   "match": "中等部(?!・高等部)"
+  },
+  {
+   "id": "school.kotobu",
+   "ja": "高等部",
+   "en": "senior high school",
+   "short": "Senior High",
+   "kind": "school",
+   "source": "choice",
+   "note": "Years 4-6 (US grades 10-12). In names: 高等部演劇部 = Senior High Drama Club.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/s-jdrama/desc",
+    "festival/projects/s-hdrama/org"
+   ],
+   "match": "(?<![・中])高等部"
+  },
+  {
+   "id": "school.honko",
+   "ja": "本校",
+   "en": "our school",
+   "kind": "school",
+   "source": "choice",
+   "note": "Students and teachers write the descriptions: 'our school' (or 'we'). Not 'this school'.",
+   "count": {
+    "festival": 7,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 7,
+    "app_js": 0
+   },
+   "where": [
+    "festival/theme/body/0",
+    "festival/projects/c-5c/desc",
+    "festival/projects/c-5d/desc",
+    "festival/projects/t-eroom/desc",
+    "festival/projects/t-shakai/desc"
+   ],
+   "where_more": 2,
+   "match": "本校"
+  },
+  {
+   "id": "school.keio",
+   "ja": "慶應",
+   "variants": [
+    "慶應義塾"
+   ],
+   "en": "Keio",
+   "kind": "school",
+   "source": "pamphlet English: information[2].en \"Keio armbands\"; p.17 project title \"Keio Intensive Training in English\"",
+   "note": "慶應義塾 (Keio Gijuku, the private school corporation that also runs Keio University) is just 'Keio' in visitor English. 慶應グッズ = Keio goods. Keep the old character 應 out of English questions: Keio is spelled Keio (no macron).",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/campusShops/2/what",
+    "festival/campusShops/2/note"
+   ],
+   "match": "慶應(?!義塾湘南藤沢中等部)(?!大学)"
+  },
+  {
+   "id": "school.keio-univ",
+   "ja": "慶應大学",
+   "variants": [
+    "大学"
+   ],
+   "en": "Keio University",
+   "kind": "school",
+   "source": "choice (standard name)",
+   "note": "大学構内 = 'on the university campus' (SUBWAY note, campusShops[5].area). In the bus stop name 慶應大学本館前 do NOT translate: see facility.busstop.",
+   "count": {
+    "festival": 3,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 1
+   },
+   "where": [
+    "festival/projects/f-subway/note",
+    "festival/campusShops/5/area",
+    "festival/info/food/sellerNotes/f-subway",
+    "map/campus/c-poi-bus/t"
+   ],
+   "match": "慶應大学|大学構内|大学の"
+  },
+  {
+   "id": "fes.bunkasai",
+   "ja": "文化祭",
+   "en": "school festival",
+   "kind": "festival",
+   "source": "pamphlet English, INFORMATION page (p.00): informationClosingEn \"We hope you have a good time at our school festival.\"",
+   "note": "Lower case in running text ('the school festival', 'our school festival'); 'School Festival' with capitals only in titles and in the name School Festival Headquarters. Not 'culture festival'.",
+   "count": {
+    "festival": 8,
+    "map_label": 0,
+    "map_text": 1,
+    "total": 9,
+    "app_js": 1
+   },
+   "where": [
+    "festival/theme/body/0",
+    "festival/theme/poster",
+    "festival/projects/c-6d/desc",
+    "festival/projects/s-jdrama/desc",
+    "festival/projects/s-keion/desc",
+    "map/campus/c-poi-school/d/0"
+   ],
+   "where_more": 2,
+   "match": "(?<!第35回)文化祭(?!本部|実行委員|案内所)"
+  },
+  {
+   "id": "fes.35th",
+   "ja": "第35回文化祭",
+   "en": "35th School Festival",
+   "kind": "festival",
+   "source": "choice",
+   "note": "'the 35th School Festival' (Title Case: the name of the event). Theme line: 'Theme: Canvas'.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/meta/title",
+    "festival/info/about/first/0",
+    "festival/info/about/rows/0/1"
+   ],
+   "match": "第35回文化祭"
+  },
+  {
+   "id": "fes.theme",
+   "ja": "Canvas",
+   "variants": [
+    "キャンバス",
+    "canvas"
+   ],
+   "en": "Canvas",
+   "kind": "festival",
+   "source": "pamphlet (the theme is printed in English, p.01)",
+   "note": "The theme stays 'Canvas' (capital C, as printed). The Japanese キャンバス in running text is the ordinary word canvas (lower case) unless it means the theme; 「Canvas」 in quotes is the theme: write \"Canvas\".",
+   "count": {
+    "festival": 23,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 23,
+    "app_js": 0
+   },
+   "where": [
+    "festival/meta/theme",
+    "festival/theme/lead",
+    "festival/theme/body/0",
+    "festival/theme/body/1",
+    "festival/theme/poster"
+   ],
+   "where_more": 15,
+   "match": "Canvas|キャンバス|CANVAS|canBas"
+  },
+  {
+   "id": "fes.theme-word",
+   "ja": "テーマ",
+   "en": "theme",
+   "kind": "festival",
+   "source": "choice",
+   "note": "今年度のテーマ = this year's theme; 公演テーマ (s-dance.desc) = the theme of the show.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 2
+   },
+   "where": [
+    "festival/theme/body/0",
+    "festival/projects/s-dance/desc",
+    "festival/info/index/names/theme"
+   ],
+   "match": "テーマ"
+  },
+  {
+   "id": "bldg.south",
+   "ja": "南校舎",
+   "en": "South Building",
+   "short": "South Bldg",
+   "kind": "building",
+   "source": "pamphlet English, INFORMATION page (p.00): information[4].en \"on the first floor of the South Building\" (南校舎地下1階と1階) and \"the South Building\" elevator",
+   "note": "Classrooms 161-166 (1F), 152-156 (B1F), Room 150 and its foyer. Signs on site say 南校舎.",
+   "count": {
+    "festival": 32,
+    "map_label": 2,
+    "map_text": 0,
+    "total": 34,
+    "app_js": 2
+   },
+   "where": [
+    "festival/places/r161/bldg",
+    "festival/places/r161/area",
+    "festival/places/r162/bldg",
+    "festival/places/r162/area",
+    "festival/places/r163/bldg",
+    "map/B1F/b1-lab/n/0",
+    "map/1F/n-l-south/n/0"
+   ],
+   "where_more": 26,
+   "match": "南校舎"
+  },
+  {
+   "id": "bldg.kyoyo",
+   "ja": "共用棟",
+   "en": "Main Building",
+   "short": "Main Bldg",
+   "kind": "building",
+   "source": "pamphlet English, INFORMATION page (p.00): information[4].en \"the second floor of the Main Building\" (共用棟2階教員室横) and \"The Main Building has an elevator\" (共用棟階段手前エレベーター)",
+   "note": "Literally 'shared building'; the pamphlet's English calls it Main Building: use that everywhere (Library, Teachers' Room, International Exchange Room, Science Lab B). Do not confuse with the university's 本館 (see facility.busstop).",
+   "count": {
+    "festival": 19,
+    "map_label": 3,
+    "map_text": 0,
+    "total": 22,
+    "app_js": 2
+   },
+   "where": [
+    "festival/places/kokusai/bldg",
+    "festival/places/kokusai/area",
+    "festival/places/lobby2/bldg",
+    "festival/places/lobby2/area",
+    "festival/places/rikab/bldg",
+    "map/1F/w-lb-kyoyo/n/0",
+    "map/2F/f2-lb-kyoyo/n/0",
+    "map/3F/f3-lab/n/0"
+   ],
+   "where_more": 13,
+   "match": "共用棟"
+  },
+  {
+   "id": "bldg.jimu",
+   "ja": "事務室棟",
+   "en": "Office Building",
+   "short": "Office Bldg",
+   "kind": "building",
+   "source": "choice (derived from the pamphlet English \"Main Office\" = 事務室, information[5].en)",
+   "note": "The building that holds the Main Office and the School Festival Headquarters (Room BC) on 1F and Room AVC-A, the Sewing Room and the Technology Room on 2F. Not 'Main Office Building': two names starting with 'Main' (Main Building = 共用棟) would be confused. Alternatives considered: Administration Building, Office Wing.",
+   "count": {
+    "festival": 18,
+    "map_label": 2,
+    "map_text": 0,
+    "total": 20,
+    "app_js": 3
+   },
+   "where": [
+    "festival/places/avca/bldg",
+    "festival/places/avca/area",
+    "festival/places/hifuku/bldg",
+    "festival/places/hifuku/area",
+    "festival/places/gijutsu/bldg",
+    "map/1F/e-l-jimu/n/0",
+    "map/2F/f2-lb-office/n/0"
+   ],
+   "where_more": 13,
+   "match": "事務室棟(?!前)"
+  },
+  {
+   "id": "bldg.west",
+   "ja": "西校舎",
+   "en": "West Building",
+   "short": "West Bldg",
+   "kind": "building",
+   "source": "choice (parallel to the pamphlet English \"South Building\" for 南校舎)",
+   "note": "Room 406 (Alumni Association).",
+   "count": {
+    "festival": 2,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 2
+   },
+   "where": [
+    "festival/places/r406/bldg",
+    "festival/places/r406/area",
+    "map/1F/e-l-west/n/0"
+   ],
+   "match": "西校舎"
+  },
+  {
+   "id": "bldg.kyoshitsu",
+   "ja": "教室棟",
+   "en": "Classroom Building",
+   "short": "Classrooms",
+   "kind": "building",
+   "source": "choice",
+   "note": "Generic name of the two-part classroom building (used alone in places.deco-1a.bldg, the area filter of the app and the detail maps). Its two parts take the side in parentheses: see bldg.kyoshitsu-pool, bldg.kyoshitsu-ground.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 2
+   },
+   "where": [
+    "festival/places/lawn-a/name",
+    "festival/places/deco-1a/bldg",
+    "festival/places/deco-1a/area"
+   ],
+   "match": "教室棟(?![（(]|プール側)"
+  },
+  {
+   "id": "bldg.kyoshitsu-pool",
+   "ja": "教室棟（プール側）",
+   "variants": [
+    "教室棟(プール側)",
+    "教室棟プール側"
+   ],
+   "en": "Classroom Building (Pool Side)",
+   "short": "Classrooms (Pool)",
+   "kind": "building",
+   "source": "choice",
+   "note": "Rooms 101-105 (1F) and 201-206 (2F). Building + floor: 'Classroom Building (Pool Side), 1st floor'; short 'Classrooms (Pool) 1F'.",
+   "count": {
+    "festival": 22,
+    "map_label": 2,
+    "map_text": 0,
+    "total": 24,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/r101/bldg",
+    "festival/places/r101/area",
+    "festival/places/r102/bldg",
+    "festival/places/r102/area",
+    "festival/places/r103/bldg",
+    "map/1F/n-l-pool/n/0",
+    "map/2F/f2-lb-pool/n/0"
+   ],
+   "where_more": 17,
+   "match": "教室棟[（(]?プール側[）)]?"
+  },
+  {
+   "id": "bldg.kyoshitsu-ground",
+   "ja": "教室棟（グラウンド側）",
+   "variants": [
+    "教室棟(グラウンド側)"
+   ],
+   "en": "Classroom Building (Field Side)",
+   "short": "Classrooms (Field)",
+   "kind": "building",
+   "source": "choice",
+   "note": "Rooms 107-112 (1F) and 207-212 (2F). グラウンド = the school's athletic field: American 'field' (not 'ground'). Alternative considered: 'Ground Side'.",
+   "count": {
+    "festival": 24,
+    "map_label": 2,
+    "map_text": 0,
+    "total": 26,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/r107/bldg",
+    "festival/places/r107/area",
+    "festival/places/r108/bldg",
+    "festival/places/r108/area",
+    "festival/places/r109/bldg",
+    "map/1F/w-lb-ground/n/0",
+    "map/2F/f2-lb-ground/n/0"
+   ],
+   "where_more": 19,
+   "match": "教室棟[（(]グラウンド側[）)]"
+  },
+  {
+   "id": "bldg.gym",
+   "ja": "体育館",
+   "en": "gym",
+   "kind": "building",
+   "source": "choice",
+   "note": "Generic word (the app's area filter 体育館 = 'Gyms'). Each gym has a number: see bldg.gym1-3. 'gymnasium' only if a formal word is needed.",
+   "count": {
+    "festival": 0,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 0,
+    "app_js": 2
+   },
+   "where": [],
+   "match": "(?<![第123１２３一二三])体育館"
+  },
+  {
+   "id": "bldg.gym1",
+   "ja": "第1体育館",
+   "variants": [
+    "第一体育館"
+   ],
+   "en": "Gym 1",
+   "kind": "building",
+   "source": "choice",
+   "note": "The Food Area (飲食エリア) with the food stalls and seats; 4A/4B move to its west side if it rains. 第一体育館 (kanji numeral, places.lawn-b.name) is the same gym: also 'Gym 1'. Signs on site: 第1体育館.",
+   "count": {
+    "festival": 15,
+    "map_label": 4,
+    "map_text": 0,
+    "total": 19,
+    "app_js": 2
+   },
+   "where": [
+    "festival/places/lawn-a/note",
+    "festival/places/lawn-b/name",
+    "festival/places/lawn-b/note",
+    "festival/places/gym1/name",
+    "festival/places/gym1/bldg",
+    "map/1F/e-gym1/n/0",
+    "map/1F/x-ticket-gym1/t",
+    "map/1F/x-g1-l-name/n/0"
+   ],
+   "where_more": 11,
+   "match": "第[1１一]体育館"
+  },
+  {
+   "id": "bldg.gym2",
+   "ja": "第2体育館",
+   "variants": [
+    "第二体育館"
+   ],
+   "en": "Gym 2",
+   "kind": "building",
+   "source": "choice",
+   "note": "Stage venue (drama clubs, ESS). No outdoor shoes inside (see term.dosoku-kinshi).",
+   "count": {
+    "festival": 9,
+    "map_label": 2,
+    "map_text": 1,
+    "total": 12,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/gym2/name",
+    "festival/places/gym2/bldg",
+    "festival/places/gym2/area",
+    "festival/venues/0/name",
+    "festival/stageNotes/4",
+    "map/1F/e-gym2/n/0",
+    "map/1F/x-ticket-gym1/d/0",
+    "map/1F/x-g1-l-out-s/n/0"
+   ],
+   "where_more": 4,
+   "match": "第[2２二]体育館"
+  },
+  {
+   "id": "bldg.gym3",
+   "ja": "第3体育館",
+   "variants": [
+    "第三体育館"
+   ],
+   "en": "Gym 3",
+   "kind": "building",
+   "source": "choice",
+   "note": "Stage venue (Dance Club, Wind Orchestra, Light Music Club).",
+   "count": {
+    "festival": 9,
+    "map_label": 2,
+    "map_text": 1,
+    "total": 12,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/gym3/name",
+    "festival/places/gym3/bldg",
+    "festival/places/gym3/area",
+    "festival/venues/1/name",
+    "festival/venues/1/ticket",
+    "map/1F/e-gym3/n/0",
+    "map/1F/x-ticket-gym3/t",
+    "map/1F/x-ticket-gym3/d/0"
+   ],
+   "where_more": 3,
+   "match": "第[3３三]体育館"
+  },
+  {
+   "id": "bldg.kosei",
+   "ja": "厚生棟",
+   "en": "Sigma Building",
+   "short": "Sigma Bldg",
+   "kind": "building",
+   "source": "Keio University's English SFC pages (via web search, 2026-12-09): 'Σ/Sigma Building first floor, next to the Co-op store' (Tablier, keio.ac.jp/en/sfc/amenities/cafe-coop/) and 'Sigma Building (University Co-op, Faculty Club, Student Cafeteria, Kamoike Lounge, Convenience Store)'; a Keio announcement of 2019 (kri.sfc.keio.ac.jp, LAWSON opening) writes 厚生棟（Σ館）地下1階",
+   "note": "The university's welfare building on the campus map (Tablier, Ladybird, Co-op Store on 1F; Co-op Cafeteria and LAWSON on B1F). The university's English name is Sigma Building (Σ); its signs show Σ. If a visitor must ask a Japanese speaker, the Japanese name is Kosei-to (厚生棟). Alternative if the identification is wrong: 'Kosei-to (student services building)'.",
+   "uncertain": true,
+   "settle": "Open keio.ac.jp/en/sfc/amenities/cafe-coop/ or the SFC campus map PDF (blocked on this machine) and confirm that 厚生棟 = Σ館 = 'Sigma Building'; or check the building's sign on site.",
+   "count": {
+    "festival": 5,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 6,
+    "app_js": 2
+   },
+   "where": [
+    "festival/campusShops/0/area",
+    "festival/campusShops/1/area",
+    "festival/campusShops/2/area",
+    "festival/campusShops/3/area",
+    "festival/campusShops/4/area",
+    "map/campus/c-poi-kosei/t"
+   ],
+   "match": "厚生棟"
+  },
+  {
+   "id": "floor.b1",
+   "ja": "地下1階",
+   "en": "basement level 1",
+   "short": "B1F",
+   "kind": "floor",
+   "source": "choice",
+   "note": "The app's floor button stays B1F. In running text 'basement level 1 (B1F)' the first time, then 'B1F' is fine; building + floor: 'South Building, B1F'. The pamphlet's own English omits this floor (information[4].en).",
+   "count": {
+    "festival": 9,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 9,
+    "app_js": 1
+   },
+   "where": [
+    "festival/places/r152/area",
+    "festival/places/r153/area",
+    "festival/places/r154/area",
+    "festival/places/r155/area",
+    "festival/places/r156/area"
+   ],
+   "where_more": 4,
+   "match": "地下1階"
+  },
+  {
+   "id": "floor.1",
+   "ja": "1階",
+   "en": "1st floor",
+   "short": "1F",
+   "kind": "floor",
+   "source": "pamphlet English, INFORMATION page (p.00): information[4].en \"the first floor of the South Building\" (1階)",
+   "note": "American usage: the 1st floor is the ground floor (= Japanese 1階). Write '1st floor' in running text, '1F' in labels and the app's floor buttons. ('first floor' spelled out only in the unchanged information English.)",
+   "count": {
+    "festival": 34,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 34,
+    "app_js": 2
+   },
+   "where": [
+    "festival/places/r161/area",
+    "festival/places/r162/area",
+    "festival/places/r163/area",
+    "festival/places/r164/area",
+    "festival/places/r165/area"
+   ],
+   "where_more": 29,
+   "match": "(?<!地下)(?<![0-9])1階"
+  },
+  {
+   "id": "floor.2",
+   "ja": "2階",
+   "en": "2nd floor",
+   "short": "2F",
+   "kind": "floor",
+   "source": "pamphlet English, INFORMATION page (p.00): information[4].en \"the second floor of the Main Building\" (共用棟2階)",
+   "note": "As floor.1.",
+   "count": {
+    "festival": 23,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 23,
+    "app_js": 1
+   },
+   "where": [
+    "festival/places/r201/area",
+    "festival/places/r202/area",
+    "festival/places/r203/area",
+    "festival/places/r204/area",
+    "festival/places/r205/area"
+   ],
+   "where_more": 18,
+   "match": "(?<![0-9])2階"
+  },
+  {
+   "id": "floor.3",
+   "ja": "3階",
+   "en": "3rd floor",
+   "short": "3F",
+   "kind": "floor",
+   "source": "choice",
+   "note": "As floor.1. Only the Main Building has a 3F in the guide (Science Lab B).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 1
+   },
+   "where": [
+    "festival/places/rikab/area"
+   ],
+   "match": "(?<![0-9])3階"
+  },
+  {
+   "id": "floor.codes",
+   "ja": "B1F / 1F / 2F / 3F",
+   "en": "B1F / 1F / 2F / 3F",
+   "kind": "floor",
+   "source": "data (floor ids of festival.js places and the app)",
+   "note": "Floor codes stay as they are (they are also ids). Careful: '2F', '3F', '4F', '5F', '6F' are also CLASS names (2F = class 2F): in data they are distinguished by context; never translate either.",
+   "count": {
+    "festival": 57,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 57,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/r161/floor",
+    "festival/places/r162/floor",
+    "festival/places/r163/floor",
+    "festival/places/r164/floor",
+    "festival/places/r165/floor"
+   ],
+   "where_more": 52,
+   "match": "^(?:B1F|[123]F)$",
+   "match_path": "/floor$"
+  },
+  {
+   "id": "room.number",
+   "ja": "（番号）教室",
+   "variants": [
+    "161教室",
+    "406教室"
+   ],
+   "en": "Room (number)",
+   "short": "(number)",
+   "kind": "room",
+   "source": "choice",
+   "note": "161教室 = Room 161; on plans and in short labels only the number: 161. Room numbers never change. The class that uses a room is a separate thing (6A is in Room 161): 'Class 6A, Room 161'.",
+   "count": {
+    "festival": 35,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 35,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/r161/name",
+    "festival/places/r162/name",
+    "festival/places/r163/name",
+    "festival/places/r164/name",
+    "festival/places/r165/name"
+   ],
+   "where_more": 30,
+   "match": "[0-9]{3}教室"
+  },
+  {
+   "id": "room.150",
+   "ja": "150番教室",
+   "en": "Room 150",
+   "kind": "room",
+   "source": "choice",
+   "note": "The stage venue in the South Building (a lecture hall). 番 is just the number marker. 150番教室公演 = 'Room 150 performances'.",
+   "count": {
+    "festival": 6,
+    "map_label": 1,
+    "map_text": 1,
+    "total": 8,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/r150/name",
+    "festival/places/r150/area",
+    "festival/projects/s-ouen/desc",
+    "festival/venues/2/name",
+    "festival/admission/1/text",
+    "map/1F/n-150/n/0",
+    "map/1F/x-ticket-150/d/0"
+   ],
+   "where_more": 1,
+   "match": "150番教室(?!前)"
+  },
+  {
+   "id": "room.kokusai",
+   "ja": "国際交流室",
+   "en": "International Exchange Room",
+   "short": "Intl. Exchange",
+   "kind": "room",
+   "source": "choice",
+   "note": "Main Building 1F; the Tea Ceremony Club's tea ceremony.",
+   "count": {
+    "festival": 1,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/kokusai/name",
+    "map/1F/w-r-sado/n/1"
+   ],
+   "match": "国際交流室"
+  },
+  {
+   "id": "room.kyoin",
+   "ja": "教員室",
+   "en": "Teachers' Room",
+   "kind": "room",
+   "source": "choice",
+   "note": "The teachers' staff room (Main Building 2F; no entry during the festival). The accessible restroom of the Main Building is next to it. Not 'Faculty Office', not 'staff room' (British).",
+   "count": {
+    "festival": 2,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/information/4/ja",
+    "festival/info/access/wc/where/0/1",
+    "map/2F/f2-x-kyoin/n/0"
+   ],
+   "match": "教員室(?!前)"
+  },
+  {
+   "id": "room.rikab",
+   "ja": "理科室B",
+   "en": "Science Lab B",
+   "kind": "room",
+   "source": "choice",
+   "note": "Main Building 3F (Science Club). 'Lab' is the natural American word for a school science room; the letter B stays so it matches the sign 理科室B.",
+   "count": {
+    "festival": 2,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/rikab/name",
+    "festival/projects/b-rika/desc",
+    "map/3F/f3-rika/n/1"
+   ],
+   "match": "理科室B"
+  },
+  {
+   "id": "room.avca",
+   "ja": "AVC-A教室",
+   "variants": [
+    "AVC-A"
+   ],
+   "en": "Room AVC-A",
+   "short": "AVC-A",
+   "kind": "room",
+   "source": "pamphlet (the room name is printed in Latin letters, p.9 and p.25)",
+   "note": "Office Building 2F (Computer Club). Do not expand AVC.",
+   "count": {
+    "festival": 1,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/avca/name",
+    "map/2F/f2-r-avc/n/1"
+   ],
+   "match": "AVC-A(?:教室)?"
+  },
+  {
+   "id": "room.hifuku",
+   "ja": "家庭科被服室",
+   "variants": [
+    "被服室"
+   ],
+   "en": "Home Economics Sewing Room",
+   "short": "Sewing Room",
+   "kind": "room",
+   "source": "choice",
+   "note": "Office Building 2F (Cooking Club). 被服室 alone (map label, places.hifuku.short) = Sewing Room.",
+   "count": {
+    "festival": 2,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/hifuku/name",
+    "festival/places/hifuku/short",
+    "map/2F/f2-r-cook/n/1"
+   ],
+   "match": "被服室"
+  },
+  {
+   "id": "room.gijutsu",
+   "ja": "技術室",
+   "en": "Technology Room",
+   "short": "Tech Room",
+   "kind": "room",
+   "source": "choice",
+   "note": "Office Building 2F (Electronics & Robotics Club). 技術 is the school subject 'technology' (industrial arts).",
+   "count": {
+    "festival": 1,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/gijutsu/name",
+    "map/2F/f2-r-denshi/n/1"
+   ],
+   "match": "技術室"
+  },
+  {
+   "id": "room.bc",
+   "ja": "BC会議室",
+   "en": "Room BC",
+   "kind": "room",
+   "source": "pamphlet English, INFORMATION page (p.00): information[1].en \"the School Festival Headquarters (Room BC)\" (事務室棟1階BC会議室にある文化祭本部)",
+   "note": "Literally 'BC meeting room'; the pamphlet's English says Room BC: use that. Office Building 1F.",
+   "count": {
+    "festival": 2,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 1
+   },
+   "where": [
+    "festival/information/1/ja",
+    "festival/info/notes/help/0/more",
+    "map/1F/e-honbu/n/1"
+   ],
+   "match": "BC会議室(?!（文化祭本部）)"
+  },
+  {
+   "id": "room.bc-hq",
+   "ja": "BC会議室（文化祭本部）",
+   "en": "School Festival Headquarters (Room BC)",
+   "short": "Festival HQ",
+   "kind": "room",
+   "source": "pamphlet English, INFORMATION page (p.00): information[1].en (exact wording)",
+   "note": "The name of places.bc. Short form as for fac.honbu.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/bc/name"
+   ],
+   "match": "BC会議室（文化祭本部）"
+  },
+  {
+   "id": "room.jimu",
+   "ja": "事務室",
+   "en": "Main Office",
+   "kind": "room",
+   "source": "pamphlet English, INFORMATION page (p.00): information[5].en \"in front of the Main Office\" (事務室正面)",
+   "note": "Office Building 1F. The public phone is in front of it.",
+   "count": {
+    "festival": 5,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 6,
+    "app_js": 1
+   },
+   "where": [
+    "festival/places/jimu/name",
+    "festival/places/jimu/note",
+    "festival/information/5/ja",
+    "festival/info/notes/help/3/more",
+    "festival/info/notes/help/3/link",
+    "map/1F/e-jimu/n/0"
+   ],
+   "match": "事務室(?!棟)"
+  },
+  {
+   "id": "room.library",
+   "ja": "図書室",
+   "en": "Library",
+   "kind": "room",
+   "source": "choice",
+   "note": "Main Building 1F (no entry during the festival). 図書委員会 = Library Committee.",
+   "count": {
+    "festival": 2,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/deco-1d/name",
+    "festival/projects/c-2d/desc",
+    "map/1F/w-c-lib/n/0"
+   ],
+   "match": "図書室"
+  },
+  {
+   "id": "room.hoken",
+   "ja": "保健室",
+   "en": "Nurse's Office",
+   "short": "Nurse",
+   "kind": "room",
+   "source": "choice",
+   "note": "Marked as a no-entry area on the map. The pamphlet does NOT name it as a first-aid point: injured visitors ask a festival committee member or a teacher (information[2]). Do not add 'first aid' to its name.",
+   "count": {
+    "festival": 0,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "map/1F/w-c-hoken/n/0"
+   ],
+   "match": "保健室"
+  },
+  {
+   "id": "room.classroom",
+   "ja": "教室",
+   "en": "classroom",
+   "kind": "room",
+   "source": "choice",
+   "note": "The generic word (教室展示 = classroom exhibit; 私たちの教室へ = to our classroom). Numbered rooms: see room.number.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 2
+   },
+   "where": [
+    "festival/projects/c-3f/desc",
+    "festival/projects/c-6a/desc",
+    "festival/projects/b-art/desc"
+   ],
+   "match": "(?<![0-9番A])教室(?!棟)"
+  },
+  {
+   "id": "room.150-line2",
+   "ja": "ステージ公演 英語科",
+   "en": "Stage performances, English Department",
+   "short": "Stage, English",
+   "kind": "room",
+   "source": "choice (map translator; review B F26)",
+   "note": "Second line of the Room 150 label (map.js joins the plan's two lines with a space). The app should draw it on two lines: 'Stage shows' / 'English Dept.' (map_en.json short_lines); 'Stage, English' is the one-line form within 14 characters.",
+   "count": {
+    "festival": 0,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "map/1F/n-150/n/1"
+   ],
+   "match": "ステージ公演 英語科"
+  },
+  {
+   "id": "bldg.jimu-front",
+   "ja": "事務室棟前",
+   "en": "In front of the Office Building",
+   "short": "Outside Office Bldg",
+   "kind": "area",
+   "source": "choice",
+   "note": "Only used as the area/building of 受付 (places.uketsuke): a label of its own, so capitalized; inside a sentence 'in front of the Office Building'. The short form only where the full name does not fit (chips). README: this name is the guide's own, not the pamphlet's.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/uketsuke/bldg",
+    "festival/places/uketsuke/area"
+   ],
+   "match": "事務室棟前"
+  },
+  {
+   "id": "room.150-front",
+   "ja": "150番教室前",
+   "en": "in front of Room 150",
+   "short": "Outside Room 150",
+   "kind": "area",
+   "source": "choice",
+   "note": "Place of the 1C decoration (places.deco-1c) and of a same-day ticket booth. As a place name (Title-like): 'In front of Room 150'.",
+   "count": {
+    "festival": 4,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 5,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/deco-1c/name",
+    "festival/venues/2/ticket",
+    "festival/admission/1/text",
+    "festival/info/tickets/booths/2/0",
+    "map/1F/x-ticket-150/t"
+   ],
+   "match": "150番教室前(?!ホワイエ)"
+  },
+  {
+   "id": "room.foyer150",
+   "ja": "150番教室前ホワイエ",
+   "variants": [
+    "ホワイエ"
+   ],
+   "en": "Foyer in front of Room 150",
+   "short": "Foyer",
+   "kind": "area",
+   "source": "choice",
+   "note": "Place of 5D's project. ホワイエ = foyer (the open area in front of the hall).",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/foyer150/name",
+    "festival/places/foyer150/short"
+   ],
+   "match": "(?:150番教室前)?ホワイエ"
+  },
+  {
+   "id": "room.kyoin-lobby",
+   "ja": "教員室前ロビー",
+   "en": "Lobby in front of the Teachers' Room",
+   "short": "Lobby",
+   "kind": "area",
+   "source": "choice",
+   "note": "Main Building 2F; Information Studies, Student Council and Athletic Clubs Committee projects.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/lobby2/name"
+   ],
+   "match": "教員室前ロビー"
+  },
+  {
+   "id": "room.hall",
+   "ja": "廊下",
+   "en": "hallway",
+   "kind": "area",
+   "source": "choice",
+   "note": "American 'hallway' (not 'corridor'). 事務室棟2階廊下 = 'Office Building, 2nd floor hallway' (see place.jimu2f; short '2F hallway').",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 1
+   },
+   "where": [
+    "festival/places/jimu2f/name",
+    "festival/places/jimu2f/short"
+   ],
+   "match": "廊下"
+  },
+  {
+   "id": "area.lawn",
+   "ja": "芝生",
+   "en": "Lawn",
+   "kind": "area",
+   "source": "choice",
+   "note": "The lawn between the Main Building, the West Building and Gym 1 (4A and 4B; they move into Gym 1 if it rains).",
+   "count": {
+    "festival": 6,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 7,
+    "app_js": 3
+   },
+   "where": [
+    "festival/places/lawn-a/bldg",
+    "festival/places/lawn-a/short",
+    "festival/places/lawn-a/area",
+    "festival/places/lawn-b/bldg",
+    "festival/places/lawn-b/short",
+    "map/1F/e-lawn/n/0"
+   ],
+   "where_more": 1,
+   "match": "芝生(?![（(]|側出口)"
+  },
+  {
+   "id": "area.lawn-a",
+   "ja": "芝生（教室棟側）",
+   "variants": [
+    "芝生(教室棟側)"
+   ],
+   "en": "Lawn (Classroom Building side)",
+   "short": "Lawn",
+   "kind": "area",
+   "source": "choice",
+   "note": "Place of 4A.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/lawn-a/name"
+   ],
+   "match": "芝生[（(]教室棟側[）)]"
+  },
+  {
+   "id": "area.lawn-b",
+   "ja": "芝生（第一体育館側）",
+   "variants": [
+    "芝生(第一体育館側)"
+   ],
+   "en": "Lawn (Gym 1 side)",
+   "short": "Lawn",
+   "kind": "area",
+   "source": "choice",
+   "note": "Place of 4B. 第一体育館 = 第1体育館 = Gym 1.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/lawn-b/name"
+   ],
+   "match": "芝生[（(]第一体育館側[）)]"
+  },
+  {
+   "id": "area.nakaniwa",
+   "ja": "中庭",
+   "en": "Courtyard",
+   "kind": "area",
+   "source": "choice",
+   "note": "The open space between the Main Building, Gym 1 and the Office Building.",
+   "count": {
+    "festival": 0,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "map/1F/e-l-nakaniwa/n/0"
+   ],
+   "match": "中庭"
+  },
+  {
+   "id": "area.pool",
+   "ja": "プール",
+   "en": "Pool",
+   "kind": "area",
+   "source": "choice",
+   "note": "Outdoor school pool (no entry). プール側 = Pool Side (bldg.kyoshitsu-pool).",
+   "count": {
+    "festival": 0,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 1
+   },
+   "where": [
+    "map/1F/n-pool/n/0"
+   ],
+   "match": "プール(?!側)"
+  },
+  {
+   "id": "area.glass",
+   "ja": "ガラス",
+   "en": "glass wall",
+   "kind": "area",
+   "source": "choice",
+   "note": "The decorated glass walls/windows of the 1st-year decorations: 教員室前ガラス = Glass wall in front of the Teachers' Room; 図書室前ガラス = Glass wall in front of the Library; 共用棟ガラス = Main Building glass walls; 正面ガラス / 側面ガラス = the front glass / the side glass.",
+   "count": {
+    "festival": 5,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 5,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/deco-1b/name",
+    "festival/places/deco-1d/name",
+    "festival/places/deco-1ef/name",
+    "festival/projects/c-1d/desc"
+   ],
+   "match": "ガラス"
+  },
+  {
+   "id": "place.deco-1a",
+   "ja": "206-207階段前",
+   "en": "In front of the stairs between Rooms 206 and 207",
+   "short": "Stairs 206-207",
+   "kind": "area",
+   "source": "choice (README: the landing at the stairs beside Room 206, 2F)",
+   "note": "Place of 1A's decoration.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/deco-1a/name"
+   ],
+   "match": "206-207階段前"
+  },
+  {
+   "id": "place.deco-1b",
+   "ja": "教員室前ガラス",
+   "en": "Glass wall in front of the Teachers' Room",
+   "short": "Glass, 2F",
+   "kind": "area",
+   "source": "choice",
+   "note": "Place of 1B's decoration (Main Building 2F).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/deco-1b/name"
+   ],
+   "match": "教員室前ガラス"
+  },
+  {
+   "id": "place.deco-1d",
+   "ja": "図書室前ガラス",
+   "en": "Glass wall in front of the Library",
+   "short": "Glass, 1F",
+   "kind": "area",
+   "source": "choice",
+   "note": "Place of 1D's decoration (Main Building 1F).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/deco-1d/name"
+   ],
+   "match": "図書室前ガラス"
+  },
+  {
+   "id": "place.deco-1ef",
+   "ja": "共用棟ガラス",
+   "en": "Main Building glass walls",
+   "short": "Glass walls",
+   "kind": "area",
+   "source": "choice",
+   "note": "Place of 1E/F's decoration.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/deco-1ef/name"
+   ],
+   "match": "共用棟ガラス"
+  },
+  {
+   "id": "area.school-grounds",
+   "ja": "学校内",
+   "variants": [
+    "校内",
+    "敷地内"
+   ],
+   "en": "school grounds",
+   "kind": "area",
+   "source": "pamphlet English, INFORMATION page (p.00): information[0].en \"on the school grounds\" (学校内); information[3].en \"the junior and senior high school grounds\" (中高等部敷地内)",
+   "note": "校内3カ所 = three places on the school grounds; 校内の第1体育館 = Gym 1 on the school grounds.",
+   "count": {
+    "festival": 6,
+    "map_label": 0,
+    "map_text": 1,
+    "total": 7,
+    "app_js": 0
+   },
+   "where": [
+    "festival/admission/1/text",
+    "festival/information/0/ja",
+    "festival/information/3/ja",
+    "festival/info/notes/rules/0/say",
+    "festival/info/notes/rules/1/say",
+    "map/campus/c-poi-school/d/0"
+   ],
+   "where_more": 1,
+   "match": "学校内|校内|敷地内"
+  },
+  {
+   "id": "area.campus",
+   "ja": "キャンパス",
+   "en": "campus",
+   "kind": "area",
+   "source": "choice",
+   "note": "キャンパス内の店舗 (app) = shops on campus. The theme word キャンバス (canvas) is a different word.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 2
+   },
+   "where": [
+    "festival/projects/c-1a/desc"
+   ],
+   "match": "キャンパス(?!マップ)"
+  },
+  {
+   "id": "area.univ-campus",
+   "ja": "大学構内",
+   "en": "university campus",
+   "kind": "area",
+   "source": "choice",
+   "note": "campusShops[5].area: 'University campus'; SUBWAYは大学構内でも営業 = SUBWAY is also open on the university campus.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/f-subway/note",
+    "festival/campusShops/5/area",
+    "festival/info/food/sellerNotes/f-subway"
+   ],
+   "match": "大学構内"
+  },
+  {
+   "id": "place.jimu2f",
+   "ja": "事務室棟2階廊下",
+   "en": "Office Building, 2nd floor hallway",
+   "short": "2F hallway",
+   "kind": "area",
+   "source": "choice (festival translator)",
+   "note": "places.jimu2f (short 2階廊下 = '2F hallway'). The comma form starts with the building, as the app's where() expects (see room.hall).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/jimu2f/name"
+   ],
+   "match": "事務室棟2階廊下"
+  },
+  {
+   "id": "area.lobby2f-orgs",
+   "ja": "生徒会・体連",
+   "en": "Student Council, Athletic Clubs Committee",
+   "short": "Student Council / Athletic Clubs",
+   "kind": "area",
+   "source": "choice (map translator)",
+   "note": "Second line of the name of the lobby in front of the Teachers' Room (Main Building 2F, map.js f2-lobby2, written by build/lobby.py from the pamphlet's mark there: 情報科 / 生徒会・体連). Until the sixth interim version that lobby was a pin with the caption 情報科 生徒会 体連 (English 'Information Studies Department, Student Council, Athletic Clubs Committee'); the first line 情報科 is subj.joho. The app draws the English on two lines (map_en.json short_lines: Student Council / Athletic Clubs), under 'Info Studies'.",
+   "count": {
+    "festival": 0,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "map/2F/f2-lobby2/n/1"
+   ],
+   "match": "生徒会・体連"
+  },
+  {
+   "id": "fac.wc",
+   "ja": "トイレ",
+   "variants": [
+    "WC"
+   ],
+   "en": "Restroom",
+   "short": "WC",
+   "kind": "facility",
+   "source": "pamphlet English, INFORMATION page (p.00): information[4].en uses \"restrooms\" (American English)",
+   "note": "Plural in lists and filters (Restrooms). The plans print WC: the short form on the plan stays 'WC' (understood internationally and on Japanese signs). Not 'toilet' (British) and not 'bathroom'.",
+   "count": {
+    "festival": 0,
+    "map_label": 24,
+    "map_text": 0,
+    "total": 24,
+    "app_js": 10
+   },
+   "where": [
+    "map/B1F/b1-wc1/n/0",
+    "map/B1F/b1-wc2/n/0",
+    "map/1F/n-s-wc1/n/0"
+   ],
+   "where_more": 21,
+   "match": "(?<!バリアフリー)トイレ|(?<!女子)WC"
+  },
+  {
+   "id": "fac.wc-women",
+   "ja": "女子WC",
+   "variants": [
+    "女子"
+   ],
+   "en": "Women's restroom",
+   "short": "Women",
+   "kind": "facility",
+   "source": "choice",
+   "note": "Main Building 1F (map label; short 'Women' as on American restroom signs). 男子 (app) = men's. 女子 in other senses (e.g. a girl) is not this entry.",
+   "count": {
+    "festival": 0,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 1
+   },
+   "where": [
+    "map/1F/w-wc3/n/0"
+   ],
+   "match": "女子WC|女子"
+  },
+  {
+   "id": "fac.wc-acc",
+   "ja": "バリアフリートイレ",
+   "en": "Restroom with wheelchair access",
+   "short": "Accessible WC",
+   "kind": "facility",
+   "source": "pamphlet English, INFORMATION page (p.00): information[4].en \"Restrooms with wheelchair access\"",
+   "note": "Three of them (Main Building 2F next to the Teachers' Room, South Building B1F and 1F). Plural in lists: 'Restrooms with wheelchair access'. The short form is for plans, chips and tight lists. バリアフリー alone (information[4].tag) = 'Accessibility'.",
+   "count": {
+    "festival": 5,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 5,
+    "app_js": 8
+   },
+   "where": [
+    "festival/information/4/ja",
+    "festival/info/notes/help/4/say",
+    "festival/info/access/lead",
+    "festival/info/access/wc/title",
+    "festival/info/access/wc/link"
+   ],
+   "match": "バリアフリートイレ"
+  },
+  {
+   "id": "fac.ev",
+   "ja": "エレベーター",
+   "variants": [
+    "EV",
+    "エレベータ"
+   ],
+   "en": "Elevator",
+   "short": "EV",
+   "kind": "facility",
+   "source": "pamphlet English, INFORMATION page (p.00): information[4].en \"The Main Building has an elevator.\"",
+   "note": "American 'elevator' (not 'lift'). The plans print EV in very small boxes: keep EV there (the Japanese label, used on plans worldwide); write Elevator wherever there is room (sheets, lists, legend, route steps). 共用棟階段手前エレベーター = the elevator in front of the Main Building stairs.",
+   "count": {
+    "festival": 6,
+    "map_label": 6,
+    "map_text": 0,
+    "total": 12,
+    "app_js": 14
+   },
+   "where": [
+    "festival/information/4/ja",
+    "festival/info/notes/help/4/say",
+    "festival/info/access/lead",
+    "festival/info/access/ev/title",
+    "festival/info/access/ev/link",
+    "map/B1F/b1-ev/n/0",
+    "map/1F/n-s-ev/n/0",
+    "map/1F/w-ev/n/0"
+   ],
+   "where_more": 3,
+   "match": "エレベーター|(?<![A-Za-z])EV(?![A-Za-z])"
+  },
+  {
+   "id": "fac.stairs",
+   "ja": "階段",
+   "en": "Stairs",
+   "kind": "facility",
+   "source": "choice",
+   "note": "Route steps: 'Take the stairs to 2F'. 階段手前 = in front of the stairs.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 7
+   },
+   "where": [
+    "festival/places/deco-1a/name",
+    "festival/information/4/ja"
+   ],
+   "match": "階段"
+  },
+  {
+   "id": "fac.info",
+   "ja": "文化祭案内所",
+   "variants": [
+    "案内所"
+   ],
+   "en": "Festival information desk",
+   "short": "Info desk",
+   "kind": "facility",
+   "source": "choice (the pamphlet marks them with an i symbol and the legend 文化祭案内所, p.8)",
+   "note": "The i pins on the plans. 案内所・本部 (the app's filter) = 'Info desks & HQ'. Not 'information center'.",
+   "count": {
+    "festival": 0,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 0,
+    "app_js": 8
+   },
+   "where": [],
+   "match": "(?:文化祭)?案内所"
+  },
+  {
+   "id": "fac.honbu",
+   "ja": "文化祭本部",
+   "variants": [
+    "本部"
+   ],
+   "en": "School Festival Headquarters",
+   "short": "Festival HQ",
+   "kind": "facility",
+   "source": "pamphlet English, INFORMATION page (p.00): information[1].en \"the School Festival Headquarters (Room BC)\"",
+   "note": "In the Office Building, 1F, Room BC. Lost children, lost items and any other help (places.bc.note). Short 'Festival HQ' on the plan and in chips; 'HQ' alone only where Festival is clear.",
+   "count": {
+    "festival": 5,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 6,
+    "app_js": 6
+   },
+   "where": [
+    "festival/places/bc/name",
+    "festival/places/bc/short",
+    "festival/information/1/ja",
+    "festival/info/notes/help/0/more",
+    "festival/info/notes/help/0/link",
+    "map/1F/e-honbu/n/0"
+   ],
+   "match": "(?:文化祭)?本部"
+  },
+  {
+   "id": "fac.uketsuke",
+   "ja": "受付",
+   "en": "Reception",
+   "kind": "facility",
+   "source": "choice",
+   "note": "The reception desk at the visitors' entrance, in front of the Office Building (places.uketsuke; p.8 shows it boxed at the entrance with an arrow). Not 'check-in' (the pamphlet says nothing about checking in).",
+   "count": {
+    "festival": 1,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 1
+   },
+   "where": [
+    "festival/places/uketsuke/name",
+    "map/1F/e-uketsuke/n/0"
+   ],
+   "match": "受付"
+  },
+  {
+   "id": "fac.ticketbooth",
+   "ja": "当日券配布ブース",
+   "en": "Same-day ticket booth",
+   "short": "Ticket booth",
+   "kind": "facility",
+   "source": "choice",
+   "note": "Three booths: in front of Room 150 (Room 150 shows), in front of Gym 1 (Gym 2 shows), in front of Gym 3 (Gym 3 shows). Map titles: 'Same-day ticket booth (in front of Gym 1)'. The booths hand tickets OUT (配布): do not write 'sell' or 'buy'.",
+   "count": {
+    "festival": 3,
+    "map_label": 3,
+    "map_text": 0,
+    "total": 6,
+    "app_js": 5
+   },
+   "where": [
+    "festival/admission/1/text",
+    "festival/info/tickets/ways/1/say",
+    "festival/info/tickets/boothsMap",
+    "map/1F/x-ticket-150/t",
+    "map/1F/x-ticket-gym1/t",
+    "map/1F/x-ticket-gym3/t"
+   ],
+   "match": "当日券配布ブース"
+  },
+  {
+   "id": "fac.noentry",
+   "ja": "立入禁止エリア",
+   "variants": [
+    "立入禁止"
+   ],
+   "en": "No-entry area",
+   "short": "No entry",
+   "kind": "facility",
+   "source": "choice (pamphlet legend 立入禁止エリア, p.8)",
+   "note": "The gray areas of the plans. A closed room on the map: 'Library (no entry)'. 'No entry' is also what Japanese signs print in English.",
+   "count": {
+    "festival": 0,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 0,
+    "app_js": 4
+   },
+   "where": [],
+   "match": "立入禁止"
+  },
+  {
+   "id": "fac.phone",
+   "ja": "公衆電話",
+   "en": "Public phone",
+   "kind": "facility",
+   "source": "pamphlet English, INFORMATION page (p.00): information[5].en \"There is a public phone in front of the Main Office.\"",
+   "note": "Office Building 1F, in front of the Main Office.",
+   "count": {
+    "festival": 5,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 5,
+    "app_js": 1
+   },
+   "where": [
+    "festival/places/jimu/note",
+    "festival/information/5/ja",
+    "festival/information/5/tag",
+    "festival/info/notes/help/3/say",
+    "festival/info/notes/help/3/more"
+   ],
+   "match": "公衆電話"
+  },
+  {
+   "id": "fac.babyroom",
+   "ja": "ベビールーム",
+   "en": "private space for baby care",
+   "short": "Baby care",
+   "kind": "facility",
+   "source": "pamphlet English, INFORMATION page (p.00): information[6].en \"Mothers or fathers with babies who would like to use a private space may ask a festival committee member wearing an armband.\"",
+   "note": "The pamphlet's English avoids the Japanese-English 'baby room' and says 'a private space': follow it. The information tag ベビールーム = 'Baby care'. The reading ベビールーム itself is uncertain in the photo (glare; tx/general.json uncertain[1]).",
+   "uncertain": true,
+   "settle": "Check the paper pamphlet (p.00, 7th notice) for the word under the glare.",
+   "count": {
+    "festival": 4,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/information/6/ja",
+    "festival/information/6/tag",
+    "festival/info/notes/help/2/say",
+    "festival/info/notes/help/2/more"
+   ],
+   "match": "ベビールーム"
+  },
+  {
+   "id": "fac.trash",
+   "ja": "ゴミ箱",
+   "en": "Trash cans",
+   "short": "Trash",
+   "kind": "facility",
+   "source": "choice",
+   "note": "American 'trash can' (not 'bin', 'rubbish'). 分別 = 'sort your trash' (see term.bunbetsu). The two map labels ゴミ箱 in Gym 1 (p.28) mark the two places of food.notes[1] (trash cans in two places, several cans for sorting): plural there too.",
+   "count": {
+    "festival": 2,
+    "map_label": 2,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/food/notes/1",
+    "festival/info/food/route/3/label",
+    "map/1F/x-g1-l-bin-a/n/0",
+    "map/1F/x-g1-l-bin-b/n/0"
+   ],
+   "match": "ゴミ箱"
+  },
+  {
+   "id": "fac.seats",
+   "ja": "座席",
+   "variants": [
+    "席"
+   ],
+   "en": "Seating",
+   "kind": "facility",
+   "source": "choice",
+   "note": "座席（210席） = 'Seating (210 seats)'; 座席 78席 = 'Seating, 78 seats' (map label short: '78 seats'); 210席 = '210 seats'. Seats in the stage venues: see term.shiteiseki and term.jiyuseki.",
+   "count": {
+    "festival": 5,
+    "map_label": 4,
+    "map_text": 0,
+    "total": 9,
+    "app_js": 0
+   },
+   "where": [
+    "festival/food/seats/0",
+    "festival/food/seats/1",
+    "festival/info/food/seatsTitle",
+    "map/1F/x-g1-seat210/n/0",
+    "map/1F/x-g1-seat210/n/1",
+    "map/1F/x-g1-seat78/n/0"
+   ],
+   "match": "座席|[0-9]+席"
+  },
+  {
+   "id": "fac.food-door",
+   "ja": "飲食出入口",
+   "en": "Food Area entrance/exit",
+   "short": "Entry/Exit",
+   "kind": "facility",
+   "source": "choice",
+   "note": "The door in the middle of Gym 1 where visitors line up to enter the Food Area; it is also one of the three exits.",
+   "count": {
+    "festival": 4,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 5,
+    "app_js": 0
+   },
+   "where": [
+    "festival/food/notes/0",
+    "festival/info/food/route/0/say",
+    "festival/info/food/route/2/list/0",
+    "map/1F/x-g1-l-in/n/0"
+   ],
+   "match": "飲食出入口"
+  },
+  {
+   "id": "fac.exit-lawn",
+   "ja": "芝生側出口",
+   "en": "Lawn-side exit",
+   "short": "Exit (Lawn)",
+   "kind": "facility",
+   "source": "choice",
+   "note": "One of the three exits of the Food Area (Gym 1).",
+   "count": {
+    "festival": 2,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/food/notes/0",
+    "festival/info/food/route/2/list/1",
+    "map/1F/x-g1-l-out-n/n/0"
+   ],
+   "match": "芝生側出口"
+  },
+  {
+   "id": "fac.exit-gym2",
+   "ja": "第2体育館側出口",
+   "en": "Gym 2-side exit",
+   "short": "Exit (Gym 2)",
+   "kind": "facility",
+   "source": "choice",
+   "note": "One of the three exits of the Food Area (Gym 1).",
+   "count": {
+    "festival": 2,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/food/notes/0",
+    "festival/info/food/route/2/list/2",
+    "map/1F/x-g1-l-out-s/n/0"
+   ],
+   "match": "第2体育館側出口"
+  },
+  {
+   "id": "fac.entrance",
+   "ja": "入口",
+   "variants": [
+    "出口"
+   ],
+   "en": "entrance",
+   "kind": "facility",
+   "source": "choice",
+   "note": "出口 = exit. 入口で靴袋を配布 = 'shoe bags are handed out at the entrance'.",
+   "count": {
+    "festival": 8,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 8,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/gym2/note",
+    "festival/projects/b-art/desc",
+    "festival/venues/0/note",
+    "festival/stageNotes/4",
+    "festival/food/notes/0"
+   ],
+   "where_more": 3,
+   "match": "(?<!出)入口|(?<!側)出口"
+  },
+  {
+   "id": "fac.food-area",
+   "ja": "飲食エリア",
+   "en": "Food Area",
+   "kind": "facility",
+   "source": "choice",
+   "note": "Gym 1, with the food stalls of the Co-op, SUBWAY and Tablier and the seats. 第1体育館（飲食エリア） = 'Gym 1 (Food Area)'. A named place: capital F and A. Not 'food court' (suggests a mall), not 'eating area'.",
+   "count": {
+    "festival": 2,
+    "map_label": 3,
+    "map_text": 1,
+    "total": 6,
+    "app_js": 4
+   },
+   "where": [
+    "festival/places/gym1/name",
+    "festival/info/food/map",
+    "map/1F/e-gym1/n/1",
+    "map/1F/x-g1-l-name/n/1",
+    "map/campus/c-poi-school/t"
+   ],
+   "where_more": 1,
+   "match": "飲食エリア"
+  },
+  {
+   "id": "fac.busstop",
+   "ja": "バス停（慶應大学本館前）",
+   "variants": [
+    "バス停"
+   ],
+   "en": "Bus stop (Keio Daigaku Honkanmae)",
+   "short": "Bus stop",
+   "kind": "facility",
+   "source": "SFC's English bus notices (sfc.keio.ac.jp/en/doc/kanachubus20190506-ENG.pdf, via web search): 'Keio Daigaku Honkanmae (慶応大学本館前)'",
+   "note": "Keep the romanized stop name: it is what the bus announces. Do NOT translate 本館 as 'Main Building' here: that would collide with the school's Main Building (共用棟). The pamphlet writes 慶應 with the old character; the stop's own name uses 慶応. バス時刻表 = bus timetable.",
+   "count": {
+    "festival": 0,
+    "map_label": 1,
+    "map_text": 1,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "map/campus/c-poi-bus/t",
+    "map/campus/c-poi-bus/lb"
+   ],
+   "match": "バス停(?:[（(]慶應大学本館前[）)])?"
+  },
+  {
+   "id": "shop.coop",
+   "ja": "生協",
+   "en": "Co-op",
+   "kind": "shop",
+   "source": "Keio's English SFC pages (via web search): 'University Co-op'",
+   "note": "The Co-op's food stall in Gym 1 and the closed Co-op shop room on the school's 1F plan: both 'Co-op'.",
+   "count": {
+    "festival": 2,
+    "map_label": 2,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/f-coop/org",
+    "festival/projects/f-coop/title",
+    "map/1F/n-seikyo/n/0",
+    "map/1F/x-g1-l-stall-b/n/0"
+   ],
+   "match": "生協(?!購買部|食堂)"
+  },
+  {
+   "id": "shop.coop-store",
+   "ja": "生協購買部",
+   "en": "Co-op Store",
+   "kind": "shop",
+   "source": "Keio's English SFC pages (via web search): 'next to the Co-op store'",
+   "note": "Sigma Building 1F: Keio goods and uniforms.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/campusShops/2/name"
+   ],
+   "match": "生協購買部"
+  },
+  {
+   "id": "shop.coop-cafeteria",
+   "ja": "生協食堂",
+   "en": "Co-op Cafeteria",
+   "kind": "shop",
+   "source": "choice",
+   "note": "Sigma Building B1F (closed during the festival per campusShops[3]).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/campusShops/3/name"
+   ],
+   "match": "生協食堂"
+  },
+  {
+   "id": "shop.subway",
+   "ja": "SUBWAY",
+   "en": "SUBWAY",
+   "kind": "shop",
+   "source": "pamphlet (printed in Latin letters, p.6-7, p.28-29)",
+   "note": "Brand name as printed. A stall in Gym 1 and the shop on the university campus.",
+   "count": {
+    "festival": 5,
+    "map_label": 2,
+    "map_text": 0,
+    "total": 7,
+    "app_js": 1
+   },
+   "where": [
+    "festival/projects/f-subway/org",
+    "festival/projects/f-subway/title",
+    "festival/projects/f-subway/note",
+    "festival/campusShops/5/name",
+    "festival/info/food/sellerNotes/f-subway",
+    "map/1F/x-g1-l-stall-a/n/1",
+    "map/campus/c-poi-subway/t"
+   ],
+   "match": "SUBWAY"
+  },
+  {
+   "id": "shop.tablier",
+   "ja": "タブリエ",
+   "en": "Tablier",
+   "kind": "shop",
+   "source": "Keio's English SFC page (keio.ac.jp/en/sfc/amenities/cafe-coop/, via web search): 'Tablier (Faculty cafeteria lounge)'",
+   "note": "Pasta stall in Gym 1; its restaurant in the Sigma Building is closed (休業) during the festival.",
+   "count": {
+    "festival": 3,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/f-tablier/org",
+    "festival/projects/f-tablier/title",
+    "festival/campusShops/0/name",
+    "map/1F/x-g1-l-stall-a/n/0"
+   ],
+   "match": "タブリエ"
+  },
+  {
+   "id": "shop.ladybird",
+   "ja": "レディーバード",
+   "en": "Ladybird",
+   "kind": "shop",
+   "source": "Keio's English pages (via web search): a student's text mentions 'Ladybird café'",
+   "note": "Cafe in the Sigma Building, 1F.",
+   "uncertain": true,
+   "settle": "Confirm the shop's own Latin spelling (Ladybird / Lady Bird) on the SFC amenities page or its sign.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/campusShops/1/name"
+   ],
+   "match": "レディーバード"
+  },
+  {
+   "id": "shop.lawson",
+   "ja": "ローソン",
+   "en": "LAWSON",
+   "kind": "shop",
+   "source": "Keio's English SFC campus map (via web search): 'Convenience Store (LAWSON)'",
+   "note": "Brand name as the chain writes it, like SUBWAY.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/campusShops/4/name"
+   ],
+   "match": "ローソン"
+  },
+  {
+   "id": "club.bu",
+   "ja": "部",
+   "variants": [
+    "部員",
+    "部活動",
+    "部活"
+   ],
+   "en": "club",
+   "kind": "club",
+   "source": "choice",
+   "note": "〜部 = '... Club' (Title Case in names). 部員 = club members; 部活動 / 部活 = club activities (or just clubs); 部誌 = club magazine.",
+   "count": {
+    "festival": 9,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 9,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-sosaku/desc",
+    "festival/projects/b-rika/desc",
+    "festival/projects/b-pc/desc",
+    "festival/projects/b-denshi/desc",
+    "festival/projects/s-jdrama/desc"
+   ],
+   "where_more": 4,
+   "match": "部員|部活"
+  },
+  {
+   "id": "club.art",
+   "ja": "美術部",
+   "en": "Art Club",
+   "kind": "club",
+   "source": "choice",
+   "note": "Project Palette (Room 101); also made the entrance decorations (入口装飾).",
+   "count": {
+    "festival": 2,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-art/org",
+    "festival/projects/b-art/desc",
+    "map/1F/n-r101/n/0"
+   ],
+   "match": "美術部"
+  },
+  {
+   "id": "club.news",
+   "ja": "SFC新聞部",
+   "variants": [
+    "新聞部"
+   ],
+   "en": "SFC Newspaper Club",
+   "short": "Newspaper Club",
+   "kind": "club",
+   "source": "choice",
+   "note": "新聞部 alone (map label) = Newspaper Club. Publishes the school newspaper 湘風 (see name.shofu) and the news bulletin 'Light' (printed in Latin letters: keep). 学校新聞 = school newspaper; 速報紙 = news bulletin.",
+   "count": {
+    "festival": 3,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-news/org",
+    "festival/projects/b-news/title",
+    "festival/projects/b-news/desc",
+    "map/1F/n-r102/n/0"
+   ],
+   "match": "新聞部"
+  },
+  {
+   "id": "club.sosaku",
+   "ja": "創作部",
+   "en": "Creative Club",
+   "kind": "club",
+   "source": "choice",
+   "note": "創作 = original creative work; the members show their works and hand out a club magazine with illustrations and stories (b-sosaku.desc). Alternatives considered: Creative Writing & Art Club (more specific than the name), Creative Arts Club.",
+   "count": {
+    "festival": 1,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-sosaku/org",
+    "map/1F/n-r104/n/0"
+   ],
+   "match": "創作部"
+  },
+  {
+   "id": "club.karuta",
+   "ja": "歌留多部",
+   "en": "Karuta Club",
+   "kind": "club",
+   "source": "choice",
+   "note": "Karuta = the Japanese poem card game (歌留多 is the old spelling of かるた). 競技かるた = competitive karuta; 百人一首 = Hyakunin Isshu (a classic collection of 100 poems; karuta is played with cards of its poems). The project title ちはやふる (Chihayafuru) is the name of a famous karuta manga and the first word of a poem: a title, not a glossary term.",
+   "count": {
+    "festival": 2,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-karuta/org",
+    "festival/projects/b-karuta/desc",
+    "map/1F/n-r105/n/0"
+   ],
+   "match": "歌留多部"
+  },
+  {
+   "id": "club.sado",
+   "ja": "茶道部",
+   "en": "Tea Ceremony Club",
+   "short": "Tea Ceremony",
+   "kind": "club",
+   "source": "choice",
+   "note": "お茶会 / 茶会 = tea ceremony (a tea gathering of the club; the English visitors know and look for). Not 'tea party' (a casual party in American English). お茶券 = tea ticket (handed out, see term.ochaken).",
+   "count": {
+    "festival": 2,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-sado/org",
+    "festival/missing/0",
+    "map/1F/w-r-sado/n/0"
+   ],
+   "match": "茶道部"
+  },
+  {
+   "id": "club.rika",
+   "ja": "理科部",
+   "en": "Science Club",
+   "kind": "club",
+   "source": "choice",
+   "note": "Science Lab B (Main Building 3F). Not the Science Department (理科, a school subject: see subj.rika).",
+   "count": {
+    "festival": 2,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-rika/org",
+    "festival/missing/0",
+    "map/3F/f3-rika/n/0"
+   ],
+   "match": "理科部"
+  },
+  {
+   "id": "club.pc",
+   "ja": "コンピュータ部",
+   "variants": [
+    "コンピューター部"
+   ],
+   "en": "Computer Club",
+   "kind": "club",
+   "source": "pamphlet artwork: the club logo printed on p.25 (\"Computer Club\")",
+   "note": "Both spellings (コンピュータ部 in festival.js, コンピューター部 on the map) are this club. Project COMPASS (Room AVC-A).",
+   "count": {
+    "festival": 1,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-pc/org",
+    "map/2F/f2-r-avc/n/0"
+   ],
+   "match": "コンピューター?部"
+  },
+  {
+   "id": "club.denshi",
+   "ja": "電子工学研究部",
+   "en": "Electronics & Robotics Club",
+   "short": "Electronics",
+   "kind": "club",
+   "source": "pamphlet artwork: the club logo printed on p.25 (\"electronics &\" / \"robotics club\", small lettering in the photo)",
+   "note": "Literally 'electronic engineering research club'; their logo uses the English name above, and the project shows mainly robots (b-denshi.desc). Technology Room, Office Building 2F.",
+   "uncertain": true,
+   "settle": "The second line of the lettering is partly hidden in the photo (crop_p25_denshi.png in glossary_work): read it on the paper pamphlet (p.25, card 4).",
+   "count": {
+    "festival": 1,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-denshi/org",
+    "map/2F/f2-r-denshi/n/0"
+   ],
+   "match": "電子工学研究部"
+  },
+  {
+   "id": "club.cook",
+   "ja": "クッキング部",
+   "en": "Cooking Club",
+   "kind": "club",
+   "source": "choice",
+   "note": "Project はらぺこ喫茶 in the Sewing Room; sells baked goods to students only.",
+   "count": {
+    "festival": 1,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-cook/org",
+    "map/2F/f2-r-cook/n/0"
+   ],
+   "match": "クッキング部"
+  },
+  {
+   "id": "club.drama",
+   "ja": "演劇部",
+   "en": "Drama Club",
+   "kind": "club",
+   "source": "pamphlet artwork: the club logo printed on p.14 (\"KEIO SFC DRAMA CLUB\")",
+   "note": "Generic; not used alone in festival.js or map.js (count 0), kept for search words and any general mention. The two drama clubs are below.",
+   "count": {
+    "festival": 0,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 0,
+    "app_js": 0
+   },
+   "where": [],
+   "match": "(?<!中等部)(?<!高等部)演劇部"
+  },
+  {
+   "id": "club.jdrama",
+   "ja": "中等部演劇部",
+   "en": "Junior High Drama Club",
+   "short": "Jr Drama",
+   "kind": "club",
+   "source": "assignment style (example) and pamphlet artwork: the club logo printed on p.14 (\"KEIO SFC DRAMA CLUB -secondary school-\")",
+   "note": "Gym 2. Short form Jr Drama: it fits a tight timetable cell on a phone (Jr High Drama does not); not JH (not known to American visitors).",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/s-jdrama/org",
+    "festival/projects/s-jdrama/desc"
+   ],
+   "match": "中等部演劇部"
+  },
+  {
+   "id": "club.hdrama",
+   "ja": "高等部演劇部",
+   "en": "Senior High Drama Club",
+   "short": "Sr Drama",
+   "kind": "club",
+   "source": "pamphlet artwork: the club logo printed on p.14 (\"KEIO SFC Drama CLUB\")",
+   "note": "Gym 2. 三月公演 (s-jdrama.desc, a show held jointly with the senior high club) = the March performance. Short form Sr Drama (as Jr Drama for the junior high club); not SH.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/s-hdrama/org"
+   ],
+   "match": "高等部演劇部"
+  },
+  {
+   "id": "club.ess",
+   "ja": "ESS部",
+   "variants": [
+    "ESS"
+   ],
+   "en": "ESS (English Speaking Society)",
+   "short": "ESS",
+   "kind": "club",
+   "source": "pamphlet prints ESS in Latin letters (p.10-11, p.14; logo \"SING ESS\")",
+   "note": "ESS = English Speaking Society, the usual English club of Japanese schools; spell it out once so visitors understand it. Their show: an English-language play of the film Sing (『SING』の英語劇).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/s-ess/org"
+   ],
+   "match": "ESS部?"
+  },
+  {
+   "id": "club.dance",
+   "ja": "ダンス部",
+   "en": "Dance Club",
+   "kind": "club",
+   "source": "choice",
+   "note": "Gym 3.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/s-dance/org"
+   ],
+   "match": "ダンス部"
+  },
+  {
+   "id": "club.brass",
+   "ja": "吹奏楽部",
+   "en": "Wind Orchestra",
+   "short": "Wind Orch.",
+   "kind": "club",
+   "source": "pamphlet artwork: the club logo printed on p.14 (\"WIND ORCHESTRA SFC\")",
+   "note": "The club's own English name (school wind band). 吹奏楽 = wind band music: 吹奏楽オリジナル曲 = original works for wind band. Not 'Brass Band Club'.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/s-brass/org",
+    "festival/stageNotes/1"
+   ],
+   "match": "吹奏楽部"
+  },
+  {
+   "id": "club.keion",
+   "ja": "軽音楽部",
+   "variants": [
+    "軽音"
+   ],
+   "en": "Light Music Club",
+   "short": "Light Music",
+   "kind": "club",
+   "source": "choice",
+   "note": "The usual English of 軽音楽部 (bands playing rock and pop: 個性豊かなバンドによる生演奏). Not 'Band Club' (in American schools 'band' means the wind band, here the Wind Orchestra). 軽音 = short for this club (title 軽音LIVE 2026).",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/s-keion/org",
+    "festival/projects/s-keion/title",
+    "festival/projects/s-keion/desc"
+   ],
+   "match": "軽音(?:楽部)?"
+  },
+  {
+   "id": "club.chamber",
+   "ja": "室内楽部",
+   "en": "String Orchestra",
+   "short": "String Orch.",
+   "kind": "club",
+   "source": "pamphlet artwork: the club logo printed on p.15 (\"STRING ORCHESTRA\", with a violin)",
+   "note": "Literally 'chamber music club'; the club plays with four kinds of string instruments (弦楽合奏 = string ensemble) and its logo says String Orchestra: use the club's own name. Alternative: Chamber Music Club.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/s-chamber/org",
+    "festival/stageNotes/1"
+   ],
+   "match": "室内楽部"
+  },
+  {
+   "id": "club.chorus",
+   "ja": "合唱部",
+   "en": "Chorus Club",
+   "kind": "club",
+   "source": "pamphlet artwork: the club logo printed on p.15 (\"Chorus Club\")",
+   "note": "Room 150.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/s-chorus/org",
+    "festival/stageNotes/1"
+   ],
+   "match": "合唱部"
+  },
+  {
+   "id": "org.ouen",
+   "ja": "應援指導委員会",
+   "variants": [
+    "応援指導委員会",
+    "應援指導",
+    "応援団"
+   ],
+   "en": "Cheering Committee",
+   "short": "Cheering",
+   "kind": "committee",
+   "source": "choice",
+   "note": "應援指導 (old spelling of 応援指導) = leading the cheering, a Keio tradition (cheering at baseball games: 野球応援). 応援団 (search alias) = cheer squad. Their show 應援指導アトラクション = 'Cheering Show' (project title). No tickets are handed out for it (timetableNotes; phrase.no-tickets): say only that; do not write 'no ticket needed' or 'free'. Short form Cheering: it fits a tight timetable cell on a phone (Cheering Cmte. does not). No official English name of this committee was found (web search 2026-12-09).",
+   "count": {
+    "festival": 8,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 8,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/s-ouen/org",
+    "festival/projects/s-ouen/title",
+    "festival/projects/s-ouen/desc",
+    "festival/projects/s-ouen/alias",
+    "festival/timetableNotes/sat"
+   ],
+   "where_more": 1,
+   "match": "[應応]援指導|応援団"
+  },
+  {
+   "id": "org.tosho",
+   "ja": "図書委員会",
+   "en": "Library Committee",
+   "short": "Library Cmte.",
+   "kind": "committee",
+   "source": "choice",
+   "note": "Room 103 (shared with the Environment Project).",
+   "count": {
+    "festival": 1,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/v-tosho/org",
+    "map/1F/n-r103/n/0"
+   ],
+   "match": "図書委員会"
+  },
+  {
+   "id": "org.kankyo",
+   "ja": "環境プロジェクト",
+   "variants": [
+    "環プロ"
+   ],
+   "en": "Environment Project",
+   "short": "Env. Project",
+   "kind": "committee",
+   "source": "choice",
+   "note": "The school's only volunteer group (本校唯一の有志団体). 環プロ (map label) is its short name: short form 'Env. Project'.",
+   "count": {
+    "festival": 1,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/v-kanpro/org",
+    "map/1F/n-r103/n/1"
+   ],
+   "match": "環境プロジェクト|環プロ"
+  },
+  {
+   "id": "org.seitokai",
+   "ja": "生徒会",
+   "en": "Student Council",
+   "kind": "committee",
+   "source": "choice",
+   "note": "生徒会役員 = Student Council officers; 生徒会相談室 (project title) is for the festival translator.",
+   "count": {
+    "festival": 1,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/v-seitokai/org",
+    "map/2F/f2-lobby2/n/1"
+   ],
+   "match": "生徒会(?!役員|相談室)"
+  },
+  {
+   "id": "org.tairen",
+   "ja": "体連委員会",
+   "variants": [
+    "体連"
+   ],
+   "en": "Athletic Clubs Committee",
+   "short": "Athletic Clubs",
+   "kind": "committee",
+   "source": "choice",
+   "note": "体連 = the federation of the school's athletic (sports) clubs: 体連の部活動 = the athletic clubs. Map marker label 体連 = 'Athletic Clubs'.",
+   "count": {
+    "festival": 3,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/v-tairen/org",
+    "festival/projects/v-tairen/title",
+    "festival/projects/v-tairen/desc",
+    "map/2F/f2-lobby2/n/1"
+   ],
+   "match": "体連"
+  },
+  {
+   "id": "org.bunren",
+   "ja": "文連",
+   "en": "Cultural Clubs",
+   "kind": "committee",
+   "source": "choice",
+   "note": "The federation of the school's cultural (non-sports) clubs. Only in the group name 文連企画 = Cultural Club Projects.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 1
+   },
+   "where": [
+    "festival/groups/bunren/name"
+   ],
+   "match": "文連"
+  },
+  {
+   "id": "org.dosokai",
+   "ja": "同窓会",
+   "en": "Alumni Association",
+   "short": "Alumni Assn.",
+   "kind": "committee",
+   "source": "choice",
+   "note": "Room 406 (West Building). 同窓会長・副会長 = the President and Vice President of the Alumni Association.",
+   "count": {
+    "festival": 3,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/v-dosokai/org",
+    "festival/projects/v-dosokai/title",
+    "festival/projects/v-dosokai/desc",
+    "map/1F/e-w-406/n/0"
+   ],
+   "match": "同窓会(?!長)"
+  },
+  {
+   "id": "org.yushi",
+   "ja": "有志団体",
+   "variants": [
+    "有志"
+   ],
+   "en": "volunteer group",
+   "kind": "committee",
+   "source": "choice",
+   "note": "有志 = volunteers (students who join freely, outside clubs and classes). 有志企画 = Volunteer Projects.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 1
+   },
+   "where": [
+    "festival/groups/volunteer/name",
+    "festival/projects/v-kanpro/desc"
+   ],
+   "match": "有志"
+  },
+  {
+   "id": "org.iinkai",
+   "ja": "委員会",
+   "en": "committee",
+   "kind": "committee",
+   "source": "choice",
+   "note": "In names Title Case: Library Committee, Cheering Committee, Athletic Clubs Committee.",
+   "count": {
+    "festival": 7,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 8,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/s-ouen/org",
+    "festival/projects/s-ouen/desc",
+    "festival/projects/s-ouen/alias",
+    "festival/projects/v-tosho/org",
+    "festival/projects/v-tairen/org",
+    "map/1F/n-r103/n/0"
+   ],
+   "where_more": 2,
+   "match": "委員会"
+  },
+  {
+   "id": "subj.ka",
+   "ja": "〜科",
+   "en": "... Department",
+   "short": "...",
+   "kind": "subject",
+   "source": "choice",
+   "note": "As the organizer of a teacher project, a subject (英語科, 社会科 ...) is the department that teaches it: 'English Department'. On plans and in tight labels the subject alone: 'English'. In running text the subject in lower case except English and Japanese: 家庭科の授業 = home economics class.",
+   "count": {
+    "festival": 18,
+    "map_label": 7,
+    "map_text": 0,
+    "total": 25,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/hifuku/name",
+    "festival/projects/t-quiz/org",
+    "festival/projects/t-speech/org",
+    "festival/projects/t-kite/org",
+    "festival/projects/t-eroom/org",
+    "map/1F/n-150/n/1",
+    "map/2F/f2-r203/n/0",
+    "map/2F/f2-r203/n/1"
+   ],
+   "where_more": 17,
+   "match": "(?:英語|社会|家庭|数学|情報|国語)科|理科(?!部|室)"
+  },
+  {
+   "id": "subj.eigo",
+   "ja": "英語科",
+   "en": "English Department",
+   "short": "English",
+   "kind": "subject",
+   "source": "choice",
+   "note": "English Quiz, English Speech Contest, KITE, English Room.",
+   "count": {
+    "festival": 4,
+    "map_label": 2,
+    "map_text": 0,
+    "total": 6,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/t-quiz/org",
+    "festival/projects/t-speech/org",
+    "festival/projects/t-kite/org",
+    "festival/projects/t-eroom/org",
+    "map/1F/n-150/n/1",
+    "map/2F/f2-r201/n/0"
+   ],
+   "match": "英語科"
+  },
+  {
+   "id": "subj.shakai",
+   "ja": "社会科",
+   "en": "Social Studies Department",
+   "short": "Social Studies",
+   "kind": "subject",
+   "source": "choice",
+   "note": "統計グラフポスター = statistics graph posters (made by 1st- and 2nd-year students since the school's founding).",
+   "count": {
+    "festival": 2,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/t-shakai/org",
+    "festival/projects/t-shakai/title",
+    "map/2F/f2-r202/n/0"
+   ],
+   "match": "社会科"
+  },
+  {
+   "id": "subj.katei",
+   "ja": "家庭科",
+   "en": "Home Economics Department",
+   "short": "Home Ec",
+   "kind": "subject",
+   "source": "choice",
+   "note": "家庭科被服室 = Home Economics Sewing Room (see room.hifuku).",
+   "count": {
+    "festival": 4,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 5,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/hifuku/name",
+    "festival/projects/t-katei/org",
+    "festival/projects/t-katei/title",
+    "festival/projects/t-katei/desc",
+    "map/2F/f2-r202/n/1"
+   ],
+   "match": "家庭科"
+  },
+  {
+   "id": "subj.sugaku",
+   "ja": "数学科",
+   "variants": [
+    "数学"
+   ],
+   "en": "Math Department",
+   "short": "Math",
+   "kind": "subject",
+   "source": "choice",
+   "note": "American 'math'. 数学の部屋 is a project title.",
+   "count": {
+    "festival": 3,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/t-math/org",
+    "festival/projects/t-math/title",
+    "festival/projects/t-math/desc",
+    "map/2F/f2-r203/n/0"
+   ],
+   "match": "数学"
+  },
+  {
+   "id": "subj.rika",
+   "ja": "理科",
+   "en": "Science Department",
+   "short": "Science",
+   "kind": "subject",
+   "source": "choice",
+   "note": "The subject; 理科部 = Science Club, 理科室B = Science Lab B.",
+   "count": {
+    "festival": 3,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/t-rika/org",
+    "festival/projects/t-rika/title",
+    "festival/projects/t-rika/desc",
+    "map/2F/f2-r203/n/1"
+   ],
+   "match": "理科(?!部|室)"
+  },
+  {
+   "id": "subj.joho",
+   "ja": "情報科",
+   "en": "Information Studies Department",
+   "short": "Info Studies",
+   "kind": "subject",
+   "source": "choice",
+   "note": "情報 is the Japanese school subject on computing, media and information (MEXT calls it 'Information'). Alternatives: Informatics, IT.",
+   "count": {
+    "festival": 3,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/t-joho/org",
+    "festival/projects/t-joho/title",
+    "festival/missing/0",
+    "map/2F/f2-lobby2/n/0"
+   ],
+   "match": "情報科"
+  },
+  {
+   "id": "subj.kokugo",
+   "ja": "国語科",
+   "variants": [
+    "国語"
+   ],
+   "en": "Japanese Department",
+   "short": "Japanese",
+   "kind": "subject",
+   "source": "choice",
+   "note": "国語 = Japanese language and literature. Their project shows calligraphy (書道).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/t-sho/org"
+   ],
+   "match": "国語"
+  },
+  {
+   "id": "subj.shodo",
+   "ja": "書道",
+   "variants": [
+    "書作品",
+    "書道展示"
+   ],
+   "en": "calligraphy",
+   "kind": "subject",
+   "source": "choice",
+   "note": "書道の授業 = calligraphy class; 書作品 = calligraphy works; 書道展示 (map marker) = Calligraphy Exhibit (a name, as the project title t-sho 書作品展示 = Calligraphy Exhibit).",
+   "count": {
+    "festival": 2,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/t-sho/title",
+    "festival/projects/t-sho/desc",
+    "map/2F/f2-m-shodo/n/0"
+   ],
+   "match": "書道|書作品"
+  },
+  {
+   "id": "subj.gijutsu",
+   "ja": "技術",
+   "en": "technology",
+   "kind": "subject",
+   "source": "choice",
+   "note": "The subject (industrial arts). In b-denshi.desc 技術 is the ordinary word 'technology/skill'.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-denshi/desc"
+   ],
+   "match": "技術(?!室)"
+  },
+  {
+   "id": "group.kikaku",
+   "ja": "企画",
+   "en": "project",
+   "kind": "group",
+   "source": "choice",
+   "note": "The festival's word for anything a class, club or group puts on (exhibit, game, play, show, stall). 'project' is the established English for 企画 at Japanese school festivals; use it for the app's 企画 tab and lists ('Projects'). Exception: ステージ企画 = Stage Performances. Alternatives considered: events (suggests a fixed time), attractions, exhibits.",
+   "count": {
+    "festival": 13,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 13,
+    "app_js": 15
+   },
+   "where": [
+    "festival/groups/class/name",
+    "festival/groups/bunren/name",
+    "festival/groups/stage/name",
+    "festival/groups/teacher/name",
+    "festival/groups/volunteer/name"
+   ],
+   "where_more": 6,
+   "match": "企画"
+  },
+  {
+   "id": "group.class",
+   "ja": "クラス企画",
+   "en": "Class Projects",
+   "short": "Classes",
+   "kind": "group",
+   "source": "choice",
+   "note": "FESTIVAL.groups id class. クラス企画（劇） (app) = Class Projects (Plays).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 3
+   },
+   "where": [
+    "festival/groups/class/name"
+   ],
+   "match": "クラス企画"
+  },
+  {
+   "id": "group.bunren",
+   "ja": "文連企画",
+   "en": "Cultural Club Projects",
+   "short": "Cultural Clubs",
+   "kind": "group",
+   "source": "choice",
+   "note": "FESTIVAL.groups id bunren: the projects of the cultural clubs (see org.bunren).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 1
+   },
+   "where": [
+    "festival/groups/bunren/name"
+   ],
+   "match": "文連企画"
+  },
+  {
+   "id": "group.stage",
+   "ja": "ステージ企画",
+   "en": "Stage Performances",
+   "short": "Stage",
+   "kind": "group",
+   "source": "choice",
+   "note": "FESTIVAL.groups id stage. ステージ企画タイムテーブル = Stage Schedule; ステージ企画注意事項 = Stage performance notes. The app's tab ステージ = Stage.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 2
+   },
+   "where": [
+    "festival/groups/stage/name",
+    "festival/info/tickets/stageNotes"
+   ],
+   "match": "ステージ企画"
+  },
+  {
+   "id": "group.teacher",
+   "ja": "教員企画",
+   "en": "Teacher Projects",
+   "short": "Teachers",
+   "kind": "group",
+   "source": "choice",
+   "note": "FESTIVAL.groups id teacher (the subject departments).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 1
+   },
+   "where": [
+    "festival/groups/teacher/name"
+   ],
+   "match": "教員企画"
+  },
+  {
+   "id": "group.volunteer",
+   "ja": "有志企画",
+   "en": "Volunteer Projects",
+   "short": "Volunteers",
+   "kind": "group",
+   "source": "choice",
+   "note": "FESTIVAL.groups id volunteer.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 1
+   },
+   "where": [
+    "festival/groups/volunteer/name"
+   ],
+   "match": "有志企画"
+  },
+  {
+   "id": "group.food",
+   "ja": "飲食販売",
+   "en": "Food and Drink",
+   "short": "Food",
+   "kind": "group",
+   "source": "choice",
+   "note": "FESTIVAL.groups id food (stalls of the Co-op, SUBWAY, Tablier in Gym 1). 第1体育館内の全ての飲食販売 = all food and drink stalls in Gym 1. 飲食販売（第1体育館） (app) = Food and Drink (Gym 1).",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 1
+   },
+   "where": [
+    "festival/groups/food/name",
+    "festival/food/hoursNote",
+    "festival/info/index/names/food"
+   ],
+   "match": "飲食販売"
+  },
+  {
+   "id": "group.deco",
+   "ja": "1年生校舎装飾企画",
+   "en": "1st-Year Building Decorations",
+   "kind": "group",
+   "source": "choice",
+   "note": "Pamphlet section p.27 (not a group in festival.js; the 1st-year class projects of type 装飾).",
+   "count": {
+    "festival": 0,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 0,
+    "app_js": 0
+   },
+   "where": [],
+   "match": "装飾企画"
+  },
+  {
+   "id": "type.soshoku",
+   "ja": "装飾",
+   "en": "Decoration",
+   "kind": "type",
+   "source": "choice",
+   "note": "Type of the 1st-year projects (decorated glass walls and stairs). 入口装飾 (b-art.desc) = entrance decorations.",
+   "count": {
+    "festival": 5,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 5,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/c-1a/type",
+    "festival/projects/c-1b/type",
+    "festival/projects/c-1c/type",
+    "festival/projects/c-1d/type",
+    "festival/projects/c-1ef/type"
+   ],
+   "match": "^装飾$",
+   "match_path": "/type$"
+  },
+  {
+   "id": "type.taiken",
+   "ja": "体験",
+   "en": "Activity",
+   "kind": "type",
+   "source": "choice",
+   "note": "Type: visitors take part (games, escape rooms, quizzes, trying things). In running text 'try', 'hands-on': 新聞づくり体験 = try making a newspaper. Alternatives considered: Hands-on, Interactive, Experience (unnatural as a tag).",
+   "count": {
+    "festival": 27,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 27,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/c-2a/type",
+    "festival/projects/c-2b/type",
+    "festival/projects/c-2c/type",
+    "festival/projects/c-2d/type",
+    "festival/projects/c-2e/type"
+   ],
+   "where_more": 22,
+   "match": "^体験$",
+   "match_path": "/type$"
+  },
+  {
+   "id": "type.geki",
+   "ja": "劇",
+   "en": "Play",
+   "kind": "type",
+   "source": "choice",
+   "note": "Type of the 6th-year class projects. 英語劇 = English-language play; ミュージカル風劇 = musical-style play; エンタメ劇 = comedy entertainment play.",
+   "count": {
+    "festival": 6,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 6,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/c-6a/type",
+    "festival/projects/c-6b/type",
+    "festival/projects/c-6c/type",
+    "festival/projects/c-6d/type",
+    "festival/projects/c-6e/type"
+   ],
+   "where_more": 1,
+   "match": "^劇$",
+   "match_path": "/type$"
+  },
+  {
+   "id": "type.tenji",
+   "ja": "展示",
+   "en": "Exhibit",
+   "kind": "type",
+   "source": "choice",
+   "note": "American 'exhibit'. 作品展示 = exhibit of works.",
+   "count": {
+    "festival": 11,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 11,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-art/type",
+    "festival/projects/b-sosaku/type",
+    "festival/projects/t-kite/type",
+    "festival/projects/t-eroom/type",
+    "festival/projects/t-shakai/type"
+   ],
+   "where_more": 6,
+   "match": "^展示$",
+   "match_path": "/type$"
+  },
+  {
+   "id": "type.tenji-taiken",
+   "ja": "展示＆体験",
+   "en": "Exhibit & Activity",
+   "kind": "type",
+   "source": "choice",
+   "note": "＆ = &.",
+   "count": {
+    "festival": 4,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-news/type",
+    "festival/projects/b-denshi/type",
+    "festival/projects/v-tosho/type",
+    "festival/projects/v-kanpro/type"
+   ],
+   "match": "^展示＆体験$",
+   "match_path": "/type$"
+  },
+  {
+   "id": "type.jitsuen",
+   "ja": "実演",
+   "en": "Live presentation",
+   "short": "Live",
+   "kind": "type",
+   "source": "choice",
+   "note": "Used for the Science Club's demonstration experiments (演示実験) and the English Speech Contest. 'Demonstration' fits the first but not a speech contest; 'Live presentation' fits both. 演示実験 itself = science demonstration.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-rika/type",
+    "festival/projects/t-speech/type"
+   ],
+   "match": "^実演$",
+   "match_path": "/type$"
+  },
+  {
+   "id": "type.mogiten",
+   "ja": "模擬店（内部のみ）",
+   "variants": [
+    "模擬店(内部のみ)",
+    "模擬店"
+   ],
+   "en": "Stall (students only)",
+   "kind": "type",
+   "source": "choice",
+   "note": "模擬店 = a festival stall run by students. 内部のみ = only for people of the school: the Cooking Club sells to current students with meal tickets bought in advance (b-cook.desc 在校生向け); visitors from outside get the recipe. Do not soften it into 'members only'.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-cook/type"
+   ],
+   "match": "^模擬店（内部のみ）$",
+   "match_path": "/type$"
+  },
+  {
+   "id": "type.happyo",
+   "ja": "発表",
+   "en": "Performance",
+   "kind": "type",
+   "source": "choice",
+   "note": "Type of the stage performances. In b-denshi.desc 展示・発表 = show and present.",
+   "count": {
+    "festival": 8,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 8,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/s-jdrama/type",
+    "festival/projects/s-hdrama/type",
+    "festival/projects/s-ess/type",
+    "festival/projects/s-dance/type",
+    "festival/projects/s-brass/type"
+   ],
+   "where_more": 3,
+   "match": "^発表$",
+   "match_path": "/type$"
+  },
+  {
+   "id": "type.happyo-taiken",
+   "ja": "発表＆体験",
+   "en": "Performance & Activity",
+   "kind": "type",
+   "source": "choice",
+   "note": "The Cheering Committee's show (the audience joins in).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/s-ouen/type"
+   ],
+   "match": "^発表＆体験$",
+   "match_path": "/type$"
+  },
+  {
+   "id": "type.tenji-sodan",
+   "ja": "展示＆相談",
+   "en": "Exhibit & Q&A",
+   "kind": "type",
+   "source": "choice",
+   "note": "Student Council: students answer visitors' questions about school life (相談 = advice, questions).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/v-seitokai/type"
+   ],
+   "match": "^展示＆相談$",
+   "match_path": "/type$"
+  },
+  {
+   "id": "type.tenji-other",
+   "ja": "展示＆その他",
+   "en": "Exhibit & More",
+   "kind": "type",
+   "source": "choice",
+   "note": "Alumni Association room.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/v-dosokai/type"
+   ],
+   "match": "^展示＆その他$",
+   "match_path": "/type$"
+  },
+  {
+   "id": "type.inshoku",
+   "ja": "飲食",
+   "en": "Food",
+   "kind": "type",
+   "source": "choice",
+   "note": "Type of the food stalls; the app's facility chip 飲食 = Food. 飲食に関する注意事項 = Notes on food and drink.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/f-coop/type",
+    "festival/projects/f-subway/type",
+    "festival/projects/f-tablier/type"
+   ],
+   "match": "^飲食$",
+   "match_path": "/type$"
+  },
+  {
+   "id": "term.seiriken",
+   "ja": "整理券",
+   "en": "numbered ticket",
+   "kind": "term",
+   "source": "choice",
+   "note": "Not used in festival.js or map.js (only as a search word of the app). A free ticket that keeps your place in a line or gives you a turn; if a text needs it: 'numbered ticket (free, keeps your place in line)'. Do not use it for 当日券.",
+   "count": {
+    "festival": 0,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 0,
+    "app_js": 1
+   },
+   "where": [],
+   "match": "整理券"
+  },
+  {
+   "id": "term.tojitsuken",
+   "ja": "当日券",
+   "en": "same-day ticket",
+   "kind": "term",
+   "source": "choice",
+   "note": "A ticket for a stage performance (reserved seat) handed out on the festival day at the three same-day ticket booths, for all visitors, until 15 minutes before showtime (admission[1]). They are handed out, not sold: never 'buy'. Title Case only in the heading 当日券（指定席） = 'Same-Day Ticket (Reserved Seat)' if headings are in Title Case; otherwise 'Same-day ticket (reserved seat)'.",
+   "count": {
+    "festival": 6,
+    "map_label": 0,
+    "map_text": 3,
+    "total": 9,
+    "app_js": 4
+   },
+   "where": [
+    "festival/admission/0/text",
+    "festival/admission/1/title",
+    "festival/admission/1/text",
+    "festival/info/tickets/ways/0/must",
+    "festival/info/tickets/ways/1/say",
+    "map/1F/x-ticket-150/d/0",
+    "map/1F/x-ticket-gym1/d/0",
+    "map/1F/x-ticket-gym3/d/0"
+   ],
+   "where_more": 1,
+   "match": "当日券(?!配布ブース)"
+  },
+  {
+   "id": "term.chusen",
+   "ja": "事前抽選チケット",
+   "en": "advance lottery ticket",
+   "kind": "term",
+   "source": "choice",
+   "note": "Tickets that students and their parents got in advance by lottery (admission[0]). They cannot be reissued.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 1
+   },
+   "where": [
+    "festival/admission/0/title"
+   ],
+   "match": "事前抽選"
+  },
+  {
+   "id": "term.shiteiseki",
+   "ja": "指定席",
+   "en": "reserved seat",
+   "kind": "term",
+   "source": "choice",
+   "note": "Plural as needed.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/admission/0/title",
+    "festival/admission/1/title"
+   ],
+   "match": "指定席"
+  },
+  {
+   "id": "term.jiyuseki",
+   "ja": "自由席",
+   "en": "open seating",
+   "kind": "term",
+   "source": "choice",
+   "note": "Unreserved seats: from 5 minutes before showtime every empty seat (except the seats for the performers' parents) becomes open seating. Never 'free seats' (reads as 'free of charge').",
+   "count": {
+    "festival": 5,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 5,
+    "app_js": 1
+   },
+   "where": [
+    "festival/stageNotes/0",
+    "festival/admission/0/text",
+    "festival/admission/2/text",
+    "festival/info/tickets/ways/0/must",
+    "festival/info/tickets/ways/2/say"
+   ],
+   "match": "自由席(?!入場)"
+  },
+  {
+   "id": "term.jiyuseki-nyujo",
+   "ja": "自由席入場",
+   "en": "Open seating entry",
+   "kind": "term",
+   "source": "choice",
+   "note": "Heading of admission[2]: entry without a ticket to empty seats.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/admission/2/title"
+   ],
+   "match": "自由席入場"
+  },
+  {
+   "id": "term.hogosha-seki",
+   "ja": "団体保護者席",
+   "en": "seats for the performers' parents",
+   "kind": "term",
+   "source": "choice",
+   "note": "団体 = the performing group (公演団体).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/stageNotes/0"
+   ],
+   "match": "保護者席"
+  },
+  {
+   "id": "term.ticket",
+   "ja": "チケット",
+   "en": "ticket",
+   "kind": "term",
+   "source": "choice",
+   "note": "チケット配布 = tickets are handed out; チケット配布はございません = no tickets are handed out (say only that; do not add 'no ticket needed', see phrase.no-tickets); チケットの再発行はできません = tickets cannot be reissued.",
+   "count": {
+    "festival": 15,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 15,
+    "app_js": 5
+   },
+   "where": [
+    "festival/stageNotes/0",
+    "festival/admission/0/title",
+    "festival/admission/0/text",
+    "festival/admission/1/text",
+    "festival/admission/2/text"
+   ],
+   "where_more": 7,
+   "match": "チケット"
+  },
+  {
+   "id": "term.nyujo",
+   "ja": "入場",
+   "variants": [
+    "入場方法",
+    "入退場",
+    "ご入場"
+   ],
+   "en": "entry",
+   "kind": "term",
+   "source": "choice",
+   "note": "入場方法について (pamphlet heading, app) = Admission / How to get in; ご入場ください = please enter / please take your seat; 入場の際は (Food Area) = to enter.",
+   "count": {
+    "festival": 10,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 10,
+    "app_js": 4
+   },
+   "where": [
+    "festival/stageNotes/0",
+    "festival/stageNotes/1",
+    "festival/stageNotes/4",
+    "festival/admission/2/title",
+    "festival/admission/2/text"
+   ],
+   "where_more": 5,
+   "match": "入場|入退場"
+  },
+  {
+   "id": "term.kaijo",
+   "ja": "開場",
+   "en": "doors open",
+   "kind": "term",
+   "source": "choice",
+   "note": "開演15分前に開場 = doors open 15 minutes before showtime. 文化祭全体の開場・閉場時刻 (missing[3]) = the opening and closing times of the whole festival.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/stageNotes/0"
+   ],
+   "match": "開場(?!・)"
+  },
+  {
+   "id": "term.kaien",
+   "ja": "開演",
+   "en": "showtime",
+   "kind": "term",
+   "source": "choice",
+   "note": "The start of a performance: 開演15分前 = 15 minutes before showtime; 開演5分前より = from 5 minutes before showtime. One English everywhere (stage notes, admission, ticket booths), not 'the start'.",
+   "count": {
+    "festival": 7,
+    "map_label": 0,
+    "map_text": 3,
+    "total": 10,
+    "app_js": 1
+   },
+   "where": [
+    "festival/stageNotes/0",
+    "festival/admission/1/text",
+    "festival/admission/2/text",
+    "festival/info/tickets/ways/1/when",
+    "festival/info/tickets/ways/1/must",
+    "map/1F/x-ticket-150/d/0",
+    "map/1F/x-ticket-gym1/d/0",
+    "map/1F/x-ticket-gym3/d/0"
+   ],
+   "where_more": 2,
+   "match": "開演"
+  },
+  {
+   "id": "term.shuen",
+   "ja": "終演",
+   "en": "end of the performance",
+   "kind": "term",
+   "source": "choice",
+   "note": "終演後 = after the performance.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/stageNotes/2"
+   ],
+   "match": "終演"
+  },
+  {
+   "id": "term.koen",
+   "ja": "公演",
+   "en": "performance",
+   "kind": "term",
+   "source": "choice",
+   "note": "'show' is fine in short labels. ステージ公演: see term.stage-koen. 第2体育館公演 = Gym 2 performances; 公演団体 = the performing group; 三月公演 = the March performance.",
+   "count": {
+    "festival": 13,
+    "map_label": 3,
+    "map_text": 3,
+    "total": 19,
+    "app_js": 4
+   },
+   "where": [
+    "festival/projects/s-jdrama/desc",
+    "festival/projects/s-dance/desc",
+    "festival/stageNotes/2",
+    "festival/stageNotes/3",
+    "festival/stageNotes/4",
+    "map/1F/n-150/n/1",
+    "map/1F/e-gym2/n/1",
+    "map/1F/e-gym3/n/1"
+   ],
+   "where_more": 7,
+   "match": "公演"
+  },
+  {
+   "id": "term.stage-koen",
+   "ja": "ステージ公演",
+   "en": "Stage performances",
+   "short": "Stage shows",
+   "kind": "term",
+   "source": "choice",
+   "note": "Map label (second line of Gym 2, Gym 3 and Room 150). ステージ公演 英語科 (Room 150) = 'Stage performances, English Department', short 'Stage, English', two lines 'Stage shows' / 'English Dept.' (map_en.json short_lines).",
+   "count": {
+    "festival": 0,
+    "map_label": 3,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 1
+   },
+   "where": [
+    "map/1F/n-150/n/1",
+    "map/1F/e-gym2/n/1",
+    "map/1F/e-gym3/n/1"
+   ],
+   "match": "ステージ公演"
+  },
+  {
+   "id": "term.tochu",
+   "ja": "途中入退場",
+   "en": "entering or leaving during a performance",
+   "kind": "term",
+   "source": "choice",
+   "note": "途中入退場は原則可能 = as a rule you may come in or leave during a performance; except during the Wind Orchestra, String Orchestra and Chorus Club performances.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/stageNotes/1"
+   ],
+   "match": "途中入退場"
+  },
+  {
+   "id": "term.irekae",
+   "ja": "完全入れ替え制",
+   "en": "everyone leaves after each performance",
+   "kind": "term",
+   "source": "choice",
+   "note": "No one may stay in the venue for the next show; the hall is cleared after each performance. Not 'audience replacement system'.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/stageNotes/2"
+   ],
+   "match": "入れ替え"
+  },
+  {
+   "id": "term.dosoku-kinshi",
+   "ja": "土足禁止",
+   "en": "no outdoor shoes",
+   "kind": "term",
+   "source": "choice",
+   "note": "You take off your shoes before entering (Gym 2): 'No outdoor shoes: please take off your shoes.' (phrase.no-shoes) Japanese signs on site may read 土足禁止. Not 'no shoes allowed'.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/gym2/note",
+    "festival/venues/0/note",
+    "festival/stageNotes/4"
+   ],
+   "match": "土足(?:禁止)?"
+  },
+  {
+   "id": "term.kutsubukuro",
+   "ja": "靴袋",
+   "en": "shoe bag",
+   "kind": "term",
+   "source": "choice",
+   "note": "A bag to carry your shoes in: 入口で靴袋を配布します = shoe bags are handed out at the entrance.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/gym2/note",
+    "festival/venues/0/note",
+    "festival/stageNotes/4"
+   ],
+   "match": "靴袋"
+  },
+  {
+   "id": "term.hakimono",
+   "ja": "お履き物",
+   "en": "shoes",
+   "kind": "term",
+   "source": "choice",
+   "note": "お履き物を脱いでご入場ください = please take off your shoes before entering.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/stageNotes/4"
+   ],
+   "match": "履き物"
+  },
+  {
+   "id": "term.seiten",
+   "ja": "晴天時のみ",
+   "en": "Fair weather only",
+   "short": "Dry days only",
+   "kind": "term",
+   "source": "choice",
+   "note": "The map's label of the 78 seats in Gym 1 (map.js: only in fair weather, as the pamphlet printed it). The festival data corrected the seats on 2026-12-17 (210 in fair weather, 78 if it rains: term.seiten-ji); the map label is the published map's own and is translated as it stands. Opposite of 雨天時 (if it rains).",
+   "count": {
+    "festival": 0,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "map/1F/x-g1-seat78/n/1"
+   ],
+   "match": "晴天時のみ"
+  },
+  {
+   "id": "term.seiten-ji",
+   "ja": "晴天時",
+   "en": "in fair weather",
+   "short": "Fair weather",
+   "kind": "term",
+   "source": "choice",
+   "note": "The food area's seats in the festival data: 210 in fair weather, 78 if it rains (the festival's correction, 2026-12-17). Opposite of 雨天時 (if it rains).",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/food/seats/0",
+    "festival/info/food/seats/0"
+   ],
+   "match": "晴天時(?!のみ)"
+  },
+  {
+   "id": "term.uten",
+   "ja": "雨天時",
+   "variants": [
+    "雨天時の場所",
+    "雨："
+   ],
+   "en": "if it rains",
+   "kind": "term",
+   "source": "choice",
+   "note": "雨天時は第1体育館内西側に移動します = If it rains, the project moves to the west side of Gym 1. 雨天時の場所 (app) = Location if it rains; the index's '雨：' = 'Rain:'.",
+   "count": {
+    "festival": 6,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 6,
+    "app_js": 2
+   },
+   "where": [
+    "festival/places/lawn-a/note",
+    "festival/places/lawn-b/note",
+    "festival/projects/c-4a/rainNote",
+    "festival/projects/c-4b/rainNote",
+    "festival/food/seats/1"
+   ],
+   "where_more": 1,
+   "match": "雨天時?"
+  },
+  {
+   "id": "term.satsuei",
+   "ja": "撮影",
+   "en": "taking photos or videos",
+   "kind": "term",
+   "source": "pamphlet English, INFORMATION page (p.00): information[0].en \"Please do not take photos or videos on the school grounds unless authorized.\"",
+   "note": "Information tag 撮影 = 'Photos and videos'. 写真および動画の撮影 = taking photos and videos. 撮影した写真 (meta.source, notes: the guide's photos of the pamphlet) is the ordinary 'photo', see word.photo.",
+   "count": {
+    "festival": 5,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 5,
+    "app_js": 0
+   },
+   "where": [
+    "festival/stageNotes/3",
+    "festival/information/0/ja",
+    "festival/information/0/tag",
+    "festival/info/notes/rules/0/say",
+    "festival/info/notes/rules/0/more"
+   ],
+   "match": "撮影(?!した)"
+  },
+  {
+   "id": "term.kitsuen",
+   "ja": "喫煙",
+   "variants": [
+    "禁煙"
+   ],
+   "en": "smoking",
+   "kind": "term",
+   "source": "pamphlet English, INFORMATION page (p.00): information[3].en \"Please refrain from smoking on the junior and senior high school grounds.\"",
+   "note": "Information tag 禁煙 = 'No smoking'.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/information/3/ja",
+    "festival/information/3/tag",
+    "festival/info/notes/rules/1/say"
+   ],
+   "match": "喫煙|禁煙"
+  },
+  {
+   "id": "term.maigo",
+   "ja": "迷子",
+   "en": "lost children",
+   "kind": "term",
+   "source": "choice (the pamphlet English of information[1] does not translate 迷子)",
+   "note": "Information tag 迷子・落とし物 = 'Lost children and lost items'. Go to the School Festival Headquarters (Room BC).",
+   "count": {
+    "festival": 4,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 2
+   },
+   "where": [
+    "festival/places/bc/note",
+    "festival/information/1/ja",
+    "festival/information/1/tag",
+    "festival/info/notes/help/0/say"
+   ],
+   "match": "迷子"
+  },
+  {
+   "id": "term.otoshimono",
+   "ja": "落とし物",
+   "variants": [
+    "落し物",
+    "忘れ物"
+   ],
+   "en": "lost items",
+   "kind": "term",
+   "source": "pamphlet English, INFORMATION page (p.00): information[1].en \"to recover lost items\"",
+   "note": "Lost and found is at the School Festival Headquarters (Room BC).",
+   "count": {
+    "festival": 4,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 3
+   },
+   "where": [
+    "festival/places/bc/note",
+    "festival/information/1/ja",
+    "festival/information/1/tag",
+    "festival/info/notes/help/0/say"
+   ],
+   "match": "落とし物|落し物"
+  },
+  {
+   "id": "term.kega",
+   "ja": "ケガ",
+   "en": "injury",
+   "kind": "term",
+   "source": "pamphlet English, INFORMATION page (p.00): information[2].en \"In case of injury, please seek assistance from a staff member.\"",
+   "note": "Information tag ケガ = 'Injuries'. The pamphlet names no first-aid room: injured visitors ask a festival committee member wearing an armband or a teacher. Do not invent a first-aid point.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/information/2/ja",
+    "festival/information/2/tag"
+   ],
+   "match": "ケガ|けが"
+  },
+  {
+   "id": "term.wansho",
+   "ja": "腕章",
+   "en": "armband",
+   "kind": "term",
+   "source": "pamphlet English, INFORMATION page (p.00): information[2].en and [6].en \"armband\"",
+   "note": "",
+   "count": {
+    "festival": 8,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 8,
+    "app_js": 1
+   },
+   "where": [
+    "festival/food/notes/2",
+    "festival/information/1/ja",
+    "festival/information/2/ja",
+    "festival/information/6/ja",
+    "festival/info/notes/help/0/more"
+   ],
+   "where_more": 3,
+   "match": "腕章"
+  },
+  {
+   "id": "term.kyosho",
+   "ja": "胸章",
+   "en": "badge",
+   "kind": "term",
+   "source": "choice",
+   "note": "A badge worn on the chest (food.notes[2]: 胸章または腕章 = a badge or an armband).",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/food/notes/2",
+    "festival/info/food/other"
+   ],
+   "match": "胸章"
+  },
+  {
+   "id": "term.ippotsuko",
+   "ja": "一方通行",
+   "en": "one-way",
+   "kind": "term",
+   "source": "choice",
+   "note": "一方通行へのご協力をお願いいたします = please follow the one-way flow.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/food/notes/0",
+    "festival/info/food/route/1/say"
+   ],
+   "match": "一方通行"
+  },
+  {
+   "id": "term.bunbetsu",
+   "ja": "分別",
+   "en": "sorting your trash",
+   "kind": "term",
+   "source": "choice",
+   "note": "分別へのご協力をお願いいたします = please sort your trash.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/food/notes/1",
+    "festival/info/food/route/3/ask"
+   ],
+   "match": "分別"
+  },
+  {
+   "id": "term.eigyo-jikan",
+   "ja": "営業時間",
+   "variants": [
+    "営業"
+   ],
+   "en": "hours",
+   "kind": "term",
+   "source": "choice",
+   "note": "Heading 営業時間 = Hours (opening hours). 営業しております = is open.",
+   "count": {
+    "festival": 4,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 1
+   },
+   "where": [
+    "festival/projects/f-subway/note",
+    "festival/info/food/hoursTitle",
+    "festival/info/food/timeLabel",
+    "festival/info/food/sellerNotes/f-subway"
+   ],
+   "match": "営業"
+  },
+  {
+   "id": "term.lo",
+   "ja": "ラストオーダー",
+   "variants": [
+    "LO"
+   ],
+   "en": "last order",
+   "kind": "term",
+   "source": "choice",
+   "note": "(15:00 LO) / （LO 15:00） = (last order 15:00). Keep the time.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 3
+   },
+   "where": [
+    "festival/campusShops/1/note",
+    "festival/info/shops/notes/レディーバード"
+   ],
+   "match": "ラストオーダー|LO"
+  },
+  {
+   "id": "term.kyugyo",
+   "ja": "休業",
+   "en": "Closed",
+   "kind": "term",
+   "source": "choice",
+   "note": "Shop status: 'Closed'. 15日（日）休業 = closed Sun 11/15.",
+   "count": {
+    "festival": 4,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/campusShops/0/status",
+    "festival/campusShops/1/note",
+    "festival/campusShops/3/status",
+    "festival/info/shops/notes/レディーバード"
+   ],
+   "match": "休業"
+  },
+  {
+   "id": "term.shokken",
+   "ja": "食券",
+   "en": "meal ticket",
+   "kind": "term",
+   "source": "choice",
+   "note": "事前販売の食券 = meal tickets sold in advance (to students).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-cook/desc"
+   ],
+   "match": "食券"
+  },
+  {
+   "id": "term.ochaken",
+   "ja": "お茶券",
+   "en": "tea ticket",
+   "kind": "term",
+   "source": "choice",
+   "note": "Handed out (配布), not sold, by the Tea Ceremony Club for its tea ceremony (b-sado.desc: お茶券を配布 = 'We are handing out tea tickets'). 配布 is the best reading of the blurred p.24 (likely, not certain). No price is printed: do not add one.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-sado/desc"
+   ],
+   "match": "お茶券"
+  },
+  {
+   "id": "term.buishi",
+   "ja": "部誌",
+   "en": "club magazine",
+   "kind": "term",
+   "source": "choice",
+   "note": "",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-sosaku/desc"
+   ],
+   "match": "部誌"
+  },
+  {
+   "id": "term.chumoku",
+   "ja": "注意事項",
+   "en": "notes",
+   "kind": "term",
+   "source": "choice",
+   "note": "Heading: ステージ企画注意事項 = Stage performance notes; 飲食に関する注意事項 = Notes on food and drink.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 3
+   },
+   "where": [
+    "festival/info/index/names/notes",
+    "festival/info/food/notesTitle",
+    "festival/info/tickets/stageNotes"
+   ],
+   "match": "注意事項"
+  },
+  {
+   "id": "term.barrierfree",
+   "ja": "バリアフリー",
+   "en": "accessible",
+   "kind": "term",
+   "source": "choice (the pamphlet English of information[4] says \"with wheelchair access\")",
+   "note": "Information tag バリアフリー (information[4].tag) = 'Accessibility'. バリアフリートイレ = Restroom with wheelchair access (fac.wc-acc). Prefer 'accessible' or 'wheelchair access' to 'barrier-free'.",
+   "count": {
+    "festival": 4,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 2
+   },
+   "where": [
+    "festival/information/4/tag",
+    "festival/info/index/names/access",
+    "festival/info/notes/help/4/more",
+    "festival/info/notes/help/4/link"
+   ],
+   "match": "バリアフリー(?!トイレ)"
+  },
+  {
+   "id": "org.seitokai-yakuin",
+   "ja": "生徒会役員",
+   "en": "Student Council officers",
+   "kind": "people",
+   "source": "choice",
+   "note": "",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/v-seitokai/desc"
+   ],
+   "match": "生徒会役員"
+  },
+  {
+   "id": "org.jikko",
+   "ja": "文化祭実行委員",
+   "variants": [
+    "文化祭実行委員会",
+    "実行委員"
+   ],
+   "en": "festival committee member",
+   "kind": "people",
+   "source": "pamphlet English, INFORMATION page (p.00): information[6].en \"a festival committee member wearing an armband\"",
+   "note": "The students who run the festival. 腕章をつけた文化祭実行委員 = a festival committee member wearing an armband; 胸章または腕章を付けている文化祭実行委員 = a festival committee member wearing a badge or an armband. The committee itself: School Festival Committee. information[2].en says 'a staff member ... Keio armbands' for the same people: keep that item unchanged, use 'festival committee member' everywhere else.",
+   "count": {
+    "festival": 8,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 8,
+    "app_js": 1
+   },
+   "where": [
+    "festival/food/notes/2",
+    "festival/information/1/ja",
+    "festival/information/2/ja",
+    "festival/information/6/ja",
+    "festival/info/notes/help/0/more"
+   ],
+   "where_more": 3,
+   "match": "(?:文化祭)?実行委員会?"
+  },
+  {
+   "id": "people.seito",
+   "ja": "生徒",
+   "variants": [
+    "在校生"
+   ],
+   "en": "students",
+   "kind": "people",
+   "source": "choice",
+   "note": "在校生 = current students (as opposed to graduates and visitors).",
+   "count": {
+    "festival": 15,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 15,
+    "app_js": 0
+   },
+   "where": [
+    "festival/theme/body/0",
+    "festival/theme/body/1",
+    "festival/theme/poster",
+    "festival/projects/c-1d/desc",
+    "festival/projects/c-4a/desc"
+   ],
+   "where_more": 10,
+   "match": "生徒(?!会)|在校生"
+  },
+  {
+   "id": "people.sotsugyosei",
+   "ja": "卒業生",
+   "en": "graduates",
+   "kind": "people",
+   "source": "choice",
+   "note": "'alumni' only in the name Alumni Association.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/v-dosokai/desc"
+   ],
+   "match": "卒業生"
+  },
+  {
+   "id": "people.hogosha",
+   "ja": "保護者",
+   "en": "parents",
+   "kind": "people",
+   "source": "choice",
+   "note": "'parents' covers guardians in school usage; 'parents and guardians' only where a text is about eligibility (admission[0]).",
+   "count": {
+    "festival": 4,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/v-dosokai/desc",
+    "festival/stageNotes/3",
+    "festival/admission/0/text",
+    "festival/info/tickets/ways/0/say"
+   ],
+   "match": "保護者(?!席)"
+  },
+  {
+   "id": "people.raijosha",
+   "ja": "来場者",
+   "variants": [
+    "来校者",
+    "ご来校"
+   ],
+   "en": "visitors",
+   "kind": "people",
+   "source": "choice",
+   "note": "全ての来場者の方 = all visitors; 来場者アンケート = visitor survey.",
+   "count": {
+    "festival": 7,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 7,
+    "app_js": 0
+   },
+   "where": [
+    "festival/theme/poster",
+    "festival/projects/c-5c/desc",
+    "festival/projects/s-ouen/desc",
+    "festival/admission/1/text",
+    "festival/missing/2"
+   ],
+   "where_more": 1,
+   "match": "来場|来校"
+  },
+  {
+   "id": "people.gaibu",
+   "ja": "外部の方",
+   "en": "visitors from outside the school",
+   "kind": "people",
+   "source": "choice",
+   "note": "Opposite of 内部 (the school's own students).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-cook/desc"
+   ],
+   "match": "外部"
+  },
+  {
+   "id": "people.kyoin",
+   "ja": "教員",
+   "variants": [
+    "先生"
+   ],
+   "en": "teachers",
+   "kind": "people",
+   "source": "choice (information[1] and [2]: the pamphlet English drops 教員)",
+   "note": "",
+   "count": {
+    "festival": 5,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 5,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/s-ouen/desc",
+    "festival/information/1/ja",
+    "festival/information/2/ja",
+    "festival/info/notes/help/0/more",
+    "festival/info/notes/help/1/more"
+   ],
+   "match": "教員(?!室|企画)|先生"
+  },
+  {
+   "id": "people.grade",
+   "ja": "〜年生",
+   "variants": [
+    "1年生",
+    "中学1年生"
+   ],
+   "en": "(n)th-year students",
+   "kind": "people",
+   "source": "choice",
+   "note": "The school counts years 1 to 6 (1-3 junior high = US grades 7-9, 4-6 senior high = grades 10-12); class names 1A-6F carry the year. 1年生 = 1st-year students; 中学1年生 = 1st-year junior high students; 5年F組 = class 5F. Do not convert to US grades in translations (it would add information).",
+   "count": {
+    "festival": 4,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 1
+   },
+   "where": [
+    "festival/projects/c-2b/title",
+    "festival/projects/c-2b/desc",
+    "festival/projects/c-5f/desc",
+    "festival/projects/t-shakai/desc"
+   ],
+   "match": "[0-9１-６一二三四五六]年生|年[A-F]組"
+  },
+  {
+   "id": "day.sat",
+   "ja": "土",
+   "variants": [
+    "土曜日",
+    "（土）"
+   ],
+   "en": "Sat",
+   "kind": "day",
+   "source": "assignment style",
+   "note": "Full form 'Saturday'; with the full date 'Saturday, November 14'. Day labels: 'Sat 11/14'.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/meta/days/0/dow",
+    "festival/campusShops/1/note",
+    "festival/info/shops/notes/レディーバード"
+   ],
+   "match": "土曜日|[（(]土[）)]|^土$"
+  },
+  {
+   "id": "day.sun",
+   "ja": "日",
+   "variants": [
+    "日曜日",
+    "（日）"
+   ],
+   "en": "Sun",
+   "kind": "day",
+   "source": "assignment style",
+   "note": "Full form 'Sunday'; with the full date 'Sunday, November 15'. Day labels: 'Sun 11/15'.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/meta/days/1/dow",
+    "festival/campusShops/1/note",
+    "festival/info/shops/notes/レディーバード"
+   ],
+   "match": "日曜日|[（(]日[）)]|^日$"
+  },
+  {
+   "id": "day.date",
+   "ja": "11/14・11/15",
+   "variants": [
+    "14日（土）",
+    "15日（日）",
+    "2026-11-14"
+   ],
+   "en": "11/14, 11/15",
+   "kind": "day",
+   "source": "assignment style",
+   "note": "Month/day stays as printed (11/14 is also the American order). 14日（土） = Sat 11/14; 15日（日） = Sun 11/15. Full date in running text: Saturday, November 14 / Sunday, November 15 (2026).",
+   "count": {
+    "festival": 6,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 6,
+    "app_js": 0
+   },
+   "where": [
+    "festival/meta/days/0/label",
+    "festival/meta/days/1/label",
+    "festival/campusShops/1/note",
+    "festival/info/shops/notes/レディーバード"
+   ],
+   "match": "11/1[45]|1[45]日"
+  },
+  {
+   "id": "day.both",
+   "ja": "両日",
+   "en": "both days",
+   "kind": "day",
+   "source": "choice",
+   "note": "両日とも11時から = on both days from 11:00.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-rika/desc"
+   ],
+   "match": "両日"
+  },
+  {
+   "id": "day.today",
+   "ja": "当日",
+   "variants": [
+    "本日"
+   ],
+   "en": "on the day",
+   "kind": "day",
+   "source": "choice",
+   "note": "当日 = on the festival day; 本日 (app) = today.",
+   "count": {
+    "festival": 0,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 0,
+    "app_js": 1
+   },
+   "where": [],
+   "match": "当日(?!券)|本日"
+  },
+  {
+   "id": "day.time",
+   "ja": "〜時",
+   "variants": [
+    "11時",
+    "14時"
+   ],
+   "en": "(hh):00",
+   "kind": "day",
+   "source": "assignment style",
+   "note": "Times stay in the 24-hour form of the pamphlet: 11時 = 11:00, 14時から = from 14:00, 14:50 stays 14:50, 9:45 stays 9:45. No a.m./p.m.",
+   "count": {
+    "festival": 4,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-rika/desc",
+    "festival/projects/b-rika/descNote"
+   ],
+   "match": "[0-9]+時(?!代|間)"
+  },
+  {
+   "id": "day.range",
+   "ja": "〜（時刻の範囲）",
+   "en": "-",
+   "kind": "day",
+   "source": "choice",
+   "note": "11:00〜15:30 = 11:00-15:30 (ASCII hyphen, no spaces). In a sentence 'from 11:00 to 15:30'.",
+   "count": {
+    "festival": 5,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 5,
+    "app_js": 0
+   },
+   "where": [
+    "festival/campusShops/1/hours",
+    "festival/campusShops/2/hours",
+    "festival/campusShops/4/hours",
+    "festival/campusShops/5/hours",
+    "festival/missing/1"
+   ],
+   "match": "[0-9]〜[0-9]"
+  },
+  {
+   "id": "day.minutes-before",
+   "ja": "〜分前",
+   "en": "(n) minutes before",
+   "kind": "day",
+   "source": "choice",
+   "note": "開演15分前 = 15 minutes before showtime; 5分前までに = at least 5 minutes before showtime.",
+   "count": {
+    "festival": 9,
+    "map_label": 0,
+    "map_text": 3,
+    "total": 12,
+    "app_js": 1
+   },
+   "where": [
+    "festival/stageNotes/0",
+    "festival/admission/1/text",
+    "festival/admission/2/text",
+    "festival/info/tickets/ways/1/when",
+    "festival/info/tickets/ways/1/must",
+    "map/1F/x-ticket-150/d/0",
+    "map/1F/x-ticket-gym1/d/0",
+    "map/1F/x-ticket-gym3/d/0"
+   ],
+   "where_more": 2,
+   "match": "分前"
+  },
+  {
+   "id": "day.this-year",
+   "ja": "今年度",
+   "variants": [
+    "本年度"
+   ],
+   "en": "this year",
+   "kind": "day",
+   "source": "choice",
+   "note": "",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/theme/body/0",
+    "festival/projects/s-dance/desc"
+   ],
+   "match": "今年度|本年度"
+  },
+  {
+   "id": "area.west-side",
+   "ja": "西側",
+   "en": "west side",
+   "kind": "word",
+   "source": "choice",
+   "note": "第1体育館内西側 = the west side of Gym 1 (inside the gym): 'If it rains, this moves indoors to the west side of Gym 1.' (see phrase.rain-gym1); the index prints 雨：第1体育館西側 (without 内) = 'Rain: Gym 1, west side'.",
+   "count": {
+    "festival": 4,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 1
+   },
+   "where": [
+    "festival/places/lawn-a/note",
+    "festival/places/lawn-b/note",
+    "festival/projects/c-4a/rainNote",
+    "festival/projects/c-4b/rainNote"
+   ],
+   "match": "西側"
+  },
+  {
+   "id": "area.mae",
+   "ja": "〜前（場所）",
+   "en": "in front of ...",
+   "short": "outside ...",
+   "kind": "word",
+   "source": "choice",
+   "note": "Place + 前: 'in front of' in names and sentences (In front of Room 150, in front of Gym 1); 'outside' may replace it in short labels (Outside Gym 1). 前 after a time (開演15分前) is 'before': see day.minutes-before.",
+   "count": {
+    "festival": 17,
+    "map_label": 4,
+    "map_text": 0,
+    "total": 21,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/foyer150/name",
+    "festival/places/lobby2/name",
+    "festival/places/uketsuke/bldg",
+    "festival/places/uketsuke/area",
+    "festival/places/deco-1a/name",
+    "map/1F/x-ticket-150/t",
+    "map/1F/x-ticket-gym1/t",
+    "map/1F/x-ticket-gym3/t"
+   ],
+   "where_more": 11,
+   "match": "(?:室|館|段|棟)前"
+  },
+  {
+   "id": "subj.jugyo",
+   "ja": "授業",
+   "en": "class",
+   "kind": "word",
+   "source": "choice",
+   "note": "Lesson: 授業で作った作品 = works made in class.",
+   "count": {
+    "festival": 6,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 6,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/c-5f/desc",
+    "festival/projects/t-shakai/desc",
+    "festival/projects/t-katei/desc",
+    "festival/projects/t-rika/desc",
+    "festival/projects/t-joho/desc"
+   ],
+   "where_more": 1,
+   "match": "授業"
+  },
+  {
+   "id": "word.haifu",
+   "ja": "配布",
+   "en": "hand out",
+   "kind": "word",
+   "source": "choice",
+   "note": "Passive: 'are handed out'. For tickets, shoe bags, recipes, club magazines: they are given, not sold. 配布パンフレット (meta.source) = the pamphlet handed out at the festival.",
+   "count": {
+    "festival": 20,
+    "map_label": 0,
+    "map_text": 6,
+    "total": 26,
+    "app_js": 3
+   },
+   "where": [
+    "festival/meta/source",
+    "festival/places/gym2/note",
+    "festival/projects/b-sosaku/desc",
+    "festival/projects/b-sado/desc",
+    "festival/projects/b-cook/desc",
+    "map/1F/x-ticket-150/d/0",
+    "map/1F/x-ticket-gym1/d/0",
+    "map/1F/x-ticket-gym3/d/0"
+   ],
+   "where_more": 13,
+   "match": "配布(?!ブース)"
+  },
+  {
+   "id": "word.hanbai",
+   "ja": "販売",
+   "en": "sell",
+   "kind": "word",
+   "source": "choice",
+   "note": "'on sale', 'sold'. 事前販売 = sold in advance; 販売いたします = we sell. (飲食販売 as a group name: Food and Drink.)",
+   "count": {
+    "festival": 6,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 6,
+    "app_js": 1
+   },
+   "where": [
+    "festival/groups/food/name",
+    "festival/projects/b-cook/desc",
+    "festival/food/hoursNote",
+    "festival/info/index/names/food",
+    "festival/info/food/colWhat"
+   ],
+   "match": "販売(?!い)"
+  },
+  {
+   "id": "word.jisshi",
+   "ja": "実施",
+   "en": "hold",
+   "kind": "word",
+   "source": "choice",
+   "note": "'held', 'run' (a test was being held).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/c-3b/desc"
+   ],
+   "match": "実施"
+  },
+  {
+   "id": "word.chushi",
+   "ja": "中止",
+   "en": "canceled",
+   "kind": "word",
+   "source": "choice",
+   "note": "American spelling with one l.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/c-6d/desc"
+   ],
+   "match": "中止"
+  },
+  {
+   "id": "word.ido",
+   "ja": "移動",
+   "en": "move",
+   "kind": "word",
+   "source": "choice",
+   "note": "雨天時は第1体育館内西側に移動します = if it rains, it moves to the west side of Gym 1.",
+   "count": {
+    "festival": 5,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 5,
+    "app_js": 1
+   },
+   "where": [
+    "festival/places/lawn-a/note",
+    "festival/places/lawn-b/note",
+    "festival/projects/c-4a/rainNote",
+    "festival/projects/c-4b/rainNote",
+    "festival/info/index/jump"
+   ],
+   "match": "移動"
+  },
+  {
+   "id": "word.kaisai",
+   "ja": "開催",
+   "en": "hold",
+   "kind": "word",
+   "source": "choice",
+   "note": "'is held', 'takes place', 'we are holding'.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/c-3e/desc",
+    "festival/projects/b-sado/desc",
+    "festival/projects/s-keion/desc"
+   ],
+   "match": "開催"
+  },
+  {
+   "id": "word.shuryo",
+   "ja": "終了",
+   "en": "end",
+   "kind": "word",
+   "source": "choice",
+   "note": "開演15分前に配布は終了(いた)します = tickets are handed out until 15 minutes before showtime (phrase.ticket-end: 終了 is said with 'until'); すべて終了しました (app) = all ... have ended.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 3,
+    "total": 6,
+    "app_js": 1
+   },
+   "where": [
+    "festival/admission/1/text",
+    "festival/info/food/close",
+    "festival/info/tickets/ways/1/must",
+    "map/1F/x-ticket-150/d/0",
+    "map/1F/x-ticket-gym1/d/0",
+    "map/1F/x-ticket-gym3/d/0"
+   ],
+   "match": "終了"
+  },
+  {
+   "id": "word.goenryo",
+   "ja": "ご遠慮ください",
+   "variants": [
+    "お控えください"
+   ],
+   "en": "please do not",
+   "kind": "word",
+   "source": "choice (the information section English uses \"Please refrain from\" and \"Please do not\")",
+   "note": "Plain and polite: 'Please do not ...'. 'refrain from' only in the unchanged information English.",
+   "count": {
+    "festival": 7,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 7,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/s-brass/note",
+    "festival/projects/s-chamber/note",
+    "festival/projects/s-chorus/note",
+    "festival/stageNotes/1",
+    "festival/stageNotes/3"
+   ],
+   "where_more": 2,
+   "match": "遠慮|控え"
+  },
+  {
+   "id": "word.gensoku",
+   "ja": "原則",
+   "en": "as a rule",
+   "kind": "word",
+   "source": "choice",
+   "note": "",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/stageNotes/1"
+   ],
+   "match": "原則"
+  },
+  {
+   "id": "word.meyasu",
+   "ja": "目安",
+   "en": "approximate",
+   "kind": "word",
+   "source": "choice",
+   "note": "位置は...目安です = the location is approximate; 目安の経路 (app) = suggested route.",
+   "count": {
+    "festival": 0,
+    "map_label": 0,
+    "map_text": 3,
+    "total": 3,
+    "app_js": 3
+   },
+   "where": [
+    "map/1F/x-ticket-150/d/1",
+    "map/1F/x-ticket-gym1/d/1",
+    "map/1F/x-ticket-gym3/d/1"
+   ],
+   "match": "目安"
+  },
+  {
+   "id": "word.ichi",
+   "ja": "位置",
+   "en": "location",
+   "kind": "word",
+   "source": "choice",
+   "note": "",
+   "count": {
+    "festival": 6,
+    "map_label": 0,
+    "map_text": 3,
+    "total": 9,
+    "app_js": 2
+   },
+   "where": [
+    "festival/places/avca/note",
+    "festival/places/hifuku/note",
+    "festival/places/jimu2f/note",
+    "festival/projects/b-pc/note",
+    "festival/projects/b-cook/note",
+    "map/1F/x-ticket-150/d/1",
+    "map/1F/x-ticket-gym1/d/1",
+    "map/1F/x-ticket-gym3/d/1"
+   ],
+   "where_more": 1,
+   "match": "位置"
+  },
+  {
+   "id": "word.keiji",
+   "ja": "掲示",
+   "en": "signs",
+   "kind": "word",
+   "source": "choice",
+   "note": "会場の掲示でご確認ください = please check the signs at the venue.",
+   "count": {
+    "festival": 6,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 6,
+    "app_js": 2
+   },
+   "where": [
+    "festival/places/avca/note",
+    "festival/places/hifuku/note",
+    "festival/places/jimu2f/note",
+    "festival/projects/b-pc/note",
+    "festival/projects/b-cook/note"
+   ],
+   "where_more": 1,
+   "match": "掲示"
+  },
+  {
+   "id": "word.kaijo-venue",
+   "ja": "会場",
+   "en": "venue",
+   "kind": "word",
+   "source": "choice",
+   "note": "文化祭の会場 = the festival venue; ステージ会場 (app) = stage venue.",
+   "count": {
+    "festival": 8,
+    "map_label": 0,
+    "map_text": 1,
+    "total": 9,
+    "app_js": 3
+   },
+   "where": [
+    "festival/places/avca/note",
+    "festival/places/hifuku/note",
+    "festival/places/jimu2f/note",
+    "festival/projects/b-pc/note",
+    "festival/projects/b-cook/note",
+    "map/campus/c-poi-school/d/0"
+   ],
+   "where_more": 3,
+   "match": "会場"
+  },
+  {
+   "id": "word.shuroku",
+   "ja": "収録していません",
+   "variants": [
+    "収録"
+   ],
+   "en": "not included in this guide",
+   "kind": "word",
+   "source": "choice",
+   "note": "収録していない情報 (app) = information not included in this guide; 収録したページ (missing[3]) = the pages included in this guide. テレビ収録 (c-4e.desc) is a TV taping, not this entry.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 1,
+    "total": 4,
+    "app_js": 2
+   },
+   "where": [
+    "festival/missing/1",
+    "festival/missing/2",
+    "festival/missing/3",
+    "map/campus/c-poi-bus/d/0"
+   ],
+   "match": "収録(?:してい?(?:ません|ない)|した)"
+  },
+  {
+   "id": "word.guide",
+   "ja": "このガイド",
+   "variants": [
+    "ガイド"
+   ],
+   "en": "this guide",
+   "kind": "word",
+   "source": "choice",
+   "note": "Not 'this app'.",
+   "count": {
+    "festival": 9,
+    "map_label": 0,
+    "map_text": 1,
+    "total": 10,
+    "app_js": 3
+   },
+   "where": [
+    "festival/places/avca/note",
+    "festival/places/hifuku/note",
+    "festival/places/jimu2f/note",
+    "festival/projects/b-pc/note",
+    "festival/projects/b-cook/note",
+    "map/campus/c-poi-bus/d/0"
+   ],
+   "where_more": 3,
+   "match": "ガイド"
+  },
+  {
+   "id": "word.pamphlet",
+   "ja": "パンフレット",
+   "en": "pamphlet",
+   "kind": "word",
+   "source": "choice",
+   "note": "The printed festival pamphlet. Page references: パンフレット p.9 = pamphlet p. 9 (a space after 'p.'); p.30以降 = p. 30 onward; p.4〜5 = pp. 4-5.",
+   "count": {
+    "festival": 16,
+    "map_label": 0,
+    "map_text": 4,
+    "total": 20,
+    "app_js": 4
+   },
+   "where": [
+    "festival/meta/source",
+    "festival/places/avca/note",
+    "festival/places/hifuku/note",
+    "festival/places/jimu2f/note",
+    "festival/projects/b-sado/descNote",
+    "map/1F/x-ticket-150/d/1",
+    "map/1F/x-ticket-gym1/d/1",
+    "map/1F/x-ticket-gym3/d/1"
+   ],
+   "where_more": 10,
+   "match": "パンフレット"
+  },
+  {
+   "id": "word.plan",
+   "ja": "平面図",
+   "variants": [
+    "校舎全体平面図"
+   ],
+   "en": "floor plan",
+   "kind": "word",
+   "source": "choice",
+   "note": "校舎全体平面図 (the pamphlet section on pp. 8-9; notes cite p.9) = the school floor plan: パンフレット p.9の校舎全体平面図 = the school floor plan (pamphlet p. 9). 平面図 alone = floor plan; このガイドの地図は p.9の平面図に合わせています = the map in this guide follows the floor plan on p. 9.",
+   "count": {
+    "festival": 12,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 12,
+    "app_js": 4
+   },
+   "where": [
+    "festival/places/avca/note",
+    "festival/places/hifuku/note",
+    "festival/places/jimu2f/note",
+    "festival/projects/b-pc/note",
+    "festival/projects/b-cook/note"
+   ],
+   "where_more": 1,
+   "match": "(?:校舎全体)?平面図"
+  },
+  {
+   "id": "word.detailmap",
+   "ja": "詳細マップ",
+   "en": "detail map",
+   "kind": "word",
+   "source": "choice",
+   "note": "The small maps on the building pages of the pamphlet (p.17, p.19 ... p.26).",
+   "count": {
+    "festival": 6,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 6,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/avca/note",
+    "festival/places/hifuku/note",
+    "festival/places/jimu2f/note",
+    "festival/projects/b-pc/note",
+    "festival/projects/b-cook/note"
+   ],
+   "where_more": 1,
+   "match": "詳細マップ"
+  },
+  {
+   "id": "word.sketch",
+   "ja": "略図",
+   "en": "sketch map",
+   "kind": "word",
+   "source": "choice",
+   "note": "p.15 ticket booth map.",
+   "count": {
+    "festival": 0,
+    "map_label": 0,
+    "map_text": 3,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "map/1F/x-ticket-150/d/1",
+    "map/1F/x-ticket-gym1/d/1",
+    "map/1F/x-ticket-gym3/d/1"
+   ],
+   "match": "略図"
+  },
+  {
+   "id": "word.campusmap",
+   "ja": "キャンパスマップ",
+   "en": "campus map",
+   "kind": "word",
+   "source": "choice",
+   "note": "Pamphlet p.6-7 and the app's campus map.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 1
+   },
+   "where": [
+    "festival/info/shops/map"
+   ],
+   "match": "キャンパスマップ"
+  },
+  {
+   "id": "word.photo",
+   "ja": "写真",
+   "variants": [
+    "撮影した写真"
+   ],
+   "en": "photo",
+   "kind": "word",
+   "source": "choice",
+   "note": "パンフレットを撮影した写真 = the photos of the pamphlet (from which this guide was made); ぶれていた = was blurred.",
+   "count": {
+    "festival": 7,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 7,
+    "app_js": 1
+   },
+   "where": [
+    "festival/meta/source",
+    "festival/projects/b-sado/descNote",
+    "festival/projects/b-rika/descNote",
+    "festival/projects/t-joho/descNote",
+    "festival/stageNotes/3"
+   ],
+   "where_more": 2,
+   "match": "(?:撮影した)?写真"
+  },
+  {
+   "id": "word.shokaibun",
+   "ja": "紹介文",
+   "en": "description",
+   "kind": "word",
+   "source": "choice",
+   "note": "この紹介文は = this description.",
+   "count": {
+    "festival": 4,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 1
+   },
+   "where": [
+    "festival/projects/b-sado/descNote",
+    "festival/projects/b-rika/descNote",
+    "festival/projects/t-joho/descNote",
+    "festival/missing/0"
+   ],
+   "match": "紹介文"
+  },
+  {
+   "id": "word.hoka",
+   "ja": "他",
+   "variants": [
+    "等"
+   ],
+   "en": "and more",
+   "kind": "word",
+   "source": "choice",
+   "note": "Food lists: おにぎり・菓子パン・お弁当・ホット飲料 他 = rice balls, sweet buns, bento boxes, hot drinks and more; サンドイッチ、ポテト等 = sandwiches, fries and more (等 like 他: 'and more', not 'etc.')",
+   "count": {
+    "festival": 4,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 3
+   },
+   "where": [
+    "festival/projects/v-dosokai/type",
+    "festival/projects/f-coop/desc",
+    "festival/projects/f-subway/desc",
+    "festival/campusShops/5/what"
+   ],
+   "match": "他$|他。| 他|等$|等）"
+  },
+  {
+   "id": "word.kome",
+   "ja": "※",
+   "en": "Note:",
+   "kind": "word",
+   "source": "choice",
+   "note": "Or leave the mark out when the text is already a note; never keep ※ in English.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 1
+   },
+   "where": [
+    "festival/food/seats/0",
+    "festival/food/seats/1"
+   ],
+   "match": "※"
+  },
+  {
+   "id": "word.punct",
+   "ja": "「」・（）、。〜",
+   "en": "\"\" / () , . -",
+   "kind": "word",
+   "source": "assignment style",
+   "note": "「...」 and 『...』 = \"...\" (straight quotes); ・ between items = comma or /; （） = (); 、= ,; 。= .; 〜 in a time range = -; 〜 around a subtitle (Vibe 〜活気〜) is for the title translator (a dash or a colon). No Japanese punctuation in English. ♡ ♬ × in titles are kept where the Japanese has them; … = '...'; curly quotes = straight quotes, also in English printed in the pamphlet (t-speech desc, s-hdrama title).",
+   "count": {
+    "festival": 32,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 32,
+    "app_js": 4
+   },
+   "where": [
+    "festival/theme/body/0",
+    "festival/projects/c-1c/desc",
+    "festival/projects/c-3a/desc",
+    "festival/projects/c-3d/desc",
+    "festival/projects/c-6c/desc"
+   ],
+   "where_more": 8,
+   "match": "「|」"
+  },
+  {
+   "id": "word.map",
+   "ja": "地図",
+   "variants": [
+    "マップ"
+   ],
+   "en": "map",
+   "kind": "word",
+   "source": "choice",
+   "note": "このガイドの地図 = the map in this guide; 地図で見る (app) = Show on map; the app's tab マップ = Map; 校舎マップ (app) = school map (the floor plans). キャンパスマップ = campus map (word.campusmap); 詳細マップ = detail map (word.detailmap).",
+   "count": {
+    "festival": 14,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 14,
+    "app_js": 12
+   },
+   "where": [
+    "festival/places/avca/note",
+    "festival/places/hifuku/note",
+    "festival/places/jimu2f/note",
+    "festival/projects/b-pc/note",
+    "festival/projects/b-cook/note"
+   ],
+   "where_more": 9,
+   "match": "地図|(?<!詳細)(?<!キャンパス)マップ"
+  },
+  {
+   "id": "word.kakunin",
+   "ja": "確認",
+   "en": "check",
+   "kind": "word",
+   "source": "choice",
+   "note": "ご確認ください = please check; 会場の掲示でご確認ください = please check the signs at the venue. Not 'confirm'.",
+   "count": {
+    "festival": 7,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 7,
+    "app_js": 1
+   },
+   "where": [
+    "festival/places/avca/note",
+    "festival/places/hifuku/note",
+    "festival/places/jimu2f/note",
+    "festival/projects/b-pc/note",
+    "festival/projects/b-cook/note"
+   ],
+   "where_more": 2,
+   "match": "確認"
+  },
+  {
+   "id": "word.basho",
+   "ja": "場所",
+   "en": "place",
+   "kind": "word",
+   "source": "choice",
+   "note": "この場所 = this place; 同じ場所の企画 (app) = other projects at the same place; すべての場所 (app) = all places. Where a label says where something is, 'location' (word.ichi) is fine: 雨天時の場所 (app) = Location if it rains.",
+   "count": {
+    "festival": 8,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 8,
+    "app_js": 12
+   },
+   "where": [
+    "festival/theme/lead",
+    "festival/places/avca/note",
+    "festival/places/hifuku/note",
+    "festival/places/jimu2f/note",
+    "festival/projects/b-pc/note"
+   ],
+   "where_more": 3,
+   "match": "場所"
+  },
+  {
+   "id": "word.chui",
+   "ja": "注意",
+   "en": "Caution",
+   "kind": "word",
+   "source": "choice",
+   "note": "The word of the orange kind of note on the Information page (beside a triangle): 禁止 = Not allowed, 注意 = Caution, お願い = Request. 注意事項 = notes (word.chuijiko).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/info/kinds/must"
+   ],
+   "match": "注意(?!事項)"
+  },
+  {
+   "id": "word.kinshi",
+   "ja": "禁止",
+   "en": "not allowed",
+   "kind": "word",
+   "source": "pamphlet English, INFORMATION page (p.00): information[0].en \"Please do not take photos or videos on the school grounds unless authorized.\"",
+   "note": "In sentences prefer 'Please do not ...'. 土足禁止 = no outdoor shoes (term.dosoku-kinshi); 立入禁止 = no entry (fac.noentry).",
+   "count": {
+    "festival": 4,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/information/0/ja",
+    "festival/info/kinds/ban",
+    "festival/info/notes/rules/0/say",
+    "festival/info/notes/rules/0/more"
+   ],
+   "match": "(?<!土足)(?<!立入)禁止"
+  },
+  {
+   "id": "word.kyoryoku",
+   "ja": "ご協力",
+   "variants": [
+    "協力"
+   ],
+   "en": "Please ...",
+   "kind": "word",
+   "source": "choice",
+   "note": "〜へのご協力をお願いいたします / 〜にご協力ください = 'Please ...' with the action itself: 速やかな退場にご協力ください = please leave promptly; 一方通行へのご協力をお願いいたします = please follow the one-way flow; 分別へのご協力をお願いいたします = please sort your trash. Do not add 'Thank you for your cooperation'. Not a request: 調査に協力して欲しい (c-5d) = we need your help with the investigation.",
+   "count": {
+    "festival": 6,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 6,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/c-5d/desc",
+    "festival/stageNotes/2",
+    "festival/food/notes/0",
+    "festival/food/notes/1",
+    "festival/info/food/route/1/say"
+   ],
+   "where_more": 1,
+   "match": "協力"
+  },
+  {
+   "id": "word.riyo",
+   "ja": "ご利用",
+   "variants": [
+    "利用"
+   ],
+   "en": "use",
+   "kind": "word",
+   "source": "choice",
+   "note": "ご利用ください = please use: 当日券または自由席をご利用ください = please use a same-day ticket or open seating. information[4] and [6] keep their pamphlet English.",
+   "count": {
+    "festival": 6,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 6,
+    "app_js": 0
+   },
+   "where": [
+    "festival/admission/0/text",
+    "festival/information/4/ja",
+    "festival/information/6/ja",
+    "festival/info/notes/help/2/say",
+    "festival/info/notes/help/2/more"
+   ],
+   "where_more": 1,
+   "match": "利用"
+  },
+  {
+   "id": "word.sakuhin",
+   "ja": "作品",
+   "en": "work",
+   "kind": "word",
+   "source": "choice",
+   "note": "Students' work: 'work' / 'works', 'artwork' for pictures and art (アート作品 = artwork), 'pieces'. 力作 = work they put a lot into. 応募作品集 = entries (word.oubo).",
+   "count": {
+    "festival": 17,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 17,
+    "app_js": 0
+   },
+   "where": [
+    "festival/theme/lead",
+    "festival/theme/body/0",
+    "festival/projects/c-1a/desc",
+    "festival/projects/c-2d/desc",
+    "festival/projects/c-3d/desc"
+   ],
+   "where_more": 11,
+   "match": "作品"
+  },
+  {
+   "id": "word.shomen",
+   "ja": "正面",
+   "en": "in front of",
+   "kind": "word",
+   "source": "pamphlet English, INFORMATION page (p.00): information[5].en \"There is a public phone in front of the Main Office.\"",
+   "note": "事務室棟1階を入って事務室正面 = inside the Office Building on the 1st floor, in front of the Main Office. 正面ガラス (c-1d) = the front glass (front windows).",
+   "count": {
+    "festival": 4,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/jimu/note",
+    "festival/projects/c-1d/desc",
+    "festival/information/5/ja",
+    "festival/info/notes/help/3/more"
+   ],
+   "match": "正面"
+  },
+  {
+   "id": "word.kuseki",
+   "ja": "空席",
+   "en": "empty seats",
+   "kind": "word",
+   "source": "choice",
+   "note": "開演5分前より全ての空席を自由席としてご案内いたします = from 5 minutes before showtime, all empty seats become open seating.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/stageNotes/0",
+    "festival/admission/2/text",
+    "festival/info/tickets/ways/2/say"
+   ],
+   "match": "空席"
+  },
+  {
+   "id": "word.annai",
+   "ja": "ご案内",
+   "variants": [
+    "案内"
+   ],
+   "en": "Information",
+   "kind": "word",
+   "source": "choice",
+   "note": "As the app's section heading ご案内 (index.html): 'Information'. In sentences it is a verb with no fixed English: 自由席としてご案内いたします = (empty seats) become open seating; 係の案内 (app) = directions from the staff; 腕章をつけた文化祭実行委員がご案内します (app) = festival committee members wearing armbands will help you. 案内所 = information desk (fac.info).",
+   "count": {
+    "festival": 4,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 3
+   },
+   "where": [
+    "festival/stageNotes/0",
+    "festival/admission/2/text",
+    "festival/info/index/jump",
+    "festival/info/tickets/ways/2/say"
+   ],
+   "match": "案内(?!所)"
+  },
+  {
+   "id": "word.igai",
+   "ja": "以外",
+   "en": "except",
+   "kind": "word",
+   "source": "choice",
+   "note": "許可された方以外は禁止 (information[0]) = 'unless authorized' (pamphlet English); 写真および動画の撮影は公演団体の保護者の方以外はご遠慮ください = 'Only the performers' parents may take photos or videos.'",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/stageNotes/3",
+    "festival/information/0/ja"
+   ],
+   "match": "以外"
+  },
+  {
+   "id": "word.baai",
+   "ja": "場合",
+   "en": "if",
+   "kind": "word",
+   "source": "choice",
+   "note": "紛失・お忘れの場合は = if you have lost or forgotten it; 実際と違う場合があります = may not be accurate (phrase.details).",
+   "count": {
+    "festival": 6,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 6,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-sado/descNote",
+    "festival/projects/b-rika/descNote",
+    "festival/projects/t-joho/descNote",
+    "festival/admission/0/text",
+    "festival/missing/0"
+   ],
+   "where_more": 1,
+   "match": "場合"
+  },
+  {
+   "id": "word.kasho",
+   "ja": "〜箇所",
+   "variants": [
+    "カ所",
+    "か所"
+   ],
+   "en": "(counter: write the noun)",
+   "kind": "word",
+   "source": "choice",
+   "note": "A counter word: write the number and the noun: 出口は...3箇所 = three exits; ゴミ箱は2箇所 = trash cans in two places (箇所 counts places, not the things: each place may have several cans for sorting); 校内3カ所の当日券配布ブース = the three same-day ticket booths on the school grounds; 計3か所 = three in all.",
+   "count": {
+    "festival": 9,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 9,
+    "app_js": 1
+   },
+   "where": [
+    "festival/admission/1/text",
+    "festival/food/notes/0",
+    "festival/food/notes/1",
+    "festival/information/4/ja",
+    "festival/info/food/route/2/say"
+   ],
+   "where_more": 4,
+   "match": "[箇カヶか]所"
+  },
+  {
+   "id": "word.keisai",
+   "ja": "掲載",
+   "en": "include",
+   "kind": "word",
+   "source": "choice",
+   "note": "掲載しています = is included (in this guide) / shows; 掲載していません = is not included. Same English as 収録 (word.shuroku).",
+   "count": {
+    "festival": 8,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 8,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-sosaku/desc",
+    "festival/projects/b-sado/descNote",
+    "festival/projects/b-rika/descNote",
+    "festival/projects/t-joho/descNote",
+    "festival/missing/0"
+   ],
+   "where_more": 2,
+   "match": "掲載"
+  },
+  {
+   "id": "word.iko",
+   "ja": "以降",
+   "en": "onward",
+   "kind": "word",
+   "source": "choice",
+   "note": "p.30以降 = p. 30 onward; パンフレット p.32以降にあります = is in the pamphlet from p. 32 onward.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 1,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/missing/2",
+    "map/campus/c-poi-bus/d/0"
+   ],
+   "match": "以降"
+  },
+  {
+   "id": "word.bus",
+   "ja": "バス時刻表",
+   "variants": [
+    "時刻表"
+   ],
+   "en": "bus timetable",
+   "kind": "word",
+   "source": "choice",
+   "note": "Pamphlet p. 32 onward; not included in this guide. バス停 = bus stop (fac.busstop). Careful: バス is also inside キャンバス (canvas).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 1,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/missing/2",
+    "map/campus/c-poi-bus/d/0"
+   ],
+   "match": "(?:バス)?時刻表"
+  },
+  {
+   "id": "word.survey",
+   "ja": "アンケート",
+   "en": "survey",
+   "kind": "word",
+   "source": "choice",
+   "note": "生徒へのアンケート = the student survey; 来場者アンケート = the visitor survey.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/missing/2"
+   ],
+   "match": "アンケート"
+  },
+  {
+   "id": "word.oubo",
+   "ja": "ポスター応募作品集",
+   "variants": [
+    "応募作品集"
+   ],
+   "en": "poster entries",
+   "kind": "word",
+   "source": "choice",
+   "note": "Pamphlet section p. 30 onward, not included in this guide: 生徒へのアンケート・ポスター応募作品集 = the student survey and the poster entries.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/missing/2"
+   ],
+   "match": "(?:ポスター)?応募作品集?"
+  },
+  {
+   "id": "word.sns",
+   "ja": "SNS",
+   "en": "social media",
+   "kind": "word",
+   "source": "choice",
+   "note": "Not 'SNS' in English. SNS・来場者アンケートQRコード (pamphlet section) = QR codes for social media and the visitor survey.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/missing/2"
+   ],
+   "match": "SNS"
+  },
+  {
+   "id": "word.aisatsu",
+   "ja": "御挨拶",
+   "variants": [
+    "ご挨拶"
+   ],
+   "en": "welcome messages",
+   "kind": "word",
+   "source": "choice",
+   "note": "The pamphlet section on pp. 4-5, not included in this guide: 御挨拶（p.4〜5）は収録していません = the welcome messages (pp. 4-5) are not included in this guide.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/missing/1"
+   ],
+   "match": "[御ご]挨拶"
+  },
+  {
+   "id": "word.stage",
+   "ja": "ステージ",
+   "en": "stage",
+   "kind": "word",
+   "source": "choice",
+   "note": "The app's tab ステージ = Stage; ステージ会場 (app) = stage venues (Gym 2, Gym 3, Room 150). ステージ企画 = Stage Performances (group.stage); ステージ公演 = stage performances (term.koen).",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 2
+   },
+   "where": [
+    "festival/projects/s-ess/desc",
+    "festival/projects/s-brass/desc",
+    "festival/projects/s-keion/desc"
+   ],
+   "match": "ステージ(?!企画|公演)"
+  },
+  {
+   "id": "word.tenji",
+   "ja": "展示",
+   "en": "exhibit",
+   "kind": "word",
+   "source": "choice",
+   "note": "Noun 'exhibit'; verb 'display' / 'show' (展示しています = are on display). 書道展示 (map label) = Calligraphy Exhibit. As a project type: Exhibit (type.tenji).",
+   "count": {
+    "festival": 17,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 18,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/c-5c/desc",
+    "festival/projects/b-art/desc",
+    "festival/projects/b-news/desc",
+    "festival/projects/b-sosaku/desc",
+    "festival/projects/b-rika/desc",
+    "map/2F/f2-m-shodo/n/0"
+   ],
+   "where_more": 12,
+   "match": "展示",
+   "match_path": "^(?!.*/type$)"
+  },
+  {
+   "id": "word.dantai",
+   "ja": "団体",
+   "en": "group",
+   "kind": "word",
+   "source": "choice",
+   "note": "公演団体 = the performing group; 団体保護者席 = seats for the performers' parents (term.hogosha-seki); 有志団体 = volunteer group (org.yushi).",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/v-kanpro/desc",
+    "festival/stageNotes/0",
+    "festival/stageNotes/3"
+   ],
+   "match": "団体"
+  },
+  {
+   "id": "word.kosei",
+   "ja": "個性",
+   "en": "individuality",
+   "kind": "word",
+   "source": "choice",
+   "note": "Theme texts: 生徒たちの個性が「色」となり = each student's individuality becomes a \"color\". In project descriptions 'personality' is fine (部員の個性あふれる作品 = works full of the members' personality).",
+   "count": {
+    "festival": 15,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 15,
+    "app_js": 0
+   },
+   "where": [
+    "festival/theme/body/0",
+    "festival/theme/poster",
+    "festival/projects/c-1a/desc",
+    "festival/projects/c-1c/desc",
+    "festival/projects/c-1d/desc"
+   ],
+   "where_more": 8,
+   "match": "個性"
+  },
+  {
+   "id": "word.iro",
+   "ja": "色",
+   "en": "color",
+   "kind": "word",
+   "source": "choice",
+   "note": "The theme's motif (Canvas): American spelling color, colorful, gray (灰色). 色を取り戻す = bring back the color(s); 色とりどり = colorful; 色彩 = colors. 景色 = view, scenery (not counted here).",
+   "count": {
+    "festival": 19,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 19,
+    "app_js": 1
+   },
+   "where": [
+    "festival/theme/body/0",
+    "festival/theme/poster",
+    "festival/projects/c-2b/desc",
+    "festival/projects/c-2c/desc",
+    "festival/projects/c-2d/desc"
+   ],
+   "where_more": 7,
+   "match": "(?<!景)色"
+  },
+  {
+   "id": "word.enogu",
+   "ja": "絵具",
+   "variants": [
+    "絵の具"
+   ],
+   "en": "paint",
+   "kind": "word",
+   "source": "choice",
+   "note": "Theme texts: キャンバスに絵の具を重ねる = layering paint on a canvas; キャンバスから溢れ出している絵具 = the paint spilling out of the canvas.",
+   "count": {
+    "festival": 5,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 5,
+    "app_js": 0
+   },
+   "where": [
+    "festival/theme/lead",
+    "festival/theme/poster",
+    "festival/projects/c-1c/desc",
+    "festival/projects/b-denshi/desc"
+   ],
+   "match": "絵の?具"
+  },
+  {
+   "id": "word.heya",
+   "ja": "〜の部屋",
+   "variants": [
+    "〜のへや"
+   ],
+   "en": "Room",
+   "kind": "word",
+   "source": "choice",
+   "note": "In project titles 'X Room' (Title Case): 数学の部屋 = Math Room; 理科の部屋 = Science Room; 社会科のへや = Social Studies Room; 家庭科のへや = Home Economics Room; 同窓会の部屋 = Alumni Association Room; SFC新聞部の部屋 = SFC Newspaper Club Room. へや in kana is the same word. Not a school room name (理科室B = Science Lab B). In descriptions: 楽しい部屋です = it is a fun room.",
+   "count": {
+    "festival": 8,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 8,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-news/title",
+    "festival/projects/t-shakai/title",
+    "festival/projects/t-katei/title",
+    "festival/projects/t-katei/desc",
+    "festival/projects/t-math/title"
+   ],
+   "where_more": 3,
+   "match": "部屋|へや"
+  },
+  {
+   "id": "word.school-life",
+   "ja": "学校生活",
+   "en": "school life",
+   "kind": "word",
+   "source": "the school's own English site, page titled 'School Life' (https://www.sfc-js.keio.ac.jp/en/schoollife.html; seen only as a web search result title, the site itself could not be opened from this session)",
+   "note": "SFC中高の学校生活 = school life at SFC. 気まずすぎる学校生活展 (c-5c title) is for the project translator.",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/c-5c/title",
+    "festival/projects/v-seitokai/desc"
+   ],
+   "match": "学校生活"
+  },
+  {
+   "id": "word.enji-jikken",
+   "ja": "演示実験",
+   "en": "science demonstration",
+   "kind": "word",
+   "source": "choice (festival translator)",
+   "note": "b-rika.desc: we give science demonstrations.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-rika/desc"
+   ],
+   "match": "演示実験"
+  },
+  {
+   "id": "word.umihotaru",
+   "ja": "ウミホタル",
+   "en": "sea fireflies",
+   "kind": "word",
+   "source": "choice (festival translator)",
+   "note": "Tiny sea creatures that glow (b-rika.desc: 'Glowing Sea Fireflies').",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-rika/desc"
+   ],
+   "match": "ウミホタル"
+  },
+  {
+   "id": "word.shateki",
+   "ja": "射的",
+   "en": "target-shooting game",
+   "kind": "word",
+   "source": "choice (festival translator)",
+   "note": "A festival game of shooting at targets (v-kanpro.desc).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/v-kanpro/desc"
+   ],
+   "match": "射的"
+  },
+  {
+   "id": "word.mogi-saiban",
+   "ja": "模擬裁判",
+   "en": "mock trial",
+   "kind": "word",
+   "source": "choice (festival translator)",
+   "note": "v-kanpro.desc.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/v-kanpro/desc"
+   ],
+   "match": "模擬裁判"
+  },
+  {
+   "id": "word.zaibatsu",
+   "ja": "財閥",
+   "en": "conglomerate",
+   "kind": "word",
+   "source": "choice (festival translator)",
+   "note": "c-3e.desc: the SANI conglomerate (SANI printed in Latin letters: keep).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/c-3e/desc"
+   ],
+   "match": "財閥"
+  },
+  {
+   "id": "word.sugoroku",
+   "ja": "すごろく",
+   "variants": [
+    "双六"
+   ],
+   "en": "sugoroku board game",
+   "kind": "word",
+   "source": "choice (festival translator)",
+   "note": "A Japanese board game played with dice (c-5c.desc: exhibits and a sugoroku board game).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/c-5c/desc"
+   ],
+   "match": "すごろく|双六"
+  },
+  {
+   "id": "word.ichigo-ichie",
+   "ja": "一期一会",
+   "en": "once-in-a-lifetime encounter",
+   "kind": "word",
+   "source": "choice (festival translator)",
+   "note": "The tea ceremony idea that every meeting is unique (b-sado.title: A Once-in-a-Lifetime Encounter).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-sado/title"
+   ],
+   "match": "一期一会"
+  },
+  {
+   "id": "word.keyaki",
+   "ja": "ケヤキ",
+   "en": "zelkova tree",
+   "kind": "word",
+   "source": "choice (festival translator)",
+   "note": "c-1b.desc.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/c-1b/desc"
+   ],
+   "match": "ケヤキ|欅"
+  },
+  {
+   "id": "word.sentai",
+   "ja": "戦隊",
+   "en": "Rangers",
+   "kind": "word",
+   "source": "choice (festival translator)",
+   "note": "A Super Sentai hero team (known in the US as Power Rangers): c-6b.title 脳内戦隊ミガクンジャー = Brain Rangers Migakunger.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/c-6b/title"
+   ],
+   "match": "戦隊"
+  },
+  {
+   "id": "word.sokuhoshi",
+   "ja": "速報紙",
+   "en": "news bulletin",
+   "kind": "word",
+   "source": "choice (festival translator)",
+   "note": "b-news.desc: the news bulletin \"Light\" (see club.news, name.light).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-news/desc"
+   ],
+   "match": "速報紙"
+  },
+  {
+   "id": "word.gakko-shinbun",
+   "ja": "学校新聞",
+   "en": "school newspaper",
+   "kind": "word",
+   "source": "choice (festival translator)",
+   "note": "b-news.desc: the school newspaper \"Shofu\" (see name.shofu).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-news/desc"
+   ],
+   "match": "学校新聞"
+  },
+  {
+   "id": "word.pops",
+   "ja": "POPS",
+   "en": "pop songs",
+   "kind": "word",
+   "source": "choice (festival translator)",
+   "note": "Japanese English for popular songs (s-chamber.desc: pop songs everyone knows).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/s-chamber/desc"
+   ],
+   "match": "POPS"
+  },
+  {
+   "id": "food.onigiri",
+   "ja": "おにぎり",
+   "en": "rice balls",
+   "kind": "food",
+   "source": "choice",
+   "note": "'rice balls (onigiri)' the first time if room.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/f-coop/desc"
+   ],
+   "match": "おにぎり"
+  },
+  {
+   "id": "food.kashipan",
+   "ja": "菓子パン",
+   "en": "sweet buns",
+   "kind": "food",
+   "source": "choice",
+   "note": "",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/f-coop/desc"
+   ],
+   "match": "菓子パン"
+  },
+  {
+   "id": "food.bento",
+   "ja": "お弁当",
+   "en": "bento boxes",
+   "kind": "food",
+   "source": "choice",
+   "note": "Boxed meals; 'bento' is understood by most visitors.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/f-coop/desc"
+   ],
+   "match": "弁当"
+  },
+  {
+   "id": "food.hotdrink",
+   "ja": "ホット飲料",
+   "en": "hot drinks",
+   "kind": "food",
+   "source": "choice",
+   "note": "",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/f-coop/desc"
+   ],
+   "match": "ホット飲料"
+  },
+  {
+   "id": "food.sandwich",
+   "ja": "サンドイッチ",
+   "en": "sandwiches",
+   "kind": "food",
+   "source": "choice",
+   "note": "",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/f-subway/desc",
+    "festival/campusShops/5/what"
+   ],
+   "match": "サンドイッチ"
+  },
+  {
+   "id": "food.dessert",
+   "ja": "デザート",
+   "en": "desserts",
+   "kind": "food",
+   "source": "choice",
+   "note": "",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/f-subway/desc"
+   ],
+   "match": "デザート"
+  },
+  {
+   "id": "food.potato",
+   "ja": "ポテト",
+   "en": "fries",
+   "kind": "food",
+   "source": "choice",
+   "note": "American 'fries' (ポテト at SUBWAY Japan = potato fries).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/campusShops/5/what"
+   ],
+   "match": "ポテト"
+  },
+  {
+   "id": "food.pasta",
+   "ja": "パスタ",
+   "en": "pasta",
+   "kind": "food",
+   "source": "choice",
+   "note": "",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/f-tablier/desc",
+    "festival/campusShops/1/what"
+   ],
+   "match": "パスタ"
+  },
+  {
+   "id": "food.cafe",
+   "ja": "カフェ",
+   "variants": [
+    "喫茶"
+   ],
+   "en": "cafe",
+   "kind": "food",
+   "source": "choice",
+   "note": "Without the accent (ASCII). 喫茶 in the title はらぺこ喫茶 is for the title translator.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/campusShops/1/what"
+   ],
+   "match": "カフェ"
+  },
+  {
+   "id": "food.yakigashi",
+   "ja": "焼き菓子",
+   "en": "baked goods",
+   "kind": "food",
+   "source": "choice",
+   "note": "",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-cook/desc"
+   ],
+   "match": "焼き菓子"
+  },
+  {
+   "id": "food.matcha",
+   "ja": "お抹茶",
+   "variants": [
+    "お菓子"
+   ],
+   "en": "matcha",
+   "kind": "food",
+   "source": "choice",
+   "note": "お菓子とお抹茶 (the tea ceremony, b-sado.desc) = sweets and matcha (powdered green tea).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-sado/desc"
+   ],
+   "match": "抹茶"
+  },
+  {
+   "id": "food.goods",
+   "ja": "慶應グッズ",
+   "variants": [
+    "制服"
+   ],
+   "en": "Keio goods",
+   "kind": "food",
+   "source": "choice",
+   "note": "制服 = school uniforms (the Co-op Store sells them; also 制服展示 = uniform display).",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/v-seitokai/desc",
+    "festival/campusShops/2/what"
+   ],
+   "match": "グッズ|制服"
+  },
+  {
+   "id": "food.pen",
+   "ja": "オリジナルマーク入りペン",
+   "en": "pens with the school's original logo",
+   "kind": "food",
+   "source": "choice",
+   "note": "campusShops[2].note: 慶應湘南藤沢中高等部オリジナルマーク入りペン = pens with the original Keio Shonan Fujisawa Junior & Senior High School logo. オリジナルマーク = logo (not 'mark').",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/campusShops/2/note"
+   ],
+   "match": "マーク入り"
+  },
+  {
+   "id": "name.shofu",
+   "ja": "湘風",
+   "en": "Shofu",
+   "kind": "name",
+   "source": "romanized (Hepburn, no macrons); reading assumed しょうふう",
+   "note": "The school newspaper of the SFC Newspaper Club: 'the school newspaper Shofu'.",
+   "uncertain": true,
+   "settle": "Ask the club or see the newspaper's masthead for its reading and Latin spelling.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-news/desc"
+   ],
+   "match": "湘風"
+  },
+  {
+   "id": "name.light",
+   "ja": "Light",
+   "en": "Light",
+   "kind": "name",
+   "source": "pamphlet (printed in Latin letters, p.17)",
+   "note": "The club's news bulletin; keep as printed, in quotes.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-news/desc"
+   ],
+   "match": "「Light」|Light"
+  },
+  {
+   "id": "name.kite",
+   "ja": "KITE",
+   "en": "KITE",
+   "kind": "name",
+   "source": "pamphlet p.8 plan label and p.17 artwork",
+   "note": "= Keio Intensive Training in English (the English Department's project title, Room 102).",
+   "count": {
+    "festival": 0,
+    "map_label": 1,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "map/1F/n-r102/n/1"
+   ],
+   "match": "KITE"
+  },
+  {
+   "id": "name.shonandai",
+   "ja": "湘南台",
+   "en": "Shonandai",
+   "kind": "name",
+   "source": "romanized (Hepburn): the station and town next to the campus",
+   "note": "In 6F's text (鉄道延伸の噂に沸く湘南台). 4E's title Show南台46 plays on 湘南台 and idol group names: a title for the festival translator.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/c-4e/desc",
+    "festival/projects/c-6f/desc"
+   ],
+   "match": "湘南台"
+  },
+  {
+   "id": "name.hyakunin",
+   "ja": "百人一首",
+   "en": "Hyakunin Isshu",
+   "kind": "name",
+   "source": "standard romanization",
+   "note": "'Hyakunin Isshu (a classic collection of 100 poems)' the first time. It is the anthology; karuta (club.karuta) is the card game played with cards of its poems (b-karuta.desc: games using the Hyakunin Isshu).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-karuta/desc"
+   ],
+   "match": "百人一首"
+  },
+  {
+   "id": "name.ghibli",
+   "ja": "ジブリ",
+   "en": "Ghibli",
+   "kind": "name",
+   "source": "standard (Studio Ghibli)",
+   "note": "ジブリメドレー = a Ghibli medley. SEKAI NO OWARI stays as printed.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/s-chorus/desc"
+   ],
+   "match": "ジブリ"
+  },
+  {
+   "id": "name.jinsei-game",
+   "ja": "人生ゲーム",
+   "en": "Game of Life",
+   "kind": "name",
+   "source": "choice (festival translator)",
+   "note": "The board game (The Game of Life). c-2b.desc: a special Game of Life.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/c-2b/desc"
+   ],
+   "match": "人生ゲーム"
+  },
+  {
+   "id": "phrase.location-differs",
+   "ja": "この場所は、パンフレット p.9の校舎全体平面図と p.25の詳細マップで位置が異なります。このガイドの地図は p.9の平面図に合わせています。会場の掲示でご確認ください。",
+   "en": "The location of this place differs between the school floor plan (pamphlet p. 9) and the detail map (p. 25). The map in this guide follows the floor plan on p. 9. Please check the signs at the venue.",
+   "kind": "phrase",
+   "source": "choice",
+   "note": "The note of the six places and projects whose location differs between pamphlet pp. 9 and 25 (Office Building 2F).",
+   "count": {
+    "festival": 6,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 6,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/avca/note",
+    "festival/places/hifuku/note",
+    "festival/places/jimu2f/note",
+    "festival/projects/b-pc/note",
+    "festival/projects/b-cook/note"
+   ],
+   "where_more": 1,
+   "match": "この場所は、パンフレット\\ p\\.9の校舎全体平面図と\\ p\\.25の詳細マップで位置が異なります"
+  },
+  {
+   "id": "phrase.rain-gym1",
+   "ja": "雨天時は第1体育館内西側に移動します。",
+   "en": "If it rains, this moves indoors to the west side of Gym 1.",
+   "kind": "phrase",
+   "source": "choice",
+   "note": "Notes of the two lawns and rain notes of 4A and 4B. The index prints the short form 雨：第1体育館西側 (without 内) = 'Rain: Gym 1, west side'.",
+   "count": {
+    "festival": 4,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/lawn-a/note",
+    "festival/places/lawn-b/note",
+    "festival/projects/c-4a/rainNote",
+    "festival/projects/c-4b/rainNote"
+   ],
+   "match": "雨天時は第1体育館内西側に移動します"
+  },
+  {
+   "id": "phrase.blurred",
+   "ja": "この紹介文は、パンフレットを撮影した写真がぶれていたため、読み取れた範囲で掲載しています。",
+   "en": "The photo of the pamphlet was blurred, so this description shows only what could be read.",
+   "kind": "phrase",
+   "source": "choice",
+   "note": "descNote of b-sado, b-rika, t-joho. missing[0] says the same for p. 24: 'The photo of p. 24 (Main Building) was blurred, so the descriptions of the Tea Ceremony Club, the Science Club and the Information Studies Department show only what could be read. Times and small details may not be accurate.'",
+   "count": {
+    "festival": 3,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-sado/descNote",
+    "festival/projects/b-rika/descNote",
+    "festival/projects/t-joho/descNote"
+   ],
+   "match": "この紹介文は、パンフレットを撮影した写真がぶれていたため、読み取れた範囲で掲載しています"
+  },
+  {
+   "id": "phrase.details",
+   "ja": "細かい表記が実際と違う場合があります。",
+   "en": "Small details may not be accurate.",
+   "kind": "phrase",
+   "source": "choice",
+   "note": "After phrase.blurred. Variants: 時刻（11時・14時）を含め、実際と違う場合があります (b-rika) = 'Parts of it may not be accurate, including the times (11:00, 14:00).'; 時刻や細かい表記が実際と違う場合があります (missing[0]) = 'Times and small details may not be accurate.'",
+   "count": {
+    "festival": 4,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/projects/b-sado/descNote",
+    "festival/projects/b-rika/descNote",
+    "festival/projects/t-joho/descNote",
+    "festival/missing/0"
+   ],
+   "match": "実際と違う場合があります"
+  },
+  {
+   "id": "phrase.ticket-end",
+   "ja": "開演15分前に配布は終了します。",
+   "en": "Tickets are handed out until 15 minutes before showtime.",
+   "kind": "phrase",
+   "source": "choice",
+   "note": "The three same-day ticket booths (map d) and admission[1] (polite form 終了いたします, same English). 配布は終了します = are handed out until (word.shuryo); 開演 = showtime (term.kaien).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 3,
+    "total": 4,
+    "app_js": 0
+   },
+   "where": [
+    "festival/admission/1/text",
+    "map/1F/x-ticket-150/d/0",
+    "map/1F/x-ticket-gym1/d/0",
+    "map/1F/x-ticket-gym3/d/0"
+   ],
+   "match": "開演15分前に配布は終了(?:いた)?します"
+  },
+  {
+   "id": "phrase.sketch-approx",
+   "ja": "位置はパンフレット p.15の略図から読み取った目安です。",
+   "en": "The location is approximate, based on the sketch map on pamphlet p. 15.",
+   "kind": "phrase",
+   "source": "choice",
+   "note": "The three same-day ticket booths (map d).",
+   "count": {
+    "festival": 0,
+    "map_label": 0,
+    "map_text": 3,
+    "total": 3,
+    "app_js": 0
+   },
+   "where": [
+    "map/1F/x-ticket-150/d/1",
+    "map/1F/x-ticket-gym1/d/1",
+    "map/1F/x-ticket-gym3/d/1"
+   ],
+   "match": "位置はパンフレット\\ p\\.15の略図から読み取った目安です"
+  },
+  {
+   "id": "phrase.no-shoes",
+   "ja": "土足禁止です。入口で靴袋を配布します。",
+   "en": "No outdoor shoes: please take off your shoes. Shoe bags are handed out at the entrance.",
+   "kind": "phrase",
+   "source": "choice",
+   "note": "Gym 2 (place and venue). stageNotes[4], longer: 第2体育館公演は土足禁止となっております。入口で靴袋を配布いたしますので、お履き物を脱いでご入場ください。 = 'No outdoor shoes at the Gym 2 performances. Shoe bags are handed out at the entrance, so please take off your shoes before entering.'",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/gym2/note",
+    "festival/venues/0/note"
+   ],
+   "match": "土足禁止です。入口で靴袋を配布します"
+  },
+  {
+   "id": "phrase.no-tickets",
+   "ja": "〜のチケット配布はございません。",
+   "en": "No tickets are handed out for ...",
+   "kind": "phrase",
+   "source": "choice",
+   "note": "timetableNotes: English Quiz・應援指導委員会のチケット配布はございません。 = 'No tickets are handed out for the English Quiz or the Cheering Committee.' (Sunday: English Speech Contest). Say only that; do not add 'no ticket needed' or 'free'.",
+   "count": {
+    "festival": 2,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 2,
+    "app_js": 0
+   },
+   "where": [
+    "festival/timetableNotes/sat",
+    "festival/timetableNotes/sun"
+   ],
+   "match": "のチケット配布はございません"
+  },
+  {
+   "id": "phrase.hq-help",
+   "ja": "迷子・落とし物・その他お困りの際はこちらへ。",
+   "en": "Come here for lost children, lost items or any other help.",
+   "kind": "phrase",
+   "source": "choice",
+   "note": "places.bc.note (School Festival Headquarters). information[1] keeps its pamphlet English.",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/places/bc/note"
+   ],
+   "match": "迷子・落とし物・その他お困りの際はこちらへ"
+  },
+  {
+   "id": "phrase.source",
+   "ja": "配布パンフレットを撮影した写真をもとに作成",
+   "en": "Made from photos of the pamphlet handed out at the festival",
+   "kind": "phrase",
+   "source": "choice",
+   "note": "meta.source (no period, as in the Japanese).",
+   "count": {
+    "festival": 1,
+    "map_label": 0,
+    "map_text": 0,
+    "total": 1,
+    "app_js": 0
+   },
+   "where": [
+    "festival/meta/source"
+   ],
+   "match": "配布パンフレットを撮影した写真をもとに作成"
+  }
+ ]
+}

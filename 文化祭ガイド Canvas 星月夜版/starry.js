@@ -25,12 +25,12 @@
        home is scrolled, when the hero is scrolled away, when another view is open and when the page is hidden. With
        reduced motion nothing moves at all (the CSS has no animation then).
     2. the mode's own words (the hero's name, the note, the edition's title and its #admin notice) in Japanese and
-       in English: they follow GUIDE.lang() (topbar.js) when the guide's language changes.
+       in English (words.js, starry*): they follow the language chosen (GUIDE.say, GUIDE.onLang) when it changes.
     3. the edition only: #admin. The edition has no admin view (admin.js and admin-github.js are not in it, and
        live-github.js never writes there). The notices and the projects' states are kept by the main version, whose
-       live folder the edition reads (live-github.js MAIN_LIVE), so the page says so and links to the main version's
-       admin view in the sibling folder the edition is meant to sit beside. In the main guide the admin view is the
-       same in either look.
+       data/live-data.js (or its live/ folder, before that) the edition reads (live-github.js, window.STARRY_MAIN), so
+       the page says so and links to the main version's admin view in the sibling folder the edition is meant to sit
+       beside. In the main guide the admin view is the same in either look.
 */
 (function () {
   'use strict';
@@ -42,7 +42,8 @@
   var EDITION = KIND === 'edition';
   var KEY = 'sfcfes35.starry';
   // The main version's folder, beside the edition's on the same site. It is named only here: the edition's
-  // live-github.js reads its live folder (MAIN_LIVE), its #admin links to its admin view and its menu to its home.
+  // live-github.js reads its newest state (window.STARRY_MAIN), its #admin links to its admin view and its menu to
+  // its home.
   // When the main version's folder is renamed, change this line.
   var MAIN_FOLDER = '../文化祭ガイド Canvas/';
   if (EDITION) window.STARRY_MAIN = MAIN_FOLDER;
@@ -53,42 +54,16 @@
   var home = doc.getElementById('v-home'), hero = home && home.querySelector('.hero');
 
   /* ---------------------------------------------------------------- words */
+  // The mode's words are in words.js (starry*), in Japanese and in English: G.say gives them in the language chosen,
+  // and redraw() below draws them again when it changes (G.onLang).
   var theme = (G.data && G.data.meta && G.data.meta.theme) || 'Canvas';
   var MAIN_NAME = MAIN_FOLDER.replace(/^(\.\.\/)+/, '').replace(/\/+$/, '');
-  var WORDS = {
-    title: { ja: '文化祭ガイド Canvas 星月夜版', en: 'Festival Guide Canvas: Starry Night Edition' },
-    // the painting's name over the hero's plaque: the mode's, and the edition's
-    name: { ja: '星月夜', en: 'Starry Night' },
-    edition: { ja: '星月夜版', en: 'Starry Night Edition' },
-    // このガイドについて, under where the guide comes from
-    note: {
-      ja: '星月夜モードでは、フィンセント・ファン・ゴッホ『星月夜』（1889年）に着想を得た夜空の見た目で表示しています。絵はこのガイドのために描き起こしたもので、原画の複製ではありません。企画や地図などの内容は通常の見た目と同じで、メニューの「星月夜モード」でいつでも切り替えられます。',
-      en: 'The Starry Night mode shows the guide under a night sky inspired by Vincent van Gogh\'s "The Starry Night" (1889). The painting was drawn anew for this guide and is not a copy of the original. The projects, map and other content are the same as in the usual look; switch it on or off at any time with "Starry Night mode" in the menu.'
-    },
-    editionNote: {
-      ja: 'これは「' + theme + '」ガイドの特別版「星月夜版」です。企画や地図などの内容は通常版と同じで、見た目とオープニングが異なります（管理画面はありません）。この特別版のデザインは、フィンセント・ファン・ゴッホ『星月夜』（1889年）に着想を得ています。絵はこの版のために描き起こしたもので、原画の複製ではありません。',
-      en: 'This is the Starry Night Edition, a special edition of the "' + theme + '" guide. Its projects, map and other content are the same as the main version; its look and opening are different (it has no admin view). Its design is inspired by Vincent van Gogh\'s "The Starry Night" (1889). The painting was drawn anew for this edition and is not a copy of the original.'
-    },
-    adminH: { ja: '管理画面', en: 'Admin' },
-    admin1: { ja: 'この星月夜版では管理画面を使えません。', en: 'The admin view cannot be used in the Starry Night Edition.' },
-    admin2: {
-      ja: 'お知らせ・企画の状況・ステージの変更などは、通常版の管理画面で行ってください。GitHub Pages で通常版と同じリポジトリの隣のフォルダに置いたときは、通常版で保存した内容がこの星月夜版にも表示されます。',
-      en: 'Notices, the state of projects and changes to the stage are made in the main version\'s admin view. When this edition is on GitHub Pages in the folder beside the main version, in the same repository, what is saved there shows in this edition too.'
-    },
-    adminGo: { ja: '通常版の管理画面を開く', en: 'Open the main version\'s admin view' },
-    adminNote: {
-      ja: '通常版が同じサイトの隣のフォルダ（「' + MAIN_NAME + '」）にないときは、このリンクは開けません。',
-      en: 'The link opens only when the main version is in the folder beside this one on the same site (「' + MAIN_NAME + '」).'
-    }
-  };
+  var WORDS = { title: 'starryTitle', name: 'starryName', edition: 'starryEdition', note: 'starryNote', editionNote: 'starryEditionNote',
+    adminH: 'admin', admin1: 'starryAdmin1', admin2: 'starryAdmin2', adminGo: 'starryAdminGo', adminNote: 'starryAdminNote' };
   function lang() { return typeof G.lang === 'function' ? G.lang() : 'ja'; }
-  function w(k) { var e = WORDS[k]; return e[lang()] || e.ja; }
-  // a node of the views (Japanese only for now, topbar.js STILL_JA) whose words follow the language: it says which
-  function words(n, k) {
-    if (!n) return;
-    n.textContent = w(k);
-    if (lang() === 'ja') n.removeAttribute('lang'); else n.setAttribute('lang', lang());
-  }
+  // (straight quotes of the English are shown curly, as the guide shows its other English: app.js)
+  function w(k) { return G.say(WORDS[k], { theme: theme, folder: MAIN_NAME }).replace(/"([^"\n]+)"/g, '\u201c$1\u201d'); }
+  function words(n, k) { if (n) n.textContent = w(k); }
 
   /* ---------------------------------------------------------------- the hero's painting */
   // the sky, two drifting swirls, the moon and the stars with their glints, the hills with the village, the cypress.
@@ -206,13 +181,15 @@
   // The main look wears the logo recoloured in the theme's oil blues (img/canvas-logo.svg, build/logo/recolour_logo.py);
   // under the night sky it is the logo's own pastel paints (logo.svg in img/starry, a copy of build/logo/canvas-logo-pastel.svg),
   // which read on the painting's blues, as in the edition: the hero's, the top bar's and ご案内's theme picture.
+  // The main look's address is kept in data-main-src, shared with sunflower.js: the mode turned on keeps what is there,
+  // and a mode going off while the other is coming on (its class already on the page) leaves the picture to it.
   var LOGO = 'img/starry/logo.svg';
   function showLogo(show) {
     Array.prototype.forEach.call(doc.querySelectorAll('#hero-logo, #tb-mark img, .gd-logo'), function (img) {
       if (show) {
         if (!img.hasAttribute('data-main-src')) img.setAttribute('data-main-src', img.getAttribute('src'));
         img.setAttribute('src', LOGO);
-      } else if (img.hasAttribute('data-main-src')) {
+      } else if (img.hasAttribute('data-main-src') && !root.classList.contains('sunflower')) {
         img.setAttribute('src', img.getAttribute('data-main-src'));
         img.removeAttribute('data-main-src');
       }
@@ -224,7 +201,7 @@
   // out. The painting's name with its year, and the menu item's name, are each kept on one line (.gd .nb).
   var note = null;
   function noteWords() {
-    var k = EDITION ? 'editionNote' : 'note', t = w(k), out = [], at = 0, m, re = /『[^』]+』（[^）]+）|「[^」]+」|"[^"]+" \(\d+\)/g;
+    var k = EDITION ? 'editionNote' : 'note', t = w(k), out = [], at = 0, m, re = /『[^』]+』（[^）]+）|「[^」]+」|\u201c[^\u201d]+\u201d \(\d+\)|\u201c[^\u201d]+\u201d/g;
     G.clear(note);
     while ((m = re.exec(t))) {
       if (m.index > at) out.push(doc.createTextNode(t.slice(at, m.index)));
@@ -233,7 +210,6 @@
     }
     if (at < t.length) out.push(doc.createTextNode(t.slice(at)));
     out.forEach(function (n) { note.appendChild(n); });
-    if (lang() === 'ja') note.removeAttribute('lang'); else note.setAttribute('lang', lang());
   }
   function showNote(show) {
     var box = doc.querySelector('#panel-about .gd-colophon'), after = box && (box.querySelector(':scope > dl') || box.querySelector('.gd-first'));
@@ -248,10 +224,11 @@
 
   /* ---------------------------------------------------------------- the page's colours for the browser */
   // the bar of the browser and the page's own scrollbars and controls: the night while the mode is on; without it,
-  // what the main guide has always had (no theme colour, the phone's own scheme)
+  // what the main guide has always had (no theme colour, the phone's own scheme). Only the mode's own tags are touched:
+  // the sunflower mode's (data-sunflower) are its own, and it takes them away as this mode comes on (sunflower.js)
   function meta(name, content) {
-    var m = doc.querySelector('meta[name="' + name + '"]');
-    if (content === null) { if (m && m.hasAttribute('data-starry')) m.parentNode.removeChild(m); return; }
+    var m = doc.querySelector('meta[name="' + name + '"][data-starry]');
+    if (content === null) { if (m) m.parentNode.removeChild(m); return; }
     if (!m) {
       m = doc.createElement('meta');
       m.setAttribute('name', name);
@@ -284,6 +261,10 @@
       try {
         var t = doc.startViewTransition(change);
         t.finished.then(done, done);
+        // a transition skipped by another (the sunflower mode's, switched off as this one comes on) rejects these:
+        // nothing is lost, the change is made all the same
+        if (t.ready) t.ready.then(null, function () {});
+        if (t.updateCallbackDone) t.updateCallbackDone.then(null, function () {});
         return;
       } catch (e) { done(); }
     }
@@ -405,7 +386,9 @@
         el('p', { class: 'small muted', text: w('adminNote') })
       ])
     ]);
-    if (lang() !== 'ja') adminBuilt.setAttribute('lang', lang());
+    // the view is marked Japanese in index.html (the main version's admin view stays Japanese); this notice is in the
+    // language chosen
+    view.setAttribute('lang', lang());
     view.setAttribute('aria-label', w('adminH'));
     view.appendChild(adminBuilt);
   }
@@ -418,12 +401,17 @@
   function redraw() {
     if (EDITION) doc.title = w('title');
     if (nameTag) words(nameTag, EDITION ? 'edition' : 'name');
-    if (note && note.parentNode) noteWords();
+    // ご案内 is drawn anew in the new language (app.js relang), このガイドについて with it: the note goes into the new one
+    if (on) showNote(true);
     if (adminBuilt) buildAdmin();
   }
-  // topbar.js (loaded later) brings the language: its words, then whenever it changes
+  // the language: drawn again whenever it changes (words.js, app.js: GUIDE.onLang); a page that starts in English
+  // has its words drawn in it from the start
   function hook() {
     if (typeof G.onLang === 'function') G.onLang(redraw);
+    // ご案内 drawn anew (app.js renderInfo, on a language switch): the note goes into the new このガイドについて at once, so
+    // that app.js finds the same blocks in both languages when it keeps the line being read
+    if (typeof G.onInfo === 'function') G.onInfo(function () { if (on) showNote(true); });
     if (lang() !== 'ja') redraw();
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', hook); else window.setTimeout(hook, 0);

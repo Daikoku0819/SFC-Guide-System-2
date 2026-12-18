@@ -20,6 +20,11 @@
 (function () {
   'use strict';
   var G = window.GUIDE, L = window.LIVE, F = window.FESTIVAL;
+  // a floor's name in Japanese whatever the visitors' language (the admin view is Japanese only; G.floorName follows it)
+  function floorJa(k) {
+    if (!G.floorName) return k || '';
+    return typeof G.inJa === 'function' ? G.inJa(function () { return G.floorName(k); }) : G.floorName(k);
+  }
   if (!G || !L || !F) return;
 
   // the 権限 (LIVE.roles): 総務 and 技術セクションサブリーダー have the same (soumuLike); a section's サブリーダー writes
@@ -1180,7 +1185,7 @@
     function placeOptions() {
       var by = {}, order = [];
       F.places.forEach(function (pl) {
-        var k = (pl.bldg || 'そのほか') + ' ' + (G.floorName ? G.floorName(pl.floor) : pl.floor || '');
+        var k = (pl.bldg || 'そのほか') + ' ' + floorJa(pl.floor);
         if (!by[k]) { by[k] = []; order.push(k); }
         by[k].push(pl);
       });
@@ -1225,7 +1230,7 @@
         later();
       }
       floors.forEach(function (k) {
-        var b = el('button', { type: 'button', class: 'adm-fbtn', 'data-fl': k, 'aria-pressed': 'false', text: G.floorName ? G.floorName(k) : k });
+        var b = el('button', { type: 'button', class: 'adm-fbtn', 'data-fl': k, 'aria-pressed': 'false', text: floorJa(k) });
         b.addEventListener('click', function () { setFloor(k); });
         fl.appendChild(b);
       });

@@ -271,6 +271,20 @@
 :lang(ja) #sheet-where:has(> .g-teacher)::before { content: "教員"; content: "教員" / ""; color: var(--g-teacher-d); }
 :lang(ja) .g-volunteer > .card-main .card-meta::before, :lang(ja) .pj.g-volunteer .pj-org::before,
 :lang(ja) #sheet-where:has(> .g-volunteer)::before { content: "有志"; content: "有志" / ""; color: var(--g-volunteer-d); }
+/* the same words in English (the short forms of the glossary's group names), at the same size */
+:lang(en) :is(.g-bunren, .g-stage, .g-teacher, .g-volunteer) > .card-main .card-meta::before,
+:lang(en) .pj:is(.g-bunren, .g-stage, .g-teacher, .g-volunteer) .pj-org::before,
+:lang(en) #sheet-where:has(> :is(.g-bunren, .g-stage, .g-teacher, .g-volunteer))::before {
+  font-size: 11px; font-weight: 700; letter-spacing: .02em;
+}
+:lang(en) .g-bunren > .card-main .card-meta::before, :lang(en) .pj.g-bunren .pj-org::before,
+:lang(en) #sheet-where:has(> .g-bunren)::before { content: "Clubs"; content: "Clubs" / ""; color: var(--g-bunren-d); }
+:lang(en) .g-stage > .card-main .card-meta::before, :lang(en) .pj.g-stage .pj-org::before,
+:lang(en) #sheet-where:has(> .g-stage)::before { content: "Stage"; content: "Stage" / ""; color: var(--g-stage-d); }
+:lang(en) .g-teacher > .card-main .card-meta::before, :lang(en) .pj.g-teacher .pj-org::before,
+:lang(en) #sheet-where:has(> .g-teacher)::before { content: "Teachers"; content: "Teachers" / ""; color: var(--g-teacher-d); }
+:lang(en) .g-volunteer > .card-main .card-meta::before, :lang(en) .pj.g-volunteer .pj-org::before,
+:lang(en) #sheet-where:has(> .g-volunteer)::before { content: "Volunteers"; content: "Volunteers" / ""; color: var(--g-volunteer-d); }
 /* the show on stage now (home): an accent rim */
 .card:has(.tag.live) { box-shadow: inset 0 0 0 1.5px var(--accent-ink), 0 4px 12px -6px var(--shade); }
 
@@ -644,11 +658,11 @@
 
 @media (prefers-color-scheme: dark) {
   /* a project's wait or crowd in its sheet glows as a viridian line at night (a block of paint turned olive) */
-  :root:not([data-theme="light"]) .lv-status:not(.lv-paused, .lv-cancelled, .lv-ticket-out, .lv-sold-out, .lv-closed) {
+  :root:not([data-theme="light"]) .lv-status:not(.lv-paused, .lv-cancelled, .lv-ticket-out, .lv-closed) {
     background: rgb(var(--viridian) / var(--k-warm-tint)); box-shadow: inset 0 0 0 1px rgb(var(--viridian) / var(--madder-rim));
   }
 }
-:root:is([data-theme="dark"], .starry) .lv-status:not(.lv-paused, .lv-cancelled, .lv-ticket-out, .lv-sold-out, .lv-closed) {
+:root:is([data-theme="dark"], .starry) .lv-status:not(.lv-paused, .lv-cancelled, .lv-ticket-out, .lv-closed) {
   background: rgb(var(--viridian) / var(--k-warm-tint)); box-shadow: inset 0 0 0 1px rgb(var(--viridian) / var(--madder-rim));
 }
 @media (prefers-contrast: more), (forced-colors: active) {
@@ -724,3 +738,5 @@
   :root:not([data-theme="light"]) :is(#map, .legend, .floors) { --fav: var(--star-edge); --on-fav: var(--on-deep); --fav-edge: var(--surface); }
 }
 :root:is([data-theme="dark"], .starry) :is(#map, .legend, .floors) { --fav: var(--star-edge); --on-fav: var(--on-deep); --fav-edge: var(--surface); }
+/* (a page set to data-theme="dark" keeps app.css's night values here too, as above) */
+:root[data-theme="dark"] :is(#map, .legend, .floors) { --fav: #f2c644; --on-fav: #1b2030; --fav-edge: #14161d; }

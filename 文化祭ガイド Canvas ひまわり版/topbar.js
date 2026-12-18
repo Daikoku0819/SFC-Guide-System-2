@@ -5,17 +5,11 @@
   window.LIVE when it is there. Without it (or without the platform) the bell has no dot and the page says there are no
   notices; the bar, the menu and the language work all the same.
 
-  LANGUAGE (the hooks for the translation of the guide, which comes later)
-    LANG_CHOOSER (below)        the one switch that offers the choice to visitors; off until the English version is out
-    GUIDE.langChooser()         true when that choice is offered (the admin view words its notes by it)
-    GUIDE.lang()                'ja' | 'en'. Kept on this device only (localStorage 'sfcfes35.lang'); 'ja' until chosen.
-    GUIDE.setLang(code)         switches; <html lang> follows and the words of this file switch at once
-    GUIDE.onLang(fn) -> off()   fn(code, previous) after each change. The same news goes to window as the event
-                                'guide-lang' (event.detail = { lang, previous }).
-    GUIDE.say(key)              a word of WORDS (below) in the language chosen
-    STILL_JA (below)            the parts of the page whose text is still in Japanese only: they carry lang="ja" while the
-                                guide is in English, so that screen readers read them as Japanese. Take a part off the
-                                list once its text follows the language.
+  LANGUAGE
+    The words of this file are in words.js, with the language chosen and the choice itself (LANG_CHOOSER there);
+    app.js puts them on GUIDE: GUIDE.say(key, vars, code), GUIDE.lang(), GUIDE.setLang(code), GUIDE.onLang(fn),
+    GUIDE.langChooser(). This file offers the choice (the globe and the menu's item), says the change to screen
+    readers, and draws its own parts again in the language chosen (redrawWords).
 
   NOTIFICATIONS
     #news                       the list: 重要 / 企画情報 / あなたへ (the notices that name a favourite, and the live
@@ -27,7 +21,9 @@
   'use strict';
 
   var G = window.GUIDE, doc = document;
-  if (!G || typeof G.lang === 'function') return;
+  if (!G || typeof G.say !== 'function') return;
+  // the staff's formatting of a notice's body (GUIDE.fmt); with an app.js older than this file, the words as they are
+  var FMT = G.fmt || { plain: function (s) { return s; }, nodes: function (s) { return [s]; } };
   var el = G.el, clear = G.clear;
   var $ = function (s, r) { return (r || doc).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); };
@@ -38,125 +34,30 @@
   function focus(n) { if (!n) return; try { n.focus({ preventScroll: true }); } catch (e) { n.focus(); } }
   function later(fn) { window.setTimeout(fn, 0); }
 
-  /* ---------------------------------------------------------------- words */
-  // Every word of the bar, the menu, the language chooser and the notifications page, in Japanese and in English.
-  var WORDS = {
-    menu: { ja: 'メニュー', en: 'Menu' },
-    close: { ja: '閉じる', en: 'Close' },
-    lang: { ja: '言語 / Language', en: 'Language / 言語' },
-    news: { ja: 'お知らせ', en: 'Notifications' },
-    newsUnread: { ja: 'お知らせ（未読あり）', en: 'Notifications (unread)' },
-    unread: { ja: '未読あり', en: 'unread' },
-    home: { ja: 'ホーム', en: 'Home' },
-    map: { ja: 'マップ', en: 'Map' },
-    list: { ja: '企画', en: 'Projects' },
-    stage: { ja: 'ステージ', en: 'Stage' },
-    info: { ja: 'ご案内', en: 'Information' },
-    infoParts: { ja: 'ご案内の項目', en: 'Parts of Information' },
-    favs: { ja: 'お気に入り', en: 'Favorites' },
-    about: { ja: 'このガイドについて', en: 'About this guide' },
-    admin: { ja: '管理画面', en: 'Admin' },
-    // the starry mode's switch (starry.js); in the 星月夜版, which is always starry, the way to the main version
-    starry: { ja: '星月夜モード', en: 'Starry Night mode' },
-    // the sunflower mode's switch (sunflower.js, a prototype)
-    sunflower: { ja: 'ひまわりモード', en: 'Sunflowers mode' },
-    starryMain: { ja: '通常版で見る', en: 'View the main version' },
-    back: { ja: '戻る', en: 'Back' },
-    toList: { ja: 'お知らせ一覧に戻る', en: 'Back to notifications' },
-    kinds: { ja: 'お知らせの種類', en: 'Kinds of notifications' },
-    important: { ja: '重要', en: 'Important' },
-    project: { ja: '企画情報', en: 'Projects' },
-    forYou: { ja: 'あなたへ', en: 'For you' },
-    hasNew: { ja: '新着あり', en: 'new' },
-    isNew: { ja: '新着', en: 'New' },
-    status: { ja: '企画の状況', en: 'Project status' },
-    stageKind: { ja: 'ステージ', en: 'Stage' },
-    updated: { ja: '{t} 更新', en: 'Updated {t}' },
-    noneImportant: { ja: '重要なお知らせはありません。', en: 'There are no important notifications.' },
-    noneProject: { ja: '企画情報のお知らせはありません。', en: 'There are no notifications about projects.' },
-    // without live data nothing can be known about the notices: the page says so, never that there are none.
-    // unavailable: outside the claude.ai viewer (a local server, a file, the single file)
-    unavailable: { ja: '運営からのお知らせは、ここでは表示できません。claude.ai で公開されているこのガイドを、ログインした状態で開くと表示されます。',
-      en: 'Notifications from the organizers cannot be shown here. They appear when this guide is opened on claude.ai while signed in.' },
-    // inside the claude.ai viewer the platform can still give no store: the visitor is signed out, or it was not granted
-    // or failed to load, which the platform does not tell apart; so the sign-in is named only as a possible cause
-    noStore: { ja: '運営からのお知らせを読み込めませんでした。claude.ai にログインしていない場合は、ログインすると表示されます。',
-      en: 'Notifications from the organizers could not be loaded. If you are not signed in to claude.ai, they appear once you sign in.' },
-    stopped: { ja: '運営からのお知らせを、いまは表示できません。', en: 'Notifications from the organizers cannot be shown right now.' },
-    noFavs: { ja: '企画の星印をタップしてお気に入りに追加すると、その企画のお知らせと最新の状況がここに表示されます。',
-      en: 'Tap the star of a project to add it to your favorites. Its notifications and latest status will appear here.' },
-    noneForYou: { ja: 'お気に入りの企画に関するお知らせはありません。', en: 'There are no notifications about your favorite projects.' },
-    forYouNote: { ja: 'お気に入りはこの端末にだけ保存されています。どこにも送られません。',
-      en: 'Your favorites are kept on this device only. They are not sent anywhere.' },
-    findProjects: { ja: '企画をさがす', en: 'Find projects' },
-    loading: { ja: 'お知らせを確認しています…', en: 'Checking for notifications…' },
-    slow: { ja: '運営からのお知らせを読み込めていません。', en: 'Notifications from the organizers cannot be loaded yet.' },
-    stale: { ja: '最新のお知らせを確認できていません。表示が古い場合があります。',
-      en: 'The latest notifications could not be checked. What is shown may be out of date.' },
-    arrived: { ja: '新しいお知らせがあります。', en: 'There is a new notification.' },
-    jaOnly: { ja: '日本語のみ', en: 'Japanese only' },
-    jaOnlyNote: { ja: 'このお知らせは日本語のみです。', en: 'This notification is only available in Japanese.' },
-    notFound: { ja: 'このお知らせは見つかりませんでした。', en: 'This notification could not be found.' },
-    related: { ja: '関連する企画', en: 'Related projects' }
-  };
-  // the states of a project and of a performance in English (live.js has the Japanese words)
-  var STATE_EN = { busy: 'Crowded', wait: 'Waiting time about {n} min', 'ticket-out': 'All numbered tickets have been handed out',
-    paused: 'Paused for now', closed: 'No more entries today', cancelled: 'Cancelled' };
-  var DOW_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-  /* ---------------------------------------------------------------- the language */
-  // The one switch for the choice of language, off in this version. Only the bar, the menu and the notifications page
-  // have their words in English so far (the views are Japanese only: STILL_JA below), so a visitor who chose English
-  // would get a page in two languages. While it is off the globe and the menu's language item are not shown, a language
-  // kept on the device from an earlier visit is not used, and the page is Japanese. The words in English and the hooks
-  // (GUIDE.lang, setLang, onLang, the event 'guide-lang') stay as they are: the English version turns this on.
-  var LANG_CHOOSER = false;
-  var LANG_KEY = 'sfcfes35.lang', LANGS = ['ja', 'en'], LANG_NAME = { ja: '日本語', en: 'English' };
-  var lang = 'ja';
-  if (LANG_CHOOSER) {
-    try { var kept = window.localStorage.getItem(LANG_KEY); if (LANGS.indexOf(kept) >= 0) lang = kept; } catch (e) { /* no storage: Japanese */ }
-  }
-  // the parts of the page that are still in Japanese only, whatever the language chosen
-  var STILL_JA = ['#views', '.tabbar'];
-  var langListeners = [];
-  // code: a language other than the one chosen (the admin view's preview shows a notice in both)
-  function w(key, vars, code) {
-    var e = WORDS[key], s = e ? (e[code || lang] || e.ja) : key;
-    if (vars) for (var k in vars) s = s.split('{' + k + '}').join(String(vars[k]));
-    return s;
-  }
+  /* ---------------------------------------------------------------- words and the language */
+  // The words (words.js): code is a language other than the one chosen (the admin view's preview shows a notice in both)
+  function w(key, vars, code) { return G.say(key, vars, code); }
+  // a word in brackets for a screen reader: full-width brackets in Japanese, plain ones in English (full-width ones would
+  // make the guide mark the word as Japanese and read it in a Japanese voice)
+  function said(key) { return lang === 'en' ? ' (' + w(key) + ')' : '（' + w(key) + '）'; }
+  var LANG_CHOOSER = G.langChooser(), LANGS = ['ja', 'en'], LANG_NAME = { ja: '日本語', en: 'English' };
+  var lang = G.lang();
   var newsView = $('#v-news');
   function setLangAttrs() {
-    doc.documentElement.setAttribute('lang', lang);
-    STILL_JA.forEach(function (s) { $$(s).forEach(function (n) { if (lang === 'ja') n.removeAttribute('lang'); else n.setAttribute('lang', 'ja'); }); });
-    // the notifications page follows the language (it lies inside #views)
+    // the notifications page follows the language
     if (newsView) { newsView.setAttribute('lang', lang); newsView.setAttribute('aria-label', w('news')); }
   }
-  function setLang(code) {
-    if (LANGS.indexOf(code) < 0 || code === lang) return false;
-    var prev = lang;
+  // the page has drawn its parts again (app.js listens first): this file's parts follow, and the change is said
+  G.onLang(function (code) {
     lang = code;
-    try { window.localStorage.setItem(LANG_KEY, code); } catch (e) { /* kept for this visit only */ }
     setLangAttrs();
     redrawWords();
-    langListeners.slice().forEach(function (fn) {
-      try { fn(code, prev); } catch (e) { window.setTimeout(function () { throw e; }, 0); }
-    });
-    var ev = null;
-    try { ev = new window.CustomEvent('guide-lang', { detail: { lang: code, previous: prev } }); } catch (e) {
-      try { ev = doc.createEvent('CustomEvent'); ev.initCustomEvent('guide-lang', false, false, { lang: code, previous: prev }); } catch (e2) { ev = null; }
-    }
-    if (ev) window.dispatchEvent(ev);
-    return true;
-  }
-  G.langChooser = function () { return LANG_CHOOSER; };
-  G.lang = function () { return lang; };
-  G.setLang = setLang;
-  G.onLang = function (fn) {
-    langListeners.push(fn);
-    return function () { var i = langListeners.indexOf(fn); if (i >= 0) langListeners.splice(i, 1); };
-  };
-  G.say = function (key) { return w(key); };
+    if (langLive) { langLive.textContent = ''; later(function () { langLive.textContent = w('langChanged'); }); }
+  });
+  var langLive = null;
+  // text still in Japanese in the English guide (a name without English, a correction of the staff) is read as Japanese
+  var JA_TEXT = /[\u3040-\u30ff\u3400-\u9fff\uff01-\uff60]/;
+  function jaIf(en, t) { return en && JA_TEXT.test(t || '') ? 'ja' : null; }
   setLangAttrs();
 
   /* ---------------------------------------------------------------- icons of this file */
@@ -193,13 +94,17 @@
   function applyWords(root) {
     $$('[data-w]', root).forEach(function (n) { n.textContent = w(n.getAttribute('data-w')); });
     $$('[data-wl]', root).forEach(function (n) { n.setAttribute('aria-label', w(n.getAttribute('data-wl'))); });
+    $$('[data-w2]', root).forEach(function (n) { window.GUIDE_WORDS.both(n, n.getAttribute('data-w2')); });
   }
 
   /* ---------------------------------------------------------------- the bar */
   var bar = $('#topbar'), menuBtn = $('#tb-menu'), langBtn = $('#tb-lang'), bell = $('#tb-bell');
   if (!bar || !menuBtn || !langBtn || !bell || !newsView) return;
-  // the globe shows only while the choice of language is offered (LANG_CHOOSER, above)
+  // the globe shows only while the choice of language is offered (LANG_CHOOSER in words.js)
   langBtn.hidden = !LANG_CHOOSER;
+  // what the language is now, said once it has changed (the focus stays on the chooser's button)
+  langLive = el('p', { class: 'vh', role: 'status', 'aria-live': 'polite' });
+  bar.appendChild(langLive);
 
   /* ---------------------------------------------------------------- the festival's mark */
   // The bar's mark is the theme's picture logo, the hero's file; it says nothing to a screen reader (alt="", hidden):
@@ -356,7 +261,9 @@
       var n = opts.href ? el('a', { class: 'dr-item', href: opts.href, 'data-key': key }) : el('button', { type: 'button', class: 'dr-item', 'data-key': key });
       if (color) n.style.setProperty('--c', color);
       n.appendChild(ic(iconName));
-      n.appendChild(el('span', { class: 'dr-label', text: opts.label || w(key) }));
+      var label = el('span', { class: 'dr-label', 'data-w2': opts.both || null, text: opts.both ? null : opts.label || w(key) });
+      if (opts.both) window.GUIDE_WORDS.both(label, opts.both);
+      n.appendChild(label);
       if (opts.current) n.setAttribute('aria-current', 'page');
       n.addEventListener('click', function (e) {
         e.preventDefault();
@@ -376,7 +283,7 @@
     // the parts of ご案内, under its item
     if (parts.length) {
       var sub = el('ul', { class: 'dr-sub', 'aria-label': w('infoParts') }, parts.map(function (sec, i) {
-        var b = el('button', { type: 'button', class: 'dr-item dr-part', 'data-key': 'part-' + i }, el('span', { class: 'dr-label', lang: 'ja', text: $('h2', sec).textContent }));
+        var b = el('button', { type: 'button', class: 'dr-item dr-part', 'data-key': 'part-' + i }, el('span', { class: 'dr-label', text: $('h2', sec).textContent }));
         b.addEventListener('click', function () { closeDrawer('none', function () { showPart(sec); }); });
         return el('li', null, b);
       }));
@@ -399,57 +306,52 @@
     if (isAdmin) nav.appendChild(el('ul', { class: 'dr-list dr-more' }, item('admin', 'tools', 'var(--ink-2)', function () { goTab('admin'); }, { href: '#admin', current: cur === 'admin' })));
     nav.appendChild(el('ul', { class: 'dr-list dr-more' }, [
       item('favs', 'star', 'var(--p-yellow)', function () { if (typeof G.showFavs === 'function') G.showFavs(); else goTab('list'); }),
-      LANG_CHOOSER ? item('lang', 'globe', 'var(--p-turquoise)', function () { openChooser(menuBtn); }, { moves: true }) : null,
-      starryItem(),
-      sunflowerItem(),
+      LANG_CHOOSER ? item('lang', 'globe', 'var(--p-turquoise)', function () { openChooser(menuBtn); }, { moves: true, both: 'langWord' }) : null,
       item('about', 'doc', 'var(--ink-2)', function () { showPart($('#panel-about')); }, { moves: true })
     ]));
+    looksPart(nav);
+    // the trial (sandbox.js): one small line at the end of the menu, that what shows includes this browser's own changes
+    if (window.SANDBOX && window.SANDBOX.on === true) nav.appendChild(el('p', { class: 'dr-sbx', text: w('sandbox') }));
     syncDrawerNews();
     if (had) focus($('[data-key="' + had + '"]', drawer));
   }
-  // 星月夜モード: a switch (role switch, its state in aria-checked) that turns the starry look on or off at once and
-  // keeps the menu open, so that the change is seen behind it; the choice is kept on the phone (starry.js). In the
-  // 星月夜版, which is always starry, the item is a link to the main version (通常版で見る) instead. A copy without the
-  // mode (G.starry missing: the main version's single file) has neither.
-  function starryItem() {
-    var S = G.starry;
-    if (!S) return null;
-    if (S.edition) {
-      var a = el('a', { class: 'dr-item', href: encodeURI(S.main), 'data-key': 'starryMain' }, [ic('palette'), el('span', { class: 'dr-label', text: w('starryMain') })]);
-      a.style.setProperty('--c', 'var(--p-vermilion)');
-      return el('li', null, a);
-    }
-    var b = el('button', { type: 'button', class: 'dr-item dr-switch', role: 'switch', 'aria-checked': S.on() ? 'true' : 'false', 'data-key': 'starry' }, [
-      ic('moon'),
-      el('span', { class: 'dr-label', text: w('starry') }),
+  // The painting looks, 星月夜モード and ひまわりモード: each a switch (role switch, its state in aria-checked) that turns
+  // its look on or off at once and keeps the menu open, so that the change is seen behind it; the choice is kept on
+  // the phone (starry.js, sunflower.js). The two exclude each other (turning one on turns the other off), so they
+  // stand together at the foot of the menu under a caption that says so: 絵の見た目（どちらか1つ）, with a line that
+  // says what a switch does to the other. In an edition (the 星月夜版, the ひまわり版), which is always in its look, the
+  // place has one link to the main version (通常版で見る) instead. A copy without the modes (the main version's single
+  // file: G.starry and G.sunflower missing) has none of it.
+  function lookSwitch(S, key, iconName, color) {
+    var b = el('button', { type: 'button', class: 'dr-item dr-switch', role: 'switch', 'aria-checked': S.on() ? 'true' : 'false', 'data-key': key }, [
+      ic(iconName),
+      el('span', { class: 'dr-label', text: w(key) }),
       el('span', { class: 'dr-toggle', 'aria-hidden': 'true' }, el('span', { class: 'dr-knob' }))
     ]);
-    b.style.setProperty('--c', 'var(--p-yellow)');
+    b.style.setProperty('--c', color);
     b.addEventListener('click', function () {
       S.set(!S.on());
-      b.setAttribute('aria-checked', S.on() ? 'true' : 'false');
+      syncSwitches();
     });
     return el('li', null, b);
   }
-  if (G.starry && !G.starry.edition) G.starry.onChange(function () {
-    var b = drawer ? $('.dr-switch[data-key="starry"]', drawer) : null;
-    if (b) b.setAttribute('aria-checked', G.starry.on() ? 'true' : 'false');
-  });
-  // ひまわりモード (a prototype): the same switch for the sunflower mode (sunflower.js); the two modes exclude each other
-  function sunflowerItem() {
-    var S = G.sunflower;
-    if (!S || (G.starry && G.starry.edition)) return null;
-    var b = el('button', { type: 'button', class: 'dr-item dr-switch', role: 'switch', 'aria-checked': S.on() ? 'true' : 'false', 'data-key': 'sunflower' }, [
-      ic('sunflower'),
-      el('span', { class: 'dr-label', text: w('sunflower') }),
-      el('span', { class: 'dr-toggle', 'aria-hidden': 'true' }, el('span', { class: 'dr-knob' }))
-    ]);
-    b.style.setProperty('--c', 'var(--p-orange)');
-    b.addEventListener('click', function () {
-      S.set(!S.on());
-      b.setAttribute('aria-checked', S.on() ? 'true' : 'false');
-    });
-    return el('li', null, b);
+  function looksPart(nav) {
+    var A = G.starry, B = G.sunflower, ed = (A && A.edition) ? A : (B && B.edition) ? B : null;
+    if (ed) {
+      var a = el('a', { class: 'dr-item', href: encodeURI(ed.main), 'data-key': 'starryMain' }, [ic('palette'), el('span', { class: 'dr-label', text: w('starryMain') })]);
+      a.style.setProperty('--c', 'var(--p-vermilion)');
+      nav.appendChild(el('ul', { class: 'dr-list dr-more' }, el('li', null, a)));
+      return;
+    }
+    var items = [A ? lookSwitch(A, 'starry', 'moon', 'var(--p-yellow)') : null, B ? lookSwitch(B, 'sunflower', 'sunflower', 'var(--p-orange)') : null]
+      .filter(function (x) { return x; });
+    if (!items.length) return;
+    if (items.length === 1) { nav.appendChild(el('ul', { class: 'dr-list dr-more' }, items)); return; }
+    nav.appendChild(el('div', { class: 'dr-more dr-looks', role: 'group', 'aria-labelledby': 'dr-looks-h', 'aria-describedby': 'dr-looks-n' }, [
+      el('p', { class: 'dr-cap', id: 'dr-looks-h', text: w('looks') }),
+      el('ul', { class: 'dr-list' }, items),
+      el('p', { class: 'dr-capnote', id: 'dr-looks-n', text: w('looksNote') })
+    ]));
   }
   function syncSwitches() {
     if (!drawer) return;
@@ -457,14 +359,14 @@
     if (a && G.starry) a.setAttribute('aria-checked', G.starry.on() ? 'true' : 'false');
     if (b && G.sunflower) b.setAttribute('aria-checked', G.sunflower.on() ? 'true' : 'false');
   }
-  if (G.sunflower) G.sunflower.onChange(syncSwitches);
   if (G.starry && !G.starry.edition) G.starry.onChange(syncSwitches);
+  if (G.sunflower && !G.sunflower.edition) G.sunflower.onChange(syncSwitches);
   // the お知らせ item carries the mark of the bell
   function syncDrawerNews() {
     var n = drawer ? $('.dr-item[data-key="news"]', drawer) : null, L = live(), k = L ? L.unseen() : 0;
     if (!n) return;
     var m = $('.dr-new', n);
-    if (k && !m) n.appendChild(el('span', { class: 'dr-new' }, el('span', { class: 'vh', text: '（' + w('unread') + '）' })));
+    if (k && !m) n.appendChild(el('span', { class: 'dr-new' }, el('span', { class: 'vh', text: said('unread') })));
     if (!k && m) m.parentNode.removeChild(m);
   }
   function setInert(on) {
@@ -529,12 +431,12 @@
   var chooser = null, chooserOpen = false, chooserBack = null;
   function buildChooser() {
     if (chooser) return;
-    var menu = el('div', { class: 'lang-menu', id: 'lang-menu', role: 'menu', 'data-wl': 'lang' }, LANGS.map(function (code) {
+    var menu = el('div', { class: 'lang-menu', id: 'lang-menu', role: 'menu', 'aria-labelledby': 'lang-h' }, LANGS.map(function (code) {
       var b = el('button', { type: 'button', class: 'lang-item', role: 'menuitemradio', 'aria-checked': 'false', tabindex: '-1', lang: code, 'data-code': code }, [ic('check'), el('span', { text: LANG_NAME[code] })]);
-      b.addEventListener('click', function () { setLang(code); closeChooser(true); });
+      b.addEventListener('click', function () { G.setLang(code); closeChooser(true); });
       return b;
     }));
-    chooser = el('div', { class: 'lang-pop', hidden: true }, [el('p', { class: 'lang-h', 'aria-hidden': 'true', 'data-w': 'lang' }), menu]);
+    chooser = el('div', { class: 'lang-pop', hidden: true }, [el('p', { class: 'lang-h', id: 'lang-h', 'aria-hidden': 'true', 'data-w2': 'langWord' }), menu]);
     applyWords(chooser);
     langBtn.parentNode.insertBefore(chooser, langBtn.nextSibling);
     chooser.addEventListener('keydown', chooserKeys);
@@ -582,7 +484,7 @@
   });
 
   /* ---------------------------------------------------------------- the notifications page */
-  var SEGS = ['important', 'project', 'foryou'], SEG_WORD = { important: 'important', project: 'project', foryou: 'forYou' };
+  var SEGS = ['important', 'project', 'foryou'], SEG_WORD = { important: 'important', project: 'projectSeg', foryou: 'forYou' };
   // seg: the kind shown. fresh: the notices this visitor had not seen when the page showed them (marked 新着). segNew:
   // kinds with fresh notices not looked at yet. shown: 'list' or the id of the notice drawn. waitSeen: the page opened
   // before the notices had come in. listY: where the list was scrolled to when a notice was opened from it.
@@ -592,13 +494,7 @@
   newsView.appendChild(newsBox);
   newsView.appendChild(newsLive);
 
-  function dayWords(dayId) {
-    var d = G.dayById(dayId);
-    if (!d) return '';
-    if (lang !== 'en') return d.label + '（' + d.dow + '）';
-    var t = new Date(d.date + 'T12:00:00');
-    return (isNaN(t.getTime()) ? '' : DOW_EN[t.getDay()] + ' ') + d.label;
-  }
+  function dayWords(dayId) { return G.dayText(G.dayById(dayId)); }
   function timeWords(iso) { var L = live(); return L ? L.timeText(iso) : ''; }
   // a live change of a favourite in words: live.js has them in Japanese; the English ones are made here
   function updateWords(u) {
@@ -606,16 +502,26 @@
     if (lang !== 'en' || !L) return u.text;
     if (u.kind === 'status') {
       var st = L.status(u.pid);
-      return st && STATE_EN[st.state] ? STATE_EN[st.state].replace('{n}', String(st.wait)) : u.text;
+      return st && G.say('st-' + st.state, null, 'en') !== 'st-' + st.state ? w('st-' + st.state, { n: st.wait }) : u.text;
     }
     var sg = L.stage(u.key);
     if (!sg) return u.text;
-    if (sg.state === 'cancelled') return dayWords(sg.day) + ': the ' + sg.start + ' performance is cancelled';
+    if (sg.state === 'cancelled') return w('updCancelled', { d: dayWords(sg.day), t: sg.start });
     var m = G.toMin(sg.start) + sg.delay, hm = Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + (m % 60);
-    return dayWords(sg.day) + ': starts about ' + hm + ' instead of ' + sg.start + ' (' + sg.delay + ' min late)';
+    return w('updLate', { d: dayWords(sg.day), t: sg.start, u: hm, n: sg.delay });
   }
+  // a project's group and title, the title as the festival staff corrected it if they did; in English the English
+  // where there is one (only while the guide is in English: the admin view's preview names them in Japanese)
+  function projWords(p, en) {
+    var L = live(), ed = L ? L.edit(p.id) : null, t = ed && ed.title ? ed.title : p.title, o = p.org;
+    var inEn = en && G.lang() === 'en';
+    if (inEn) { t = G.ptext(p, 'title'); o = G.ptext(p, 'org'); }
+    // (in English group and title parted as in the map's names: Class 6F: The Tracks Go On Forever?)
+    return o && o !== t ? o + (inEn ? ': ' : ' ') + t : t;
+  }
+  // the start of a text, on one line and without the staff's formatting (GUIDE.fmt)
   function excerpt(s) {
-    var t = String(s || '').replace(/\s+/g, ' ').trim();
+    var t = FMT.plain(String(s || '')).replace(/\s+/g, ' ').trim();
     return t.length > 80 ? t.slice(0, 80) + '…' : t;
   }
   function isFavNotice(n, favs) {
@@ -669,9 +575,8 @@
       relBox = el('div', { class: 'nw-rel' }, [
         el('p', { class: 'nw-rel-h', text: w('related', null, c) }),
         el('ul', { class: 'nw-relnames' }, rel.map(function (p) {
-          // the title as the festival staff corrected it, if they did
-          var ed = L ? L.edit(p.id) : null, t = ed && ed.title ? ed.title : p.title;
-          return el('li', { lang: en ? 'ja' : null, text: p.org && p.org !== t ? p.org + ' ' + t : t });
+          var t = projWords(p, en);
+          return el('li', { lang: jaIf(en, t), text: t });
         }))
       ]);
     } else if (rel.length) {
@@ -691,7 +596,8 @@
         ])
       ]),
       jaTitle || jaBody ? el('p', { class: 'nw-note', text: w('jaOnlyNote', null, c) }) : null,
-      body ? el('div', { class: 'nw-dbody', lang: jaBody ? 'ja' : null, text: body }) : null,
+      // the body with the staff's bold, italics and colours (GUIDE.fmt: elements and text nodes, no HTML)
+      body ? el('div', { class: 'nw-dbody', lang: jaBody ? 'ja' : null }, FMT.nodes(body)) : null,
       relBox
     ]);
   }
@@ -708,14 +614,13 @@
   function updateCard(u) {
     var p = G.projById[u.pid], L = live();
     if (!p) return null;
-    // the title as the festival staff corrected it, if they did
-    var ed = L ? L.edit(u.pid) : null, title = ed && ed.title ? ed.title : p.title;
+    var name = projWords(p, lang === 'en');
     var words = updateWords(u);
     var b = el('button', { type: 'button', class: 'nw-card nw-upd', 'data-ukey': u.kind + ':' + u.key }, [
       el('span', { class: 'nw-bar', 'aria-hidden': 'true' }),
       el('span', { class: 'nw-main' }, [
         el('span', { class: 'nw-tags' }, el('span', { class: 'tag nw-kind', text: w(u.kind === 'stage' ? 'stageKind' : 'status') })),
-        el('span', { class: 'nw-title', lang: 'ja', text: p.org !== title ? p.org + ' ' + title : title }),
+        el('span', { class: 'nw-title', lang: lang === 'en' ? jaIf(true, name) : 'ja', text: name }),
         el('span', { class: 'nw-ex nw-st', lang: words === u.text ? 'ja' : null, text: words }),
         u.note ? el('span', { class: 'nw-ex', lang: 'ja', text: excerpt(u.note) }) : null,
         el('span', { class: 'nw-when' }, [G.icon('clock'), el('span', { text: w('updated', { t: timeWords(u.at) }) })])
@@ -786,7 +691,7 @@
       var on = NW.seg === s;
       var b = el('button', { type: 'button', 'aria-pressed': on ? 'true' : 'false', 'data-seg': s }, [
         el('span', { text: w(SEG_WORD[s]) }),
-        NW.segNew[s] && !on ? el('span', { class: 'nw-segnew' }, el('span', { class: 'vh', text: '（' + w('hasNew') + '）' })) : null
+        NW.segNew[s] && !on ? el('span', { class: 'nw-segnew' }, el('span', { class: 'vh', text: said('hasNew') })) : null
       ]);
       b.addEventListener('click', function () {
         if (NW.seg === s) return;

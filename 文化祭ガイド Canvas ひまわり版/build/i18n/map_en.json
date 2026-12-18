@@ -1,0 +1,2199 @@
+{
+ "version": 1,
+ "generated": "2026-12-17T11:07Z",
+ "about": "English for the labels of the vector map (data/map.js: n = names, t = titles, lb = the caption of the bus stop pin on the campus map), keyed by the Japanese label exactly as in map.js. en = the name in sheets and lists; short = the form drawn on the plan (equal to en where en is short already). kinds = feature kinds (field k) where the string occurs; count = occurrences; floors = B1F/1F/2F/3F or campus; fields = n, t or lb. short_lines (two labels only) = the short form split into lines, for a label that names several things on one line in map.js and is too wide on one line in English. uncertain = the glossary entry is uncertain. texts = the d sentences of map.js (sheets of the ticket pins and campus pins). Follows glossary.json; built by map_work/build_map_en.py, checked by check_map_en.py.",
+ "labels": {
+  "152": {
+   "en": "Room 152",
+   "short": "152",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "B1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 152'."
+  },
+  "153": {
+   "en": "Room 153",
+   "short": "153",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "B1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 153'."
+  },
+  "154": {
+   "en": "Room 154",
+   "short": "154",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "B1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 154'."
+  },
+  "155": {
+   "en": "Room 155",
+   "short": "155",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "B1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 155'."
+  },
+  "156": {
+   "en": "Room 156",
+   "short": "156",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "B1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 156'."
+  },
+  "4C": {
+   "en": "Class 4C",
+   "short": "4C",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "B1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 4C = class 4C (year 4, class C). On the plan only the code."
+  },
+  "4D": {
+   "en": "Class 4D",
+   "short": "4D",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "B1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 4D = class 4D (year 4, class D). On the plan only the code."
+  },
+  "4E": {
+   "en": "Class 4E",
+   "short": "4E",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "B1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 4E = class 4E (year 4, class E). On the plan only the code."
+  },
+  "4F": {
+   "en": "Class 4F",
+   "short": "4F",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "B1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 4F = class 4F (year 4, class F). On the plan only the code. Careful: '4F' also looks like a floor code; in sheets and lists write 'Class 4F' so it cannot be read as the 4th floor."
+  },
+  "5F": {
+   "en": "Class 5F",
+   "short": "5F",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "B1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 5F = class 5F (year 5, class F). On the plan only the code. Careful: '5F' also looks like a floor code; in sheets and lists write 'Class 5F' so it cannot be read as the 5th floor."
+  },
+  "EV": {
+   "en": "Elevator",
+   "short": "EV",
+   "kinds": [
+    "ev"
+   ],
+   "count": 6,
+   "floors": [
+    "B1F",
+    "1F",
+    "2F",
+    "3F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "The plans print EV in very small boxes: it stays EV on the plan (glossary fac.ev). Sheets, lists, the legend and route steps say Elevator."
+  },
+  "WC": {
+   "en": "Restroom",
+   "short": "WC",
+   "kinds": [
+    "wc"
+   ],
+   "count": 24,
+   "floors": [
+    "B1F",
+    "1F",
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "The plans print WC: it stays WC on the plan (glossary fac.wc). Sheets, lists and the legend say Restroom (plural Restrooms)."
+  },
+  "南校舎": {
+   "en": "South Building",
+   "short": "South Bldg",
+   "kinds": [
+    "label"
+   ],
+   "count": 2,
+   "floors": [
+    "B1F",
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Pamphlet English (information page). Building name label, B1F and 1F."
+  },
+  "101": {
+   "en": "Room 101",
+   "short": "101",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 101'."
+  },
+  "102": {
+   "en": "Room 102",
+   "short": "102",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 102'."
+  },
+  "103": {
+   "en": "Room 103",
+   "short": "103",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 103'."
+  },
+  "104": {
+   "en": "Room 104",
+   "short": "104",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 104'."
+  },
+  "105": {
+   "en": "Room 105",
+   "short": "105",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 105'."
+  },
+  "107": {
+   "en": "Room 107",
+   "short": "107",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 107'."
+  },
+  "108": {
+   "en": "Room 108",
+   "short": "108",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 108'."
+  },
+  "109": {
+   "en": "Room 109",
+   "short": "109",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 109'."
+  },
+  "110": {
+   "en": "Room 110",
+   "short": "110",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 110'."
+  },
+  "111": {
+   "en": "Room 111",
+   "short": "111",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 111'."
+  },
+  "112": {
+   "en": "Room 112",
+   "short": "112",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 112'."
+  },
+  "150番教室": {
+   "en": "Room 150",
+   "short": "Room 150",
+   "kinds": [
+    "venue"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Stage venue in the South Building, 1st floor. The label is the room's name, so the plan keeps the word Room (other room labels show only the number)."
+  },
+  "161": {
+   "en": "Room 161",
+   "short": "161",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 161'."
+  },
+  "162": {
+   "en": "Room 162",
+   "short": "162",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 162'."
+  },
+  "163": {
+   "en": "Room 163",
+   "short": "163",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 163'."
+  },
+  "164": {
+   "en": "Room 164",
+   "short": "164",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 164'."
+  },
+  "165": {
+   "en": "Room 165",
+   "short": "165",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 165'."
+  },
+  "166": {
+   "en": "Room 166",
+   "short": "166",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 166'."
+  },
+  "1C": {
+   "en": "Class 1C",
+   "short": "1C",
+   "kinds": [
+    "marker"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 1C = class 1C (year 1, class C). On the plan only the code. Here the code is drawn inside a map pin (class 1C's decoration, 1F)."
+  },
+  "1D": {
+   "en": "Class 1D",
+   "short": "1D",
+   "kinds": [
+    "marker"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 1D = class 1D (year 1, class D). On the plan only the code. Here the code is drawn inside a map pin (class 1D's decoration, 1F)."
+  },
+  "210席": {
+   "en": "210 seats",
+   "short": "210 seats",
+   "kinds": [
+    "zone"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Gym 1, zoomed in: second line of the seating block (座席 / 210席)."
+  },
+  "3A": {
+   "en": "Class 3A",
+   "short": "3A",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 3A = class 3A (year 3, class A). On the plan only the code."
+  },
+  "3B": {
+   "en": "Class 3B",
+   "short": "3B",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 3B = class 3B (year 3, class B). On the plan only the code."
+  },
+  "3C": {
+   "en": "Class 3C",
+   "short": "3C",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 3C = class 3C (year 3, class C). On the plan only the code."
+  },
+  "3D": {
+   "en": "Class 3D",
+   "short": "3D",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 3D = class 3D (year 3, class D). On the plan only the code."
+  },
+  "3E": {
+   "en": "Class 3E",
+   "short": "3E",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 3E = class 3E (year 3, class E). On the plan only the code."
+  },
+  "3F": {
+   "en": "Class 3F",
+   "short": "3F",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 3F = class 3F (year 3, class F). On the plan only the code. Careful: '3F' also looks like a floor code; in sheets and lists write 'Class 3F' so it cannot be read as the 3rd floor."
+  },
+  "406": {
+   "en": "Room 406",
+   "short": "406",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 406'. West Building, 1st floor (Alumni Association)."
+  },
+  "4A": {
+   "en": "Class 4A",
+   "short": "4A",
+   "kinds": [
+    "room"
+   ],
+   "count": 2,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 4A = class 4A (year 4, class A). On the plan only the code. Here the code names an area drawn like a room (class 4A's project on the lawn, 1F: a square the size of a classroom where the pamphlet's balloon stands; build/areas.py, map.js e-area-4a). Also, in the rain only, its box in Gym 1 (map.js x-g1-4a, place lawn-a)."
+  },
+  "4B": {
+   "en": "Class 4B",
+   "short": "4B",
+   "kinds": [
+    "room"
+   ],
+   "count": 2,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 4B = class 4B (year 4, class B). On the plan only the code. Here the code names an area drawn like a room (class 4B's project on the lawn, 1F: a square the size of a classroom where the pamphlet's balloon stands; build/areas.py, map.js e-area-4b). Also, in the rain only, its box in Gym 1 (map.js x-g1-4b, place lawn-b)."
+  },
+  "5D": {
+   "en": "Class 5D",
+   "short": "5D",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 5D = class 5D (year 5, class D). On the plan only the code. Here the code names an area drawn like a room (class 5D's project in the foyer in front of Room 150, 1F: a rectangle under the line printed in the South Building's hall; build/areas.py, map.js n-area-5d)."
+  },
+  "6A": {
+   "en": "Class 6A",
+   "short": "6A",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 6A = class 6A (year 6, class A). On the plan only the code."
+  },
+  "6B": {
+   "en": "Class 6B",
+   "short": "6B",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 6B = class 6B (year 6, class B). On the plan only the code."
+  },
+  "6C": {
+   "en": "Class 6C",
+   "short": "6C",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 6C = class 6C (year 6, class C). On the plan only the code."
+  },
+  "6D": {
+   "en": "Class 6D",
+   "short": "6D",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 6D = class 6D (year 6, class D). On the plan only the code."
+  },
+  "6E": {
+   "en": "Class 6E",
+   "short": "6E",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 6E = class 6E (year 6, class E). On the plan only the code."
+  },
+  "6F": {
+   "en": "Class 6F",
+   "short": "6F",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 6F = class 6F (year 6, class F). On the plan only the code. Careful: '6F' also looks like a floor code; in sheets and lists write 'Class 6F' so it cannot be read as the 6th floor."
+  },
+  "BC会議室": {
+   "en": "Room BC",
+   "short": "Room BC",
+   "kinds": [
+    "facility"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Pamphlet English (information page: 'the School Festival Headquarters (Room BC)')."
+  },
+  "KITE": {
+   "en": "KITE",
+   "short": "KITE",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room 102, printed in Latin letters: stays. KITE = Keio Intensive Training in English, the English Department's project (its title in festival.js)."
+  },
+  "SUBWAY": {
+   "en": "SUBWAY",
+   "short": "SUBWAY",
+   "kinds": [
+    "label",
+    "poi"
+   ],
+   "count": 2,
+   "floors": [
+    "1F",
+    "campus"
+   ],
+   "fields": [
+    "n",
+    "t"
+   ],
+   "note": "Printed in Latin letters: stays. Two uses: the stall label in Gym 1 and the shop's pin on the campus map (title and caption)."
+  },
+  "ゴミ箱": {
+   "en": "Trash cans",
+   "short": "Trash",
+   "kinds": [
+    "label"
+   ],
+   "count": 2,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Gym 1, zoomed in: the two labels mark the two places of food.notes[1] ('There are trash cans in two places, near the exits'; p.28 plan). Plural as in the glossary: 2箇所 counts places, and sorting (分別) means several cans at each place (review A A06)."
+  },
+  "ステージ公演": {
+   "en": "Stage performances",
+   "short": "Stage shows",
+   "kinds": [
+    "venue"
+   ],
+   "count": 2,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Second line of the Gym 2 and Gym 3 labels (glossary term.stage-koen)."
+  },
+  "ステージ公演 英語科": {
+   "en": "Stage performances, English Department",
+   "short": "Stage, English",
+   "kinds": [
+    "venue"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Second line of the Room 150 label. The pamphlet plan prints two lines here: ステージ公演 (stage performances) and 英語科 (the English Department, which holds the English Quiz and the English Speech Contest in Room 150); map.js joins them with a space. The app should draw short_lines, one item per line: 'Stage shows' / 'English Dept.' (review B F26: 'Stage/English' could be read as 'stage in English'). On one line, within the room limit of 14 characters: 'Stage, English' ('Stage' as in the app's Stage tab and the group short, glossary group.stage; 'English' as on the other plan labels of the subject).",
+   "short_lines": [
+    "Stage shows",
+    "English Dept."
+   ]
+  },
+  "タブリエ": {
+   "en": "Tablier",
+   "short": "Tablier",
+   "kinds": [
+    "label"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Food stall label in Gym 1 (the Tablier pasta stall), zoomed in. Shop's own Latin spelling."
+  },
+  "プール": {
+   "en": "Pool",
+   "short": "Pool",
+   "kinds": [
+    "closed"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "The school pool, a no-entry area on the 1F plan."
+  },
+  "中庭": {
+   "en": "Courtyard",
+   "short": "Courtyard",
+   "kinds": [
+    "label"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Area label, 1F: the open space between the Main Building, Gym 1 and the Office Building."
+  },
+  "事務室": {
+   "en": "Main Office",
+   "short": "Main Office",
+   "kinds": [
+    "facility"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Pamphlet English (information page). Office Building 1F; the public phone is in front of it. The box is tall and narrow: the label runs down it."
+  },
+  "事務室棟": {
+   "en": "Office Building",
+   "short": "Office Bldg",
+   "kinds": [
+    "label"
+   ],
+   "count": 2,
+   "floors": [
+    "1F",
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Building name label, 1F and 2F. Not 'Main Office Building' (glossary bldg.jimu: it would be confused with the Main Building and the Main Office)."
+  },
+  "保健室": {
+   "en": "Nurse's Office",
+   "short": "Nurse",
+   "kinds": [
+    "closed"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "1F plan, south-west corner; a no-entry area on the plan. Not a first-aid point in the pamphlet: do not add 'first aid'. The box is tall and narrow: the label runs down it. Short 'Nurse' (review B F05; glossary room.hoken)."
+  },
+  "共用棟": {
+   "en": "Main Building",
+   "short": "Main Bldg",
+   "kinds": [
+    "label"
+   ],
+   "count": 3,
+   "floors": [
+    "1F",
+    "2F",
+    "3F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Pamphlet English (information page). Building name label, 1F, 2F, 3F."
+  },
+  "創作部": {
+   "en": "Creative Club",
+   "short": "Creative Club",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room 104. The members show original illustrations and stories (glossary club.sosaku)."
+  },
+  "受付": {
+   "en": "Reception",
+   "short": "Reception",
+   "kinds": [
+    "facility"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "The reception desk at the visitors' entrance, in front of the Office Building (1F)."
+  },
+  "同窓会": {
+   "en": "Alumni Association",
+   "short": "Alumni Assn.",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room 406, West Building 1F (the label is drawn at the building's angle)."
+  },
+  "図書委員会": {
+   "en": "Library Committee",
+   "short": "Library Cmte.",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room 103 (shared with the Environment Project)."
+  },
+  "図書室": {
+   "en": "Library",
+   "short": "Library",
+   "kinds": [
+    "closed"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Main Building 1F; a no-entry area on the plan (sheet title: 'Library (no entry)')."
+  },
+  "国際交流室": {
+   "en": "International Exchange Room",
+   "short": "Intl. Exchange",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Main Building 1F; second line of the Tea Ceremony Club's room label."
+  },
+  "女子WC": {
+   "en": "Women's restroom",
+   "short": "Women",
+   "kinds": [
+    "wc"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Main Building 1F, next to the Tea Ceremony Club room (glossary fac.wc-women; short 'Women' as on American restroom signs, review B F27). The box is narrow and tall: the label runs down it. App: facilityTag() finds the women's tag by testing the Japanese label for 女子; keep that test on the Japanese text."
+  },
+  "座席": {
+   "en": "Seating",
+   "short": "Seating",
+   "kinds": [
+    "zone"
+   ],
+   "count": 2,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Gym 1, zoomed in: the 210-seat block in the rain (first line; the second line is 210席) and, in fair weather, the smaller block to the right of 座席 288席."
+  },
+  "当日券配布ブース（150番教室前）": {
+   "en": "Same-day ticket booth (in front of Room 150)",
+   "short": "Ticket booth (outside Room 150)",
+   "kinds": [
+    "ticket"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "t"
+   ],
+   "note": "Title of a ticket pin on 1F (not drawn on the plan: used as the sheet title, the pin's accessible name and the route destination). Hands out same-day tickets for the Room 150 performances. Tickets are handed out, never sold."
+  },
+  "当日券配布ブース（第1体育館前）": {
+   "en": "Same-day ticket booth (in front of Gym 1)",
+   "short": "Ticket booth (outside Gym 1)",
+   "kinds": [
+    "ticket"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "t"
+   ],
+   "note": "Title of a ticket pin on 1F (sheet title, accessible name, route destination). It hands out the tickets for the Gym 2 performances although it stands in front of Gym 1."
+  },
+  "当日券配布ブース（第3体育館前）": {
+   "en": "Same-day ticket booth (in front of Gym 3)",
+   "short": "Ticket booth (outside Gym 3)",
+   "kinds": [
+    "ticket"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "t"
+   ],
+   "note": "Title of a ticket pin on 1F (sheet title, accessible name, route destination). Gym 3 performances."
+  },
+  "教室棟（グラウンド側）": {
+   "en": "Classroom Building (Field Side)",
+   "short": "Classrooms (Field)",
+   "kinds": [
+    "label"
+   ],
+   "count": 2,
+   "floors": [
+    "1F",
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Building name label, 1F and 2F, drawn vertically along the building (rooms 107-112, 207-212). グラウンド = the athletic field (American 'field')."
+  },
+  "教室棟（プール側）": {
+   "en": "Classroom Building (Pool Side)",
+   "short": "Classrooms (Pool)",
+   "kinds": [
+    "label"
+   ],
+   "count": 2,
+   "floors": [
+    "1F",
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Building name label, 1F and 2F (rooms 101-105, 201-206)."
+  },
+  "文化祭本部": {
+   "en": "School Festival Headquarters",
+   "short": "Festival HQ",
+   "kinds": [
+    "facility"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Pamphlet English (information page). Office Building 1F, Room BC (second line)."
+  },
+  "新聞部": {
+   "en": "Newspaper Club",
+   "short": "Newspaper Club",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room 102. Glossary club.news: the map label 新聞部 = Newspaper Club; the project data's org SFC新聞部 = SFC Newspaper Club."
+  },
+  "歌留多部": {
+   "en": "Karuta Club",
+   "short": "Karuta Club",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room 105. Karuta = the Japanese poem card game."
+  },
+  "環プロ": {
+   "en": "Environment Project",
+   "short": "Env. Project",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room 103. 環プロ is the short name of 環境プロジェクト, a volunteer group (glossary org.kankyo)."
+  },
+  "生協": {
+   "en": "Co-op",
+   "short": "Co-op",
+   "kinds": [
+    "closed",
+    "label"
+   ],
+   "count": 2,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Two uses, the same English: the closed Co-op shop room on the school's 1F plan (no entry) and the Co-op food stall label in Gym 1."
+  },
+  "第1体育館": {
+   "en": "Gym 1",
+   "short": "Gym 1",
+   "kinds": [
+    "label",
+    "venue"
+   ],
+   "count": 2,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Venue label (with Food Area) and the name label inside Gym 1 when zoomed in."
+  },
+  "第2体育館": {
+   "en": "Gym 2",
+   "short": "Gym 2",
+   "kinds": [
+    "venue"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Stage venue label."
+  },
+  "第2体育館側出口": {
+   "en": "Gym 2-side exit",
+   "short": "Exit (Gym 2)",
+   "kinds": [
+    "label"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Gym 1, zoomed in: one of the three exits of the Food Area."
+  },
+  "第3体育館": {
+   "en": "Gym 3",
+   "short": "Gym 3",
+   "kinds": [
+    "venue"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Stage venue label."
+  },
+  "美術部": {
+   "en": "Art Club",
+   "short": "Art Club",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room 101 (Classroom Building, Pool Side, 1F)."
+  },
+  "芝生": {
+   "en": "Lawn",
+   "short": "Lawn",
+   "kinds": [
+    "lawn"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "The lawn (1F) with the areas of 4A and 4B (squares drawn like rooms); they move into Gym 1 if it rains. Drawn between the two squares as in the print, or right of 4B where that gap is too narrow (map.js e-lawn alt)."
+  },
+  "芝生側出口": {
+   "en": "Lawn-side exit",
+   "short": "Exit (Lawn)",
+   "kinds": [
+    "label"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Gym 1, zoomed in: one of the three exits of the Food Area."
+  },
+  "茶道部": {
+   "en": "Tea Ceremony Club",
+   "short": "Tea Ceremony",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Main Building 1F, International Exchange Room (the club's tea ceremony)."
+  },
+  "西校舎": {
+   "en": "West Building",
+   "short": "West Bldg",
+   "kinds": [
+    "label"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Building name label on 1F, drawn along the building at an angle."
+  },
+  "飲食エリア": {
+   "en": "Food Area",
+   "short": "Food Area",
+   "kinds": [
+    "label",
+    "poi",
+    "venue"
+   ],
+   "count": 3,
+   "floors": [
+    "1F",
+    "campus"
+   ],
+   "fields": [
+    "lb",
+    "n"
+   ],
+   "note": "Second line of the Gym 1 labels. A named place: capital F and A (glossary fac.food-area)."
+  },
+  "飲食出入口": {
+   "en": "Food Area entrance/exit",
+   "short": "Entry/Exit",
+   "kinds": [
+    "label"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Gym 1, zoomed in, drawn vertically along the west wall: the door where visitors line up to enter the Food Area; also one of the three exits."
+  },
+  "1A": {
+   "en": "Class 1A",
+   "short": "1A",
+   "kinds": [
+    "marker"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 1A = class 1A (year 1, class A). On the plan only the code. Here the code is drawn inside a map pin (class 1A's decoration, 2F)."
+  },
+  "1B": {
+   "en": "Class 1B",
+   "short": "1B",
+   "kinds": [
+    "marker"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 1B = class 1B (year 1, class B). On the plan only the code. Here the code is drawn inside a map pin (class 1B's decoration, 2F)."
+  },
+  "1EF": {
+   "en": "Classes 1E/F",
+   "short": "1EF",
+   "kinds": [
+    "marker"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 1EF = classes 1E and 1F (year 1). On the plan only the code. Here the code is drawn inside a map pin (the decoration of classes 1E and 1F, 2F). 1EF is the plan's spelling of the joint decoration of classes 1E and 1F; festival.js writes '1E/F' (project c-1ef), so the list form uses 1E/F."
+  },
+  "201": {
+   "en": "Room 201",
+   "short": "201",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 201'."
+  },
+  "202": {
+   "en": "Room 202",
+   "short": "202",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 202'."
+  },
+  "203": {
+   "en": "Room 203",
+   "short": "203",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 203'."
+  },
+  "204": {
+   "en": "Room 204",
+   "short": "204",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 204'."
+  },
+  "205": {
+   "en": "Room 205",
+   "short": "205",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 205'."
+  },
+  "206": {
+   "en": "Room 206",
+   "short": "206",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 206'."
+  },
+  "207": {
+   "en": "Room 207",
+   "short": "207",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 207'."
+  },
+  "208": {
+   "en": "Room 208",
+   "short": "208",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 208'."
+  },
+  "209": {
+   "en": "Room 209",
+   "short": "209",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 209'."
+  },
+  "210": {
+   "en": "Room 210",
+   "short": "210",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 210'."
+  },
+  "211": {
+   "en": "Room 211",
+   "short": "211",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 211'."
+  },
+  "212": {
+   "en": "Room 212",
+   "short": "212",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room number, unchanged (glossary room.number). The plan shows only the number; lists and sheets say 'Room 212'."
+  },
+  "2A": {
+   "en": "Class 2A",
+   "short": "2A",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 2A = class 2A (year 2, class A). On the plan only the code."
+  },
+  "2B": {
+   "en": "Class 2B",
+   "short": "2B",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 2B = class 2B (year 2, class B). On the plan only the code."
+  },
+  "2C": {
+   "en": "Class 2C",
+   "short": "2C",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 2C = class 2C (year 2, class C). On the plan only the code."
+  },
+  "2D": {
+   "en": "Class 2D",
+   "short": "2D",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 2D = class 2D (year 2, class D). On the plan only the code."
+  },
+  "2E": {
+   "en": "Class 2E",
+   "short": "2E",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 2E = class 2E (year 2, class E). On the plan only the code."
+  },
+  "2F": {
+   "en": "Class 2F",
+   "short": "2F",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 2F = class 2F (year 2, class F). On the plan only the code. Careful: '2F' also looks like a floor code; in sheets and lists write 'Class 2F' so it cannot be read as the 2nd floor."
+  },
+  "5A": {
+   "en": "Class 5A",
+   "short": "5A",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 5A = class 5A (year 5, class A). On the plan only the code."
+  },
+  "5BE": {
+   "en": "Classes 5B/E",
+   "short": "5BE",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 5BE = classes 5B and 5E (year 5). On the plan only the code. 5BE is the plan's spelling of the joint project of classes 5B and 5E; festival.js writes the class as '5B/E' (project c-5be), so the list form uses 5B/E."
+  },
+  "5C": {
+   "en": "Class 5C",
+   "short": "5C",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Class name, unchanged (glossary convention 'Classes and rooms'): 5C = class 5C (year 5, class C). On the plan only the code."
+  },
+  "AVC-A": {
+   "en": "Room AVC-A",
+   "short": "AVC-A",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Office Building 2F. Room name printed in Latin letters: stays; AVC is not expanded."
+  },
+  "クッキング部": {
+   "en": "Cooking Club",
+   "short": "Cooking Club",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Sewing Room, Office Building 2F."
+  },
+  "コンピューター部": {
+   "en": "Computer Club",
+   "short": "Computer Club",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room AVC-A, Office Building 2F. The club's own English (logo on p.25). festival.js spells the org コンピュータ部: same club."
+  },
+  "家庭科": {
+   "en": "Home Economics Department",
+   "short": "Home Ec",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room 202."
+  },
+  "情報科": {
+   "en": "Information Studies Department",
+   "short": "Info Studies",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "First line of the name of the 2F lobby rectangle (f2-lobby2): the Information Studies Department's exhibit is there. The glossary's short form, as in the old pin's caption."
+  },
+  "技術室": {
+   "en": "Technology Room",
+   "short": "Tech Room",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Office Building 2F, second line of the Electronics & Robotics Club's label."
+  },
+  "教員室": {
+   "en": "Teachers' Room",
+   "short": "Teachers' Room",
+   "kinds": [
+    "closed"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Main Building 2F; a no-entry area on the plan."
+  },
+  "数学科": {
+   "en": "Math Department",
+   "short": "Math",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room 203 (shared with the Science Department). American 'math'."
+  },
+  "書道展示": {
+   "en": "Calligraphy Exhibit",
+   "short": "Calligraphy",
+   "kinds": [
+    "marker"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Caption of the pin in the Office Building 2F hallway: the Japanese Department's calligraphy exhibit (project 書作品展示)."
+  },
+  "理科": {
+   "en": "Science Department",
+   "short": "Science",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room 203. The school subject, not the Science Club (理科部, Main Building 3F)."
+  },
+  "生徒会・体連": {
+   "en": "Student Council, Athletic Clubs Committee",
+   "short": "Student Council / Athletic Clubs",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Second line of the name of the 2F lobby rectangle (f2-lobby2): the two organizations with projects there, with the glossary short forms (org.tairen: 体連 = Athletic Clubs). On the plan the app draws short_lines, one organization a line, under 'Info Studies' (three lines in English where the Japanese has two): no shorter English keeps both names, and ・ is never drawn in English.",
+   "short_lines": [
+    "Student Council",
+    "Athletic Clubs"
+   ]
+  },
+  "社会科": {
+   "en": "Social Studies Department",
+   "short": "Social Studies",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room 202 (shared with the Home Economics Department)."
+  },
+  "英語科": {
+   "en": "English Department",
+   "short": "English",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Room 201 (English Room). On plans the subject alone (glossary subj.ka)."
+  },
+  "被服室": {
+   "en": "Sewing Room",
+   "short": "Sewing Room",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Office Building 2F, second line of the Cooking Club's label. The full name 家庭科被服室 = Home Economics Sewing Room (places.hifuku.name); the plan's 被服室 = Sewing Room."
+  },
+  "電子工学研究部": {
+   "en": "Electronics & Robotics Club",
+   "short": "Electronics",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "2F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Technology Room, Office Building 2F. UNCERTAIN in the glossary: the club's logo lettering on p.25 is partly hidden in the photo. The short form is the glossary's; 'Electronics Club' (16 characters) would be clearer but is over the 14-character room limit.",
+   "uncertain": true
+  },
+  "理科室B": {
+   "en": "Science Lab B",
+   "short": "Science Lab B",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "3F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Main Building 3F; the letter B stays so it matches the sign 理科室B."
+  },
+  "理科部": {
+   "en": "Science Club",
+   "short": "Science Club",
+   "kinds": [
+    "room"
+   ],
+   "count": 1,
+   "floors": [
+    "3F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Science Lab B, Main Building 3F."
+  },
+  "バス停": {
+   "en": "Bus stop",
+   "short": "Bus stop",
+   "kinds": [
+    "poi"
+   ],
+   "count": 1,
+   "floors": [
+    "campus"
+   ],
+   "fields": [
+    "lb"
+   ],
+   "note": "Caption of the bus stop pin on the campus map (field lb; the full title is in t)."
+  },
+  "バス停（慶應大学本館前）": {
+   "en": "Bus stop (Keio Daigaku Honkanmae)",
+   "short": "Bus stop (Keio Daigaku Honkanmae)",
+   "kinds": [
+    "poi"
+   ],
+   "count": 1,
+   "floors": [
+    "campus"
+   ],
+   "fields": [
+    "t"
+   ],
+   "note": "Title of the bus stop pin on the campus map (sheet title, accessible name). The caption on the map is the lb field バス停 = Bus stop. The stop name stays romanized as the bus announces it; 本館 is not translated (it would collide with the school's Main Building). No shorter form keeps the stop name."
+  },
+  "厚生棟": {
+   "en": "Sigma Building",
+   "short": "Sigma Bldg",
+   "kinds": [
+    "poi"
+   ],
+   "count": 1,
+   "floors": [
+    "campus"
+   ],
+   "fields": [
+    "t"
+   ],
+   "note": "Campus map pin (Tablier, Ladybird, Co-op Store, Co-op Cafeteria, LAWSON). UNCERTAIN in the glossary: confirm that 厚生棟 is the university's Sigma Building. Japanese name for asking the way: Kosei-to.",
+   "uncertain": true
+  },
+  "湘南藤沢中・高等部": {
+   "en": "Keio Shonan Fujisawa Junior & Senior High School",
+   "short": "SFC Jr/Sr High",
+   "kinds": [
+    "label"
+   ],
+   "count": 1,
+   "floors": [
+    "campus"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Campus map pin: the short form is the caption on the map, the en form the sheet title (glossary school.full: the short form is for this campus map label only)."
+  },
+  "第1体育館（飲食エリア）": {
+   "en": "Gym 1 (Food Area)",
+   "short": "Gym 1 (Food Area)",
+   "kinds": [
+    "poi"
+   ],
+   "count": 1,
+   "floors": [
+    "campus"
+   ],
+   "fields": [
+    "t"
+   ],
+   "note": "Title of the campus pin of the food area (c-poi-school: sheet title, accessible name; the caption on the map is the lb field 飲食エリア = Food Area). Same English as the place gym1's name."
+  },
+  "座席 288席": {
+   "en": "Seating, 288 seats",
+   "short": "288 seats",
+   "kinds": [
+    "zone"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Gym 1, zoomed in, fair weather: the large seating block, first line; the 288 seats are both blocks together (second line （右側を含む）). Glossary fac.seats."
+  },
+  "（右側を含む）": {
+   "en": "(including the right-hand block)",
+   "short": "(incl. right)",
+   "kinds": [
+    "zone"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Second line of 座席 288席: the count includes the smaller block to the right (labelled 座席)."
+  },
+  "クラス企画用": {
+   "en": "For the class projects",
+   "short": "Class projects",
+   "kinds": [
+    "label"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Gym 1, zoomed in, rain only: first line of クラス企画用 / 出入口, the door in the north wall for 4A and 4B's boxes."
+  },
+  "出入口": {
+   "en": "Entrance/exit",
+   "short": "Entry/Exit",
+   "kinds": [
+    "label"
+   ],
+   "count": 1,
+   "floors": [
+    "1F"
+   ],
+   "fields": [
+    "n"
+   ],
+   "note": "Second line of クラス企画用 / 出入口 (rain only). Same short form as 飲食出入口."
+  }
+ },
+ "texts": {
+  "150番教室公演の当日券を配布します。開演15分前に配布は終了します。": {
+   "en": "This booth hands out same-day tickets for the Room 150 performances. Tickets are handed out until 15 minutes before showtime.",
+   "count": 1,
+   "note": "Ticket pin x-ticket-150 (1F). Second sentence: glossary phrase (same English every time)."
+  },
+  "位置はパンフレット p.15の略図から読み取った目安です。": {
+   "en": "The location is approximate, based on the sketch map on pamphlet p. 15.",
+   "count": 3,
+   "note": "The three ticket pins (1F). Glossary phrase, word for word."
+  },
+  "第2体育館公演の当日券を配布します。開演15分前に配布は終了します。": {
+   "en": "This booth hands out same-day tickets for the Gym 2 performances. Tickets are handed out until 15 minutes before showtime.",
+   "count": 1,
+   "note": "Ticket pin x-ticket-gym1 (1F; the booth in front of Gym 1 serves the Gym 2 performances)."
+  },
+  "第3体育館公演の当日券を配布します。開演15分前に配布は終了します。": {
+   "en": "This booth hands out same-day tickets for the Gym 3 performances. Tickets are handed out until 15 minutes before showtime.",
+   "count": 1,
+   "note": "Ticket pin x-ticket-gym3 (1F)."
+  },
+  "文化祭の会場、湘南藤沢中・高等部の校内にあります。": {
+   "en": "It is on the grounds of Keio Shonan Fujisawa Junior & Senior High School, the school festival venue.",
+   "count": 1,
+   "note": "Campus pin of the food area (c-poi-school, titled Gym 1 (Food Area)). The school's name as in glossary school.full."
+  },
+  "バス時刻表はパンフレット p.32以降にありますが、このガイドには収録していません。": {
+   "en": "The bus timetable is in the pamphlet from p. 32 onward, but it is not included in this guide.",
+   "count": 1,
+   "note": "Campus pin of the bus stop (c-poi-bus)."
+  }
+ }
+}

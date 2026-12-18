@@ -109,8 +109,9 @@
 }
 
 /* Night: indigo paper and the same paints lit, as in a night scene: lighter and clearer, with little of them on the
-   paper (the lifted tones are the lit paints themselves). It follows the phone's setting only: no copy sets
-   data-theme="dark" (a manual switch would need this block for it too). */
+   paper (the lifted tones are the lit paints themselves). It follows the phone's setting; each night block is followed
+   by its twin for the starry mode (html.starry, starry.js), which wears this night on every phone, word for word the
+   same rules (build/starry/night_twins.py writes and checks them: change a block, and its twin with it). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --canvas: #13152a; --surface: #1c1f36; --surface-2: #272b45; --ink: #eff0f7; --ink-2: #c4c8d8; --ink-3: #a3a9bc;
@@ -138,6 +139,28 @@
     --sq-prussian: 24 82 150; --sq-prussian-lit: 43 106 177; --sq-indigo: 70 82 176; --sq-teal: 6 105 133;
     --sq-viridian: 6 111 88; --sq-navy: 40 50 108; --sq-violet: 100 72 176; --sq-cerulean: 0 76 118;
   }
+}
+:root:is([data-theme="dark"], .starry) {
+  --canvas: #13152a; --surface: #1c1f36; --surface-2: #272b45; --ink: #eff0f7; --ink-2: #c4c8d8; --ink-3: #a3a9bc;
+  --line: #30344f; --line-2: #4a4f6d; --edge: #8d93a8; --scrim: rgba(0, 0, 0, .55); --paper-a: rgba(28, 31, 54, .8);
+  --star-edge: #f2c644; --shade: rgba(0, 0, 0, .45); --on-deep: #13152a; --m-bg: #111326;
+  --glass-tint: rgba(28, 31, 54, .88);
+  --prussian: 92 146 222; --prussian-lit: 120 172 240; --indigo: 140 150 240; --teal: 60 178 200; --viridian: 66 186 150;
+  --madder: 255 122 94; --navy: 120 134 210; --violet: 178 150 250; --cerulean: 90 186 236;
+  --prussian-lift: var(--prussian); --indigo-lift: var(--indigo); --teal-lift: 50 158 180; --viridian-lift: 54 164 132;
+  --navy-lift: var(--navy); --violet-lift: var(--violet); --cerulean-lift: var(--cerulean);
+  --k-pink: 255 120 180; --k-yellow: 255 214 102; --k-sky: 100 160 255; --k-mint: 80 215 170;
+  --k-lilac: 170 130 255; --k-peach: 255 168 110; --k-aqua: 70 205 225; --k-coral: 255 130 110;
+  --k-wash: .16; --k-day: var(--k-pink);
+  --a-paint: .55;
+  --a-wash: .16; --a-ground: .34; --a-tint: .14; --a-rim: .45; --a-fill: .26; --a-line: .6;
+  --a-edge: .7; --w-mid: .45; --a-dab: .1; --a-sign: .2; --a-bar: .9; --a-ring: .7; --tag-ink: var(--ink); --tt-col: .45; --sq-band: .3;
+  --k-fill: .26; --k-rim: .35;
+  --madder-fill: .1; --madder-rim: .62; --madder-line: .7; --k-warm-tint: .05;
+  --g-class-d: #8fb0f6;   --g-drama-d: #f08cbc;  --g-bunren-d: #5ccfa8;    --g-stage-d: #f58a70;
+  --g-teacher-d: #b9a3f5; --g-volunteer-d: #5cc9da; --g-food-d: #f5a865;  --g-deco-d: #f0c64a;
+  --sq-prussian: 24 82 150; --sq-prussian-lit: 43 106 177; --sq-indigo: 70 82 176; --sq-teal: 6 105 133;
+  --sq-viridian: 6 111 88; --sq-navy: 40 50 108; --sq-violet: 100 72 176; --sq-cerulean: 0 76 118;
 }
 
 /* each group's mass paint (--cw), lifted paint (--cl), square and timetable slot (--cs) and deep ink (--cd). By day the
@@ -173,6 +196,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --bloom-1: 46 56 128; --bloom-2: 30 72 128; --bloom-3: 18 82 104; }
 }
+:root:is([data-theme="dark"], .starry) { --bloom-1: 46 56 128; --bloom-2: 30 72 128; --bloom-3: 18 82 104; }
 @media (min-width: 880px) {
   body::before {
     content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -247,6 +271,20 @@
 :lang(ja) #sheet-where:has(> .g-teacher)::before { content: "教員"; content: "教員" / ""; color: var(--g-teacher-d); }
 :lang(ja) .g-volunteer > .card-main .card-meta::before, :lang(ja) .pj.g-volunteer .pj-org::before,
 :lang(ja) #sheet-where:has(> .g-volunteer)::before { content: "有志"; content: "有志" / ""; color: var(--g-volunteer-d); }
+/* the same words in English (the short forms of the glossary's group names), at the same size */
+:lang(en) :is(.g-bunren, .g-stage, .g-teacher, .g-volunteer) > .card-main .card-meta::before,
+:lang(en) .pj:is(.g-bunren, .g-stage, .g-teacher, .g-volunteer) .pj-org::before,
+:lang(en) #sheet-where:has(> :is(.g-bunren, .g-stage, .g-teacher, .g-volunteer))::before {
+  font-size: 11px; font-weight: 700; letter-spacing: .02em;
+}
+:lang(en) .g-bunren > .card-main .card-meta::before, :lang(en) .pj.g-bunren .pj-org::before,
+:lang(en) #sheet-where:has(> .g-bunren)::before { content: "Clubs"; content: "Clubs" / ""; color: var(--g-bunren-d); }
+:lang(en) .g-stage > .card-main .card-meta::before, :lang(en) .pj.g-stage .pj-org::before,
+:lang(en) #sheet-where:has(> .g-stage)::before { content: "Stage"; content: "Stage" / ""; color: var(--g-stage-d); }
+:lang(en) .g-teacher > .card-main .card-meta::before, :lang(en) .pj.g-teacher .pj-org::before,
+:lang(en) #sheet-where:has(> .g-teacher)::before { content: "Teachers"; content: "Teachers" / ""; color: var(--g-teacher-d); }
+:lang(en) .g-volunteer > .card-main .card-meta::before, :lang(en) .pj.g-volunteer .pj-org::before,
+:lang(en) #sheet-where:has(> .g-volunteer)::before { content: "Volunteers"; content: "Volunteers" / ""; color: var(--g-volunteer-d); }
 /* the show on stage now (home): an accent rim */
 .card:has(.tag.live) { box-shadow: inset 0 0 0 1.5px var(--accent-ink), 0 4px 12px -6px var(--shade); }
 
@@ -311,6 +349,7 @@
   outline: 1.5px solid rgb(var(--qd, var(--indigo)) / var(--a-ring)); outline-offset: .5px; }
 .quick::before, .quick::after { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .quick { --q-line: rgb(141 147 168 / .5); } }
+:root:is([data-theme="dark"], .starry) .quick { --q-line: rgb(141 147 168 / .5); }
 /* a long word breaks inside the tile; in English (lang="en") with a hyphen, a little smaller so that a word as long as
    "Information" keeps its line from 360 px */
 .quick span { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
@@ -328,6 +367,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .quick > :is([style*="vermilion"], [style*="orange"]) { --k-fill: .1; }
 }
+:root:is([data-theme="dark"], .starry) .quick > :is([style*="vermilion"], [style*="orange"]) { --k-fill: .1; }
 
 /* ======== list */
 .list-head {
@@ -439,6 +479,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .gd-key > li::before { display: none; }
 }
+:root:is([data-theme="dark"], .starry) .gd-key > li::before { display: none; }
 
 /* ======== map chrome (plan, marks, floors and routes untouched) */
 .map-top .seg { box-shadow: 0 0 0 1px var(--edge), var(--shadow); background: var(--surface); }
@@ -486,6 +527,13 @@
     --glow: 19, 21, 42; --glow-in: .7; --glow-mid: .42; --blend: normal; --hero-alpha: 1;
     --hero-ink: var(--ink); --hero-ink-2: var(--ink-2); --hero-disc: var(--ink); --hero-disc-ink: var(--canvas);
   }
+}
+:root:is([data-theme="dark"], .starry) {
+  --hero-ground: linear-gradient(168deg, #10152f 0%, #12213d 52%, #0f2635 100%);
+  --wash-1: 40, 98, 172; --wash-2: 64, 72, 164; --wash-3: 22, 100, 130; --wash-4: 72, 80, 172; --wash-5: 30, 88, 154;
+  --wash-in: .28; --wash-mid: .34; --wash-rim: .42;
+  --glow: 19, 21, 42; --glow-in: .7; --glow-mid: .42; --blend: normal; --hero-alpha: 1;
+  --hero-ink: var(--ink); --hero-ink-2: var(--ink-2); --hero-disc: var(--ink); --hero-disc-ink: var(--canvas);
 }
 /* the ground is a layer of its own under the glazes, so that the opening can lay it as its first coat on the white */
 .hero { color: var(--hero-ink); }
@@ -594,6 +642,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .card-media { --sq-fade: .8; }
 }
+:root:is([data-theme="dark"], .starry) .card-media { --sq-fade: .8; }
 
 /* the admin view: calm paper under every field, and fields with the controls' dark edge (3:1), not a hairline. Its
    option cards and search results are controls: they keep the lilac edge they had (a stage, food or decoration result a
@@ -605,12 +654,16 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .adm-hit:is(.g-stage, .g-food, .g-deco) { --k-rim: .62; }
 }
+:root:is([data-theme="dark"], .starry) .adm-hit:is(.g-stage, .g-food, .g-deco) { --k-rim: .62; }
 
 @media (prefers-color-scheme: dark) {
   /* a project's wait or crowd in its sheet glows as a viridian line at night (a block of paint turned olive) */
   :root:not([data-theme="light"]) .lv-status:not(.lv-paused, .lv-cancelled, .lv-ticket-out, .lv-closed) {
     background: rgb(var(--viridian) / var(--k-warm-tint)); box-shadow: inset 0 0 0 1px rgb(var(--viridian) / var(--madder-rim));
   }
+}
+:root:is([data-theme="dark"], .starry) .lv-status:not(.lv-paused, .lv-cancelled, .lv-ticket-out, .lv-closed) {
+  background: rgb(var(--viridian) / var(--k-warm-tint)); box-shadow: inset 0 0 0 1px rgb(var(--viridian) / var(--madder-rim));
 }
 @media (prefers-contrast: more), (forced-colors: active) {
   .dr-title::after, .nw-h::after, .card-media .ph::before { display: none; }
@@ -674,8 +727,8 @@
    - --fav-edge, the rim that sets a badge off what lies under it, is the paper of cards and sheets (--surface).
    The band stays a line and gets no wash: a wash inside a room would change the colour of its group.
    Day: #946500 / #ffffff / #ffffff; night (the phone's setting): #f2c644 / #13152a / #1c1f36. As specific as
-   app.css's night tokens and later, so these win at night too. A page set to data-theme="dark" keeps app.css's night
-   values: the theme has no night block for it (no copy sets data-theme="dark"). */
+   app.css's night tokens and later, so these win at night too, and in the starry mode (html.starry). A page set to
+   data-theme="dark" keeps app.css's night values (no copy sets data-theme="dark"). */
 :root:not([data-theme="dark"]) { --fav: var(--star-edge); --on-fav: var(--on-deep); --fav-edge: var(--surface); }
 /* On the map, its legend and the floor buttons the day's band is a deeper ochre (#664600: 4.3 : 1 or more against the
    light blue and the beige rooms, 2.6 : 1 against the vermilion; on the violet of the stage its white rim sets it off;
@@ -684,4 +737,6 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) :is(#map, .legend, .floors) { --fav: var(--star-edge); --on-fav: var(--on-deep); --fav-edge: var(--surface); }
 }
+:root:is([data-theme="dark"], .starry) :is(#map, .legend, .floors) { --fav: var(--star-edge); --on-fav: var(--on-deep); --fav-edge: var(--surface); }
+/* (a page set to data-theme="dark" keeps app.css's night values here too, as above) */
 :root[data-theme="dark"] :is(#map, .legend, .floors) { --fav: #f2c644; --on-fav: #1b2030; --fav-edge: #14161d; }

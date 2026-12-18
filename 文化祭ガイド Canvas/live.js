@@ -502,6 +502,26 @@
     var w = STATE_BY[st.state];
     return w ? (short ? w.short : w.label).replace('{n}', String(st.wait)) : '';
   }
+  /* What the visitors' views show is in the language chosen (words.js, through GUIDE.say); the words above stay in
+     Japanese for the admin view and for what this file gives to others (LIVE.status().label, updatesFor). */
+  function en() { return typeof G.lang === 'function' && G.lang() === 'en'; }
+  function say(key, vars) { return typeof G.say === 'function' ? G.say(key, vars) : key; }
+  // the rain banner's title: the programme's name in blue (.lv-rain-word) where the words put it ({w})
+  function rainTitle() {
+    var t = say('rainOnTitle').split('{w}'), out = [];
+    t.forEach(function (part, i) {
+      if (i) out.push(el('span', { class: 'lv-rain-word fmt-blue', text: say('rainOnWord') }));
+      if (part) out.push(part);
+    });
+    return out;
+  }
+  function statusSaid(st, short) { return en() && STATE_BY[st.state] ? say('st-' + st.state + (short ? '-s' : ''), { n: st.wait }) : statusWords(st, short); }
+  function stageSaid(sg) {
+    if (!en()) return stageWords(sg);
+    if (sg.state === 'cancelled') return say('stCancelledAt', { t: sg.start });
+    return say('stLate', { t: sg.start, u: hhmm(G.toMin(sg.start) + sg.delay), n: sg.delay });
+  }
+  function ptext(p, k) { return typeof G.ptext === 'function' ? G.ptext(p, k) : p[k]; }
   function dayText(dayId) { var d = G.dayById(dayId); return d ? d.label + '（' + d.dow + '）' : ''; }
   // 14:50 開始予定 → 15:05 頃   /   14:50 の公演は中止
   function stageWords(sg) {
@@ -542,7 +562,11 @@
   // the same with the rain programme on (on) or off, whatever it is now (the copy of the map in the admin view)
   function placeIf(p, on) { return on && p && p.rain && G.placeById[p.rain] ? p.rain : null; }
   function movedTo(placeId) { return F.projects.filter(function (p) { return placeOf(p) === placeId; }); }
-  function shortName(id) { var pl = G.placeById[id]; return pl ? pl.short || pl.name : ''; }
+  function shortName(id) {
+    var pl = G.placeById[id];
+    if (!pl) return '';
+    return typeof G.placeText === 'function' ? G.placeText(pl, 'short') || G.placeText(pl, 'name') : pl.short || pl.name;
+  }
   // the map while it rains: the places that the projects have left are drawn faded and say where they went (the map
   // itself shows the boxes of 4A and 4B in their rain venue, app.js holds)
   function syncAway() { G.map.setAway(awayFor(rainOn())); }
@@ -554,7 +578,7 @@
       var to = placeIf(p, on);
       if (!to || !G.map.hasPlace(to)) return;
       var rest = (G.projsByPlace[p.place] || []).filter(function (o) { return !placeIf(o, on); });
-      if (!rest.length) away.push({ place: p.place, note: '雨天のため' + shortName(to) + 'に移動しています' });
+      if (!rest.length) away.push({ place: p.place, note: say('movedForRain', { w: shortName(to) }) });
     });
     return away;
   }
@@ -596,15 +620,19 @@
     var opts = card._liveOpts || {};
     // the texts that a correction or the rain programme change
     var t = card.querySelector('.card-title');
-    if (t && t.textContent !== p.title) t.textContent = p.title;
+    var title = ptext(p, 'title');
+    if (t && t.textContent !== title) { t.textContent = title; if (en() && /[\u3040-\u30ff\u3400-\u9fff]/.test(title)) t.setAttribute('lang', 'ja'); else t.removeAttribute('lang'); }
     var wh = card.querySelectorAll('.card-where');
-    var wsp = wh[0] ? wh[0].querySelector('span') : null, here = placeOf(p) || p.place, wt = G.where(G.placeById[here]);
-    if (wsp && wsp.textContent !== wt) wsp.textContent = wt;
-    if (p.group === 'food' && wh[1] && p.desc && wh[1].textContent !== p.desc) wh[1].textContent = p.desc;
+    // the place line as the card writes it (in English the short form: Room 207, Classrooms 2F), the rain venue's too
+    var wsp = wh[0] ? wh[0].querySelector('span') : null, here = G.placeById[placeOf(p) || p.place];
+    var wt = G.cardWhere ? G.cardWhere(here) : G.where(here);
+    if (wsp && wsp.textContent !== wt) { if (G.fillCardWhere) G.fillCardWhere(wsp, here); else wsp.textContent = wt; }
+    var desc = ptext(p, 'desc');
+    if (p.group === 'food' && wh[1] && desc && wh[1].textContent !== desc) wh[1].textContent = desc;
     var meta = card.querySelector('.card-meta');
     var st = state.status[p.id];
-    if (meta && st) meta.appendChild(el('span', { class: 'lv tag lv-st lv-' + st.state, text: statusWords(st, true) }));
-    if (meta && placeOf(p)) meta.appendChild(el('span', { class: 'lv tag lv-rain', text: '雨天会場' }));
+    if (meta && st) meta.appendChild(el('span', { class: 'lv tag lv-st lv-' + st.state, text: statusSaid(st, true) }));
+    if (meta && placeOf(p)) meta.appendChild(el('span', { class: 'lv tag lv-rain', text: say('rainVenue') }));
     // performances: the shifted time (or 中止) after the printed start. The card is one line high, so a changed run
     // takes the place of its printed end (still read out: .lv-chg hides it on screen only) and comes first, before
     // the runs that print as planned; the runs go back to the printed order first, as a change may have been undone.
@@ -618,7 +646,7 @@
         if (!sg || !sp) return;
         sp.classList.add('lv-chg');
         sp.appendChild(el('span', { class: 'lv lv-shift' + (sg.state === 'cancelled' ? ' off' : ''),
-          text: sg.state === 'cancelled' ? '中止' : '→ ' + hhmm(G.toMin(tm.start) + sg.delay) + ' 頃' }));
+          text: sg.state === 'cancelled' ? say('stOff') : say('stLateTag', { u: hhmm(G.toMin(tm.start) + sg.delay) }) }));
         changed.push(sp);
       });
       for (var ci = changed.length - 1; ci >= 0; ci--) times.insertBefore(changed[ci], times.firstChild);
@@ -631,8 +659,9 @@
   function lineEl(cls, kids) { return el('p', { class: 'lv lv-line ' + cls }, kids); }
   // the printed note says where the project goes in the rain ('雨天時は第1体育館内西側に移動します。'): that place,
   // else the venue's name
+  // (in English the venue's name: the English note is not taken apart)
   function rainWhere(p, to) {
-    var m = /^雨天時は(.+?)に移動します。?$/.exec(p.rainNote || '');
+    var m = !en() && /^雨天時は(.+?)に移動します。?$/.exec(p.rainNote || '');
     return m ? m[1] : G.where(G.placeById[to]);
   }
   // the block is drawn again while a sheet shows it: a control of it that had the focus (a notice below it) keeps it
@@ -644,14 +673,15 @@
     var top = [], end = [];
     var st = state.status[p.id], h = health();
     if (st) {
-      top.push(lineEl('lv-status lv-' + st.state, [el('b', { text: statusWords(st, false) }),
+      top.push(lineEl('lv-status lv-' + st.state, [el('b', { text: statusSaid(st, false) }),
         st.note ? el('span', { class: 'lv-note' }, FMT.nodes(st.note)) : null,
-        el('span', { class: 'lv-when', text: timeText(st.at) + ' 更新' + (h === 'stale' ? '（最新の情報を確認できていません）' : '') })]));
+        el('span', { class: 'lv-when', text: say('lvUpdated', { t: timeText(st.at) }) + (h === 'stale' ? say('lvStale') : '') })]));
     }
     var to = placeOf(p);
-    if (to) top.push(lineEl('lv-rainline', [el('b', { text: '雨天時プログラム' }), el('span', { text: rainWhere(p, to) + 'で開催しています。' })]));
-    // the printed note about the rain (what will happen) steps aside while the line above says what is happening
-    if (p.rainNote) $$('.callout', block).forEach(function (c) { if (c.textContent === p.rainNote) c.hidden = !!to; });
+    if (to) top.push(lineEl('lv-rainline', [el('b', { text: say('rainProgram') }), el('span', { text: say('rainHeldAt', { w: rainWhere(p, to) }) })]));
+    // the printed note about the rain (what will happen; data-rain, in either language) steps aside while the line
+    // above says what is happening
+    if (p.rainNote) $$('.callout', block).forEach(function (c) { if (c.hasAttribute('data-rain') || c.textContent === p.rainNote) c.hidden = !!to; });
     var img = photo(p.id, 'lv-img');
     if (img) top.push(el('div', { class: 'lv lv-figure' }, img));
     top.forEach(function (n) { block.insertBefore(n, anchor); });
@@ -663,19 +693,20 @@
         var sg = slotOf(p.id, tm.day, tm.start), dd = dds[i];
         if (!sg || !dd) return;
         dd.appendChild(el('span', { class: 'lv lv-shift-line' + (sg.state === 'cancelled' ? ' off' : '') }, [
-          el('b', { text: stageWords(sg) }), sg.note ? el('span', { class: 'lv-note' }, FMT.nodes(sg.note)) : null,
-          el('span', { class: 'lv-when', text: timeText(sg.at) + ' 更新' })]));
+          el('b', { text: stageSaid(sg) }), sg.note ? el('span', { class: 'lv-note' }, FMT.nodes(sg.note)) : null,
+          el('span', { class: 'lv-when', text: say('lvUpdated', { t: timeText(sg.at) }) })]));
       });
     }
     var e = state.edits[p.id];
     if (e && (e.title || e.desc || e.note)) {
       // the note is the callout of the sheet: 注意書き, not to be taken for one of the notices (お知らせ) listed below it
-      var what = [e.title ? 'タイトル' : '', e.desc ? '紹介文' : '', e.note ? '注意書き' : ''].filter(Boolean).join('・');
-      end.push(lineEl('lv-fix', [el('span', { class: 'tag lv-fixtag', text: '運営による修正' }), el('span', { text: what + '（' + timeText(e.at) + '）' })]));
+      var what = [e.title ? say('fixTitle') : '', e.desc ? say('fixDesc') : '', e.note ? say('fixNote') : ''].filter(Boolean);
+      what = en() ? what.join(', ') + ' (' + timeText(e.at) + ')' : what.join('・') + '（' + timeText(e.at) + '）';
+      end.push(lineEl('lv-fix', [el('span', { class: 'tag lv-fixtag', text: say('fixedBy') }), el('span', { text: what })]));
     }
     var ns = newsFor(p.id);
     if (ns.length) {
-      end.push(el('div', { class: 'lv lv-related' }, [el('h3', { class: 'small muted', text: 'この企画のお知らせ' })].concat(ns.slice(0, 3).map(newsButton))));
+      end.push(el('div', { class: 'lv lv-related' }, [el('h3', { class: 'small muted', text: say('projectNews') })].concat(ns.slice(0, 3).map(newsButton))));
     }
     end.forEach(function (n) { block.appendChild(n); });
   }
@@ -686,7 +717,7 @@
     var ps = movedTo(cfg.id);
     if (!ps.length) return;
     body.insertBefore(el('div', { class: 'sec lv lv-moved' }, [
-      el('h3', { class: 'small muted', text: '雨天時プログラムでこの場所に移動している企画' }),
+      el('h3', { class: 'small muted', text: say('movedHere') }),
       el('div', { class: 'cards' }, ps.map(function (q) { return G.projectCard(q); }))
     ]), body.firstChild);
   }
@@ -747,7 +778,7 @@
       var sg = at > 0 ? slotOf(key.slice(0, at), day, key.slice(at + 1)) : null;
       if (!sg) return;
       var s0 = G.toMin(sg.start), s1 = G.toMin(sg.end), tEl = b.querySelector('.t');
-      var tag = el('span', { class: 'lv lv-tt', text: sg.state === 'cancelled' ? '中止' : '→' + hhmm(s0 + sg.delay) + '頃' });
+      var tag = el('span', { class: 'lv lv-tt', text: sg.state === 'cancelled' ? say('stOff') : say('stLateCell', { u: hhmm(s0 + sg.delay) }) });
       if (tEl && tEl.nextSibling) b.insertBefore(tag, tEl.nextSibling); else b.appendChild(tag);
       if (sg.state === 'cancelled') {
         // never marked as running: it does not take place
@@ -765,8 +796,9 @@
   function openNotice(id) { if (typeof G.openNotice === 'function') G.openNotice(id); else G.go('news'); }
   function newsButton(n) {
     var b = el('button', { type: 'button', class: 'lv-news ' + (n.category === 'important' ? 'imp' : 'prj'), 'data-nid': n.id }, [
-      el('span', { class: 'lv-cat', text: n.category === 'important' ? '重要' : '企画情報' }),
-      el('span', { class: 'lv-ntitle', text: n.title }),
+      el('span', { class: 'lv-cat', text: say(n.category === 'important' ? 'important' : 'project') }),
+      // the English title where the staff wrote one; else the Japanese, marked as such (G.el)
+      el('span', { class: 'lv-ntitle', text: en() && n.title_en ? n.title_en : n.title }),
       el('span', { class: 'lv-when', text: timeText(n.at) }),
       G.icon('arrow')
     ]);
@@ -833,9 +865,9 @@
     if (rainOn()) {
       var ps = F.projects.filter(function (p) { return !!placeOf(p); });
       kids.push(el('section', { class: 'lv-banner lv-rain-banner', 'aria-labelledby': 'lv-rain-h' }, [
-        el('h2', { id: 'lv-rain-h', class: 'lv-bh' }, [G.icon('umbrella'), el('span', null, [el('span', { class: 'fmt-blue', text: '雨天時プログラム' }), 'で開催しています'])]),
+        el('h2', { id: 'lv-rain-h', class: 'lv-bh' }, [G.icon('umbrella'), el('span', null, rainTitle())]),
         el('div', { class: 'lv-moves' }, ps.map(function (p) {
-          var b = el('button', { type: 'button', class: 'lv-move', 'data-lvp': p.id }, [el('span', { class: 'lv-mt', text: p.org + ' ' + p.title }),
+          var b = el('button', { type: 'button', class: 'lv-move', 'data-lvp': p.id }, [el('span', { class: 'lv-mt', text: ptext(p, 'org') + ' ' + ptext(p, 'title') }),
             el('span', { class: 'lv-mw', text: shortName(p.place) + ' → ' + shortName(placeOf(p)) }), G.icon('arrow')]);
           b.addEventListener('click', function () { G.openProject(p.id, b); });
           return b;
@@ -843,9 +875,9 @@
       ]));
     }
     var imp = visibleNews().filter(function (n) { return n.category === 'important'; }).slice(0, 2);
-    if (imp.length) kids.push(el('div', { class: 'lv-imp', role: 'group', 'aria-label': '重要なお知らせ' }, imp.map(newsButton)));
+    if (imp.length) kids.push(el('div', { class: 'lv-imp', role: 'group', 'aria-label': say('importantNews') }, imp.map(newsButton)));
     if (h === 'slow' || h === 'stale') {
-      kids.push(el('p', { class: 'lv-health' }, [G.icon('info'), h === 'slow' ? '運営からの最新情報を読み込めていません。' : '運営からの最新情報を確認できていません。表示が古い場合があります。']));
+      kids.push(el('p', { class: 'lv-health' }, [G.icon('info'), say(h === 'slow' ? 'liveSlow' : 'liveStale')]));
     }
     keepFocus(homeBox, function () { clear(homeBox); kids.forEach(function (k) { homeBox.appendChild(k); }); });
     homeBox.hidden = !kids.length;
@@ -1439,6 +1471,11 @@
     merge: bdMerge,
     bytes: bdBytes
   };
+
+  /* ---------------------------------------------------------------- the language */
+  // app.js has drawn its views again (its cards, blocks and timetable come back through the hooks): the marks on the
+  // map and the home's banners follow here
+  if (typeof G.onLang === 'function') G.onLang(function () { syncAway(); showHome(); });
 
   /* ---------------------------------------------------------------- the interface */
   // what a caller gets is its own: the list of a notice's projects too (a caller that edits it changes nothing here)

@@ -122,7 +122,12 @@
     var q = ps.map(function (p) { return '「' + pname(p) + '」'; });
     return q.length === 2 ? q[0] + 'と' + q[1] : q.join('、');
   }
-  function placeText(p) { return G.where(G.placeById[L.placeOf(p) || p.place]); }
+  // the admin view is in Japanese whatever the visitors' language (the guide's own parts drawn here too)
+  function inJa(fn) { return typeof G.inJa === 'function' ? G.inJa(fn) : fn(); }
+  function where(pl) { return inJa(function () { return G.where(pl); }); }
+  // a floor's name in Japanese (G.floorName follows the visitors' language)
+  function floorJa(k) { return inJa(function () { return G.floorName(k); }); }
+  function placeText(p) { return where(G.placeById[L.placeOf(p) || p.place]); }
   function dayText(id) { var d = G.dayById(id); return d ? d.label + '（' + d.dow + '）' : ''; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function hm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
@@ -813,7 +818,7 @@
   // more(p) (a line under the place, or null) and end(p) (the nodes at its end) for a button, or row(p) ({ tag, title,
   // note, when, act, aria }) for a row; none (the words when no project has a setting), pick(pid, src)
   var AREAS = G.listAreas || [];
-  function kindName(gr) { return G.kindName ? G.kindName(gr) : gr.name; }
+  function kindName(gr) { return G.kindName ? inJa(function () { return G.kindName(gr); }) : gr.name; }
   function areaById(id) { for (var i = 0; i < AREAS.length; i++) if (AREAS[i].id === id) return AREAS[i]; return null; }
   function whereNow(p) { return G.placeById[L.placeOf(p) || p.place] || null; }
   function hayNow(p) { return L.placeOf(p) ? G.hayPlus(p._hay, [placeText(p)]) : p._hay; }
@@ -822,8 +827,8 @@
   // where a project is now (a rain programme's place, and the place in fine weather under it)
   function whereNodes(p, cls) {
     var pl = whereNow(p), moved = !!L.placeOf(p);
-    return [el('span', { class: cls, text: G.where(pl) }),
-      moved ? el('span', { class: 'adm-hit-was' }, [el('span', { class: 'tag lv-rain', text: '雨天会場' }), el('span', { text: '晴天時は ' + G.where(G.placeById[p.place]) })]) : null];
+    return [el('span', { class: cls, text: where(pl) }),
+      moved ? el('span', { class: 'adm-hit-was' }, [el('span', { class: 'tag lv-rain', text: '雨天会場' }), el('span', { text: '晴天時は ' + where(G.placeById[p.place]) })]) : null];
   }
   function projectList(o) {
     var qid = nid('q'), cid = nid('cnt'), lid = nid('hits'), fid = nid('fl'), kid = nid('kd'), aid = nid('ar'), oid = nid('or');
@@ -980,7 +985,8 @@
     // of the project's sheet; its star and its foot are a picture only here (out of reach, not read out, not pressed),
     // so the preview never changes this browser's favourites or visited projects
     function card(p) {
-      var c = G.projectCard(p, { onOpen: function () { o.pick(p.id, 'hit'); } });
+      // (in Japanese whatever the visitors' language, as the rest of the admin view)
+      var c = inJa(function () { return G.projectCard(p, { onOpen: function () { o.pick(p.id, 'hit'); } }); });
       c.setAttribute('data-key', p.id);
       c.setAttribute('role', 'listitem');
       if (sel === p.id) c.classList.add('cur');
@@ -1351,7 +1357,7 @@
           el('div', { class: 'adm-row-main' }, [
             el('span', { class: 'adm-ptime', text: pf.start + '〜' + pf.end }),
             el('b', { class: 'adm-row-t', text: pname(p) }),
-            el('span', { class: 'adm-row-x', text: G.where(G.placeById[pf.place]) }),
+            el('span', { class: 'adm-row-x', text: where(G.placeById[pf.place]) }),
             badge
           ]),
           b, ed
@@ -1884,7 +1890,7 @@
       stateLine,
       el('div', { id: did, class: 'adm-rain-x' }, [
         el('ul', { class: 'adm-moves' }, moved.map(function (p) {
-          return el('li', null, [el('b', { text: pname(p) }), el('span', { text: '：' + G.where(G.placeById[p.place]) + ' → ' + G.where(G.placeById[p.rain]) + (p.rainNote ? '（' + p.rainNote + '）' : '') })]);
+          return el('li', null, [el('b', { text: pname(p) }), el('span', { text: '：' + where(G.placeById[p.place]) + ' → ' + where(G.placeById[p.rain]) + (p.rainNote ? '（' + p.rainNote + '）' : '') })]);
         }))
       ]),
       sw, msg, rm.node
@@ -1945,7 +1951,7 @@
     // (the floor of the places, from the data: the copy finds the same when it is first drawn)
     var pl0 = G.placeById[ids[0]], floor0 = pl0 && pl0.floor ? pl0.floor : '1F';
     // (the whole floor is given a taller picture: it is brought on the screen, with the choices still above it)
-    var bAll = opt(G.floorName(floor0) + '全体', function () { setWhole(true); try { stage.scrollIntoView({ block: 'nearest' }); } catch (e) { /* (an old browser) */ } });
+    var bAll = opt(floorJa(floor0) + '全体', function () { setWhole(true); try { stage.scrollIntoView({ block: 'nearest' }); } catch (e) { /* (an old browser) */ } });
     var node = el('figure', { class: 'adm-rainmap', 'aria-labelledby': sid, hidden: !can }, [
       el('h3', { class: 'adm-sub adm-rm-h', text: '地図の表示' }),
       el('div', { class: 'adm-rm-opts' }, [
@@ -1994,7 +2000,7 @@
         cp = G.map.copy(function () { dirty = true; later(); });
         area = cp.area(ids);
         stage.appendChild(cp.node);
-        if (area) bAll.textContent = G.floorName(area.floor) + '全体';
+        if (area) bAll.textContent = floorJa(area.floor) + '全体';
       }
       var r = on(), wet = preview ? !r : r;
       try {
@@ -2474,7 +2480,7 @@
       b.addEventListener('click', function () { move(a[2], a[3]); });
       return b;
     });
-    var card = G.projectCard(p);
+    var card = inJa(function () { return G.projectCard(p); });
     // a picture of a card, not one of the guide's cards: live.js must not draw on it, and it cannot be used
     card.removeAttribute('data-pid');
     card.setAttribute('inert', '');
@@ -4306,14 +4312,91 @@
     if (ev.type === 'access' || ev.type === 'seen') { syncActs(); syncBar(); return; }
     drawAll(ev);
   });
+  /* The admin view keeps the guide's usual look in every mode: while it shows, the painting looks (the starry mode's
+     html.starry, the sunflower mode's html.sunflower) are taken off the page, with their theme colour and colour
+     scheme, and put back as the modes stand when the visitor leaves it (GUIDE.starry.on(), GUIDE.sunflower.on(): a
+     mode switched on the menu meanwhile comes on then). Only the class, the two meta tags, the sunflower mode's
+     data-theme="light" (the page's own theme, GUIDE.sunflower.ownTheme(), while the view shows: a phone set to dark
+     gets the usual dark admin) and the top bar's logo (the main look's picture, which both modes keep in
+     data-main-src) change: the modes themselves, and what this browser keeps of them, stay as they are. The archived copies of the admin in a painted
+     look (「管理画面 保管」) set window.ADMIN_LOOK = 'mode' before this file: the view then wears the mode. */
+  var LOOKS = ['starry', 'sunflower'], plain = false, lookWatch = null;
+  function modeOn(k) { var m = G[k]; return !!(m && typeof m.on === 'function' && m.on()); }
+  function lookMetas(fn) {
+    LOOKS.forEach(function (k) {
+      Array.prototype.forEach.call(doc.querySelectorAll('meta[data-' + k + ']'), fn);
+    });
+  }
+  function tbLogo() { return doc.querySelector('#tb-mark img'); }
+  function mainLogo(img) { return img.getAttribute('data-main-src'); }
+  function takeLooksOff() {
+    var r = doc.documentElement;
+    LOOKS.forEach(function (k) { if (r.classList.contains(k)) r.classList.remove(k); });
+    lookMetas(function (m) {
+      if (!m.hasAttribute('data-adm-content')) m.setAttribute('data-adm-content', m.getAttribute('content') || '');
+      if (m.getAttribute('content')) m.setAttribute('content', '');
+    });
+    // the sunflower mode's light page: the page's own theme while the view shows
+    var sf = G.sunflower;
+    if (sf && typeof sf.ownTheme === 'function' && modeOn('sunflower') && r.getAttribute('data-theme') === 'light') {
+      var own = sf.ownTheme();
+      if (own !== 'light') {
+        if (!r.hasAttribute('data-adm-theme')) r.setAttribute('data-adm-theme', 'light');
+        if (own) r.setAttribute('data-theme', own); else r.removeAttribute('data-theme');
+      }
+    }
+    // the top bar's logo: the main look's picture (the mode's kept in data-adm-src)
+    var img = tbLogo(), main = img && mainLogo(img);
+    if (main && img.getAttribute('src') !== main) {
+      img.setAttribute('data-adm-src', img.getAttribute('src') || '');
+      img.setAttribute('src', main);
+    }
+  }
+  function putLooksBack() {
+    var r = doc.documentElement, img = tbLogo();
+    lookMetas(function (m) {
+      if (m.hasAttribute('data-adm-content')) { m.setAttribute('content', m.getAttribute('data-adm-content')); m.removeAttribute('data-adm-content'); }
+    });
+    LOOKS.forEach(function (k) { r.classList.toggle(k, modeOn(k)); });
+    if (r.hasAttribute('data-adm-theme')) {
+      r.removeAttribute('data-adm-theme');
+      // still on: its light page again (turned off meanwhile: sunflower.js gave the page's own back itself)
+      if (modeOn('sunflower')) r.setAttribute('data-theme', 'light');
+    }
+    if (img && img.hasAttribute('data-adm-src')) {
+      // a mode still holding the logo gets its picture back (a mode turned off meanwhile put the main one back itself)
+      if (mainLogo(img)) img.setAttribute('src', img.getAttribute('data-adm-src'));
+      img.removeAttribute('data-adm-src');
+    }
+  }
+  function plainLook(on) {
+    if (window.ADMIN_LOOK === 'mode' || on === plain) return;
+    var r = doc.documentElement;
+    plain = on;
+    r.classList.toggle('adm-plain', on);
+    if (on) {
+      takeLooksOff();
+      // a mode switched on while the view shows (the menu, another tab of the guide) is taken off again at once
+      if (!lookWatch && typeof window.MutationObserver === 'function') {
+        lookWatch = new window.MutationObserver(function () { if (plain) takeLooksOff(); });
+        lookWatch.observe(r, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+        lookWatch.observe(doc.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
+        if (tbLogo()) lookWatch.observe(tbLogo(), { attributes: true, attributeFilter: ['src'] });
+      }
+    } else {
+      if (lookWatch) { lookWatch.disconnect(); lookWatch = null; }
+      putLooksBack();
+    }
+  }
   G.onTab(function (tab) {
+    plainLook(tab === 'admin');
     // on a PC the view takes the whole window: the guide's bars step aside while it shows (app.css, html.adm-pc-on)
     doc.documentElement.classList.toggle('adm-pc-on', tab === 'admin' && !!root && isWide());
     if (tab === 'admin') onShow();
     // a dialog left open would keep the whole page out of reach (modal) while its view is hidden: it is cancelled
     else if (asking) asking.cancel();
   });
-  if (G.tab() === 'admin') onShow();
+  if (G.tab() === 'admin') { plainLook(true); onShow(); }
 
   window.ADMIN = { open: onShow, fmtEdit: fmtEdit, fmtState: fmtState };
 })();

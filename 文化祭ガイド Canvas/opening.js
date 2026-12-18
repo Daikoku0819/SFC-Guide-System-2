@@ -9,7 +9,9 @@
 
    Nothing waits for it: the page can be used while it plays, and a tap, a key, the wheel or a scroll ends it at once
    in its end state, which is the home as it always is. With reduced motion it does not move (the replay fades the
-   hero in). The guide does not need this file: without it the home simply appears as before. */
+   hero in). The guide does not need this file: without it the home simply appears as before.
+   In the starry mode (starry.js) the opening is opening-starry.js's: this one plays only in the guide's own look, and
+   neither plays by itself once the look has been switched in this page load (the next launch plays its own). */
 (function () {
   'use strict';
   var G = window.GUIDE, doc = document, root = doc.documentElement;
@@ -24,6 +26,10 @@
   // the whole opening lasts about 2.2 s (opening.css); the end comes from the clock with some room, so that a phone
   // that started it late still sees it to its end
   var TOTAL_MS = 2300;
+  // the guide's own look now, and not switched in this page load (starry.js: G.starry)
+  function mine() {
+    return (!G.starry || (!G.starry.on() && !G.starry.switched())) && (!G.sunflower || (!G.sunflower.on() && !G.sunflower.switched()));
+  }
   var still = null;
   try { still = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null; } catch (e) { still = null; }
   var seenHere = false;
@@ -37,7 +43,7 @@
     try { window.localStorage.setItem(KEY, '1'); } catch (e) { /* once per page load, then */ }
   }
   function span(cls) { var s = doc.createElement('i'); s.className = cls; return s; }
-  var parts = [], timer = 0, playing = false;
+  var parts = [], timer = 0, playing = false, holding = false, fontWaited = false, fontLate = false;
   // the pieces of paint: drops and tide lines in the hero, the brush in the logo's box (only where the logo is the
   // picture: when the file could not load, its name is written out and there is no stroke to paint)
   function build() {
@@ -81,16 +87,31 @@
       var side = 6 + Math.min(r.width / 4, 24);
       words.push({ l: r.left - hb.left - side, t: r.top - hb.top - 6, r: r.right - hb.left + side, b: r.bottom - hb.top + 16 });
     }
+    function lineOf(el) {
+      if (!el) return 0;
+      var cs = window.getComputedStyle(el), lh = parseFloat(cs.lineHeight);
+      return isNaN(lh) ? parseFloat(cs.fontSize) * 1.3 : lh;
+    }
     function text(el) {
       if (!el || !doc.createRange) return;
       var rg = doc.createRange();
       rg.selectNodeContents(el);
       Array.prototype.forEach.call(rg.getClientRects(), add);
     }
-    text(hero.querySelector('.school'));
-    text(doc.getElementById('hero-title'));
+    var school = hero.querySelector('.school'), title = doc.getElementById('hero-title');
+    text(school);
+    text(title);
     // each day with its badge as one box: the badge moves along when the font changes the digits' width
     Array.prototype.forEach.call(hero.querySelectorAll('.dates span'), function (n) { add(n.getBoundingClientRect()); });
+    // The wait for the English hero's font ran out (holdForFont): when the font comes, the school's name and the
+    // heading may each take one line more and push the words below them down. The block of the words is kept clear
+    // down to where they may then reach.
+    if (fontLate && words.length) {
+      var u = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity };
+      words.forEach(function (w) { u.l = Math.min(u.l, w.l); u.t = Math.min(u.t, w.t); u.r = Math.max(u.r, w.r); u.b = Math.max(u.b, w.b); });
+      u.b += lineOf(school) + lineOf(title);
+      words.push(u);
+    }
     function hits(l, t, r, b) {
       for (var i = 0; i < words.length; i++) {
         var w = words[i];
@@ -171,6 +192,16 @@
   // the end state at once: the opening's animations come off and the washes stay as they are (opening.css, op-done)
   function finish() {
     window.clearTimeout(timer);
+    if (holding) {
+      // skipped (or left) while it waited for the font on its white canvas: the home as it always is
+      holding = false;
+      root.opHold = false;
+      listen(false);
+      markSeen();
+      home.classList.add('op-done');
+      unmark();
+      return;
+    }
     if (!playing) return;
     playing = false;
     markSeen();
@@ -179,9 +210,48 @@
     home.classList.add('op-done');
     clean();
   }
+  /* The English hero is Latin words. Set in the phone's own font they break into other lines than in the web font
+     (the title goes from one line to two, the dates widen), and the web font usually arrives while the opening plays
+     (app.js asks for its sheet as the page starts): drops placed for the first lines would fall across the words once
+     they move. So the first opening in English waits on its white canvas until the hero's font is in, at most
+     FONT_WAIT_MS, and is then placed and played as usual (where the font has not come by then, the drops keep clear
+     of where the words may move to: placeDrops); a tap, a key or a move away ends the wait as it ends the opening. The Japanese hero (kana and kanji, as wide in any font; placeDrops leaves room for the digits) and a
+     replay (the font is in by then) start at once. Returns true while it waits (it plays by itself afterwards). */
+  var FONT_WAIT_MS = 1000;
+  function holdForFont() {
+    if (fontWaited) return false;
+    fontWaited = true;
+    var fonts = doc.fonts;
+    if (!(G.inEn && G.inEn()) || !fonts || typeof fonts.load !== 'function' || typeof G.afterFontSheet !== 'function' || !window.Promise) return false;
+    holding = true;
+    // index.html's head leaves the canvas white at DOMContentLoaded while this is set; a home come to from another
+    // view is made white here (in the same task, before it is drawn)
+    root.opHold = true;
+    if (!/(^|\s)op-first(\s|$)/.test(root.className)) root.className += ' op-first';
+    function go() {
+      if (!holding) return;
+      holding = false;
+      root.opHold = false;
+      listen(false);
+      if (G.tab() === 'home') play(false); else { unmark(); }
+    }
+    timer = window.setTimeout(function () { fontLate = true; go(); }, FONT_WAIT_MS);
+    window.setTimeout(function () { if (holding) listen(true); }, 0);
+    G.afterFontSheet(function () {
+      if (!holding) return;
+      // the faces the hero's words are set in, for those very words (only the subsets they need are fetched)
+      var asks = [hero.querySelector('.school'), doc.getElementById('hero-title'), hero.querySelector('.dates')].filter(Boolean).map(function (n) {
+        var cs = window.getComputedStyle(n);
+        return fonts.load(cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily, n.textContent || 'A');
+      });
+      window.Promise.all(asks).then(go, go);
+    });
+    return true;
+  }
   function play(replay) {
     finish();
     seenHere = true;
+    if (!replay && !(still && still.matches) && holdForFont()) return;
     if (still && still.matches) {
       // nothing moves: the first view is the end state; a replay fades the hero in
       home.classList.add('op-done');
@@ -207,6 +277,8 @@
   // このガイドについて: オープニングをもう一度見る. The home opens at its top and plays it; the focus goes to the home's
   // heading, so that a keyboard or a screen reader goes on from there (the button itself is no longer shown).
   function replay() {
+    if (G.starry && G.starry.on()) return;   // the starry opening's button (opening-starry.js)
+    if (G.sunflower && G.sunflower.on()) { G.sunflower.play(); return; }   // the sunflower mode plays its own opening
     G.go('home');
     home.scrollTop = 0;
     var h = doc.getElementById('home-title');
@@ -243,7 +315,7 @@
       if (G.tab() === 'home') seenHere = true;
       return;
     }
-    if (seen() || G.tab() !== 'home') return;
+    if (seen() || G.tab() !== 'home' || !mine()) return;
     if (doc.visibilityState === 'hidden') {
       if (waiting) return;
       waiting = true;
@@ -266,6 +338,6 @@
     });
   }
   start();
-  unmark();
+  if (!holding) unmark();
   G.playOpening = function () { play(true); };
 })();

@@ -35,8 +35,10 @@
   --paper-a: rgba(17, 27, 68, .72);
   --shade: rgba(0, 3, 16, .6);
   --star-edge: var(--starlight);
-  /* one accent: what is chosen, open, now or a way to go (地図で見る, 公演中, the map's selection) is starlight; the app's
-     vermilion stays only where it warns (a slot or project called off or moved, an important notice: --warn-ink) */
+  /* one accent: what is chosen, open, now or a way to go (地図で見る, 公演中) is starlight; the app's vermilion stays only
+     where it warns (a slot or project called off or moved, an important notice: --warn-ink). On the map and its legend
+     the CUD palette's crimson of places (app.css: the selection's ring, the campus's pins and school, the end of a way)
+     stays, so that the selection is not taken for the favourites' starlight band. */
   /* 装飾's night ink: a pale cream, not the starlight's gold, so that yellow means only what is chosen */
   --g-deco-d: #ecdcae;
   --accent: var(--starlight); --accent-ink: #ffd877; --on-accent: var(--on-star);
@@ -197,6 +199,21 @@
   :where(html.starry) .hero #hero-title { grid-area: 4 / 1 / 6 / 2; align-self: center; font-size: 22px; }
   :where(html.starry) .hero .dates { grid-area: 4 / 2 / 6 / 3; margin-top: 2px; }
 }
+/* English on phones: the school's name and the title are longer than the Japanese and would climb the painting over
+   the village, off the fade. The name takes the plaque's whole width (as on narrow phones), the title stands beside
+   the days, and the fade under the words reaches higher. */
+@media (min-width: 380px) and (max-width: 479px), (min-width: 480px) and (max-width: 599px) and (min-height: 481px) {
+  :where(html.starry) .hero:lang(en) .school { grid-area: 3 / 1 / 4 / 3; }
+  :where(html.starry) .hero:lang(en) #hero-title { grid-area: 4 / 1; align-self: center; }
+  :where(html.starry) .hero:lang(en) .dates { grid-area: 4 / 2; margin-top: 2px; }
+}
+@media (max-width: 379px) {
+  :where(html.starry) .hero:lang(en) #hero-title { grid-area: 4 / 1 / 5 / 3; }
+  :where(html.starry) .hero:lang(en) .dates { grid-area: 5 / 1 / 6 / 3; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 2px 14px; margin-top: 4px; }
+}
+@media (max-width: 479px), (max-width: 599px) and (min-height: 481px) {
+  :where(html.starry) .hero:lang(en) .sky::after { height: 200px; }
+}
 /* the edition's name over the plaque: a fine line of starlight and the name in spaced letters */
 :where(html.starry) .hero .edition {
   position: relative; margin: 0 0 6px; display: flex; align-items: center; gap: 8px;
@@ -354,15 +371,33 @@
 :where(html.starry) .tt-now { border-top-color: var(--starlight); }
 :where(html.starry) .tt-now::before { background: var(--starlight); box-shadow: 0 0 8px rgba(245, 200, 74, .8); }
 
-/* ======== the map: its plan on the night (a little bluer ground, walls and floors); the colours of rooms, toilets,
-   closed areas, stairs and the route are the night colours of app.css, unchanged. The areas drawn for 5D (in the hall)
-   and 4A and 4B (on the lawn, build/areas.py) are class rooms and wear exactly what a class room wears here: its sky
-   blue, dark walls and dark ink, the favourites' starlight band and badge, the selection's ring; 5D's name keeps its
-   edge in the room's colour (#map .lbl.over, app.css) on the night hall, and the lawn under 4A and 4B is the night lawn
-   (--m-lawn of app.css's night block). Nothing of theirs needs a rule of its own. */
+/* ======== the map: its plan on the night (a little bluer ground, walls and floors), and its rooms in the colours of the
+   CUD palette (app.css, Map colours) painted for the night sky: the same four hue families as by day and in the
+   phone's night (class rooms blue, stage halls violet, the food hall beige, 文連・教員・有志 vermilion), here a
+   Prussian-cerulean blue, an ultramarine violet, a yellow ochre and a burnt vermilion, a little fuller than the plain
+   night's, with the night's light names (5.9, 12.6, 4.67 and 9.4 : 1) and light walls. Measured (CIEDE2000, Machado
+   2009 at severity 1.0, and luminance alone) against each other and against this plan's corridor, the lawn and the
+   pool: the four are 15.3 or more apart in every colour vision (beige and vermilion the closest, 16.1 to 18.6;
+   blue and violet 15.3 for deuteranopia) and 5.7 in monochrome (blue and beige, told apart by hue in every vision);
+   the blue class rooms stand 7.2 off this bluer corridor for deuteranopia (the plain night's blue would be 5.0 here)
+   and 6.1 in monochrome. The plain rooms and the facilities (--m-room, --m-facility) are a nearly neutral slate, not
+   the plan's navy: they have the same light wall line as the four, so their fill alone tells them from the violet
+   stage halls, which a navy room matched for protanopia and deuteranopia (4.3 and 3.3) and in monochrome (0.4); the
+   slate stands 15.7 / 15.7 / 14.7 or more off the violet (typical, P, D) and 1.8 in monochrome, further than the main
+   version's night rooms stand from its violet (15.2 / 11.5 / 10.6, 1.2), 13.0 or more off the ground and the corridor
+   in every colour vision (the navy was 5.3), and 6.6 or more off the pool's water for P and D (a violet-grey slate
+   would match the water there). The pool keeps its ripples (#cud-water), the toilets, closed areas, stairs, the route, the
+   places' crimson and the campus's school (--m-school) are app.css's night colours, unchanged. The areas drawn for
+   5D (in the hall) and 4A and 4B (on the lawn, build/areas.py) are class rooms and wear exactly what a class room
+   wears here: its blue, light walls and light ink, the favourites' starlight band and badge, the selection's ring;
+   5D's name keeps its edge in the room's colour (#map .lbl.over, app.css) on the night hall, and the lawn under 4A
+   and 4B is the night lawn (--m-lawn of app.css's night block). Nothing of theirs needs a rule of its own. The legend's
+   swatches read the same tokens. */
 :root:where(.starry), :root:where(.starry):not([data-theme="light"]) {
-  --m-bg: #0a1230; --m-ground: #111a3c; --m-floor: #3f4b72; --m-walk: #3f4b72; --m-room: #222b4e; --m-facility: #222b50;
+  --m-bg: #0a1230; --m-ground: #111a3c; --m-floor: #3f4b72; --m-walk: #3f4b72; --m-room: #2c3237; --m-facility: #2b3238;
   --m-road: #1e2748; --m-road-line: #3b4670; --m-bldg: #26305a; --m-bldg-line: #56628c; --m-bldg-side: #1c2446; --m-ghost: #313b60;
+  --mk-class: #016396;  --mk-stage: #351f5a;
+  --mk-food: #976124;   --mk-other: #6c2c0a;
 }
 :where(html.starry) .map-wrap { background: var(--m-bg); }
 :where(html.starry) .zoom, :where(html.starry) .floors { box-shadow: 0 0 0 1px rgb(var(--swirl) / .22), 0 8px 24px -10px rgba(0, 3, 16, .9); }

@@ -23,6 +23,11 @@
   --p-orange: #e67417;
   --accent: var(--p-vermilion);
   --accent-ink: #b5321a;
+  /* the colours the festival staff may give words they write (GUIDE.fmt: .fmt-c). Each 4.5:1 or more on every paper the
+     texts lie on (light: #fff, #f3f0f6, #fbecc0, the notices' wash; night: #13152a to #2b3756), and told apart from the
+     ink and from one another with every kind of colour vision as far as four colours at that contrast allow (admin
+     DESIGN: CIEDE2000 9 or more for protan and deutan). A theme gives its own four values under the same names. */
+  --fmt-red: #c0174a; --fmt-orange: #9a5200; --fmt-green: #08705a; --fmt-blue: #1d5fc0;
   --on-accent: #ffffff;
   --focus: #1b4fd8;
   /* the kinds of a note on the ご案内 page: a ban (禁止), a rule to follow (注意), a request (お願い). As text on the
@@ -57,32 +62,32 @@
   --m-room: #e5e7ed;
   --m-wall: #262b3b;
   --m-wall-2: #8b91a1;
-  /* a closed area: a neutral grey a step darker than the cool ground (2.0:1 on it, the hatch 3.3:1), its name in ink 5.7:1 */
-  --m-closed: #979ba2;
-  --m-closed-line: #727780;
+  /* a closed area: a neutral grey a step darker than the cool ground (2.2:1 on it, the hatch 3.5:1), its name in ink 6.0:1 */
+  --m-closed: #9a9ea5;
+  --m-closed-line: #767a82;
   --m-closed-ink: var(--m-label);
   --m-water-ink: var(--m-label);       /* a closed area's name on water (the pool) */
-  --m-lawn: #d4ebc6;
-  --m-lawn-line: #9cc387;
-  --m-water: #cfe6f5;
-  --m-water-line: #8dbddb;
+  --m-lawn: #d6e9b4;
+  --m-lawn-line: #9cc070;
+  --m-water: #c4e2f4;
+  --m-water-line: #7fb6dc;
   --m-walk: #ffffff;
   --m-facility: #d5d9e2;
   --m-label: #1b2030;
   --m-label-2: #50576a;
   --m-ghost: #c9ccd4;
   --m-sel: #111522;
-  --m-route: #1b4fd8;
-  --m-tree: #afd39b;
-  --m-tree-line: #8cbd77;
+  --m-route: #3a2fc0;
+  --m-tree: #8fc26c;
+  --m-tree-line: #5f9a45;
   --m-road: #ffffff;
   --m-road-line: #c9ccd4;
   --m-bldg: #dedfe6;
   --m-bldg-line: #9aa0b0;
-  --m-school: #f6c9be;
+  --m-school: #cdb4ee;
   --m-bldg-side: #c3c6d1;
-  --m-school-side: #e9a999;
-  --m-court: #cfe3c0;
+  --m-school-side: #ad93da;
+  --m-court: #cde4b0;
 
   /* headings in the same Universal Design gothic as the text, in bold (the round hand-written display face is gone:
      one face that reads clearly for everyone) */
@@ -121,6 +126,7 @@
     --p-turquoise: #3fc0d3;
     --p-orange: #f79a4a;
     --accent-ink: #ff8a70;
+    --fmt-red: #ffa0a8; --fmt-orange: #e6a640; --fmt-green: #3cb985; --fmt-blue: #82b0ff;
     --on-accent: #1a0d09;
     --focus: #9db8ff;
     --rule-ban: #ff9482;
@@ -152,16 +158,16 @@
     --m-label-2: #a7aebd;
     --m-ghost: #3a3f4c;
     --m-sel: #ffffff;
-    --m-route: #9db8ff;
+    --m-route: #a6a2f9;
     --m-tree: #2b4e33;
     --m-tree-line: #42744e;
     --m-road: #2a2e39;
     --m-road-line: #454b59;
     --m-bldg: #2f3440;
     --m-bldg-line: #5d6474;
-    --m-school: #5a2b22;
+    --m-school: #48395d;
     --m-bldg-side: #232733;
-    --m-school-side: #43201a;
+    --m-school-side: #372b47;
     --m-court: #24402b;
     --shadow: 0 8px 28px rgba(0, 0, 0, .5), 0 1px 3px rgba(0, 0, 0, .4);
   }
@@ -187,6 +193,7 @@
   --p-turquoise: #3fc0d3;
   --p-orange: #f79a4a;
   --accent-ink: #ff8a70;
+  --fmt-red: #ffa0a8; --fmt-orange: #e6a640; --fmt-green: #3cb985; --fmt-blue: #82b0ff;
   --on-accent: #1a0d09;
   --focus: #9db8ff;
   --rule-ban: #ff9482;
@@ -218,16 +225,16 @@
   --m-label-2: #a7aebd;
   --m-ghost: #3a3f4c;
   --m-sel: #ffffff;
-  --m-route: #9db8ff;
+  --m-route: #a6a2f9;
   --m-tree: #2b4e33;
   --m-tree-line: #42744e;
   --m-road: #2a2e39;
   --m-road-line: #454b59;
   --m-bldg: #2f3440;
   --m-bldg-line: #5d6474;
-  --m-school: #5a2b22;
+  --m-school: #48395d;
   --m-bldg-side: #232733;
-  --m-school-side: #43201a;
+  --m-school-side: #372b47;
   --m-court: #24402b;
   --shadow: 0 8px 28px rgba(0, 0, 0, .5), 0 1px 3px rgba(0, 0, 0, .4);
 }
@@ -382,6 +389,8 @@ h1, h2, h3 { text-wrap: balance; line-height: 1.3; }
 .hero .dates { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
 .hero .dates span { display: inline-flex; align-items: baseline; gap: 5px; }
 .hero .dates i { font-style: normal; font-size: 11.5px; width: 20px; height: 20px; display: inline-grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--canvas); align-self: center; }
+/* in English the day is a word (Sat): the disc becomes a pill as wide as it */
+.hero .dates i:lang(en) { width: auto; min-width: 20px; padding: 0 6px; border-radius: 10px; }
 .paint { position: absolute; z-index: -1; mix-blend-mode: var(--blend); opacity: var(--hero-alpha); pointer-events: none; }
 /* the washes .paint.a to .paint.e: see "home hero: theme logo and painted ground" near the end of this file */
 @media (prefers-reduced-motion: no-preference) {
@@ -580,7 +589,7 @@ details > summary::-webkit-details-marker { display: none; }
 .tt-head.axis { border-bottom-color: transparent; }
 /* stuck at the top of the view, right under the top bar's foot, a head had the top of its ring cut there: the ring is
    drawn inside, as for the buttons in a box that clips */
-.tt-head:focus-visible { outline-offset: -3px; }
+.tt-head:focus-visible { outline-offset: -3px; border-radius: 4px; }
 .tt-col { position: relative; border-left: 1px solid var(--line); }
 .tt-axis { position: relative; }
 .tt-axis span { position: absolute; right: 4px; transform: translateY(-50%); font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -605,6 +614,8 @@ details > summary::-webkit-details-marker { display: none; }
 .tt-ev .t { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 10.5px; }
 .tt-ev .t span, .tt-ev .nt span { display: inline-block; white-space: nowrap; }
 .tt-ev .ti { overflow-wrap: anywhere; text-wrap: balance; }
+/* in English a line breaks between words; a word longer than the column is hyphenated, else broken */
+.tt-ev b:lang(en), .tt-ev .ti:lang(en) { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
 .tt-ev .nt { font-size: 10px; color: var(--ink-2); }
 .tt-ev.done { opacity: .55; }
 /* the slot's star (お気に入り): small, in the upper right corner, the first line kept clear of it. Its target reaches
@@ -631,6 +642,8 @@ details > summary::-webkit-details-marker { display: none; }
 .tt-ev.tight { gap: 0; padding-top: 3px; padding-bottom: 2px; }
 .tt-ev.tight b { font-size: 11px; }
 .tt-ev.tight .ti, .tt-ev.tighter .nt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* English: a title cut to the lines that fit (fitSlots sets --clamp), the whole of it still in the button's name */
+.tt-ev.clamp .ti { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--clamp); line-clamp: var(--clamp); overflow: hidden; flex: none; }
 .tt-ev.live { outline: 2px solid var(--accent); outline-offset: 1px; }
 .tt-now { position: absolute; left: var(--axis); right: 0; height: 0; border-top: 2px solid var(--accent); z-index: 3; pointer-events: none; }
 .tt-now::before { content: ""; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
@@ -892,6 +905,10 @@ details > summary::-webkit-details-marker { display: none; }
 .gd-where li { display: flex; flex-wrap: wrap; column-gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
 .gd-where b { flex: 0 0 4.6em; }
 .gd-where span { flex: 1 1 7em; }     /* under its building when less than this is left beside it */
+/* English: the building's name is two words (South Building, 8.3em in bold) and, in the 4.6em made for 共用棟, was cut
+   inside a word (Buildin|g). The column is as wide as the longest name, so the floors still start in one line, and
+   never narrower than a name: a longer one pushes its floor along or under it instead of being cut */
+.gd-where b:lang(en) { flex-basis: 8.6em; min-width: max-content; overflow-wrap: normal; }
 .gd-where li:first-child { border-top: 0; }
 
 /* the three ways in: stops on a line down the page, each under the time one has to act by */
@@ -953,6 +970,16 @@ details > summary::-webkit-details-marker { display: none; }
   .gd-acc > div, .gd-colophon dl > div { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
   .gd-key > li { grid-template-columns: 40px minmax(0, 1fr); column-gap: 10px; }
   .gd-sign { width: 40px; height: 40px; }
+}
+/* English: the booths' names are longer (In front of Room 150, 200 px against 92 for 150番教室前), so on a phone
+   narrower than 390 px the table of the same-day tickets left its second column about 110 px and cut a word in two
+   (perfor|mances). Below 23em of the page that table stands down the page as above; Japanese keeps the
+   published width */
+@container gd-page (max-width: 23em) {
+  .gd-ways .gd-table:lang(en), .gd-ways .gd-table:lang(en) tbody, .gd-ways .gd-table:lang(en) tr,
+  .gd-ways .gd-table:lang(en) th[scope="row"], .gd-ways .gd-table:lang(en) td { display: block; width: auto; }
+  .gd-ways .gd-table:lang(en) th[scope="row"] { white-space: normal; padding: 11px 0 0; }
+  .gd-ways .gd-table:lang(en) td, .gd-ways .gd-table:lang(en) tbody tr:first-child > td { border-top: 0; padding-top: 2px; }
 }
 
 /* a low screen (a phone held sideways) keeps its lines for the text: the index stands beside the title in one row
@@ -1039,6 +1066,9 @@ details > summary::-webkit-details-marker { display: none; }
   max-width: calc(100% - 24px); max-height: calc(var(--map-free-h, 100vh) - 72px - env(safe-area-inset-top)); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 .legend div { display: flex; align-items: center; gap: 7px; min-width: 0; line-height: 1.35; }
 .legend .wide, .legend .note { grid-column: 1 / -1; }
+/* English words are about twice as wide: on a narrow phone two columns broke items into 3-4 lines, one column
+   gives each its line */
+@media (max-width: 360px) { .legend:lang(en) { grid-template-columns: minmax(0, 1fr); } }
 .legend .note { margin: 1px 0 0; color: var(--ink-2); font-size: 11.5px; line-height: 1.45; }
 .legend svg.sym { width: 16px; height: 15px; flex: none; overflow: visible; }
 .legend svg.sym path { stroke: var(--m-wall); stroke-width: 1.2px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -1072,6 +1102,15 @@ details > summary::-webkit-details-marker { display: none; }
 .map-wrap.wide.short .floors { flex-flow: row-reverse wrap-reverse; width: 116px; }
 .map-wrap.wide.short .floors button:nth-child(-n+2) { border-bottom: 0; }
 .map-wrap.wide.short .floors button:nth-child(even) { border-right: 1px solid var(--line); }
+/* Very narrow (page zoom on a phone: a 360 px phone at 150 % is 240 px wide, at 200 % 180), the row of the floors
+   (about 215 px) ran into the zoom buttons and, under 240 px, off the screen at the left: the floors stand two by two
+   in the corner as on a short sideways screen (3階 2階 over 1階 地下1階), a little closer to the edge. */
+@media (max-width: 279px) {
+  .map-wrap:not(.wide) .floors { right: 8px; flex-flow: row-reverse wrap-reverse; width: 106px; }
+  .map-wrap:not(.wide) .floors button { width: 53px; min-width: 0; padding-left: 2px; padding-right: 2px; font-size: 12.5px; border-left: 0; border-bottom: 1px solid var(--line); }
+  .map-wrap:not(.wide) .floors button:nth-child(-n+2) { border-bottom: 0; }
+  .map-wrap:not(.wide) .floors button:nth-child(even) { border-right: 1px solid var(--line); }
+}
 .map-hint { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: var(--ink); color: var(--canvas); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 5; pointer-events: none; white-space: nowrap; opacity: .92; }
 /* The first-time hint over the plan (app.js, showHint): a picture of a drag and a pinch with two short lines, in the dark
    pill of the map's other hints. Below the controls (z-index 5), and it never takes a touch. Held sideways the picture
@@ -1146,6 +1185,8 @@ details > summary::-webkit-details-marker { display: none; }
 #map .lbl { font-family: var(--font-body); fill: var(--m-label); text-anchor: middle; pointer-events: none; font-weight: 700; }
 #map .lbl .sub { font-weight: 400; fill: var(--m-label-2); }
 #map .lbl.area { fill: var(--m-label-2); font-weight: 700; letter-spacing: .08em; paint-order: stroke; stroke: var(--m-ground); stroke-width: 3px; stroke-linejoin: round; }
+/* spaced letters suit the Japanese names; English words keep their own spacing (app.js measures them so: setLines) */
+#map .lbl.area:lang(en) { letter-spacing: 0; }
 #map .lbl.closed { fill: var(--m-label-2); font-weight: 400; }
 #map .pin circle.bg { fill: var(--surface); stroke: var(--m-wall); stroke-width: 1.4; }
 #map .pin text { font-family: var(--font-body); font-weight: 700; font-size: 10px; text-anchor: middle; fill: var(--m-label); pointer-events: none; }
@@ -1207,7 +1248,7 @@ details > summary::-webkit-details-marker { display: none; }
 #map .c-steps { fill: var(--m-road); stroke: var(--m-road-line); stroke-width: 1; stroke-linejoin: round; }
 #map .c-road-o { fill: none; stroke: var(--m-road-line); stroke-linecap: round; stroke-linejoin: round; }
 #map .c-road { fill: none; stroke: var(--m-road); stroke-linecap: round; stroke-linejoin: round; }
-#map .c-route { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 1 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+#map .c-route { fill: none; stroke: var(--m-route); stroke-width: 3; stroke-dasharray: 1 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 /* the name of the school grounds, in the colour of their dashed outline */
 #map .lbl.area.school { fill: var(--accent-ink); }
 
@@ -1329,7 +1370,7 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .route-link { display: flex; align-items: center; gap: 8px; padding: 2px 12px 2px 22px; font-size: 13px; color: var(--ink-2); }
 .route-link svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .legend div[hidden] { display: none; }
-.legend i.dots { width: 18px; height: 0; background: none; border: 0; border-top: 3px dotted var(--accent); border-radius: 0; }
+.legend i.dots { width: 18px; height: 0; background: none; border: 0; border-top: 3px dotted var(--m-route); border-radius: 0; }
 .legend i.steps { background: repeating-linear-gradient(90deg, var(--m-road) 0 2.5px, var(--m-wall-2) 2.5px 3.5px); border-color: var(--m-road-line); }
 
 /* detail inside the food hall, shown when zoomed in */
@@ -1370,6 +1411,11 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
 .card:has(.card-main > :nth-child(4):not(.vmark)) .card-title, .card.four .card-title { -webkit-line-clamp: 1; line-clamp: 1; }
+/* English breaks only between words: a one-line clamp stopped at the first word that fit ('The…' for The
+   Incomprehensible Master Detective at 320 px), so the one line is cut where the line ends instead */
+.card:has(.card-main > :nth-child(4):not(.vmark)) .card-title:lang(en), .card.four .card-title:lang(en) {
+  display: block; white-space: nowrap; text-overflow: ellipsis;
+}
 /* one line of 20 px: what does not fit wraps into a hidden second line, so a tag drops out whole instead of being cut;
    a live state and 公演中 come before the kind's tag, so they are the last to go */
 .card-meta { flex-wrap: wrap; height: 20px; overflow: hidden; line-height: 20px; }
@@ -1389,6 +1435,13 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .card-times > .lv-chg .t-end { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .card-where > span, .card-where:not(:has(svg)) { overflow: hidden; text-overflow: ellipsis; }
 .card-where > span { min-width: 0; }
+/* a narrow phone in English: Room 161, South Bldg 1F is 3 px too wide for the line at 320 px */
+@media (max-width: 360px) { .card-where:lang(en) { letter-spacing: -.02em; } }
+/* English, a short name in three parts (app.js cardWhereParts): the room and the floor stay whole, only the building
+   between them gives way (Room 207, Classr… 2F); the spaces are in the text, for what is read out */
+.card-where > .cw { display: flex; gap: .28em; }
+.cw > span { white-space: nowrap; flex: none; }
+.cw > .cw-b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .card-where:not(:has(svg)) { display: block; }
 .card > .star { position: absolute; top: 0; right: 0; margin: 0; }
 /* the card's foot (回った) under its star: the sheet's own round foot button (.visit, the star's size and look: faint
@@ -1438,7 +1491,7 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 /* ------------------------------------------------------------ live data (live.js) */
 /* the state of a project, in words; the colour only groups them: going on / over for today / stopped */
 .tag.lv-st { background: var(--g-deco-t); color: var(--ink); }
-.tag.lv-ticket-out, .tag.lv-sold-out, .tag.lv-closed { background: var(--ink-2); color: var(--surface); }
+.tag.lv-ticket-out, .tag.lv-closed { background: var(--ink-2); color: var(--surface); }
 .tag.lv-paused, .tag.lv-cancelled { background: var(--accent-ink); color: var(--on-accent); }
 .tag.lv-rain { background: var(--m-water); color: var(--ink); }
 .lv-shift { margin-left: 6px; font-weight: 700; color: var(--accent-ink); white-space: nowrap; }
@@ -1447,7 +1500,7 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .lv-when { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lv-line .lv-when { margin-left: auto; }
 .lv-status { background: var(--g-deco-t); }
-.lv-status.lv-paused, .lv-status.lv-cancelled, .lv-status.lv-ticket-out, .lv-status.lv-sold-out, .lv-status.lv-closed { background: var(--surface-2); box-shadow: inset 4px 0 0 var(--accent-ink); }
+.lv-status.lv-paused, .lv-status.lv-cancelled, .lv-status.lv-ticket-out, .lv-status.lv-closed { background: var(--surface-2); box-shadow: inset 4px 0 0 var(--accent-ink); }
 .lv-rainline { background: var(--m-water); }
 .lv-fix { background: none; padding: 0; font-size: 12.5px; color: var(--ink-2); align-items: center; }
 .tag.lv-fixtag { background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); }
@@ -1465,8 +1518,14 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .lv-news.imp .lv-cat { background: var(--accent-ink); color: var(--on-accent); }
 .lv-news .lv-ntitle { font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
 .lv-news svg { width: 16px; height: 16px; fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* in English the badge's word (Important, Project news) is twice as wide as 重要: beside it a title at 320 px had a
+   column of 110 px and took 7 lines, so the badge stands on a line of its own and the title has the row */
+.lv-news:lang(en) { grid-template-columns: minmax(0, 1fr) auto auto; }
+.lv-news:lang(en) .lv-cat { grid-column: 1 / -1; justify-self: start; }
 /* the timetable: the time it now starts, or 中止, under the printed time */
 .tt-ev .lv-tt { font-size: 10.5px; font-weight: 700; color: var(--accent-ink); white-space: nowrap; }
+/* '→ about 15:05' is wider than a column at 320 px: it may break after 'about', never inside the time */
+.tt-ev .lv-tt:lang(en) { white-space: normal; }
 .tt-ev.lv-off { background: repeating-linear-gradient(135deg, var(--ct) 0 7px, var(--surface) 7px 10px); }
 .tt-ev.lv-off b, .tt-ev.lv-off .ti { text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .tt-ev.tight.lv-late .t, .tt-ev.tight.lv-off .t { display: none; }
@@ -1475,9 +1534,6 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .lv-banner { padding: 12px 14px 14px; border-radius: var(--r-m); background: var(--m-water); }
 .lv-bh { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; line-height: 1.4; }
 .lv-bh svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.lv-rain-word { color: #1d5fc0; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lv-rain-word { color: #82b0ff; } }
-:root:is([data-theme="dark"], .starry) .lv-rain-word { color: #82b0ff; }
 .lv-bt { font-size: 13px; line-height: 1.6; margin-top: 4px; }
 .lv-moves { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .lv-move {
@@ -1491,13 +1547,13 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .lv-imp .lv-news { border-color: var(--accent-ink); border-left-width: 4px; }
 .lv-health { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); padding: 8px 12px; border: 1px dashed var(--line-2); border-radius: var(--r-s); }
 .lv-health svg { width: 16px; height: 16px; flex: none; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-/* the map while the rain programme is on: a mark at the rain venue, and the places left behind drawn faded */
-#map .livemark { pointer-events: none; }
-#map .livemark .lm-box { fill: var(--surface); stroke: var(--c, var(--accent)); stroke-width: 2.5; }
-#map .livemark .lm-tip { fill: var(--c, var(--accent)); }
-#map .livemark .lm-code { font-family: var(--font-body); font-weight: 700; font-size: 12px; fill: var(--m-label); text-anchor: middle; }
-#map .livemark .lm-cap { font-family: var(--font-body); font-weight: 700; font-size: 10.5px; fill: var(--m-label); text-anchor: middle; paint-order: stroke; stroke: var(--m-floor); stroke-width: 3px; stroke-linejoin: round; }
+/* a shape of the other weather (app.js syncWeather: the seats of 第1体育館, 4A and 4B in it while it rains) */
+#map .wx-off { display: none !important; }
+/* the places the rain programme has emptied (live.js) */
 #map .away { opacity: .45; }
+/* a room so emptied (4A and 4B on the lawn, whose boxes stand in 第1体育館) is outlined in dashes, so that it is not taken
+   for the box of the same name (at night the faded square's colour is close to that of the box) */
+#map .k-room.away { stroke-dasharray: 5 3; stroke-width: 1.6; }
 /* neighbouring swatches are painted a little differently, as by hand */
 .card:nth-child(3n+2) .ph::before { transform: rotate(4deg); top: 33%; left: 6%; right: 10%; }
 .card:nth-child(3n) .ph::before { transform: rotate(-2deg) skewX(-10deg); top: 28%; height: 45%; }
@@ -1581,6 +1637,68 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .adm-count { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .adm-count.over { color: var(--accent-ink); font-weight: 700; }
 .adm-hint { font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
+/* the tools of a field that takes formatting (admin.js fmtBar): a row of small buttons above the field, the one that
+   is on filled with the theme's Prussian blue (as a chosen choice); the colours in a short list under 色 */
+.adm-fmtwrap { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.adm-fmtbar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.adm-fmtbtn, .adm-palbtn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; font: inherit; font-size: 13.5px;
+  color: var(--ink); background: var(--surface); border: 1px solid var(--edge, var(--line-2)); border-radius: var(--r-s); cursor: pointer;
+}
+.adm-fmtbtn[aria-pressed="true"] { background: rgb(var(--prussian, 18 72 130)); border-color: rgb(var(--prussian, 18 72 130)); color: var(--canvas); }
+.adm-fmtico { font-family: Georgia, "Times New Roman", serif; font-size: 15px; line-height: 1; min-width: 10px; text-align: center; }
+.adm-fmtico.b { font-weight: 700; }
+.adm-fmtico.i { font-style: italic; }
+.adm-fmtcaret { font-size: 11px; color: inherit; }
+.adm-swatch { flex: none; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--edge, var(--line-2)); background: var(--surface); }
+.adm-swatch.none { background: linear-gradient(to top right, transparent 45%, var(--ink-2) 45% 55%, transparent 55%), var(--surface); }
+.adm-swatch.fmt-sw-red { background: var(--fmt-red); }
+.adm-swatch.fmt-sw-orange { background: var(--fmt-orange); }
+.adm-swatch.fmt-sw-green { background: var(--fmt-green); }
+.adm-swatch.fmt-sw-blue { background: var(--fmt-blue); }
+.adm-fmtpal {
+  /* (above the tools: the words to colour, under them, stay in sight) */
+  position: absolute; z-index: 5; bottom: calc(100% + 4px); left: 0; display: grid; grid-template-columns: repeat(5, auto); gap: 6px;
+  padding: 8px; background: var(--surface); border: 1px solid var(--edge, var(--line-2)); border-radius: var(--r-s); box-shadow: 0 6px 18px -8px var(--shade, rgba(0, 0, 0, .3));
+}
+.adm-fmtpal[hidden] { display: none; }
+.adm-fmtpal { width: max-content; max-width: calc(100vw - 32px); }
+.adm-palbtn { font-weight: 700; white-space: nowrap; }
+/* (the advice under the colours takes the list's width, never widens it) */
+.adm-paltip { grid-column: 1 / -1; width: 0; min-width: 100%; margin: 2px 2px 0; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+/* a mark without its partner, full-width brackets: said under the field as it is typed */
+.adm-fmtwarn { font-size: 12.5px; line-height: 1.5; color: var(--accent-ink); font-weight: 700; }
+.adm-fmtwarn[hidden] { display: none; }
+.adm-palbtn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px rgb(var(--prussian, 18 72 130)); }
+.adm-fmtmsg { font-size: 12.5px; line-height: 1.5; color: var(--accent-ink); font-weight: 700; }
+.adm-fmtmsg:empty { display: none; }
+.adm-fmtpv { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.adm-fmtpv-v > .callout, .adm-fmtpv-v > .pj-desc { margin: 0; }
+.adm-fmtpv[hidden] { display: none; }
+/* the line of a state or of a performance in the preview, as the project's sheet draws it */
+.adm-prev > .adm-prev-line { flex: 1 1 14em; min-width: 0; margin: 0; }
+.adm-prev > .lv-shift-line { display: flex; flex-wrap: wrap; gap: 0 8px; }
+/* a one-line field (a note): the tools in the row of its name, on a line of their own under the name, or beside it
+   where the field is wide enough (then the field stays as low as before: 保存 of the status stays in sight on a PC) */
+.adm-fmtfield { container: fmtf / inline-size; }
+.adm-lrow-fmt { flex-wrap: wrap; align-items: center; row-gap: 6px; }
+.adm-lrow-fmt > .adm-fmtwrap { order: 3; flex: 1 0 100%; }
+.adm-lrow-fmt > .adm-count { margin-left: auto; }
+@container fmtf (min-width: 440px) {
+  .adm-lrow-fmt > .adm-fmtwrap { order: 0; flex: 0 1 auto; margin-left: 12px; }
+}
+/* one row in a narrow field (a phone, a column of three on a PC): the B and I signs step aside (the words say it) */
+@container fmtf (max-width: 340px) {
+  .adm-fmtbar { gap: 4px; }
+  .adm-fmtbtn { padding: 0 8px; }
+  .adm-fmtico { display: none; }
+  .adm-fmtpal { grid-template-columns: repeat(3, auto); }
+}
+@media (forced-colors: active) {
+  .adm-fmtbtn[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .adm-palbtn[aria-pressed="true"] { outline: 2px solid Highlight; }
+  .adm-swatch { forced-color-adjust: none; }
+}
 .adm-input {
   width: 100%; min-height: 44px; padding: 9px 12px; font: inherit; font-size: 16px; line-height: 1.5;
   color: var(--ink); background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-s);
@@ -1793,6 +1911,12 @@ textarea.adm-input { resize: vertical; min-height: 5.5em; }
   background: var(--accent); border-radius: 1px 4px 6px 3px / 3px 5px 3px 5px;
 }
 
+/* A language kept on this phone other than Japanese: until app.js has put its words into the page (index.html is
+   Japanese), index.html's head marks the page lang-wait and the page's own Japanese words are not shown, so that the
+   first thing an English visitor sees is not the bars in Japanese. Only hidden: everything keeps its size and place. */
+.lang-wait [data-w] { visibility: hidden; }
+.lang-wait input::placeholder { color: transparent; }
+
 /* the language chooser: a small menu under the globe */
 .lang-pop {
   position: absolute; z-index: 2; top: calc(100% + 6px); right: 0; min-width: 188px; padding: 6px;
@@ -1865,6 +1989,10 @@ textarea.adm-input { resize: vertical; min-height: 5.5em; }
 }
 .dr-switch[aria-checked="true"] .dr-toggle { border-color: var(--accent); background: var(--accent); }
 .dr-switch[aria-checked="true"] .dr-knob { background: var(--on-accent, #ffffff); transform: translateX(16px); }
+/* the two painting looks together (topbar.js looksPart): a caption that says only one is on at a time, the two
+   switches, and a line that says what a switch does to the other */
+.dr-cap { margin: 0 14px 4px; font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--ink-2); }
+.dr-capnote { margin: 4px 14px 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
 @media (prefers-reduced-motion: no-preference) {
   .dr-switch .dr-knob, .dr-switch .dr-toggle { transition: transform .18s ease-out, background-color .18s ease-out, border-color .18s ease-out; }
 }
@@ -1943,6 +2071,18 @@ textarea.adm-input { resize: vertical; min-height: 5.5em; }
 .nw-dmain { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .nw-dtitle { font-size: 19px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
 .nw-dbody { font-size: 15px; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
+/* the staff's formatting of what they write (GUIDE.fmt): bold, italics (an oblique of the Japanese face where it has
+   none), four colours. In forced colours a colour becomes the text's own: a dotted line under the words keeps them
+   apart from the rest (bold and italics stay as they are) */
+.fmt-b { font-weight: 700; }
+.fmt-i { font-style: italic; }
+.fmt-red { color: var(--fmt-red); }
+.fmt-orange { color: var(--fmt-orange); }
+.fmt-green { color: var(--fmt-green); }
+.fmt-blue { color: var(--fmt-blue); }
+@media (forced-colors: active) {
+  .fmt-c { color: CanvasText; text-decoration: underline dotted; text-underline-offset: .2em; }
+}
 .nw-rel { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 .nw-rel-h { font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
 /* the projects a notice names, by their names: the admin view's preview of a notice (GUIDE.noticeLook) */
@@ -1993,8 +2133,6 @@ textarea.adm-input { resize: vertical; min-height: 5.5em; }
 /* 混雑 and 待ち on a card: drawn, not filled, so that they are not taken for the kind of a project (the other states keep
    their dark fill) */
 .tag.lv-st.lv-busy, .tag.lv-st.lv-wait { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink-2); }
-/* the rain mark on the map (app.js drawMarks): the umbrella in its box, in the colour of the names on the map */
-#map .livemark .lm-ico { fill: none; stroke: var(--m-label); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 /* A finished performance in the timetable no longer fades as a whole: on a festival day its words fell to 2.3-3.3:1
    (also in the copies before this one). Its block turns plain instead, so that it still reads as over: the page's
    colour inside a thin frame, the group's colour kept in its left edge, the words in the second ink. A performance
@@ -2135,29 +2273,31 @@ svg.pict { fill: currentColor; stroke: none; }
 .legend svg.sym.wc .acc path, .legend svg.sym.wc .acc circle { fill: none; stroke: var(--on-wc); stroke-width: 1.3px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
 /* Floors have a colour each where a floor is a cue for the way: the floor badges of the steps (.route-step .fl), the
-   floor named between two steps (.fl-tag), the change-of-floor pins on the map (.rpin.link) and the legend's key. Lightness rises from B1F to 3F and the hues alternate, so that the four stay apart also for red-green
-   and blue-yellow colour blindness (smallest CIEDE2000 between two floors: light 23 normal, 16 protan, 20 deutan,
-   15 tritan; dark 23, 18, 16, 14). Text on them (--fl-*-on): light B1F 11.6, 1F 7.2, 2F 4.8, 3F 5.1 : 1; dark B1F
-   4.8, 1F 5.5, 2F 7.9, 3F 11.3 : 1. Each is at least 3 : 1 against the sheet and the floor buttons. */
+   floor named between two steps (.fl-tag), the change-of-floor pins on the map (.rpin.link) and the legend's key. The four are small marks, in deep tones of four
+   pigments by day (violet, burnt red, cerulean, sap green) and lifted tones of the same at night, so that they stay
+   apart also for red-green and blue-yellow colour blindness (smallest CIEDE2000 between two floors: light 32 normal,
+   24 protan, 20 deutan, 26 tritan; dark 28, 20, 16, 26). Text on them (--fl-*-on): light B1F 12.8, 1F 6.1, 2F 4.9,
+   3F 7.4 : 1; dark B1F 4.8, 1F 5.3, 2F 7.4, 3F 11.2 : 1. Against the sheet each is 3 : 1 or more, except the sap
+   green of 3F by day (2.2 : 1), whose dark text carries it. */
 :root {
-  --fl-B1F: #452480; --fl-B1F-on: #ffffff;
-  --fl-1F: #844804;  --fl-1F-on: #ffffff;
-  --fl-2F: #b049a7;  --fl-2F-on: #ffffff;
-  --fl-3F: #53a23e;  --fl-3F-on: #1b2030;
+  --fl-B1F: #3d1f73; --fl-B1F-on: #ffffff;
+  --fl-1F: #b03a1c;  --fl-1F-on: #ffffff;
+  --fl-2F: #2a76b2;  --fl-2F-on: #ffffff;
+  --fl-3F: #9cbc1c;  --fl-3F-on: #1b2030;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --fl-B1F: #895bc3; --fl-B1F-on: #ffffff;
-    --fl-1F: #c67e1f;  --fl-1F-on: #14161d;
-    --fl-2F: #ef85e4;  --fl-2F-on: #14161d;
-    --fl-3F: #90e076;  --fl-3F-on: #14161d;
+    --fl-B1F: #7267bb; --fl-B1F-on: #ffffff;
+    --fl-1F: #db6a50;  --fl-1F-on: #14161d;
+    --fl-2F: #56afe0;  --fl-2F-on: #14161d;
+    --fl-3F: #c4d55f;  --fl-3F-on: #14161d;
   }
 }
 :root:is([data-theme="dark"], .starry) {
-  --fl-B1F: #895bc3; --fl-B1F-on: #ffffff;
-  --fl-1F: #c67e1f;  --fl-1F-on: #14161d;
-  --fl-2F: #ef85e4;  --fl-2F-on: #14161d;
-  --fl-3F: #90e076;  --fl-3F-on: #14161d;
+  --fl-B1F: #7267bb; --fl-B1F-on: #ffffff;
+  --fl-1F: #db6a50;  --fl-1F-on: #14161d;
+  --fl-2F: #56afe0;  --fl-2F-on: #14161d;
+  --fl-3F: #c4d55f;  --fl-3F-on: #14161d;
 }
 .fl-B1F, .floors button[data-floor="B1F"] { --flc: var(--fl-B1F); --flo: var(--fl-B1F-on); }
 .fl-1F, .floors button[data-floor="1F"] { --flc: var(--fl-1F); --flo: var(--fl-1F-on); }
@@ -2184,26 +2324,36 @@ svg.pict { fill: currentColor; stroke: none; }
 /* ================================================================ Map colours: few kinds, strong colours
    The plan paints a room by kind, in four kinds a visitor tells apart at a glance (app.js, mapKinds): every class
    project (play and decoration too), the stage venues, the food hall, and the other projects (文連, 教員, 有志). The
-   colours are from the colour-universal set (カラーユニバーサルデザイン推奨配色セット ver.4) and keep apart for red-green
-   and blue-yellow colour blindness by hue and by lightness at once: sky blue (light), yellow (lightest), pink (middle)
-   and purple (darkest). The food hall and the stage venues are the two farthest apart: yellow and purple. Names are
-   in the ink of each colour (--mk-*-ink): dark on sky, yellow and pink (8.1, 13.9 and 6.6 : 1), white on purple
-   (8.3 : 1); the same fills by night, where the names stay dark, and the walls of a painted room turn dark too, so
-   that two rooms side by side stay apart (the light walls of the night plan would vanish on the bright fills).
-   The stairs are green with their tread lines in dark ink (5.7 : 1). A toilet is painted half blue and half red, the
+   colours follow the colour-universal set (カラーユニバーサルデザイン推奨配色セット ver.4.2) and keep apart for red-green
+   and blue-yellow colour blindness by hue and by lightness at once: a light forget-me-not blue for the class rooms
+   (勿忘草色, the set's 空色 made paler), the set's base colour ベージュ for the food hall (the lightest, plain, as the
+   guidebook gives base colours for wide areas of a map), a vermilion for 文連・教員・有志 (朱色, near the set's 赤 and
+   オレンジ) and an Edo violet for the stage venues (江戸紫, the set's 明るい紫 darkened, the darkest). The dark walls
+   outline every room. Beige and vermilion are both of the orange family, a pair the guidebook marks hard to tell in
+   its base and accent tones (オレンジ–ベージュ), but these two lie far apart in lightness (2.2 : 1): 17.8 or more apart
+   (CIEDE2000) in every vision and 20 in monochrome, where the guidebook's pair is 10. Between all four the least is
+   17.8 (beige and vermilion, red-green), 7.0 in monochrome (light blue and beige, told apart by hue in every
+   colour vision). Names are dark on the light three (8.1, 10.8 and 4.9 : 1) and white on the violet (6.4 : 1). The
+   pool, beside the light blue rooms, has ripples of a deeper blue (a pattern in #map <defs>, index.html), so it is
+   not taken for a class room. By night the same hues in dark tones, ordered as by day (beige lightest, then blue,
+   vermilion, violet), with light names (4.8 to 12.2 : 1) and the light walls of the night plan: 14.0 or more apart
+   in every vision and 5.3 in monochrome. The night blue is a deep cyan-blue rather than a slate, so the class rooms
+   stand off the slate corridor (#434e68) for red-green colour blindness (7.0 or more) and in monochrome (4.9).
+   The stairs are a deep viridian with light tread lines (4.1 : 1), by day and by night. A toilet is painted half blue and half red, the
    man's and the woman's colours of a Japanese sign, with the pictogram in white on them: the data does not say which
    toilet is for whom, so every toilet shows both, except the one the plan names 女子 (all red, a woman alone). The
    accessible toilet keeps the toilet colour (--wc). The festival's information points are a dark disc (the black
    "i" of the pamphlet), light at night, and no balloon has that colour. Closed areas are a mid grey with a darker
    hatch, darker than the ground by day and lighter than it at night, with their names in ink. */
 :root {
-  --mk-class: #4dc4ff;  --mk-class-ink: #1b2030;
-  --mk-stage: #990099;  --mk-stage-ink: #ffffff;
-  --mk-food: #fff100;   --mk-food-ink: #1b2030;
-  --mk-other: #ff8082;  --mk-other-ink: #1b2030;
+  --mk-class: #86bcf2;  --mk-class-ink: #1b2030;
+  --mk-stage: #6d5488;  --mk-stage-ink: #ffffff;
+  --mk-food: #ffca80;   --mk-food-ink: #1b2030;
+  --mk-other: #ea6420;  --mk-other-ink: #1b2030;
   --mk-wall: var(--m-wall);
-  --m-stairs: #03af7a;  --m-tread: #1b2030;
-  --wc-man: #005aff;    --wc-woman: #ff4b00;   --on-wc-mw: #ffffff;
+  --m-stairs: #0f7458;  --m-tread: #bfe3d2;
+  --wc-man: #22348f;    --wc-woman: #c4000c;   --on-wc-mw: #ffffff;
+  --m-poi-halo: #ffffff;
   --m-info: #1b2030;    --on-m-info: #ffffff;
   /* the outline of 1F under the other floors: nearer the ground than the white walkways, so that it is not taken for one */
   --m-ghost-fill: #e1e3e7;
@@ -2212,21 +2362,27 @@ svg.pict { fill: currentColor; stroke: none; }
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --mk-class-ink: #10131c; --mk-food-ink: #10131c; --mk-other-ink: #10131c;
-    --mk-stage: #b31fb3;
-    --mk-wall: #10131c;
-    --m-stairs: #19b886;  --m-tread: #10131c;
-    --wc-man: #2f6fff;    --wc-woman: #ff4b00;
+    --mk-class: #0a6387;  --mk-stage: #372455;
+    --mk-food: #876435;   --mk-other: #68341c;
+    --mk-class-ink: #f1f3f7; --mk-stage-ink: #f1f3f7; --mk-food-ink: #f1f3f7; --mk-other-ink: #f1f3f7;
+    --mk-wall: var(--m-wall);
+    --m-stairs: #0f7458;  --m-tread: #bfe3d2;
+    --wc-man: #3d6bd0;    --wc-woman: #c4362b;
+    --m-poi-halo: #101218;
+    --m-zone: #10131c;
     --m-info: #eef0f4;    --on-m-info: #14161d;
     --m-ghost-fill: var(--m-ground);
   }
 }
 :root:is([data-theme="dark"], .starry) {
-  --mk-class-ink: #10131c; --mk-food-ink: #10131c; --mk-other-ink: #10131c;
-  --mk-stage: #b31fb3;
-  --mk-wall: #10131c;
-  --m-stairs: #19b886;  --m-tread: #10131c;
-  --wc-man: #2f6fff;    --wc-woman: #ff4b00;
+  --mk-class: #0a6387;  --mk-stage: #372455;
+  --mk-food: #876435;   --mk-other: #68341c;
+  --mk-class-ink: #f1f3f7; --mk-stage-ink: #f1f3f7; --mk-food-ink: #f1f3f7; --mk-other-ink: #f1f3f7;
+  --mk-wall: var(--m-wall);
+  --m-stairs: #0f7458;  --m-tread: #bfe3d2;
+  --wc-man: #3d6bd0;    --wc-woman: #c4362b;
+  --m-poi-halo: #101218;
+  --m-zone: #10131c;
   --m-info: #eef0f4;    --on-m-info: #14161d;
   --m-ghost-fill: var(--m-ground);
 }
@@ -2265,6 +2421,9 @@ svg.pict { fill: currentColor; stroke: none; }
 .chip[data-key="wc"]:not([aria-pressed="true"]) svg.pict > :nth-child(-n+2), .quick svg.pict.mw > :nth-child(-n+2) { fill: var(--wc-man); }
 .chip[data-key="wc"]:not([aria-pressed="true"]) svg.pict > :nth-child(n+3), .quick svg.pict.mw > :nth-child(n+3) { fill: var(--wc-woman); }
 .legend i.mk-class, .legend i.mk-stage, .legend i.mk-food, .legend i.mk-other { background: var(--c); border-color: var(--m-wall); }
+/* forced colours (Windows high contrast) do not repaint the map's room fills, so the legend's four swatches keep
+   their colours too instead of all turning Canvas */
+@media (forced-colors: active) { .legend i.mk-class, .legend i.mk-stage, .legend i.mk-food, .legend i.mk-other { forced-color-adjust: none; } }
 .legend i.walk { background: var(--m-walk); border-color: var(--m-wall-2); }
 .legend i.stairs { background: repeating-linear-gradient(90deg, var(--m-stairs) 0 3px, var(--m-tread) 3px 4px); border-color: var(--m-wall-2); }
 .legend svg.sym.wc rect.mw { fill: url(#wc-mw); }
@@ -2273,6 +2432,16 @@ svg.pict { fill: currentColor; stroke: none; }
 .legend i.info { border-radius: 50%; width: 14px; height: 14px; background: var(--m-info); border-color: var(--surface); }
 .legend .fl-key { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .legend .fl-key span { padding: 0 5px; border-radius: 4px; background: var(--flc); color: var(--flo); font-size: 11px; font-weight: 700; line-height: 1.5; }
+/* the pool's ripples (同系色の濃淡, the CUD guidebook's texture): a pattern in #map <defs> (index.html) drawn in the
+   water's own colours, so the night plan takes them too */
+#map .k-water { fill: url(#cud-water) var(--m-water); }
+/* the places of the campus (its pins, the school's dashed outline and name, the rings and the end of a way): a crimson
+   on the map and its legend, so that red means a place and the way is the route's ultramarine; a thin halo keeps the
+   pins clear where they stand on trees */
+#map, .legend { --accent: #a3175a; --accent-ink: #9a1253; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(#map, .legend) { --accent: #eb6a9e; --accent-ink: #f48ab2; } }
+:root:is([data-theme="dark"], .starry) :is(#map, .legend) { --accent: #eb6a9e; --accent-ink: #f48ab2; }
+#map .pin.k-poi { filter: drop-shadow(0 0 1.2px var(--m-poi-halo)); }
 
 /* ================================================================ Favourites on the map
    Every place that holds a project the visitor has starred is marked on the map (app.js, syncFavs): a room or a hall
@@ -2316,6 +2485,10 @@ svg.pict { fill: currentColor; stroke: none; }
 .legend svg.sym.fav .fb-star { stroke: none; }
 /* the heading of the home's favourites with 地図で見る at its right */
 .sec-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+/* its button never breaks (Show list, See on map); a longer English heading wraps as one line of text, its count
+   right after its last word (not a column of its own between the heading and the button) */
+.sec-row > .link-btn { flex: none; white-space: nowrap; }
+.sec-row > .sec-title:lang(en) { display: block; }
 
 /* ------------------------------------------------------------ tab bar: floating glass
    The bar of tabs is a capsule of glass that floats over the views, inset from the edges of the screen. It blurs and

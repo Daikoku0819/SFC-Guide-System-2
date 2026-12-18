@@ -1,0 +1,3477 @@
+{
+ "version": 1,
+ "entries": {
+  "meta/school": {
+   "ja": "慶應義塾湘南藤沢中等部・高等部",
+   "en": "Keio Shonan Fujisawa Junior & Senior High School",
+   "note": "Glossary school.full."
+  },
+  "meta/title": {
+   "ja": "第35回文化祭",
+   "en": "35th School Festival",
+   "note": "Glossary fes.title (name of the event, Title Case)."
+  },
+  "meta/theme": {
+   "ja": "Canvas",
+   "en": "Canvas",
+   "note": "The theme is printed in English (p.01)."
+  },
+  "meta/days/0/dow": {
+   "ja": "土",
+   "en": "Sat",
+   "note": "Glossary day.sat. Day label: Sat 11/14 (the date label 11/14 stays as it is)."
+  },
+  "meta/days/1/dow": {
+   "ja": "日",
+   "en": "Sun",
+   "note": "Glossary day.sun. Day label: Sun 11/15."
+  },
+  "meta/source": {
+   "ja": "配布パンフレットを撮影した写真をもとに作成",
+   "en": "Made from photos of the pamphlet handed out at the festival",
+   "note": "Glossary phrase (no period, as in the Japanese). The app completes the Japanese with したガイドです / しました; in English use it as a phrase of its own (it starts with a capital)."
+  },
+  "theme/lead": {
+   "ja": "まっさらなキャンバスに絵の具を重ねるように、自由に、自分たちだけの作品を創り出す場所。",
+   "en": "A place where we freely create works all our own, like layering paint on a blank canvas."
+  },
+  "theme/body/0": {
+   "ja": "本校に集う多様な生徒たちの個性が「色」となり、この文化祭というキャンバスの上で複雑に重なり合います。一人ひとりの個性を表現した、唯一無二の最高の作品ができることを願い、今年度のテーマを「Canvas」としました。",
+   "en": "The individuality of the many different students who gather at our school becomes \"color\" that overlaps in complex layers on the canvas of this school festival. Hoping to create a one-of-a-kind, truly great work that expresses the individuality of each and every person, we chose \"Canvas\" as this year's theme."
+  },
+  "theme/body/1": {
+   "ja": "生徒たちが織りなす、鮮やかで彩り豊かなキャンバスを、ぜひお楽しみください！",
+   "en": "Please enjoy the vivid, colorful canvas that the students weave together!"
+  },
+  "theme/posterTitle": {
+   "ja": "ポスター作成者のコメント",
+   "en": "Comment from the poster artist"
+  },
+  "theme/poster": {
+   "ja": "キャンバスから溢れ出している絵具や様々な物は、私たちのチャレンジの自由さや可能性、個性を表しています。中心の少女は、私たち生徒の象徴として描きました。楽しそうに、果敢に可能性に飛び込んで行く姿を表現してみました。絵具や物の鮮やかな色彩がキャンバスから勢いよく溢れてくる様子は、文化祭の活気や賑わいを表しています。来場者の皆様には、文化祭の盛り上がりを表紙からも感じて頂くことができれば幸いです。",
+   "en": "The paint and all kinds of things spilling out of the canvas stand for the freedom and the possibilities of the challenges we take on, and for our individuality. The girl in the center was drawn as a symbol of us students, and she is shown diving happily and boldly into possibility. The vivid colors of the paint and the objects bursting out of the canvas show the energy and buzz of the school festival. It would be wonderful if visitors could feel the excitement of the festival from the cover, too.",
+   "note": "The Japanese does not say whether one person or several made the poster: the English avoids \"I\" and \"we\" for the artist."
+  },
+  "groups/class/name": {
+   "ja": "クラス企画",
+   "en": "Class Projects",
+   "note": "The app shows the group as a filter chip without 企画/販売 (クラス, 文連 ...); a short English chip: Classes."
+  },
+  "groups/bunren/name": {
+   "ja": "文連企画",
+   "en": "Cultural Club Projects",
+   "note": "The app shows the group as a filter chip without 企画/販売 (クラス, 文連 ...); a short English chip: Cultural Clubs."
+  },
+  "groups/stage/name": {
+   "ja": "ステージ企画",
+   "en": "Stage Performances",
+   "note": "The app shows the group as a filter chip without 企画/販売 (クラス, 文連 ...); a short English chip: Stage."
+  },
+  "groups/teacher/name": {
+   "ja": "教員企画",
+   "en": "Teacher Projects",
+   "note": "The app shows the group as a filter chip without 企画/販売 (クラス, 文連 ...); a short English chip: Teachers."
+  },
+  "groups/volunteer/name": {
+   "ja": "有志企画",
+   "en": "Volunteer Projects",
+   "note": "The app shows the group as a filter chip without 企画/販売 (クラス, 文連 ...); a short English chip: Volunteers."
+  },
+  "groups/food/name": {
+   "ja": "飲食販売",
+   "en": "Food and Drink",
+   "note": "The app shows the group as a filter chip without 企画/販売 (クラス, 文連 ...); a short English chip: Food."
+  },
+  "places/r161/name": {
+   "ja": "161教室",
+   "en": "Room 161"
+  },
+  "places/r161/bldg": {
+   "ja": "南校舎",
+   "en": "South Building"
+  },
+  "places/r161/short": {
+   "ja": "161",
+   "en": "161",
+   "note": "Room number: the same in English."
+  },
+  "places/r161/area": {
+   "ja": "南校舎1階",
+   "en": "South Building, 1st floor"
+  },
+  "places/r162/name": {
+   "ja": "162教室",
+   "en": "Room 162"
+  },
+  "places/r162/bldg": {
+   "ja": "南校舎",
+   "en": "South Building"
+  },
+  "places/r162/short": {
+   "ja": "162",
+   "en": "162",
+   "note": "Room number: the same in English."
+  },
+  "places/r162/area": {
+   "ja": "南校舎1階",
+   "en": "South Building, 1st floor"
+  },
+  "places/r163/name": {
+   "ja": "163教室",
+   "en": "Room 163"
+  },
+  "places/r163/bldg": {
+   "ja": "南校舎",
+   "en": "South Building"
+  },
+  "places/r163/short": {
+   "ja": "163",
+   "en": "163",
+   "note": "Room number: the same in English."
+  },
+  "places/r163/area": {
+   "ja": "南校舎1階",
+   "en": "South Building, 1st floor"
+  },
+  "places/r164/name": {
+   "ja": "164教室",
+   "en": "Room 164"
+  },
+  "places/r164/bldg": {
+   "ja": "南校舎",
+   "en": "South Building"
+  },
+  "places/r164/short": {
+   "ja": "164",
+   "en": "164",
+   "note": "Room number: the same in English."
+  },
+  "places/r164/area": {
+   "ja": "南校舎1階",
+   "en": "South Building, 1st floor"
+  },
+  "places/r165/name": {
+   "ja": "165教室",
+   "en": "Room 165"
+  },
+  "places/r165/bldg": {
+   "ja": "南校舎",
+   "en": "South Building"
+  },
+  "places/r165/short": {
+   "ja": "165",
+   "en": "165",
+   "note": "Room number: the same in English."
+  },
+  "places/r165/area": {
+   "ja": "南校舎1階",
+   "en": "South Building, 1st floor"
+  },
+  "places/r166/name": {
+   "ja": "166教室",
+   "en": "Room 166"
+  },
+  "places/r166/bldg": {
+   "ja": "南校舎",
+   "en": "South Building"
+  },
+  "places/r166/short": {
+   "ja": "166",
+   "en": "166",
+   "note": "Room number: the same in English."
+  },
+  "places/r166/area": {
+   "ja": "南校舎1階",
+   "en": "South Building, 1st floor"
+  },
+  "places/r152/name": {
+   "ja": "152教室",
+   "en": "Room 152"
+  },
+  "places/r152/bldg": {
+   "ja": "南校舎",
+   "en": "South Building"
+  },
+  "places/r152/short": {
+   "ja": "152",
+   "en": "152",
+   "note": "Room number: the same in English."
+  },
+  "places/r152/area": {
+   "ja": "南校舎地下1階",
+   "en": "South Building, B1F",
+   "note": "B1F = basement level 1 (glossary floor.b1): South Building, B1F."
+  },
+  "places/r153/name": {
+   "ja": "153教室",
+   "en": "Room 153"
+  },
+  "places/r153/bldg": {
+   "ja": "南校舎",
+   "en": "South Building"
+  },
+  "places/r153/short": {
+   "ja": "153",
+   "en": "153",
+   "note": "Room number: the same in English."
+  },
+  "places/r153/area": {
+   "ja": "南校舎地下1階",
+   "en": "South Building, B1F"
+  },
+  "places/r154/name": {
+   "ja": "154教室",
+   "en": "Room 154"
+  },
+  "places/r154/bldg": {
+   "ja": "南校舎",
+   "en": "South Building"
+  },
+  "places/r154/short": {
+   "ja": "154",
+   "en": "154",
+   "note": "Room number: the same in English."
+  },
+  "places/r154/area": {
+   "ja": "南校舎地下1階",
+   "en": "South Building, B1F"
+  },
+  "places/r155/name": {
+   "ja": "155教室",
+   "en": "Room 155"
+  },
+  "places/r155/bldg": {
+   "ja": "南校舎",
+   "en": "South Building"
+  },
+  "places/r155/short": {
+   "ja": "155",
+   "en": "155",
+   "note": "Room number: the same in English."
+  },
+  "places/r155/area": {
+   "ja": "南校舎地下1階",
+   "en": "South Building, B1F"
+  },
+  "places/r156/name": {
+   "ja": "156教室",
+   "en": "Room 156"
+  },
+  "places/r156/bldg": {
+   "ja": "南校舎",
+   "en": "South Building"
+  },
+  "places/r156/short": {
+   "ja": "156",
+   "en": "156",
+   "note": "Room number: the same in English."
+  },
+  "places/r156/area": {
+   "ja": "南校舎地下1階",
+   "en": "South Building, B1F"
+  },
+  "places/r150/name": {
+   "ja": "150番教室",
+   "en": "Room 150"
+  },
+  "places/r150/bldg": {
+   "ja": "南校舎",
+   "en": "South Building"
+  },
+  "places/r150/short": {
+   "ja": "150",
+   "en": "150",
+   "note": "Room number: the same in English."
+  },
+  "places/r150/area": {
+   "ja": "150番教室",
+   "en": "Room 150"
+  },
+  "places/foyer150/name": {
+   "ja": "150番教室前ホワイエ",
+   "en": "Foyer in front of Room 150"
+  },
+  "places/foyer150/bldg": {
+   "ja": "南校舎",
+   "en": "South Building"
+  },
+  "places/foyer150/short": {
+   "ja": "ホワイエ",
+   "en": "Foyer"
+  },
+  "places/foyer150/area": {
+   "ja": "南校舎1階",
+   "en": "South Building, 1st floor"
+  },
+  "places/r101/name": {
+   "ja": "101教室",
+   "en": "Room 101"
+  },
+  "places/r101/bldg": {
+   "ja": "教室棟（プール側）",
+   "en": "Classroom Building (Pool Side)"
+  },
+  "places/r101/short": {
+   "ja": "101",
+   "en": "101",
+   "note": "Room number: the same in English."
+  },
+  "places/r101/area": {
+   "ja": "教室棟（プール側）1階",
+   "en": "Classroom Building (Pool Side), 1st floor"
+  },
+  "places/r102/name": {
+   "ja": "102教室",
+   "en": "Room 102"
+  },
+  "places/r102/bldg": {
+   "ja": "教室棟（プール側）",
+   "en": "Classroom Building (Pool Side)"
+  },
+  "places/r102/short": {
+   "ja": "102",
+   "en": "102",
+   "note": "Room number: the same in English."
+  },
+  "places/r102/area": {
+   "ja": "教室棟（プール側）1階",
+   "en": "Classroom Building (Pool Side), 1st floor"
+  },
+  "places/r103/name": {
+   "ja": "103教室",
+   "en": "Room 103"
+  },
+  "places/r103/bldg": {
+   "ja": "教室棟（プール側）",
+   "en": "Classroom Building (Pool Side)"
+  },
+  "places/r103/short": {
+   "ja": "103",
+   "en": "103",
+   "note": "Room number: the same in English."
+  },
+  "places/r103/area": {
+   "ja": "教室棟（プール側）1階",
+   "en": "Classroom Building (Pool Side), 1st floor"
+  },
+  "places/r104/name": {
+   "ja": "104教室",
+   "en": "Room 104"
+  },
+  "places/r104/bldg": {
+   "ja": "教室棟（プール側）",
+   "en": "Classroom Building (Pool Side)"
+  },
+  "places/r104/short": {
+   "ja": "104",
+   "en": "104",
+   "note": "Room number: the same in English."
+  },
+  "places/r104/area": {
+   "ja": "教室棟（プール側）1階",
+   "en": "Classroom Building (Pool Side), 1st floor"
+  },
+  "places/r105/name": {
+   "ja": "105教室",
+   "en": "Room 105"
+  },
+  "places/r105/bldg": {
+   "ja": "教室棟（プール側）",
+   "en": "Classroom Building (Pool Side)"
+  },
+  "places/r105/short": {
+   "ja": "105",
+   "en": "105",
+   "note": "Room number: the same in English."
+  },
+  "places/r105/area": {
+   "ja": "教室棟（プール側）1階",
+   "en": "Classroom Building (Pool Side), 1st floor"
+  },
+  "places/r201/name": {
+   "ja": "201教室",
+   "en": "Room 201"
+  },
+  "places/r201/bldg": {
+   "ja": "教室棟（プール側）",
+   "en": "Classroom Building (Pool Side)"
+  },
+  "places/r201/short": {
+   "ja": "201",
+   "en": "201",
+   "note": "Room number: the same in English."
+  },
+  "places/r201/area": {
+   "ja": "教室棟（プール側）2階",
+   "en": "Classroom Building (Pool Side), 2nd floor"
+  },
+  "places/r202/name": {
+   "ja": "202教室",
+   "en": "Room 202"
+  },
+  "places/r202/bldg": {
+   "ja": "教室棟（プール側）",
+   "en": "Classroom Building (Pool Side)"
+  },
+  "places/r202/short": {
+   "ja": "202",
+   "en": "202",
+   "note": "Room number: the same in English."
+  },
+  "places/r202/area": {
+   "ja": "教室棟（プール側）2階",
+   "en": "Classroom Building (Pool Side), 2nd floor"
+  },
+  "places/r203/name": {
+   "ja": "203教室",
+   "en": "Room 203"
+  },
+  "places/r203/bldg": {
+   "ja": "教室棟（プール側）",
+   "en": "Classroom Building (Pool Side)"
+  },
+  "places/r203/short": {
+   "ja": "203",
+   "en": "203",
+   "note": "Room number: the same in English."
+  },
+  "places/r203/area": {
+   "ja": "教室棟（プール側）2階",
+   "en": "Classroom Building (Pool Side), 2nd floor"
+  },
+  "places/r204/name": {
+   "ja": "204教室",
+   "en": "Room 204"
+  },
+  "places/r204/bldg": {
+   "ja": "教室棟（プール側）",
+   "en": "Classroom Building (Pool Side)"
+  },
+  "places/r204/short": {
+   "ja": "204",
+   "en": "204",
+   "note": "Room number: the same in English."
+  },
+  "places/r204/area": {
+   "ja": "教室棟（プール側）2階",
+   "en": "Classroom Building (Pool Side), 2nd floor"
+  },
+  "places/r205/name": {
+   "ja": "205教室",
+   "en": "Room 205"
+  },
+  "places/r205/bldg": {
+   "ja": "教室棟（プール側）",
+   "en": "Classroom Building (Pool Side)"
+  },
+  "places/r205/short": {
+   "ja": "205",
+   "en": "205",
+   "note": "Room number: the same in English."
+  },
+  "places/r205/area": {
+   "ja": "教室棟（プール側）2階",
+   "en": "Classroom Building (Pool Side), 2nd floor"
+  },
+  "places/r206/name": {
+   "ja": "206教室",
+   "en": "Room 206"
+  },
+  "places/r206/bldg": {
+   "ja": "教室棟（プール側）",
+   "en": "Classroom Building (Pool Side)"
+  },
+  "places/r206/short": {
+   "ja": "206",
+   "en": "206",
+   "note": "Room number: the same in English."
+  },
+  "places/r206/area": {
+   "ja": "教室棟（プール側）2階",
+   "en": "Classroom Building (Pool Side), 2nd floor"
+  },
+  "places/r107/name": {
+   "ja": "107教室",
+   "en": "Room 107"
+  },
+  "places/r107/bldg": {
+   "ja": "教室棟（グラウンド側）",
+   "en": "Classroom Building (Field Side)"
+  },
+  "places/r107/short": {
+   "ja": "107",
+   "en": "107",
+   "note": "Room number: the same in English."
+  },
+  "places/r107/area": {
+   "ja": "教室棟（グラウンド側）1階",
+   "en": "Classroom Building (Field Side), 1st floor"
+  },
+  "places/r108/name": {
+   "ja": "108教室",
+   "en": "Room 108"
+  },
+  "places/r108/bldg": {
+   "ja": "教室棟（グラウンド側）",
+   "en": "Classroom Building (Field Side)"
+  },
+  "places/r108/short": {
+   "ja": "108",
+   "en": "108",
+   "note": "Room number: the same in English."
+  },
+  "places/r108/area": {
+   "ja": "教室棟（グラウンド側）1階",
+   "en": "Classroom Building (Field Side), 1st floor"
+  },
+  "places/r109/name": {
+   "ja": "109教室",
+   "en": "Room 109"
+  },
+  "places/r109/bldg": {
+   "ja": "教室棟（グラウンド側）",
+   "en": "Classroom Building (Field Side)"
+  },
+  "places/r109/short": {
+   "ja": "109",
+   "en": "109",
+   "note": "Room number: the same in English."
+  },
+  "places/r109/area": {
+   "ja": "教室棟（グラウンド側）1階",
+   "en": "Classroom Building (Field Side), 1st floor"
+  },
+  "places/r110/name": {
+   "ja": "110教室",
+   "en": "Room 110"
+  },
+  "places/r110/bldg": {
+   "ja": "教室棟（グラウンド側）",
+   "en": "Classroom Building (Field Side)"
+  },
+  "places/r110/short": {
+   "ja": "110",
+   "en": "110",
+   "note": "Room number: the same in English."
+  },
+  "places/r110/area": {
+   "ja": "教室棟（グラウンド側）1階",
+   "en": "Classroom Building (Field Side), 1st floor"
+  },
+  "places/r111/name": {
+   "ja": "111教室",
+   "en": "Room 111"
+  },
+  "places/r111/bldg": {
+   "ja": "教室棟（グラウンド側）",
+   "en": "Classroom Building (Field Side)"
+  },
+  "places/r111/short": {
+   "ja": "111",
+   "en": "111",
+   "note": "Room number: the same in English."
+  },
+  "places/r111/area": {
+   "ja": "教室棟（グラウンド側）1階",
+   "en": "Classroom Building (Field Side), 1st floor"
+  },
+  "places/r112/name": {
+   "ja": "112教室",
+   "en": "Room 112"
+  },
+  "places/r112/bldg": {
+   "ja": "教室棟（グラウンド側）",
+   "en": "Classroom Building (Field Side)"
+  },
+  "places/r112/short": {
+   "ja": "112",
+   "en": "112",
+   "note": "Room number: the same in English."
+  },
+  "places/r112/area": {
+   "ja": "教室棟（グラウンド側）1階",
+   "en": "Classroom Building (Field Side), 1st floor"
+  },
+  "places/r207/name": {
+   "ja": "207教室",
+   "en": "Room 207"
+  },
+  "places/r207/bldg": {
+   "ja": "教室棟（グラウンド側）",
+   "en": "Classroom Building (Field Side)"
+  },
+  "places/r207/short": {
+   "ja": "207",
+   "en": "207",
+   "note": "Room number: the same in English."
+  },
+  "places/r207/area": {
+   "ja": "教室棟（グラウンド側）2階",
+   "en": "Classroom Building (Field Side), 2nd floor"
+  },
+  "places/r208/name": {
+   "ja": "208教室",
+   "en": "Room 208"
+  },
+  "places/r208/bldg": {
+   "ja": "教室棟（グラウンド側）",
+   "en": "Classroom Building (Field Side)"
+  },
+  "places/r208/short": {
+   "ja": "208",
+   "en": "208",
+   "note": "Room number: the same in English."
+  },
+  "places/r208/area": {
+   "ja": "教室棟（グラウンド側）2階",
+   "en": "Classroom Building (Field Side), 2nd floor"
+  },
+  "places/r209/name": {
+   "ja": "209教室",
+   "en": "Room 209"
+  },
+  "places/r209/bldg": {
+   "ja": "教室棟（グラウンド側）",
+   "en": "Classroom Building (Field Side)"
+  },
+  "places/r209/short": {
+   "ja": "209",
+   "en": "209",
+   "note": "Room number: the same in English."
+  },
+  "places/r209/area": {
+   "ja": "教室棟（グラウンド側）2階",
+   "en": "Classroom Building (Field Side), 2nd floor"
+  },
+  "places/r210/name": {
+   "ja": "210教室",
+   "en": "Room 210"
+  },
+  "places/r210/bldg": {
+   "ja": "教室棟（グラウンド側）",
+   "en": "Classroom Building (Field Side)"
+  },
+  "places/r210/short": {
+   "ja": "210",
+   "en": "210",
+   "note": "Room number: the same in English."
+  },
+  "places/r210/area": {
+   "ja": "教室棟（グラウンド側）2階",
+   "en": "Classroom Building (Field Side), 2nd floor"
+  },
+  "places/r211/name": {
+   "ja": "211教室",
+   "en": "Room 211"
+  },
+  "places/r211/bldg": {
+   "ja": "教室棟（グラウンド側）",
+   "en": "Classroom Building (Field Side)"
+  },
+  "places/r211/short": {
+   "ja": "211",
+   "en": "211",
+   "note": "Room number: the same in English."
+  },
+  "places/r211/area": {
+   "ja": "教室棟（グラウンド側）2階",
+   "en": "Classroom Building (Field Side), 2nd floor"
+  },
+  "places/r212/name": {
+   "ja": "212教室",
+   "en": "Room 212"
+  },
+  "places/r212/bldg": {
+   "ja": "教室棟（グラウンド側）",
+   "en": "Classroom Building (Field Side)"
+  },
+  "places/r212/short": {
+   "ja": "212",
+   "en": "212",
+   "note": "Room number: the same in English."
+  },
+  "places/r212/area": {
+   "ja": "教室棟（グラウンド側）2階",
+   "en": "Classroom Building (Field Side), 2nd floor"
+  },
+  "places/kokusai/name": {
+   "ja": "国際交流室",
+   "en": "International Exchange Room"
+  },
+  "places/kokusai/bldg": {
+   "ja": "共用棟",
+   "en": "Main Building"
+  },
+  "places/kokusai/area": {
+   "ja": "共用棟1階",
+   "en": "Main Building, 1st floor"
+  },
+  "places/lobby2/name": {
+   "ja": "教員室前ロビー",
+   "en": "Lobby in front of the Teachers' Room"
+  },
+  "places/lobby2/bldg": {
+   "ja": "共用棟",
+   "en": "Main Building"
+  },
+  "places/lobby2/area": {
+   "ja": "共用棟2階",
+   "en": "Main Building, 2nd floor"
+  },
+  "places/rikab/name": {
+   "ja": "理科室B",
+   "en": "Science Lab B"
+  },
+  "places/rikab/bldg": {
+   "ja": "共用棟",
+   "en": "Main Building"
+  },
+  "places/rikab/area": {
+   "ja": "共用棟3階",
+   "en": "Main Building, 3rd floor"
+  },
+  "places/avca/name": {
+   "ja": "AVC-A教室",
+   "en": "Room AVC-A"
+  },
+  "places/avca/bldg": {
+   "ja": "事務室棟",
+   "en": "Office Building"
+  },
+  "places/avca/area": {
+   "ja": "事務室棟2階",
+   "en": "Office Building, 2nd floor"
+  },
+  "places/avca/note": {
+   "ja": "この場所は、パンフレット p.9の校舎全体平面図と p.25の詳細マップで位置が異なります。このガイドの地図は p.9の平面図に合わせています。会場の掲示でご確認ください。",
+   "en": "The location of this place differs between the school floor plan (pamphlet p. 9) and the detail map (p. 25). The map in this guide follows the floor plan on p. 9. Please check the signs at the venue.",
+   "note": "Glossary phrase (Office Building 2F location note)."
+  },
+  "places/hifuku/name": {
+   "ja": "家庭科被服室",
+   "en": "Home Economics Sewing Room"
+  },
+  "places/hifuku/bldg": {
+   "ja": "事務室棟",
+   "en": "Office Building"
+  },
+  "places/hifuku/short": {
+   "ja": "被服室",
+   "en": "Sewing Room"
+  },
+  "places/hifuku/area": {
+   "ja": "事務室棟2階",
+   "en": "Office Building, 2nd floor"
+  },
+  "places/hifuku/note": {
+   "ja": "この場所は、パンフレット p.9の校舎全体平面図と p.25の詳細マップで位置が異なります。このガイドの地図は p.9の平面図に合わせています。会場の掲示でご確認ください。",
+   "en": "The location of this place differs between the school floor plan (pamphlet p. 9) and the detail map (p. 25). The map in this guide follows the floor plan on p. 9. Please check the signs at the venue.",
+   "note": "Glossary phrase (Office Building 2F location note)."
+  },
+  "places/gijutsu/name": {
+   "ja": "技術室",
+   "en": "Technology Room"
+  },
+  "places/gijutsu/bldg": {
+   "ja": "事務室棟",
+   "en": "Office Building"
+  },
+  "places/gijutsu/area": {
+   "ja": "事務室棟2階",
+   "en": "Office Building, 2nd floor"
+  },
+  "places/jimu2f/name": {
+   "ja": "事務室棟2階廊下",
+   "en": "Office Building, 2nd floor hallway",
+   "note": "Starts with its area (Office Building, 2nd floor), as the Japanese does, so app.where() shows the name alone in both languages."
+  },
+  "places/jimu2f/bldg": {
+   "ja": "事務室棟",
+   "en": "Office Building"
+  },
+  "places/jimu2f/short": {
+   "ja": "2階廊下",
+   "en": "2F hallway"
+  },
+  "places/jimu2f/area": {
+   "ja": "事務室棟2階",
+   "en": "Office Building, 2nd floor"
+  },
+  "places/jimu2f/note": {
+   "ja": "この場所は、パンフレット p.9の校舎全体平面図と p.25の詳細マップで位置が異なります。このガイドの地図は p.9の平面図に合わせています。会場の掲示でご確認ください。",
+   "en": "The location of this place differs between the school floor plan (pamphlet p. 9) and the detail map (p. 25). The map in this guide follows the floor plan on p. 9. Please check the signs at the venue.",
+   "note": "Glossary phrase (Office Building 2F location note)."
+  },
+  "places/bc/name": {
+   "ja": "BC会議室（文化祭本部）",
+   "en": "School Festival Headquarters (Room BC)",
+   "note": "Glossary room.bc-honbu: the pamphlet English of information[1] names it School Festival Headquarters (Room BC)."
+  },
+  "places/bc/bldg": {
+   "ja": "事務室棟",
+   "en": "Office Building"
+  },
+  "places/bc/short": {
+   "ja": "文化祭本部",
+   "en": "Festival HQ"
+  },
+  "places/bc/area": {
+   "ja": "事務室棟1階",
+   "en": "Office Building, 1st floor"
+  },
+  "places/bc/note": {
+   "ja": "迷子・落とし物・その他お困りの際はこちらへ。",
+   "en": "Come here for lost children, lost items or any other help.",
+   "note": "Glossary phrase (HQ note)."
+  },
+  "places/jimu/name": {
+   "ja": "事務室",
+   "en": "Main Office"
+  },
+  "places/jimu/bldg": {
+   "ja": "事務室棟",
+   "en": "Office Building"
+  },
+  "places/jimu/area": {
+   "ja": "事務室棟1階",
+   "en": "Office Building, 1st floor"
+  },
+  "places/jimu/note": {
+   "ja": "公衆電話は事務室棟1階を入って事務室正面にあります。",
+   "en": "The public phone is inside the Office Building on the 1st floor, in front of the Main Office.",
+   "note": "Glossary word.shomen. The words 1階を入って come from information[5], where they lie under a glare spot in the photo of p.00 (tx/general.json uncertain[0]: best reading, a floor number is involved); kept as stated."
+  },
+  "places/uketsuke/name": {
+   "ja": "受付",
+   "en": "Reception"
+  },
+  "places/uketsuke/bldg": {
+   "ja": "事務室棟前",
+   "en": "In front of the Office Building",
+   "note": "Capitalized: shown as a label (building filter, route list). In running text: in front of the Office Building."
+  },
+  "places/uketsuke/area": {
+   "ja": "事務室棟前",
+   "en": "In front of the Office Building",
+   "note": "Capitalized: shown as a label. In running text: in front of the Office Building."
+  },
+  "places/r406/name": {
+   "ja": "406教室",
+   "en": "Room 406"
+  },
+  "places/r406/bldg": {
+   "ja": "西校舎",
+   "en": "West Building"
+  },
+  "places/r406/short": {
+   "ja": "406",
+   "en": "406",
+   "note": "Room number: the same in English."
+  },
+  "places/r406/area": {
+   "ja": "西校舎1階",
+   "en": "West Building, 1st floor"
+  },
+  "places/lawn-a/name": {
+   "ja": "芝生（教室棟側）",
+   "en": "Lawn (Classroom Building side)"
+  },
+  "places/lawn-a/bldg": {
+   "ja": "芝生",
+   "en": "Lawn"
+  },
+  "places/lawn-a/short": {
+   "ja": "芝生",
+   "en": "Lawn"
+  },
+  "places/lawn-a/area": {
+   "ja": "芝生",
+   "en": "Lawn"
+  },
+  "places/lawn-a/note": {
+   "ja": "雨天時は第1体育館内西側に移動します。",
+   "en": "If it rains, this moves indoors to the west side of Gym 1.",
+   "note": "Glossary phrase (rain note)."
+  },
+  "places/lawn-b/name": {
+   "ja": "芝生（第一体育館側）",
+   "en": "Lawn (Gym 1 side)"
+  },
+  "places/lawn-b/bldg": {
+   "ja": "芝生",
+   "en": "Lawn"
+  },
+  "places/lawn-b/short": {
+   "ja": "芝生",
+   "en": "Lawn"
+  },
+  "places/lawn-b/area": {
+   "ja": "芝生",
+   "en": "Lawn"
+  },
+  "places/lawn-b/note": {
+   "ja": "雨天時は第1体育館内西側に移動します。",
+   "en": "If it rains, this moves indoors to the west side of Gym 1.",
+   "note": "Glossary phrase (rain note)."
+  },
+  "places/gym1/name": {
+   "ja": "第1体育館（飲食エリア）",
+   "en": "Gym 1 (Food Area)"
+  },
+  "places/gym1/bldg": {
+   "ja": "第1体育館",
+   "en": "Gym 1"
+  },
+  "places/gym1/short": {
+   "ja": "第1体育館",
+   "en": "Gym 1"
+  },
+  "places/gym1/area": {
+   "ja": "第1体育館",
+   "en": "Gym 1"
+  },
+  "places/gym2/name": {
+   "ja": "第2体育館",
+   "en": "Gym 2"
+  },
+  "places/gym2/bldg": {
+   "ja": "第2体育館",
+   "en": "Gym 2"
+  },
+  "places/gym2/area": {
+   "ja": "第2体育館",
+   "en": "Gym 2"
+  },
+  "places/gym2/note": {
+   "ja": "土足禁止です。入口で靴袋を配布します。",
+   "en": "No outdoor shoes: please take off your shoes. Shoe bags are handed out at the entrance.",
+   "note": "Glossary phrase.no-shoes (Gym 2 shoe note): 土足禁止 explained."
+  },
+  "places/gym3/name": {
+   "ja": "第3体育館",
+   "en": "Gym 3"
+  },
+  "places/gym3/bldg": {
+   "ja": "第3体育館",
+   "en": "Gym 3"
+  },
+  "places/gym3/area": {
+   "ja": "第3体育館",
+   "en": "Gym 3"
+  },
+  "places/deco-1a/name": {
+   "ja": "206-207階段前",
+   "en": "In front of the stairs between Rooms 206 and 207"
+  },
+  "places/deco-1a/bldg": {
+   "ja": "教室棟",
+   "en": "Classroom Building"
+  },
+  "places/deco-1a/area": {
+   "ja": "教室棟2階",
+   "en": "Classroom Building, 2nd floor"
+  },
+  "places/deco-1b/name": {
+   "ja": "教員室前ガラス",
+   "en": "Glass wall in front of the Teachers' Room"
+  },
+  "places/deco-1b/bldg": {
+   "ja": "共用棟",
+   "en": "Main Building"
+  },
+  "places/deco-1b/area": {
+   "ja": "共用棟2階",
+   "en": "Main Building, 2nd floor"
+  },
+  "places/deco-1c/name": {
+   "ja": "150番教室前",
+   "en": "In front of Room 150",
+   "note": "In front of Room 150 (glossary area.150mae)."
+  },
+  "places/deco-1c/bldg": {
+   "ja": "南校舎",
+   "en": "South Building"
+  },
+  "places/deco-1c/area": {
+   "ja": "南校舎1階",
+   "en": "South Building, 1st floor"
+  },
+  "places/deco-1d/name": {
+   "ja": "図書室前ガラス",
+   "en": "Glass wall in front of the Library"
+  },
+  "places/deco-1d/bldg": {
+   "ja": "共用棟",
+   "en": "Main Building"
+  },
+  "places/deco-1d/area": {
+   "ja": "共用棟1階",
+   "en": "Main Building, 1st floor"
+  },
+  "places/deco-1ef/name": {
+   "ja": "共用棟ガラス",
+   "en": "Main Building glass walls"
+  },
+  "places/deco-1ef/bldg": {
+   "ja": "共用棟",
+   "en": "Main Building"
+  },
+  "places/deco-1ef/area": {
+   "ja": "共用棟",
+   "en": "Main Building"
+  },
+  "projects/c-1a/org": {
+   "ja": "1A",
+   "en": "Class 1A",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-1a/orgShort": {
+   "ja": "1A",
+   "en": "1A",
+   "note": "Class code alone, as on the plans (org: Class 1A)."
+  },
+  "projects/c-1a/title": {
+   "ja": "The colors of SFC",
+   "en": "The colors of SFC",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/c-1a/type": {
+   "ja": "装飾",
+   "en": "Decoration"
+  },
+  "projects/c-1a/desc": {
+   "ja": "日本の象徴、富士山。その頂上を目指すように私達は個性を輝かせ、成長しています。SFCキャンパスと1Aからの眺望を合わせた作品です。ぜひご覧ください。",
+   "en": "Mount Fuji, the symbol of Japan. As if aiming for its summit, we let our individuality shine as we grow. This work combines the SFC campus with the view from 1A. Please take a look."
+  },
+  "projects/c-1b/org": {
+   "ja": "1B",
+   "en": "Class 1B",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-1b/orgShort": {
+   "ja": "1B",
+   "en": "1B",
+   "note": "Class code alone, as on the plans (org: Class 1B)."
+  },
+  "projects/c-1b/title": {
+   "ja": "Growing up together",
+   "en": "Growing up together",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/c-1b/type": {
+   "ja": "装飾",
+   "en": "Decoration"
+  },
+  "projects/c-1b/desc": {
+   "ja": "共にそだつ、どこまでも。ケヤキの成長と仲間の絆を描きました。時間の経過につれて変わっていく景色と、SFCで過ごす6年間の姿を表しました。",
+   "en": "Growing together, on and on. We drew a zelkova tree growing and the bonds between friends. We showed the scenery that changes as time goes by, and what our six years at SFC look like.",
+   "note": "ケヤキ = Japanese zelkova (keyaki), a common tree in Japan."
+  },
+  "projects/c-1c/org": {
+   "ja": "1C",
+   "en": "Class 1C",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-1c/orgShort": {
+   "ja": "1C",
+   "en": "1C",
+   "note": "Class code alone, as on the plans (org: Class 1C)."
+  },
+  "projects/c-1c/title": {
+   "ja": "Vibe 〜活気〜",
+   "en": "Vibe: Full of Life",
+   "note": "Printed Vibe 〜活気〜: English Vibe plus the Japanese subtitle 活気 (liveliness, energy); the subtitle is translated, a colon replaces the wave dashes."
+  },
+  "projects/c-1c/type": {
+   "ja": "装飾",
+   "en": "Decoration"
+  },
+  "projects/c-1c/desc": {
+   "ja": "1Cでは全員の手形を使い、花束や絵の具を再現しました！私たちが1つにまとまって描いた個性溢れる「Canvas」をぜひご覧ください！",
+   "en": "In 1C, we used everyone's handprints to recreate bouquets of flowers and paint! Come and see the \"Canvas\" full of individuality that we painted together as one!"
+  },
+  "projects/c-1d/org": {
+   "ja": "1D",
+   "en": "Class 1D",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-1d/orgShort": {
+   "ja": "1D",
+   "en": "1D",
+   "note": "Class code alone, as on the plans (org: Class 1D)."
+  },
+  "projects/c-1d/title": {
+   "ja": "Rainbow Canvas",
+   "en": "Rainbow Canvas",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/c-1d/type": {
+   "ja": "装飾",
+   "en": "Decoration"
+  },
+  "projects/c-1d/desc": {
+   "ja": "世界中の人がキャンバスを彩る正面ガラス、そして私達生徒を表すカラフルな鳥がはばたく側面ガラス。みんなの個性が世界を彩る様子をぜひ見に来てください！",
+   "en": "On the front glass, people from all over the world color the canvas; on the side glass, colorful birds that stand for us students spread their wings. Come and see everyone's individuality coloring the world!"
+  },
+  "projects/c-1ef/org": {
+   "ja": "1E/F",
+   "en": "Classes 1E/F",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-1ef/orgShort": {
+   "ja": "1E/F",
+   "en": "1E/F",
+   "note": "Class code alone, as on the plans (org: Classes 1E/F)."
+  },
+  "projects/c-1ef/title": {
+   "ja": "Canvasを彩ろう",
+   "en": "Let's Color the Canvas",
+   "note": "Canvas is the theme word (printed in English), so it keeps its capital."
+  },
+  "projects/c-1ef/type": {
+   "ja": "装飾",
+   "en": "Decoration"
+  },
+  "projects/c-1ef/desc": {
+   "ja": "共用棟という大きくて真っ白なCanvas。そこに私たちE,F組75人は一人ひとりの個性を輝かせました。さあ、彩られたCanvasをどうぞご覧あれ！",
+   "en": "The Main Building is a big, pure white Canvas. On it, the 75 of us in classes E and F each let our individuality shine. Now, behold our colorful Canvas!",
+   "note": "E,F組 = classes E and F of the 1st year (1E and 1F). ご覧あれ is playfully old-fashioned: \"behold\"."
+  },
+  "projects/c-2a/org": {
+   "ja": "2A",
+   "en": "Class 2A",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-2a/orgShort": {
+   "ja": "2A",
+   "en": "2A",
+   "note": "Class code alone, as on the plans (org: Class 2A)."
+  },
+  "projects/c-2a/title": {
+   "ja": "2A×脱出ー暴走AIとパスワードの欠片",
+   "en": "2A × Escape: The Runaway AI and the Password Fragments",
+   "note": "The bar after 脱出 is read as ー but may be a dash (tx uncertain); in English it is a separator either way (colon). × kept as in the title."
+  },
+  "projects/c-2a/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-2a/desc": {
+   "ja": "近未来型美術館にて名画盗難事件発生！警備AIはこれを襲撃と誤認し、館内を封鎖した。AIによるシステムを停止し脱出せよ！",
+   "en": "A famous painting has been stolen from a near-future art museum! The security AI mistook this for an attack and locked down the building. Shut down the AI-run system and escape!"
+  },
+  "projects/c-2b/org": {
+   "ja": "2B",
+   "en": "Class 2B",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-2b/orgShort": {
+   "ja": "2B",
+   "en": "2B",
+   "note": "Class code alone, as on the plans (org: Class 2B)."
+  },
+  "projects/c-2b/title": {
+   "ja": "チャレンジしよう！1年生",
+   "en": "Take the Challenge: Be a 1st-Year Student!",
+   "note": "チャレンジしよう！1年生: the game lets you live as a 1st-year junior high student at SFC, so the challenge is the 1st year. The title may echo the correspondence course チャレンジ1年生; that reference is not carried."
+  },
+  "projects/c-2b/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-2b/desc": {
+   "ja": "SFCの中学1年生を体験できる、特別な人生ゲームを楽しみながら、自分にピッタリな色を見つけませんか？あなたはどんな色と出会えるでしょう。",
+   "en": "Why not play a special Game of Life where you can experience life as a 1st-year junior high student at SFC, and find the color that is just right for you? What color will you come across?",
+   "note": "人生ゲーム is the Japanese name of the board game The Game of Life."
+  },
+  "projects/c-2c/org": {
+   "ja": "2C",
+   "en": "Class 2C",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-2c/orgShort": {
+   "ja": "2C",
+   "en": "2C",
+   "note": "Class code alone, as on the plans (org: Class 2C)."
+  },
+  "projects/c-2c/title": {
+   "ja": "back 2 the Color",
+   "en": "back 2 the Color",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/c-2c/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-2c/desc": {
+   "ja": "ある日突然、何者かによって学校の色が盗まれてしまった。諸君、ゲームに勝って学校の色を取り戻してくれ！",
+   "en": "One day, out of the blue, someone stole the school's colors. Everyone, win the games and take back the school's colors!"
+  },
+  "projects/c-2d/org": {
+   "ja": "2D",
+   "en": "Class 2D",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-2d/orgShort": {
+   "ja": "2D",
+   "en": "2D",
+   "note": "Class code alone, as on the plans (org: Class 2D)."
+  },
+  "projects/c-2d/title": {
+   "ja": "2D美術館",
+   "en": "2D Art Museum",
+   "note": "2D is both the class name and \"two-dimensional\": the pun carries in English."
+  },
+  "projects/c-2d/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-2d/desc": {
+   "ja": "ある日、図書室の本を開くと未知の美術館へワープされた。そこは色のない作品だらけだった。色を取り戻してこの世界から脱出せよ！",
+   "en": "One day, when you opened a book in the library, you were warped into an unknown art museum. It was full of works without color. Take back the colors and escape from this world!"
+  },
+  "projects/c-2e/org": {
+   "ja": "2E",
+   "en": "Class 2E",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-2e/orgShort": {
+   "ja": "2E",
+   "en": "2E",
+   "note": "Class code alone, as on the plans (org: Class 2E)."
+  },
+  "projects/c-2e/title": {
+   "ja": "紙飛行機で旅に出よう！！",
+   "en": "Let's Travel by Paper Airplane!!"
+  },
+  "projects/c-2e/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-2e/desc": {
+   "ja": "クラス一人ひとりが折った紙飛行機を飛ばして宇宙か世界へ旅に出ます。そこで、旅先でクイズに答えて、オリジナルスタンプをゲット！無事帰国できるのか？",
+   "en": "Fly the paper airplanes that each of our classmates folded and set off on a trip to space or around the world. Answer quizzes at your destinations and get original stamps! Can you make it home safely?"
+  },
+  "projects/c-2f/org": {
+   "ja": "2F",
+   "en": "Class 2F",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-2f/orgShort": {
+   "ja": "2F",
+   "en": "2F",
+   "note": "Class code alone, as on the plans (org: Class 2F)."
+  },
+  "projects/c-2f/title": {
+   "ja": "BARSt",
+   "en": "BARSt",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/c-2f/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-2f/desc": {
+   "ja": "君は画家の光素（ピッカソ）。だが妻の闇暗（グロー）は描画に没頭する君に怒り、絵を破り家を出てしまう。ミニゲームを攻略して絵を直し、闇暗と仲直りしよう。",
+   "en": "You are the painter Pikkaso (\"Light\"). But your wife Guro (\"Dark\") gets angry that you are lost in your painting, tears up the picture and leaves home. Beat the mini-games to fix the picture and make up with Guro.",
+   "note": "Names: 光素（ピッカソ） and 闇暗（グロー）: kanji meaning light and darkness, read as names (ピッカソ plays on Picasso). The English gives the readings romanized (Hepburn: Pikkaso, Guro; UNCERTAIN, the intended Latin spelling is unknown) and the meaning of the kanji in parentheses, where the Japanese gives the reading."
+  },
+  "projects/c-3a/org": {
+   "ja": "3A",
+   "en": "Class 3A",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-3a/orgShort": {
+   "ja": "3A",
+   "en": "3A",
+   "note": "Class code alone, as on the plans (org: Class 3A)."
+  },
+  "projects/c-3a/title": {
+   "ja": "あなた、採用です。",
+   "en": "You're Hired."
+  },
+  "projects/c-3a/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-3a/desc": {
+   "ja": "真っ白なキャンバスに描かれる、あなたの物語。制作会社に入社したあなたは数々の試練を乗り越える。そこで見つけた自分だけの「人生の色」とは？",
+   "en": "Your story, painted on a pure white canvas. You join a production company and overcome one trial after another. What is the \"color of your life\" that you find there, the one that is yours alone?"
+  },
+  "projects/c-3b/org": {
+   "ja": "3B",
+   "en": "Class 3B",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-3b/orgShort": {
+   "ja": "3B",
+   "en": "3B",
+   "note": "Class code alone, as on the plans (org: Class 3B)."
+  },
+  "projects/c-3b/title": {
+   "ja": "三ッションイン canBas",
+   "en": "Mission in canBas",
+   "note": "Pun not carried: 三ッション writes the ミ of ミッション (mission) with the kanji 三 (3, the class 3B) (tx uncertain: read as 三, not ミ). canBas (B for 3B) is printed in Latin letters and kept."
+  },
+  "projects/c-3b/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-3b/desc": {
+   "ja": "舞台はCanvas星。いつもと違ったワクワク感満載のテストが実施されていた！点数を取らなければ、この星から追い出されてしまう。さあ君は何問解けるかな？",
+   "en": "The setting is Planet Canvas, where an exciting test unlike the usual ones is being held! If you don't score points, you'll be thrown off this planet. So, how many questions can you answer?"
+  },
+  "projects/c-3b/alias": {
+   "ja": [
+    "ミッションイン canBas",
+    "ミッション"
+   ],
+   "en": [
+    "Mission in canBas",
+    "mission"
+   ],
+   "note": "Search words: the Japanese aliases are the spelling with ミ and the word ミッション (mission)."
+  },
+  "projects/c-3c/org": {
+   "ja": "3C",
+   "en": "Class 3C",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-3c/orgShort": {
+   "ja": "3C",
+   "en": "3C",
+   "note": "Class code alone, as on the plans (org: Class 3C)."
+  },
+  "projects/c-3c/title": {
+   "ja": "19th Century Color Collector",
+   "en": "19th Century Color Collector",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/c-3c/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-3c/desc": {
+   "ja": "ここはある有名な画家のアトリエ。そんな有名な画家の絵画の色が奪われてしまいました。怪しげなコレクターとの勝負に勝ち、色を取り戻して下さい！",
+   "en": "This is the studio of a famous painter. The colors of this famous painter's paintings have been stolen. Win your match against the shady collector and take back the colors!"
+  },
+  "projects/c-3d/org": {
+   "ja": "3D",
+   "en": "Class 3D",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-3d/orgShort": {
+   "ja": "3D",
+   "en": "3D",
+   "note": "Class code alone, as on the plans (org: Class 3D)."
+  },
+  "projects/c-3d/title": {
+   "ja": "3Da出",
+   "en": "3D Escape",
+   "note": "Pun not carried: 3Da出 reads \"D-a-shutsu\", 脱出 (dasshutsu, escape), with the class name 3D."
+  },
+  "projects/c-3d/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-3d/desc": {
+   "ja": "君たちは怪しげな図書館に閉じ込められてしまった。自分たちで「1つの作品」を作り上げ、ここから脱出しよう。3Dの運命は君たちにかかっている！",
+   "en": "You have been locked in a mysterious library. Work together to create \"one work of art\" and escape from here. The fate of Class 3D is in your hands!",
+   "note": "自分たちで「1つの作品」を作り上げ = create \"one work\" (of art) yourselves, as a group. Class 3D, not \"3D\" alone, which reads as three-dimensional."
+  },
+  "projects/c-3e/org": {
+   "ja": "3E",
+   "en": "Class 3E",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-3e/orgShort": {
+   "ja": "3E",
+   "en": "3E",
+   "note": "Class code alone, as on the plans (org: Class 3E)."
+  },
+  "projects/c-3e/title": {
+   "ja": "We are 絵画救助隊",
+   "en": "We are the Painting Rescue Squad",
+   "note": "\"We are\" is printed in English (lower-case \"are\" kept)."
+  },
+  "projects/c-3e/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-3e/desc": {
+   "ja": "アートヘルパーズとなる君たちは、超厳重警備のSANI財閥から名画を取り戻せるのか！？知力と判断力が問われるスパイ潜入型アトラクションを3Eで開催！",
+   "en": "As the Art Helpers, can you take back the masterpieces from the SANI conglomerate and its ultra-tight security?! 3E is holding a spy infiltration attraction that tests your wits and judgment!",
+   "note": "SANI is printed in Latin letters. 財閥 = zaibatsu, a family-run conglomerate."
+  },
+  "projects/c-3f/org": {
+   "ja": "3F",
+   "en": "Class 3F",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-3f/orgShort": {
+   "ja": "3F",
+   "en": "3F",
+   "note": "Class code alone, as on the plans (org: Class 3F)."
+  },
+  "projects/c-3f/title": {
+   "ja": "地球 ば・く・た・ん♡ 〜3F創世記〜",
+   "en": "Earth's B-I-G B-A-N-G ♡: The Genesis of 3F",
+   "note": "ば・く・た・ん = 爆誕 (an \"explosive birth\"), spelled out syllable by syllable; \"Big Bang\" carries the explosive birth and the spelled-out style. ♡ kept from the title. 創世記 = the Book of Genesis."
+  },
+  "projects/c-3f/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-3f/desc": {
+   "ja": "この教室では参加者自身が“神”となり、地球を創造していく体験をしてもらいます。4つのミニゲームを成功させ、個性豊かな地球を爆誕させる神となって下さい！",
+   "en": "In this classroom, you yourself become a \"god\" and create the Earth. Clear the four mini-games and become the god who brings an Earth full of character bursting into being!"
+  },
+  "projects/c-4a/org": {
+   "ja": "4A",
+   "en": "Class 4A",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-4a/orgShort": {
+   "ja": "4A",
+   "en": "4A",
+   "note": "Class code alone, as on the plans (org: Class 4A)."
+  },
+  "projects/c-4a/title": {
+   "ja": "変色事件",
+   "en": "The Color-Change Incident"
+  },
+  "projects/c-4a/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-4a/desc": {
+   "ja": "ある学校で起こった変色事件。生徒の個性が奪われて灰色になった学校を、元の彩り溢れる学校に戻すため、色集めを手伝ってくれ！",
+   "en": "A color-change incident at a certain school: the students' individuality has been stolen, and the school has turned gray. Help collect colors to bring the school back to its colorful old self!"
+  },
+  "projects/c-4a/rainNote": {
+   "ja": "雨天時は第1体育館内西側に移動します。",
+   "en": "If it rains, this moves indoors to the west side of Gym 1.",
+   "note": "Glossary phrase (rain note)."
+  },
+  "projects/c-4b/org": {
+   "ja": "4B",
+   "en": "Class 4B",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-4b/orgShort": {
+   "ja": "4B",
+   "en": "4B",
+   "note": "Class code alone, as on the plans (org: Class 4B)."
+  },
+  "projects/c-4b/title": {
+   "ja": "古代生物、出走中",
+   "en": "Ancient Creatures on the Run",
+   "note": "出走中 (\"now racing\") echoes the TV game show 逃走中 (Run for Money); \"on the run\" keeps the race and the chase."
+  },
+  "projects/c-4b/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-4b/desc": {
+   "ja": "広大なSFCで発見された新種生物。残されたのは古代図鑑の断片的な記録のみ…。この記録を基に、生物と競いながら正体を推理する冒険の旅へ出発しよう！",
+   "en": "A new species has been discovered on the vast SFC campus. All that is left are fragments of records from an ancient field guide... Set off on an adventure: use these records to race against the creatures and work out what they really are!"
+  },
+  "projects/c-4b/rainNote": {
+   "ja": "雨天時は第1体育館内西側に移動します。",
+   "en": "If it rains, this moves indoors to the west side of Gym 1.",
+   "note": "Glossary phrase (rain note)."
+  },
+  "projects/c-4c/org": {
+   "ja": "4C",
+   "en": "Class 4C",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-4c/orgShort": {
+   "ja": "4C",
+   "en": "4C",
+   "note": "Class code alone, as on the plans (org: Class 4C)."
+  },
+  "projects/c-4c/title": {
+   "ja": "The Museum of 4-Canvas",
+   "en": "The Museum of 4-Canvas",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/c-4c/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-4c/desc": {
+   "ja": "美術館の絵画が何者かによって改変されてしまった。異変に気づいて絵に近づくと、絵を歪めた張本人が現れる。戦いに勝ち、絵を元の姿に戻すことはできるのか…。",
+   "en": "Someone has altered the paintings in the art museum. When you notice something is wrong and step closer to a painting, the one who distorted it appears. Can you win the battle and return the paintings to how they were...?"
+  },
+  "projects/c-4d/org": {
+   "ja": "4D",
+   "en": "Class 4D",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-4d/orgShort": {
+   "ja": "4D",
+   "en": "4D",
+   "note": "Class code alone, as on the plans (org: Class 4D)."
+  },
+  "projects/c-4d/title": {
+   "ja": "パイレーツ・クエスト",
+   "en": "Pirate Quest",
+   "note": "パイレーツ・クエスト: katakana for \"pirates quest\"; in English the noun before \"Quest\" is singular."
+  },
+  "projects/c-4d/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-4d/desc": {
+   "ja": "訳あって海賊船に乗り込んでしまった参加者。敵の海賊に盗まれた帆を取り返すべく、荒波の中、海賊と戦いを繰り広げる。無事船旅を終えることができるのか。",
+   "en": "For some reason, you have ended up aboard a pirate ship. To win back the sail stolen by enemy pirates, you battle the pirates on stormy seas. Can you finish the voyage safely?",
+   "note": "参加者 (the participants, i.e. the visitors who play) is addressed as \"you\"."
+  },
+  "projects/c-4e/org": {
+   "ja": "4E",
+   "en": "Class 4E",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-4e/orgShort": {
+   "ja": "4E",
+   "en": "4E",
+   "note": "Class code alone, as on the plans (org: Class 4E)."
+  },
+  "projects/c-4e/title": {
+   "ja": "Show南台46〜涙の最終回〜",
+   "en": "Shownandai46: The Tearful Final Episode",
+   "note": "Show南台46 plays on 湘南台 (Shonandai, the station and town by the school) and idol group names such as Nogizaka46: \"Show\" + \"nandai\" still sounds like Shonandai in English."
+  },
+  "projects/c-4e/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-4e/desc": {
+   "ja": "アイドルに興味や憧れを持っているそこのあなた！湘南台46というグループの一員になって、アイドル生活最後のテレビ収録で楽しいゲームを体験してみましょう！",
+   "en": "Hey, you there! Are you into idols, or do you dream of being one? Become a member of the group Shonandai46 and enjoy fun games at the last TV taping of your idol career!",
+   "note": "アイドルに興味や憧れを持っている = interested in idols (into idols) or longing to be one (憧れ)."
+  },
+  "projects/c-4f/org": {
+   "ja": "4F",
+   "en": "Class 4F",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-4f/orgShort": {
+   "ja": "4F",
+   "en": "4F",
+   "note": "Class code alone, as on the plans (org: Class 4F)."
+  },
+  "projects/c-4f/title": {
+   "ja": "4Flags",
+   "en": "4Flags",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/c-4f/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-4f/desc": {
+   "ja": "君は校旗募集を呼びかける四府高校のポスターを見た高校生。3つの試験の結果によって、校旗に使える色が決まる。様々な色を使い、自分だけの校旗を描こう。",
+   "en": "You are a high school student who saw a poster from Yonfu High School asking for school flag designs. The results of three tests decide which colors you can use for the flag. Use all kinds of colors and draw a school flag that is yours alone.",
+   "note": "四府高校: a made-up school name that plays on the class name 4F (四 = 4, 府 = fu); romanized Yonfu (UNCERTAIN: the reading is assumed, and tx reads the soft kanji 四府 as a best reading). The pun is not carried."
+  },
+  "projects/c-5a/org": {
+   "ja": "5A",
+   "en": "Class 5A",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-5a/orgShort": {
+   "ja": "5A",
+   "en": "5A",
+   "note": "Class code alone, as on the plans (org: Class 5A)."
+  },
+  "projects/c-5a/title": {
+   "ja": "おばあちゃんといっしょ",
+   "en": "Together with Grandma",
+   "note": "Parody of the children's TV show おかあさんといっしょ (\"With Mother\"); not carried."
+  },
+  "projects/c-5a/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-5a/desc": {
+   "ja": "＜急募＞70歳以上の高齢者が総人口の8割を超えた日本。政府は高齢化社会の情勢を鑑み、プログラムを考案しました。国民の皆様、奮ってご参加ください。",
+   "en": "[URGENT: HELP WANTED] Japan, where people aged 70 and over now make up more than 80% of the total population. In view of the aging society, the government has devised a program. All citizens are warmly encouraged to take part.",
+   "note": "8割 = 80%. ＜急募＞ (urgent recruitment) is written with ASCII square brackets."
+  },
+  "projects/c-5be/org": {
+   "ja": "5B/E",
+   "en": "Classes 5B/E",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-5be/orgShort": {
+   "ja": "5B/E",
+   "en": "5B/E",
+   "note": "Class code alone, as on the plans (org: Classes 5B/E)."
+  },
+  "projects/c-5be/title": {
+   "ja": "今日、社長になりました。BEst Boss編",
+   "en": "Today, I Became the Boss: BEst Boss Edition",
+   "note": "BEst Boss is printed in English; the capital BE plays on the class 5B/E (kept)."
+  },
+  "projects/c-5be/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-5be/desc": {
+   "ja": "ある日、目覚めるとあなたは社長になっていた！社長として4つの試練を通して会社の好感度ポイントを集めていく。みんなから愛される会社へと成長させよう！",
+   "en": "One day, you wake up to find you've become a company president! As president, you take on four trials and collect likability points for your company. Grow it into a company everyone loves!"
+  },
+  "projects/c-5c/org": {
+   "ja": "5C",
+   "en": "Class 5C",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-5c/orgShort": {
+   "ja": "5C",
+   "en": "5C",
+   "note": "Class code alone, as on the plans (org: Class 5C)."
+  },
+  "projects/c-5c/title": {
+   "ja": "気まずすぎる学校生活展",
+   "en": "The Way Too Awkward School Life Exhibit"
+  },
+  "projects/c-5c/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-5c/desc": {
+   "ja": "この企画は、SFCあるあるの気まずい瞬間を展示×すごろくで楽しみ、在校生は共感、来校者は本校の日常を知ることができる企画です！ぜひご来場ください！",
+   "en": "In this project, you enjoy the awkward moments every SFC student knows through exhibits and a sugoroku board game: current students will relate, and visitors can get to know everyday life at our school! Please come and visit!",
+   "note": "すごろく (sugoroku) = a Japanese board game played with dice. 展示×すごろく is \"exhibits and a sugoroku board game\". あるある = the moments everyone at SFC knows."
+  },
+  "projects/c-5d/org": {
+   "ja": "5D",
+   "en": "Class 5D",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-5d/orgShort": {
+   "ja": "5D",
+   "en": "5D",
+   "note": "Class code alone, as on the plans (org: Class 5D)."
+  },
+  "projects/c-5d/title": {
+   "ja": "天才画家ゴォーディを探せ",
+   "en": "Where's Godi, the Genius Painter?",
+   "note": "The title (〜を探せ) and the crowd picture on p.23 parody Where's Waldo? (ウォーリーをさがせ!). ゴォーディ is romanized Godi (UNCERTAIN: the intended Latin spelling is unknown)."
+  },
+  "projects/c-5d/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-5d/desc": {
+   "ja": "今朝、本校校舎内で何者かが無断でアート作品を残していった痕跡が発覚。目撃者の証言によって、犯人を特定した。彼を捕まえるため、調査に協力して欲しい。",
+   "en": "This morning, traces were found showing that someone had left artwork inside our school building without permission. Thanks to eyewitness accounts, we have identified the culprit. Please help us with the investigation so we can catch him."
+  },
+  "projects/c-5f/org": {
+   "ja": "5F",
+   "en": "Class 5F",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-5f/orgShort": {
+   "ja": "5F",
+   "en": "5F",
+   "note": "Class code alone, as on the plans (org: Class 5F)."
+  },
+  "projects/c-5f/title": {
+   "ja": "MBTIクラスルーム",
+   "en": "MBTI Classroom"
+  },
+  "projects/c-5f/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/c-5f/desc": {
+   "ja": "突如赴任した教師の厳正な管理によって、個性が失われてしまった5年F組。君の個性で、この真っ白に変わったクラスの色を取り戻せ！授業開始！",
+   "en": "Under the strict control of a teacher who suddenly took over, class 5F has lost its individuality. Use your own personality to bring color back to this class that has turned pure white! Class begins!"
+  },
+  "projects/c-6a/org": {
+   "ja": "6A",
+   "en": "Class 6A",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-6a/orgShort": {
+   "ja": "6A",
+   "en": "6A",
+   "note": "Class code alone, as on the plans (org: Class 6A)."
+  },
+  "projects/c-6a/title": {
+   "ja": "閉じ込められました。",
+   "en": "We Got Locked In.",
+   "note": "The Japanese title ends with 。 (a statement): kept as a period."
+  },
+  "projects/c-6a/type": {
+   "ja": "劇",
+   "en": "Play"
+  },
+  "projects/c-6a/desc": {
+   "ja": "【重要】体育倉庫に閉じ込められた生徒達。そこで繰り広げられるのは空前絶後の狂騒なタイムループ。結末を見届ける覚悟のある方は、私たちの教室へ。",
+   "en": "[IMPORTANT] Students locked in the gym storeroom. What unfolds there is a wild time loop like nothing ever seen before. If you are ready to see how it ends, come to our classroom."
+  },
+  "projects/c-6b/org": {
+   "ja": "6B",
+   "en": "Class 6B",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-6b/orgShort": {
+   "ja": "6B",
+   "en": "6B",
+   "note": "Class code alone, as on the plans (org: Class 6B)."
+  },
+  "projects/c-6b/title": {
+   "ja": "脳内戦隊ミガクンジャー",
+   "en": "Brain Rangers Migakunger",
+   "note": "戦隊 = a Super Sentai hero team (known in the US as Power Rangers); ミガクンジャー is a made-up hero name in the Sentai style, romanized Migakunger (UNCERTAIN spelling; it may come from 磨く, to polish)."
+  },
+  "projects/c-6b/type": {
+   "ja": "劇",
+   "en": "Play"
+  },
+  "projects/c-6b/desc": {
+   "ja": "素直になれない思春期のモヤモヤを吹き飛ばせ！脳内ヒーローが繰り広げる笑いとバトルのエンタメ劇。みんなでヒーロー達を応援しよう！",
+   "en": "Blow away the murky, mixed-up feelings of adolescence when you just can't be honest! An entertaining play full of laughs and battles, fought by the heroes inside your head. Let's all cheer for the heroes!"
+  },
+  "projects/c-6c/org": {
+   "ja": "6C",
+   "en": "Class 6C",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-6c/orgShort": {
+   "ja": "6C",
+   "en": "6C",
+   "note": "Class code alone, as on the plans (org: Class 6C)."
+  },
+  "projects/c-6c/title": {
+   "ja": "恋人、見失いました 〜探せ愛しのBaby〜",
+   "en": "I Lost Track of My Sweetheart: Find My Beloved Baby",
+   "note": "恋人 = boyfriend or girlfriend: \"sweetheart\" (American \"lover\" suggests a sexual relationship)."
+  },
+  "projects/c-6c/type": {
+   "ja": "劇",
+   "en": "Play"
+  },
+  "projects/c-6c/desc": {
+   "ja": "記憶喪失の主人公の前に現れた4人の「恋人」たち。次々と突きつけられる証拠と嘘の中で、本当の自分と真実を探す青春ミステリーコメディ。",
+   "en": "Four \"sweethearts\" appear before a main character who has lost their memory. Amid a flood of evidence and lies, the main character searches for their true self and the truth: a coming-of-age mystery comedy.",
+   "note": "The Japanese does not say whether the main character is a man or a woman: \"their\". 恋人 = sweetheart."
+  },
+  "projects/c-6d/org": {
+   "ja": "6D",
+   "en": "Class 6D",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-6d/orgShort": {
+   "ja": "6D",
+   "en": "6D",
+   "note": "Class code alone, as on the plans (org: Class 6D)."
+  },
+  "projects/c-6d/title": {
+   "ja": "美少年戦士 セーラー学園",
+   "en": "Pretty Boy Guardians: Sailor Academy",
+   "note": "Parody of 美少女戦士セーラームーン (official English title: Pretty Guardian Sailor Moon): 美少女 (pretty girl) becomes 美少年 (pretty boy); 戦士 = Guardian(s), as in the description."
+  },
+  "projects/c-6d/type": {
+   "ja": "劇",
+   "en": "Play"
+  },
+  "projects/c-6d/desc": {
+   "ja": "消えゆく放課後、中止になった文化祭。悪の組織によって失われた青春を取り戻すため、男子高校生5人がセーラー戦士に変身！国数理社英のパワーで悪を討て！",
+   "en": "After-school time is fading away, and the school festival has been canceled. To take back the youth stolen by an evil organization, five high school boys transform into Sailor Guardians! Defeat evil with the power of Japanese, math, science, social studies and English!",
+   "note": "国数理社英 = the five main school subjects. セーラー戦士 = Sailor Guardians, the official English of Sailor Moon (older dub: Sailor Scouts)."
+  },
+  "projects/c-6e/org": {
+   "ja": "6E",
+   "en": "Class 6E",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-6e/orgShort": {
+   "ja": "6E",
+   "en": "6E",
+   "note": "Class code alone, as on the plans (org: Class 6E)."
+  },
+  "projects/c-6e/title": {
+   "ja": "俺とプリンセス〜昼休舞踏会〜",
+   "en": "Me and the Princess: The Lunch Break Ball",
+   "note": "昼休舞踏会 = a ball (dance party) at lunch break."
+  },
+  "projects/c-6e/type": {
+   "ja": "劇",
+   "en": "Play"
+  },
+  "projects/c-6e/desc": {
+   "ja": "ハロウィンの日に起こる新しいシンデレラ物語。歌とダンスが彩るミュージカル風劇をお楽しみください！",
+   "en": "A new Cinderella story that takes place on Halloween. Enjoy this musical-style play full of songs and dance!"
+  },
+  "projects/c-6f/org": {
+   "ja": "6F",
+   "en": "Class 6F",
+   "note": "Class name, unchanged, with \"Class\" in front (glossary convention: Classes and rooms), so that 2F-6F cannot be read as floors; orgShort is the code alone."
+  },
+  "projects/c-6f/orgShort": {
+   "ja": "6F",
+   "en": "6F",
+   "note": "Class code alone, as on the plans (org: Class 6F)."
+  },
+  "projects/c-6f/title": {
+   "ja": "線路は続くよどこまでも？",
+   "en": "The Tracks Go On Forever?",
+   "note": "線路は続くよどこまでも is the Japanese title of the song \"I've Been Working on the Railroad\"; the reference is not carried. The question mark is part of the title."
+  },
+  "projects/c-6f/type": {
+   "ja": "劇",
+   "en": "Play"
+  },
+  "projects/c-6f/desc": {
+   "ja": "鉄道延伸の噂に沸く湘南台。主導権を握るため、3つの路線派閥による裏切りと謀略のドタバタ劇が幕を開ける！最後に勝つのはどの路線か？",
+   "en": "Shonandai is buzzing with rumors of a railway extension. The curtain rises on a slapstick drama of betrayal and scheming among three railway-line factions fighting for control! Which line will win in the end?"
+  },
+  "projects/b-art/org": {
+   "ja": "美術部",
+   "en": "Art Club"
+  },
+  "projects/b-art/title": {
+   "ja": "Palette",
+   "en": "Palette",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/b-art/type": {
+   "ja": "展示",
+   "en": "Exhibit"
+  },
+  "projects/b-art/desc": {
+   "ja": "美術部は教室展示と入口装飾を制作しました。作品に込めた思いや表現の一つひとつを、ぜひご覧ください。",
+   "en": "The Art Club made a classroom exhibit and the entrance decorations. Please take a look at each of the feelings and expressions we put into our works."
+  },
+  "projects/b-news/org": {
+   "ja": "SFC新聞部",
+   "en": "SFC Newspaper Club"
+  },
+  "projects/b-news/orgShort": {
+   "ja": "SFC新聞部",
+   "en": "Newspaper Club",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/b-news/title": {
+   "ja": "SFC新聞部の部屋",
+   "en": "SFC Newspaper Club Room"
+  },
+  "projects/b-news/type": {
+   "ja": "展示＆体験",
+   "en": "Exhibit & Activity"
+  },
+  "projects/b-news/desc": {
+   "ja": "SFC新聞部は学校新聞「湘風」と速報紙「Light」を発行しています。今まで発行した紙面の展示や簡単な新聞づくり体験をしているのでぜひお越しください。",
+   "en": "The SFC Newspaper Club publishes the school newspaper \"Shofu\" and the news bulletin \"Light.\" We have an exhibit of the issues we have published so far and a simple newspaper-making activity, so please come by.",
+   "note": "湘風 = Shofu (glossary name.shofu, UNCERTAIN: reading assumed). Light is printed in Latin letters."
+  },
+  "projects/b-sosaku/org": {
+   "ja": "創作部",
+   "en": "Creative Club"
+  },
+  "projects/b-sosaku/title": {
+   "ja": "めにめにきゃんばす！",
+   "en": "Many Many Canvases!",
+   "note": "めにめに = \"many many\" and きゃんばす = canvas, both English words written in playful hiragana."
+  },
+  "projects/b-sosaku/type": {
+   "ja": "展示",
+   "en": "Exhibit"
+  },
+  "projects/b-sosaku/desc": {
+   "ja": "部員の個性あふれる作品を展示しています。イラストや小説を掲載した部誌も配布していますので、ぜひ気軽にお立ち寄りください。",
+   "en": "We are showing works full of our club members' personalities. We are also handing out our club magazine with illustrations and stories, so please feel free to drop by."
+  },
+  "projects/b-karuta/org": {
+   "ja": "歌留多部",
+   "en": "Karuta Club"
+  },
+  "projects/b-karuta/title": {
+   "ja": "ちはやふる",
+   "en": "Chihayafuru",
+   "note": "ちはやふる: the first word of a Hyakunin Isshu poem and the title of a famous manga and anime about competitive karuta, published in English as Chihayafuru."
+  },
+  "projects/b-karuta/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/b-karuta/desc": {
+   "ja": "歌留多部の企画では、競技かるたの模擬試合や、百人一首を用いた遊びの体験を行っています。競技かるたを知らない方でも充分楽しめます！ぜひ見に来てください！",
+   "en": "In the Karuta Club's project, you can try practice matches of competitive karuta (a Japanese card game) and games using the Hyakunin Isshu (a classic collection of 100 poems). Even if you don't know competitive karuta, you can have plenty of fun! Please come and see!",
+   "note": "Glossary club.karuta and name.hyakunin: karuta is the card game, the Hyakunin Isshu the collection of 100 poems on its cards (glossed once; 百 is written in kanji in the Japanese). 模擬試合 = practice matches."
+  },
+  "projects/b-sado/org": {
+   "ja": "茶道部",
+   "en": "Tea Ceremony Club"
+  },
+  "projects/b-sado/orgShort": {
+   "ja": "茶道部",
+   "en": "Tea Ceremony",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/b-sado/title": {
+   "ja": "一期一会を感じる秋の茶会",
+   "en": "Autumn Tea Ceremony: A Once-in-a-Lifetime Encounter",
+   "note": "一期一会 (ichigo ichie, \"one time, one meeting\"): the tea ceremony idea that every meeting is unique. 茶会 = a tea gathering: \"tea ceremony\", the English visitors know (glossary club.sado)."
+  },
+  "projects/b-sado/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/b-sado/desc": {
+   "ja": "お菓子とお抹茶を楽しみながらおもてなしの心に触れられるお茶会を開催します。お茶券を配布しているので、普段触れる機会の少ないお茶会にぜひご参加ください！",
+   "en": "We are holding a tea ceremony where you can enjoy sweets and matcha (powdered green tea) and experience the spirit of hospitality. We are handing out tea tickets, so please join us for a tea ceremony, something you rarely get the chance to experience!",
+   "note": "お茶券を配布: the data says 配布 (handed out) since build commit dfff6b3 (2026-12-09 06:28); it is the best reading of the blurred p.24 (tx buildings-b uncertain: likely, not certain). Glossary term.ochaken: handed out, no price. お茶会 = tea ceremony (glossary club.sado)."
+  },
+  "projects/b-sado/descNote": {
+   "ja": "この紹介文は、パンフレットを撮影した写真がぶれていたため、読み取れた範囲で掲載しています。細かい表記が実際と違う場合があります。",
+   "en": "The photo of the pamphlet was blurred, so this description shows only what could be read. Small details may not be accurate.",
+   "note": "Glossary phrases (blurred photo, small details)."
+  },
+  "projects/b-rika/org": {
+   "ja": "理科部",
+   "en": "Science Club"
+  },
+  "projects/b-rika/title": {
+   "ja": "Step by オ Step！",
+   "en": "Step by-O Step!",
+   "note": "Printed Step by オ Step！: \"by\" + オ reads バイオ (bio), and the club makes bio soap. English keeps \"Step by ... Step\" as printed and writes オ as -O, so \"by-O\" still sounds like \"bio\". tx: the first word could also be Stop (blurred photo)."
+  },
+  "projects/b-rika/type": {
+   "ja": "実演",
+   "en": "Live presentation"
+  },
+  "projects/b-rika/desc": {
+   "ja": "両日とも11時から「バイオソープ製作」、14時から「ウミホタルの発光」の演示実験を理科室Bで行います。部員の個人研究展示と共にどうぞご覧ください！",
+   "en": "On both days, we give science demonstrations in Science Lab B: \"Making Bio Soap\" from 11:00 and \"Glowing Sea Fireflies\" from 14:00. Please come and see them, along with exhibits of our club members' own research!",
+   "note": "Read on the blurred p.24 (tx: 11時 likely, 14時 well supported, 理科室B likely). ウミホタル = sea firefly (a tiny glowing crustacean)."
+  },
+  "projects/b-rika/descNote": {
+   "ja": "この紹介文は、パンフレットを撮影した写真がぶれていたため、読み取れた範囲で掲載しています。時刻（11時・14時）を含め、実際と違う場合があります。",
+   "en": "The photo of the pamphlet was blurred, so this description shows only what could be read. Parts of it may not be accurate, including the times (11:00, 14:00).",
+   "note": "Glossary phrases (blurred photo; b-rika variant)."
+  },
+  "projects/b-pc/org": {
+   "ja": "コンピュータ部",
+   "en": "Computer Club"
+  },
+  "projects/b-pc/title": {
+   "ja": "COMPASS",
+   "en": "COMPASS",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/b-pc/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/b-pc/desc": {
+   "ja": "部員たちが制作したゲーム、音楽、3Dモデルなどの多彩な作品を体験できます。コンピュータを駆使して生み出された力作の数々を、ぜひお楽しみください！",
+   "en": "Try out a wide range of works our club members made: games, music, 3D models and more. Please enjoy the many pieces we put our all into, created with the full power of computers!"
+  },
+  "projects/b-pc/note": {
+   "ja": "この場所は、パンフレット p.9の校舎全体平面図と p.25の詳細マップで位置が異なります。このガイドの地図は p.9の平面図に合わせています。会場の掲示でご確認ください。",
+   "en": "The location of this place differs between the school floor plan (pamphlet p. 9) and the detail map (p. 25). The map in this guide follows the floor plan on p. 9. Please check the signs at the venue.",
+   "note": "Glossary phrase (Office Building 2F location note)."
+  },
+  "projects/b-denshi/org": {
+   "ja": "電子工学研究部",
+   "en": "Electronics & Robotics Club",
+   "note": "Glossary club.denshi (UNCERTAIN there: the club logo on p.25 is partly hidden in the photo)."
+  },
+  "projects/b-denshi/orgShort": {
+   "ja": "電子工学研究部",
+   "en": "Electronics",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/b-denshi/title": {
+   "ja": "Circuit Canvas",
+   "en": "Circuit Canvas",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/b-denshi/type": {
+   "ja": "展示＆体験",
+   "en": "Exhibit & Activity"
+  },
+  "projects/b-denshi/desc": {
+   "ja": "ロボットを主とした電子作品を展示・発表しています。部員たちの発想を筆に、電子回路を絵の具に、想像と技術が織りなすCanvasをご覧下さい。",
+   "en": "We exhibit and present electronic works, mainly robots. With our club members' ideas as the brush and electronic circuits as the paint, come and see the Canvas woven from imagination and technology."
+  },
+  "projects/b-cook/org": {
+   "ja": "クッキング部",
+   "en": "Cooking Club"
+  },
+  "projects/b-cook/title": {
+   "ja": "はらぺこ喫茶",
+   "en": "The Very Hungry Cafe",
+   "note": "はらぺこ (starving, a cute word) recalls the picture book はらぺこあおむし, in English The Very Hungry Caterpillar; 喫茶 = cafe."
+  },
+  "projects/b-cook/type": {
+   "ja": "模擬店（内部のみ）",
+   "en": "Stall (students only)"
+  },
+  "projects/b-cook/desc": {
+   "ja": "事前販売の食券を持った在校生向けに焼き菓子を販売します。ひとつひとつ心を込めて作りました。ホッと一息どうぞ！なお、外部の方にはレシピを配布しています。",
+   "en": "We sell baked goods to current students who have meal tickets that were sold in advance. We made each one with care. Take a relaxing break! For visitors from outside the school, we are handing out recipes."
+  },
+  "projects/b-cook/note": {
+   "ja": "この場所は、パンフレット p.9の校舎全体平面図と p.25の詳細マップで位置が異なります。このガイドの地図は p.9の平面図に合わせています。会場の掲示でご確認ください。",
+   "en": "The location of this place differs between the school floor plan (pamphlet p. 9) and the detail map (p. 25). The map in this guide follows the floor plan on p. 9. Please check the signs at the venue.",
+   "note": "Glossary phrase (Office Building 2F location note)."
+  },
+  "projects/s-jdrama/org": {
+   "ja": "中等部演劇部",
+   "en": "Junior High Drama Club"
+  },
+  "projects/s-jdrama/orgShort": {
+   "ja": "中等部演劇部",
+   "en": "Jr Drama",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/s-jdrama/title": {
+   "ja": "理解不能な名探偵",
+   "en": "The Incomprehensible Master Detective"
+  },
+  "projects/s-jdrama/type": {
+   "ja": "発表",
+   "en": "Performance"
+  },
+  "projects/s-jdrama/desc": {
+   "ja": "中等部演劇部では、私学大会、文化祭、高等部と合同で行う三月公演の3つの公演を行っています。部員たちが作り上げる、学生ならではの舞台をぜひご覧ください！",
+   "en": "The Junior High Drama Club puts on three performances: at the private schools' competition, at the school festival, and the March performance held together with the senior high school. Please come and see the stage our club members create, one that only students could make!"
+  },
+  "projects/s-hdrama/org": {
+   "ja": "高等部演劇部",
+   "en": "Senior High Drama Club"
+  },
+  "projects/s-hdrama/orgShort": {
+   "ja": "高等部演劇部",
+   "en": "Sr Drama",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/s-hdrama/title": {
+   "ja": "Dear…",
+   "en": "Dear...",
+   "note": "Printed in English in the pamphlet: kept as printed. (the ellipsis written as three periods)"
+  },
+  "projects/s-hdrama/type": {
+   "ja": "発表",
+   "en": "Performance"
+  },
+  "projects/s-hdrama/desc": {
+   "ja": "研究室では1体のアンドロイドが「人間」について学んでいた。ある雨の日、それぞれの想いがぶつかり合い、人とアンドロイドの境界が揺らぎ始める。",
+   "en": "In a laboratory, one android is learning about \"humans.\" One rainy day, everyone's feelings clash, and the line between people and androids begins to waver.",
+   "note": "One tense (present) for the teaser; the Japanese moves from 学んでいた to the present."
+  },
+  "projects/s-ess/org": {
+   "ja": "ESS部",
+   "en": "ESS (English Speaking Society)",
+   "note": "Glossary club.ess: ESS spelled out once (short form ESS where room is tight, e.g. the timetable)."
+  },
+  "projects/s-ess/orgShort": {
+   "ja": "ESS部",
+   "en": "ESS",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/s-ess/title": {
+   "ja": "SING",
+   "en": "SING",
+   "note": "Printed in English in the pamphlet: kept as printed. (the title of the film Sing, in capitals as printed)"
+  },
+  "projects/s-ess/type": {
+   "ja": "発表",
+   "en": "Performance"
+  },
+  "projects/s-ess/desc": {
+   "ja": "『SING』の英語劇がSFCに登場！個性豊かな部員が1から作り上げた熱気溢れるステージをお届けします！夢を叶える舞台でお待ちしております！",
+   "en": "An English-language play of \"SING\" comes to SFC! We present a passionate stage that our club members, each full of personality, built from scratch. We'll be waiting for you on the stage where dreams come true!"
+  },
+  "projects/s-dance/org": {
+   "ja": "ダンス部",
+   "en": "Dance Club"
+  },
+  "projects/s-dance/title": {
+   "ja": "Muse",
+   "en": "Muse",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/s-dance/type": {
+   "ja": "発表",
+   "en": "Performance"
+  },
+  "projects/s-dance/desc": {
+   "ja": "本年度の公演テーマはMuseです。みなさんにインスピレーションを与えられるよう、部員一同、心を込めてパフォーマンスをお届けします。ぜひお越しください！",
+   "en": "The theme of this year's show is Muse. All our club members will put their hearts into the performance, hoping to give you inspiration. Please come and see us!"
+  },
+  "projects/s-brass/org": {
+   "ja": "吹奏楽部",
+   "en": "Wind Orchestra",
+   "note": "Glossary club.brass: the club logo on p.14 reads WIND ORCHESTRA SFC."
+  },
+  "projects/s-brass/orgShort": {
+   "ja": "吹奏楽部",
+   "en": "Wind Orch.",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/s-brass/title": {
+   "ja": "Autumn Concert '26",
+   "en": "Autumn Concert '26",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/s-brass/type": {
+   "ja": "発表",
+   "en": "Performance"
+  },
+  "projects/s-brass/desc": {
+   "ja": "吹奏楽オリジナル曲からお馴染みのポップス曲まで、吹奏楽の魅力を凝縮したステージです！私たちが奏でる、こだわりのサウンドをどうぞお聴き逃しなく！",
+   "en": "From original works for wind band to familiar pop songs, this stage is packed with all the charm of wind band music! Don't miss the carefully crafted sound we play!"
+  },
+  "projects/s-keion/org": {
+   "ja": "軽音楽部",
+   "en": "Light Music Club"
+  },
+  "projects/s-keion/orgShort": {
+   "ja": "軽音楽部",
+   "en": "Light Music",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/s-keion/title": {
+   "ja": "軽音LIVE 2026",
+   "en": "Light Music LIVE 2026",
+   "note": "軽音 = the Light Music Club (glossary club.keion); LIVE printed in English."
+  },
+  "projects/s-keion/type": {
+   "ja": "発表",
+   "en": "Performance"
+  },
+  "projects/s-keion/desc": {
+   "ja": "軽音楽部ライブ2026開催！個性豊かなバンドによる生演奏で文化祭を盛り上げます。日頃の練習の成果が詰まったステージをぜひご覧ください！",
+   "en": "We are holding Light Music Club Live 2026! Bands full of personality will liven up the school festival with live music. Please come and see a stage packed with the results of our everyday practice!"
+  },
+  "projects/s-chamber/org": {
+   "ja": "室内楽部",
+   "en": "String Orchestra",
+   "note": "Glossary club.chamber: the club logo on p.15 reads STRING ORCHESTRA."
+  },
+  "projects/s-chamber/orgShort": {
+   "ja": "室内楽部",
+   "en": "String Orch.",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/s-chamber/title": {
+   "ja": "室内秋の弦まつり2026",
+   "en": "Autumn Chamber Strings Festival 2026",
+   "note": "室内 (chamber, as in 室内楽 chamber music) + 秋 (autumn) + 弦まつり (strings festival)."
+  },
+  "projects/s-chamber/type": {
+   "ja": "発表",
+   "en": "Performance"
+  },
+  "projects/s-chamber/desc": {
+   "ja": "4種の弦楽器で、優雅なクラシックから誰もが知るPOPSまで、様々な曲を演奏します♬弦楽合奏の世界をぜひお楽しみください！",
+   "en": "With four kinds of string instruments, we play all sorts of music, from elegant classical pieces to pop songs everyone knows ♬ Please enjoy the world of string ensemble music!",
+   "note": "POPS (Japanese English for pop music) = pop songs. ♬ kept from the text."
+  },
+  "projects/s-chorus/org": {
+   "ja": "合唱部",
+   "en": "Chorus Club"
+  },
+  "projects/s-chorus/title": {
+   "ja": "It's 唱 time",
+   "en": "It's show time",
+   "note": "Printed It's 唱 time: 唱 (to sing) is read sho and puns on \"show\". The printed words \"It's\" and \"time\" stay exactly as printed (lower-case time); 唱 is rendered as show, in the same lower case. The \"sing\" part of the pun is not carried."
+  },
+  "projects/s-chorus/type": {
+   "ja": "発表",
+   "en": "Performance"
+  },
+  "projects/s-chorus/desc": {
+   "ja": "ジブリメドレーやSEKAI NO OWARIの名曲をはじめ、心に響くさまざまな楽曲をお届けします！皆さんの心のキャンバスを彩るひとときをお楽しみください！",
+   "en": "We will bring you a Ghibli medley, great songs by SEKAI NO OWARI and many other songs that touch the heart! Enjoy a moment that adds color to the canvas of your heart!",
+   "note": "SEKAI NO OWARI (a Japanese band) is printed in Latin letters."
+  },
+  "projects/s-ouen/org": {
+   "ja": "應援指導委員会",
+   "en": "Cheering Committee"
+  },
+  "projects/s-ouen/orgShort": {
+   "ja": "應援指導委員会",
+   "en": "Cheering",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/s-ouen/title": {
+   "ja": "應援指導アトラクション",
+   "en": "Cheering Show",
+   "note": "應援指導 = leading the cheering (glossary org.ouen); アトラクション (Japanese English: an event or show) = show; the audience joins in (type Performance & Activity)."
+  },
+  "projects/s-ouen/type": {
+   "ja": "発表＆体験",
+   "en": "Performance & Activity"
+  },
+  "projects/s-ouen/desc": {
+   "ja": "私たち應援指導委員会は、在校生や先生方、ご来校してくださった皆様に全力でエールを送ります！野球応援さながらの覇気で150番教室を溢れさせましょう！",
+   "en": "We, the Cheering Committee, will cheer with all our might for current students, teachers and all the visitors who have come to our school! Let's fill Room 150 to overflowing with spirit, just like cheering at a baseball game!"
+  },
+  "projects/s-ouen/alias": {
+   "ja": [
+    "応援指導委員会",
+    "応援指導アトラクション",
+    "応援団"
+   ],
+   "en": [
+    "Cheering Committee",
+    "Cheering Show",
+    "cheer squad",
+    "ouendan"
+   ],
+   "note": "Search words: the Japanese aliases are the spellings with 応 (応援指導委員会, 応援指導アトラクション) and 応援団 (cheer squad, romanized ouendan); in English the 應/応 spelling difference does not exist."
+  },
+  "projects/t-quiz/org": {
+   "ja": "英語科",
+   "en": "English Department"
+  },
+  "projects/t-quiz/orgShort": {
+   "ja": "英語科",
+   "en": "English",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/t-quiz/title": {
+   "ja": "English Quiz",
+   "en": "English Quiz",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/t-quiz/type": {
+   "ja": "体験",
+   "en": "Activity"
+  },
+  "projects/t-quiz/desc": {
+   "ja": "Come and show off your general knowledge as well as your English skills!",
+   "en": "Come and show off your general knowledge as well as your English skills!",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/t-speech/org": {
+   "ja": "英語科",
+   "en": "English Department"
+  },
+  "projects/t-speech/orgShort": {
+   "ja": "英語科",
+   "en": "English",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/t-speech/title": {
+   "ja": "English Speech Contest",
+   "en": "English Speech Contest",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/t-speech/type": {
+   "ja": "実演",
+   "en": "Live presentation"
+  },
+  "projects/t-speech/desc": {
+   "ja": "We asked our students: “What experience, person, or dream has added the most color to your life?” Come and listen to their responses.",
+   "en": "We asked our students: \"What experience, person, or dream has added the most color to your life?\" Come and listen to their responses.",
+   "note": "Printed in English in the pamphlet: kept as printed. Typographic quotation marks written as straight quotes."
+  },
+  "projects/t-kite/org": {
+   "ja": "英語科",
+   "en": "English Department"
+  },
+  "projects/t-kite/orgShort": {
+   "ja": "英語科",
+   "en": "English",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/t-kite/title": {
+   "ja": "Keio Intensive Training in English",
+   "en": "Keio Intensive Training in English",
+   "note": "Printed in English in the pamphlet: kept as printed. (= KITE, the label on the floor plan)"
+  },
+  "projects/t-kite/type": {
+   "ja": "展示",
+   "en": "Exhibit"
+  },
+  "projects/t-kite/desc": {
+   "ja": "Come and enjoy the world of English camps run by SFC students!",
+   "en": "Come and enjoy the world of English camps run by SFC students!",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/t-eroom/org": {
+   "ja": "英語科",
+   "en": "English Department"
+  },
+  "projects/t-eroom/orgShort": {
+   "ja": "英語科",
+   "en": "English",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/t-eroom/title": {
+   "ja": "English Room",
+   "en": "English Room",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/t-eroom/type": {
+   "ja": "展示",
+   "en": "Exhibit"
+  },
+  "projects/t-eroom/desc": {
+   "ja": "本校の英語教育に関する展示をしています。Come and see how we study English at SFC!",
+   "en": "We have an exhibit about English education at our school. Come and see how we study English at SFC!",
+   "note": "The second sentence is printed in English and kept as printed."
+  },
+  "projects/t-shakai/org": {
+   "ja": "社会科",
+   "en": "Social Studies Department"
+  },
+  "projects/t-shakai/orgShort": {
+   "ja": "社会科",
+   "en": "Social Studies",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/t-shakai/title": {
+   "ja": "社会科のへや",
+   "en": "Social Studies Room"
+  },
+  "projects/t-shakai/type": {
+   "ja": "展示",
+   "en": "Exhibit"
+  },
+  "projects/t-shakai/desc": {
+   "ja": "本校が創立以来続けている中等部1・2年生の統計グラフポスターの他に、各学年の授業で取り組んだ作品を展示しています。生徒の力作をぜひご覧ください。",
+   "en": "Along with the statistics graph posters that our 1st- and 2nd-year junior high students have made ever since our school was founded, we are showing works that students in each year made in class. Please come and see what our students have worked so hard on."
+  },
+  "projects/t-katei/org": {
+   "ja": "家庭科",
+   "en": "Home Economics Department"
+  },
+  "projects/t-katei/orgShort": {
+   "ja": "家庭科",
+   "en": "Home Ec",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/t-katei/title": {
+   "ja": "家庭科のへや",
+   "en": "Home Economics Room"
+  },
+  "projects/t-katei/type": {
+   "ja": "展示",
+   "en": "Exhibit"
+  },
+  "projects/t-katei/desc": {
+   "ja": "家庭科の授業で作った作品や夏休みの宿題レポートなどの力作を展示した楽しい部屋です。おもしろくて、役に立つことが見つかるかも。ぜひ見に来てください。",
+   "en": "This is a fun room showing works made in home economics classes, summer homework reports and other pieces students worked hard on. You may find something interesting and useful. Please come and see."
+  },
+  "projects/t-math/org": {
+   "ja": "数学科",
+   "en": "Math Department"
+  },
+  "projects/t-math/orgShort": {
+   "ja": "数学科",
+   "en": "Math",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/t-math/title": {
+   "ja": "数学の部屋",
+   "en": "Math Room"
+  },
+  "projects/t-math/type": {
+   "ja": "展示",
+   "en": "Exhibit"
+  },
+  "projects/t-math/desc": {
+   "ja": "数学に関する\n・ポスター\n・各種レポート\n・課題\nの展示をします。",
+   "en": "On display: math-related\n- posters\n- reports of all kinds\n- assignments",
+   "note": "The Japanese is a list on five lines (数学に関する / ・ポスター / ・各種レポート / ・課題 / の展示をします。); the app keeps the line breaks (white-space: pre-line), so the English is a list too, with \"- \" for the bullets (4 lines: the English word order puts \"on display\" first)."
+  },
+  "projects/t-rika/org": {
+   "ja": "理科",
+   "en": "Science Department"
+  },
+  "projects/t-rika/orgShort": {
+   "ja": "理科",
+   "en": "Science",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/t-rika/title": {
+   "ja": "理科の部屋",
+   "en": "Science Room"
+  },
+  "projects/t-rika/type": {
+   "ja": "展示",
+   "en": "Exhibit"
+  },
+  "projects/t-rika/desc": {
+   "ja": "理科の授業で創意工夫を凝らした生徒の成果物をご覧いただけます。ぜひお立ち寄りください！",
+   "en": "You can see work that students created with originality and ingenuity in science classes. Please drop by!"
+  },
+  "projects/t-joho/org": {
+   "ja": "情報科",
+   "en": "Information Studies Department"
+  },
+  "projects/t-joho/orgShort": {
+   "ja": "情報科",
+   "en": "Info Studies",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/t-joho/title": {
+   "ja": "情報科作品展示",
+   "en": "Information Studies Exhibit",
+   "note": "情報科作品展示 = the exhibit of works of the Information Studies Department: \"Exhibit\" (of works)."
+  },
+  "projects/t-joho/type": {
+   "ja": "展示",
+   "en": "Exhibit"
+  },
+  "projects/t-joho/desc": {
+   "ja": "生徒が授業の課題で作成した映像などを上映、展示します。",
+   "en": "We screen and display videos and other works that students made for class assignments.",
+   "note": "Read on the blurred p.24 (tx: no contradiction found)."
+  },
+  "projects/t-joho/descNote": {
+   "ja": "この紹介文は、パンフレットを撮影した写真がぶれていたため、読み取れた範囲で掲載しています。細かい表記が実際と違う場合があります。",
+   "en": "The photo of the pamphlet was blurred, so this description shows only what could be read. Small details may not be accurate.",
+   "note": "Glossary phrases (blurred photo, small details)."
+  },
+  "projects/t-sho/org": {
+   "ja": "国語科",
+   "en": "Japanese Department"
+  },
+  "projects/t-sho/orgShort": {
+   "ja": "国語科",
+   "en": "Japanese",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/t-sho/title": {
+   "ja": "書作品展示",
+   "en": "Calligraphy Exhibit",
+   "note": "書作品展示 = exhibit of calligraphy works (glossary subj.shodo)."
+  },
+  "projects/t-sho/type": {
+   "ja": "展示",
+   "en": "Exhibit"
+  },
+  "projects/t-sho/desc": {
+   "ja": "書道の授業での作品を展示しています。個性豊かな作品をご覧ください。",
+   "en": "We are showing works from calligraphy classes. Please take a look at these works, each full of personality."
+  },
+  "projects/t-sho/note": {
+   "ja": "この場所は、パンフレット p.9の校舎全体平面図と p.25の詳細マップで位置が異なります。このガイドの地図は p.9の平面図に合わせています。会場の掲示でご確認ください。",
+   "en": "The location of this place differs between the school floor plan (pamphlet p. 9) and the detail map (p. 25). The map in this guide follows the floor plan on p. 9. Please check the signs at the venue.",
+   "note": "Glossary phrase (Office Building 2F location note)."
+  },
+  "projects/v-tosho/org": {
+   "ja": "図書委員会",
+   "en": "Library Committee"
+  },
+  "projects/v-tosho/orgShort": {
+   "ja": "図書委員会",
+   "en": "Library Cmte.",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/v-tosho/title": {
+   "ja": "読んで試して閃いて",
+   "en": "Read, Try, Get Inspired"
+  },
+  "projects/v-tosho/type": {
+   "ja": "展示＆体験",
+   "en": "Exhibit & Activity"
+  },
+  "projects/v-tosho/desc": {
+   "ja": "本のページをめくると、そこには色とりどりの景色が広がっています。読んだ人の心を豊かに彩る本の世界を展示だけでなく、参加型の企画でお楽しみください！",
+   "en": "Turn the pages of a book, and a colorful world opens up before you. Enjoy the world of books, which adds rich color to readers' hearts, not only through exhibits but also through hands-on activities!"
+  },
+  "projects/v-kanpro/org": {
+   "ja": "環境プロジェクト",
+   "en": "Environment Project"
+  },
+  "projects/v-kanpro/orgShort": {
+   "ja": "環境プロジェクト",
+   "en": "Env. Project",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/v-kanpro/title": {
+   "ja": "環境ひろば",
+   "en": "Environment Plaza"
+  },
+  "projects/v-kanpro/type": {
+   "ja": "展示＆体験",
+   "en": "Exhibit & Activity"
+  },
+  "projects/v-kanpro/desc": {
+   "ja": "本校唯一の有志団体で、環境のために多様な活動を行っています。射的や模擬裁判などのワークショップを通じて、「明日から使える環境豆知識」をご紹介します。",
+   "en": "We are our school's only volunteer group, and we do all kinds of activities for the environment. Through workshops such as a target-shooting game and a mock trial, we share \"environmental tips you can use starting tomorrow.\"",
+   "note": "射的 = a festival target-shooting game (cork guns)."
+  },
+  "projects/v-seitokai/org": {
+   "ja": "生徒会",
+   "en": "Student Council"
+  },
+  "projects/v-seitokai/title": {
+   "ja": "生徒会相談室",
+   "en": "Student Council Q&A Room"
+  },
+  "projects/v-seitokai/type": {
+   "ja": "展示＆相談",
+   "en": "Exhibit & Q&A"
+  },
+  "projects/v-seitokai/desc": {
+   "ja": "SFC中高の学校生活についての疑問や質問に生徒会役員がお答えします！学校生活が一目でわかる紹介ポスターや制服展示も。ぜひお気軽に足をお運びください。",
+   "en": "Student Council officers will answer your questions about school life at SFC! There are also posters that show school life at a glance and a display of our school uniforms. Please feel free to stop by."
+  },
+  "projects/v-tairen/org": {
+   "ja": "体連委員会",
+   "en": "Athletic Clubs Committee"
+  },
+  "projects/v-tairen/orgShort": {
+   "ja": "体連委員会",
+   "en": "Athletic Clubs",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/v-tairen/title": {
+   "ja": "体連部活紹介！",
+   "en": "Meet the Athletic Clubs!"
+  },
+  "projects/v-tairen/type": {
+   "ja": "展示",
+   "en": "Exhibit"
+  },
+  "projects/v-tairen/desc": {
+   "ja": "文化祭では普段あまり見ることのできない体連の部活動を、紹介動画を通して楽しくお届けします。各部の魅力や熱い姿を気軽に楽しんでもらえる企画です！",
+   "en": "At the school festival, we bring you the activities of the athletic clubs, which you don't often get to see, through fun introduction videos. Sit back and enjoy the appeal of each club and the passion of its members!"
+  },
+  "projects/v-dosokai/org": {
+   "ja": "同窓会",
+   "en": "Alumni Association"
+  },
+  "projects/v-dosokai/orgShort": {
+   "ja": "同窓会",
+   "en": "Alumni Assn.",
+   "note": "Short form for tight places (glossary short form)."
+  },
+  "projects/v-dosokai/title": {
+   "ja": "同窓会の部屋",
+   "en": "Alumni Association Room"
+  },
+  "projects/v-dosokai/type": {
+   "ja": "展示＆その他",
+   "en": "Exhibit & More"
+  },
+  "projects/v-dosokai/desc": {
+   "ja": "本校同窓会の部屋です。同窓会長・副会長が常駐し、卒業生紹介展示などもあります。卒業生はもちろん、保護者や入学をご検討なさっている方もお越し下さい。",
+   "en": "This is the room of our school's Alumni Association. The President and Vice President of the Alumni Association are here throughout, and there are exhibits introducing graduates and more. Graduates, of course, and also parents and anyone thinking about enrolling: please come by."
+  },
+  "projects/f-coop/org": {
+   "ja": "生協",
+   "en": "Co-op",
+   "note": "Glossary shop.coop."
+  },
+  "projects/f-coop/title": {
+   "ja": "生協",
+   "en": "Co-op",
+   "note": "Glossary shop.coop."
+  },
+  "projects/f-coop/type": {
+   "ja": "飲食",
+   "en": "Food"
+  },
+  "projects/f-coop/desc": {
+   "ja": "おにぎり・菓子パン・お弁当・ホット飲料 他",
+   "en": "Rice balls, sweet buns, bento boxes, hot drinks and more"
+  },
+  "projects/f-subway/org": {
+   "ja": "SUBWAY",
+   "en": "SUBWAY",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/f-subway/title": {
+   "ja": "SUBWAY",
+   "en": "SUBWAY",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "projects/f-subway/type": {
+   "ja": "飲食",
+   "en": "Food"
+  },
+  "projects/f-subway/desc": {
+   "ja": "サンドイッチ・デザート 他",
+   "en": "Sandwiches, desserts and more"
+  },
+  "projects/f-subway/note": {
+   "ja": "SUBWAYは大学構内でも営業しております。",
+   "en": "SUBWAY is also open on the university campus."
+  },
+  "projects/f-tablier/org": {
+   "ja": "タブリエ",
+   "en": "Tablier",
+   "note": "Glossary shop.tablier."
+  },
+  "projects/f-tablier/title": {
+   "ja": "タブリエ",
+   "en": "Tablier",
+   "note": "Glossary shop.tablier."
+  },
+  "projects/f-tablier/type": {
+   "ja": "飲食",
+   "en": "Food"
+  },
+  "projects/f-tablier/desc": {
+   "ja": "パスタ",
+   "en": "Pasta"
+  },
+  "venues/0/name": {
+   "ja": "第2体育館",
+   "en": "Gym 2"
+  },
+  "venues/0/ticket": {
+   "ja": "第1体育館前",
+   "en": "in front of Gym 1",
+   "note": "Lower case: the app puts it inside a sentence (当日券は<b>…</b>の配布ブースで、開演15分前まで配布します。). As a label of its own: In front of ..."
+  },
+  "venues/0/note": {
+   "ja": "土足禁止です。入口で靴袋を配布します。",
+   "en": "No outdoor shoes: please take off your shoes. Shoe bags are handed out at the entrance.",
+   "note": "Glossary phrase (Gym 2 shoe note)."
+  },
+  "venues/1/name": {
+   "ja": "第3体育館",
+   "en": "Gym 3"
+  },
+  "venues/1/ticket": {
+   "ja": "第3体育館前",
+   "en": "in front of Gym 3",
+   "note": "Lower case: the app puts it inside a sentence (当日券は<b>…</b>の配布ブースで、開演15分前まで配布します。). As a label of its own: In front of ..."
+  },
+  "venues/2/name": {
+   "ja": "150番教室",
+   "en": "Room 150"
+  },
+  "venues/2/ticket": {
+   "ja": "150番教室前",
+   "en": "in front of Room 150",
+   "note": "Lower case: the app puts it inside a sentence (当日券は<b>…</b>の配布ブースで、開演15分前まで配布します。). As a label of its own: In front of ..."
+  },
+  "stageNotes/0": {
+   "ja": "{開演15分前}に開場いたしますが、5分前の時点での団体保護者席を除く空席は、{自由席}としてご案内いたします。チケットをお持ちの方は{5分前まで}にご入場ください。",
+   "en": "Doors open {15 minutes before showtime}. At 5 minutes before showtime, any empty seats other than the seats for the performers' parents become {open seating}. If you have a ticket, please enter {at least 5 minutes before showtime}.",
+   "note": "The user's bold (r5 101d62f): the same words in bold as the Japanese {…}. 開演 = showtime (glossary term.kaien)."
+  },
+  "stageNotes/1": {
+   "ja": "途中入退場は原則可能ですが、{吹奏楽部/室内楽部/合唱部}での{演奏中の出入りはお控えください}。",
+   "en": "As a rule, you may come in or leave during a performance, but at the performances of the {Wind Orchestra, the String Orchestra or the Chorus Club}, {please do not enter or leave while they are playing}.",
+   "note": "The user's bold (r5 101d62f): the same words in bold as the Japanese {…}. The clubs come first, as in the Japanese."
+  },
+  "stageNotes/2": {
+   "ja": "公演は{完全入れ替え制}となります。終演後は次の公演の準備を行いますので、{速やかな退場}にご協力ください。",
+   "en": "{Everyone leaves after each performance}. After a performance ends, we prepare for the next one, so please {leave promptly}.",
+   "note": "The user's bold (r5 101d62f): the same words in bold as the Japanese {…}. 完全入れ替え制 = everyone leaves after each performance."
+  },
+  "stageNotes/3": {
+   "ja": "{写真および動画の撮影}は公演団体の保護者の方以外は{ご遠慮ください}。",
+   "en": "Except for the performers' parents, {taking photos or videos} is {not allowed}.",
+   "note": "The user's bold (r5 101d62f): the same words in bold as the Japanese {…}. Glossary word.igai; ご遠慮ください = not allowed, as in info/notes/rules/0/more."
+  },
+  "stageNotes/4": {
+   "ja": "第2体育館公演は{土足禁止}となっております。入口で靴袋を配布いたしますので、{お履き物を脱いで}ご入場ください。",
+   "en": "{No outdoor shoes} at the Gym 2 performances. Shoe bags are handed out at the entrance, so please {take off your shoes} before entering.",
+   "note": "The user's bold (r5 101d62f): the same words in bold as the Japanese {…}. Glossary phrase (Gym 2 shoe note, long form)."
+  },
+  "admission/0/title": {
+   "ja": "事前抽選チケット（指定席）",
+   "en": "Advance lottery ticket (reserved seat)"
+  },
+  "admission/0/text": {
+   "ja": "生徒及び保護者の方で事前に配布したチケットをお持ちの方は、チケットをご持参の上、会場にお越しください。チケットの再発行はできません。紛失・お忘れの場合は、当日券または自由席をご利用ください。",
+   "en": "Students, parents and guardians who have tickets handed out in advance: please bring your ticket with you to the venue. Tickets cannot be reissued. If you have lost or forgotten your ticket, please use a same-day ticket or open seating."
+  },
+  "admission/1/title": {
+   "ja": "当日券（指定席）",
+   "en": "Same-day ticket (reserved seat)"
+  },
+  "admission/1/text": {
+   "ja": "全ての来場者の方を対象に、校内3カ所の当日券配布ブースにて当日券を配布します。第1体育館前では第2体育館公演、第3体育館前では第3体育館公演、150番教室前では150番教室公演のチケットを配布いたします。開演15分前に配布は終了いたします。",
+   "en": "Same-day tickets are open to all visitors and are handed out at the three same-day ticket booths on the school grounds. The booth in front of Gym 1 hands out tickets for the Gym 2 performances, the booth in front of Gym 3 for the Gym 3 performances, and the booth in front of Room 150 for the Room 150 performances. Tickets are handed out until 15 minutes before showtime.",
+   "note": "全ての来場者の方を対象に = open to all visitors. Last sentence: glossary phrase.ticket-end."
+  },
+  "admission/2/title": {
+   "ja": "自由席入場",
+   "en": "Open seating entry"
+  },
+  "admission/2/text": {
+   "ja": "開演5分前より全ての空席を自由席としてご案内いたしますので、チケットをお持ちでない方もご入場いただけます。",
+   "en": "From 5 minutes before showtime, all empty seats become open seating, so you can enter even without a ticket.",
+   "note": "開演 = showtime (glossary term.kaien)."
+  },
+  "timetableNotes/sat": {
+   "ja": "English Quiz・應援指導委員会のチケット配布はございません。",
+   "en": "No tickets are handed out for the English Quiz or the Cheering Committee.",
+   "note": "Glossary phrase.no-tickets (say only that; no \"no ticket needed\"). The app puts ※ before it."
+  },
+  "timetableNotes/sun": {
+   "ja": "English Speech Contest・應援指導委員会のチケット配布はございません。",
+   "en": "No tickets are handed out for the English Speech Contest or the Cheering Committee.",
+   "note": "Glossary phrase.no-tickets (say only that; no \"no ticket needed\"). The app puts ※ before it."
+  },
+  "food/hoursNote": {
+   "ja": "第1体育館内の全ての飲食販売で共通です。",
+   "en": "All food and drink stalls in Gym 1 keep the same hours.",
+   "note": "The Japanese is the end of a sentence that the app starts with 営業時間は (\"the hours\"): the English is a whole sentence of its own, to be shown without that start, before or after the hours."
+  },
+  "food/seats/0": {
+   "ja": "座席（288席）※晴天時",
+   "en": "Seating (288 seats), in fair weather",
+   "note": "※晴天時 (the user's correction, r5 4ea4035)."
+  },
+  "food/seats/1": {
+   "ja": "座席（210席）※雨天時",
+   "en": "Seating (210 seats), if it rains",
+   "note": "※雨天時 = if it rains (glossary; the user's correction, r5 4ea4035)."
+  },
+  "food/notes/0": {
+   "ja": "入場の際は、第1体育館中央にある飲食出入口にお並びください。出口は、飲食出入口・芝生側出口・第2体育館側出口の3箇所となっております。一方通行へのご協力をお願いいたします。",
+   "en": "To enter, please line up at the Food Area entrance/exit in the middle of Gym 1. There are three exits: the Food Area entrance/exit, the Lawn-side exit and the Gym 2-side exit. Please follow the one-way flow."
+  },
+  "food/notes/1": {
+   "ja": "ゴミ箱は2箇所、出口近くにございます。分別へのご協力をお願いいたします。",
+   "en": "There are trash cans in two places, near the exits. Please sort your trash.",
+   "note": "ゴミ箱は2箇所 = trash cans in 2 places (箇所 counts places, not cans; glossary word.kasho)."
+  },
+  "food/notes/2": {
+   "ja": "その他何かございましたら、胸章または腕章を付けている文化祭実行委員までお尋ねください。",
+   "en": "If you need anything else, please ask a festival committee member wearing a badge or an armband."
+  },
+  "campusShops/0/area": {
+   "ja": "厚生棟1階",
+   "en": "Sigma Building, 1st floor",
+   "note": "Glossary bldg.kosei: 厚生棟 = Sigma Building (UNCERTAIN there)."
+  },
+  "campusShops/0/name": {
+   "ja": "タブリエ",
+   "en": "Tablier",
+   "note": "Glossary shop.tablier."
+  },
+  "campusShops/0/status": {
+   "ja": "休業",
+   "en": "Closed"
+  },
+  "campusShops/1/area": {
+   "ja": "厚生棟1階",
+   "en": "Sigma Building, 1st floor",
+   "note": "Glossary bldg.kosei: 厚生棟 = Sigma Building (UNCERTAIN there)."
+  },
+  "campusShops/1/name": {
+   "ja": "レディーバード",
+   "en": "Ladybird",
+   "note": "Glossary shop.ladybird (UNCERTAIN there: Ladybird or Lady Bird)."
+  },
+  "campusShops/1/what": {
+   "ja": "カフェ・パスタ",
+   "en": "Cafe, pasta"
+  },
+  "campusShops/1/hours": {
+   "ja": "11:30〜14:30",
+   "en": "11:30-14:30",
+   "note": "Times unchanged; the wave dash becomes an ASCII hyphen."
+  },
+  "campusShops/1/note": {
+   "ja": "14日（土）ラストオーダー14:00、15日（日）休業",
+   "en": "Sat 11/14: last order 14:00. Sun 11/15: closed.",
+   "note": "Glossary day labels: 14日（土） = Sat 11/14, 15日（日） = Sun 11/15."
+  },
+  "campusShops/2/area": {
+   "ja": "厚生棟1階",
+   "en": "Sigma Building, 1st floor",
+   "note": "Glossary bldg.kosei: 厚生棟 = Sigma Building (UNCERTAIN there)."
+  },
+  "campusShops/2/name": {
+   "ja": "生協購買部",
+   "en": "Co-op Store"
+  },
+  "campusShops/2/what": {
+   "ja": "慶應グッズ・制服",
+   "en": "Keio goods, school uniforms"
+  },
+  "campusShops/2/hours": {
+   "ja": "11:00〜16:00",
+   "en": "11:00-16:00",
+   "note": "Times unchanged; the wave dash becomes an ASCII hyphen."
+  },
+  "campusShops/2/note": {
+   "ja": "慶應湘南藤沢中高等部オリジナルマーク入りペン販売いたします！",
+   "en": "On sale: pens with the original Keio Shonan Fujisawa Junior & Senior High School logo!",
+   "note": "オリジナルマーク = an original logo (glossary food.pen)."
+  },
+  "campusShops/3/area": {
+   "ja": "厚生棟地下1階",
+   "en": "Sigma Building, B1F",
+   "note": "Glossary bldg.kosei: 厚生棟 = Sigma Building (UNCERTAIN there)."
+  },
+  "campusShops/3/name": {
+   "ja": "生協食堂",
+   "en": "Co-op Cafeteria"
+  },
+  "campusShops/3/status": {
+   "ja": "休業",
+   "en": "Closed"
+  },
+  "campusShops/4/area": {
+   "ja": "厚生棟地下1階",
+   "en": "Sigma Building, B1F",
+   "note": "Glossary bldg.kosei: 厚生棟 = Sigma Building (UNCERTAIN there)."
+  },
+  "campusShops/4/name": {
+   "ja": "ローソン",
+   "en": "LAWSON",
+   "note": "Glossary shop.lawson (the chain's own spelling)."
+  },
+  "campusShops/4/hours": {
+   "ja": "10:00〜16:00",
+   "en": "10:00-16:00",
+   "note": "Times unchanged; the wave dash becomes an ASCII hyphen."
+  },
+  "campusShops/5/area": {
+   "ja": "大学構内",
+   "en": "University campus"
+  },
+  "campusShops/5/name": {
+   "ja": "SUBWAY",
+   "en": "SUBWAY",
+   "note": "Printed in English in the pamphlet: kept as printed."
+  },
+  "campusShops/5/what": {
+   "ja": "サンドイッチ、ポテト等",
+   "en": "Sandwiches, fries and more",
+   "note": "等 = and more, like 他 (glossary word.hoka)."
+  },
+  "campusShops/5/hours": {
+   "ja": "10:00〜15:30",
+   "en": "10:00-15:30",
+   "note": "Times unchanged; the wave dash becomes an ASCII hyphen."
+  },
+  "information/0/ja": {
+   "ja": "学校内でのカメラ、ビデオ、携帯電話などによる撮影は、許可された方以外は禁止としています。ご理解ください。",
+   "en": "Please do not take photos or videos on the school grounds unless authorized.",
+   "note": "Pamphlet English, unchanged: it leaves out \"cameras, video cameras, cell phones and so on\" and \"thank you for your understanding\" (ご理解ください)."
+  },
+  "information/0/tag": {
+   "ja": "撮影",
+   "en": "Photos and videos",
+   "note": "Glossary convention: information tags."
+  },
+  "information/1/ja": {
+   "ja": "迷子、落とし物、その他お困りの際は、事務室棟1階BC会議室にある文化祭本部か、お近くの腕章をつけた文化祭実行委員、または教員にお尋ねください。",
+   "en": "Please go to the School Festival Headquarters (Room BC) to recover lost items or for any other assistance that you may require.",
+   "note": "Pamphlet English, unchanged: it leaves out lost children (迷子), \"Office Building, 1st floor\" and \"or ask a festival committee member wearing an armband or a teacher\" (glossary convention: gaps in the official English)."
+  },
+  "information/1/supplement": {
+   "ja": "迷子、落とし物、その他お困りの際は、事務室棟1階BC会議室にある文化祭本部か、お近くの腕章をつけた文化祭実行委員、または教員にお尋ねください。",
+   "en": "For lost children, lost items or any other problem, ask at the School Festival Headquarters (Room BC, Office Building, 1st floor), or ask a teacher or a nearby festival committee member wearing an armband.",
+   "note": "The printed English leaves out lost children (迷子), the location (事務室棟1階) and the other option (お近くの腕章をつけた文化祭実行委員、または教員にお尋ねください): a complete short translation of the Japanese. The teacher comes first so that \"wearing an armband\" can only belong to the committee member (phase C2 review)."
+  },
+  "information/1/tag": {
+   "ja": "迷子・落とし物",
+   "en": "Lost children and lost items",
+   "note": "Glossary convention: information tags. Not shown by the current app.js (tags are not rendered)."
+  },
+  "information/2/ja": {
+   "ja": "ケガをされた方は、腕章をつけた文化祭実行委員や教員までお申しつけください。",
+   "en": "In case of injury, please seek assistance from a staff member. Staff members will be wearing Keio armbands.",
+   "note": "Pamphlet English, unchanged: it says \"staff member\" and \"Keio armbands\" for the festival committee members wearing armbands, and leaves out teachers."
+  },
+  "information/2/supplement": {
+   "ja": "ケガをされた方は、腕章をつけた文化祭実行委員や教員までお申しつけください。",
+   "en": "You can also ask a teacher.",
+   "note": "The printed English says \"a staff member\" (the festival committee members wearing armbands) and leaves out teachers (教員)."
+  },
+  "information/2/tag": {
+   "ja": "ケガ",
+   "en": "Injuries",
+   "note": "Glossary convention: information tags."
+  },
+  "information/3/ja": {
+   "ja": "中高等部敷地内での喫煙はご遠慮ください。",
+   "en": "Please refrain from smoking on the junior and senior high school grounds.",
+   "note": "Pamphlet English (p.00), unchanged."
+  },
+  "information/3/tag": {
+   "ja": "禁煙",
+   "en": "No smoking",
+   "note": "Glossary convention: information tags."
+  },
+  "information/4/ja": {
+   "ja": "バリアフリートイレは、共用棟2階教員室横、南校舎地下1階と1階の計3か所にございます。また、お身体の不自由な方は共用棟階段手前エレベーター、及び南校舎のエレベーターをご利用ください。",
+   "en": "Restrooms with wheelchair access are available on the second floor of the Main Building and on the first floor of the South Building. The Main Building has an elevator.",
+   "note": "Pamphlet English, unchanged: it leaves out \"next to the Teachers' Room\", the accessible restroom on South Building B1F (3 in all), the South Building elevator and \"in front of the Main Building stairs\"."
+  },
+  "information/4/supplement": {
+   "ja": "バリアフリートイレは、共用棟2階教員室横、南校舎地下1階と1階の計3か所にございます。また、お身体の不自由な方は共用棟階段手前エレベーター、及び南校舎のエレベーターをご利用ください。",
+   "en": "There are three restrooms with wheelchair access in all: Main Building, 2nd floor (next to the Teachers' Room); South Building, B1F; and South Building, 1st floor. Visitors with limited mobility, please use the elevator in front of the stairs in the Main Building or the elevator in the South Building.",
+   "note": "The printed English names 2 of the 3 accessible restrooms and only the Main Building elevator: a complete short translation of the Japanese (計3か所; 共用棟階段手前エレベーター、及び南校舎のエレベーター)."
+  },
+  "information/4/tag": {
+   "ja": "バリアフリー",
+   "en": "Accessibility",
+   "note": "Glossary convention: information tags."
+  },
+  "information/5/ja": {
+   "ja": "公衆電話は、事務室棟1階を入って事務室正面にございます。",
+   "en": "There is a public phone in front of the Main Office.",
+   "note": "Pamphlet English, unchanged: it leaves out \"inside the Office Building, on the 1st floor\" (1階を入って, read under a glare spot in the photo, tx general uncertain[0])."
+  },
+  "information/5/supplement": {
+   "ja": "公衆電話は、事務室棟1階を入って事務室正面にございます。",
+   "en": "It is inside the Office Building, on the 1st floor.",
+   "note": "The printed English leaves out 事務室棟1階を入って (inside the Office Building, 1st floor). These words lie under a glare spot in the photo of p.00 (tx/general.json uncertain[0]): stated as the Japanese data states them."
+  },
+  "information/5/tag": {
+   "ja": "公衆電話",
+   "en": "Public phone",
+   "note": "Glossary convention: information tags."
+  },
+  "information/6/ja": {
+   "ja": "乳児のケアのためベビールームのご利用が必要な方は、お近くの腕章をつけた文化祭実行委員にお声がけください。",
+   "en": "Mothers or fathers with babies who would like to use a private space may ask a festival committee member wearing an armband.",
+   "note": "Pamphlet English, unchanged: it says \"a private space\" for ベビールーム (the reading ベビールーム is UNCERTAIN, glare in the photo, tx general uncertain[1])."
+  },
+  "information/6/tag": {
+   "ja": "ベビールーム",
+   "en": "Baby care",
+   "note": "Glossary convention: information tags. The reading ベビールーム is UNCERTAIN (glare in the photo)."
+  },
+  "informationClosingEn": {
+   "ja": "We hope you have a good time at our school festival.",
+   "en": "We hope you have a good time at our school festival.",
+   "note": "Pamphlet English (p.00), the same in both languages."
+  },
+  "missing/0": {
+   "ja": "p.24（共用棟）は撮影した写真がぶれていたため、茶道部・理科部・情報科の紹介文は読み取れた範囲で掲載しています。時刻や細かい表記が実際と違う場合があります。",
+   "en": "The photo of p. 24 (Main Building) was blurred, so the descriptions of the Tea Ceremony Club, the Science Club and the Information Studies Department show only what could be read. Times and small details may not be accurate.",
+   "note": "Glossary phrase (blurred photo, missing[0] form)."
+  },
+  "missing/1": {
+   "ja": "御挨拶（p.4〜5）は収録していません。",
+   "en": "The welcome messages (pp. 4-5) are not included in this guide.",
+   "note": "御挨拶 = the welcome messages of the principal, the festival committee chair, the student council president and other Keio schools (p.04; glossary word.aisatsu)."
+  },
+  "missing/2": {
+   "ja": "パンフレット p.30以降（生徒へのアンケート・ポスター応募作品集、バス時刻表、SNS・来場者アンケートQRコード）は収録していません。",
+   "en": "Pamphlet p. 30 onward (the student survey and the collection of poster entries, the bus timetable, and the QR codes for social media and the visitor survey) is not included in this guide."
+  },
+  "missing/3": {
+   "ja": "文化祭全体の開場・閉場時刻は、収録したページに記載がないため掲載していません。",
+   "en": "The opening and closing times of the whole festival are not given here, because the pages included in this guide do not state them."
+  },
+  "info/index/label": {
+   "ja": "目次",
+   "en": "Contents",
+   "note": "ご案内 (round 9, F.info). The name of the list of sections under the title (for a screen reader)."
+  },
+  "info/index/jump": {
+   "ja": "ご案内の項目へ移動",
+   "en": "Go to a section of Information",
+   "note": "ご案内 (round 9, F.info). The strip of section names that stays at the top; ご案内 = Information (the tab's name in words.js)."
+  },
+  "info/index/top": {
+   "ja": "ページの先頭へ",
+   "en": "Back to the top of the page",
+   "note": "ご案内 (round 9, F.info). The arrow button of the strip (its name)."
+  },
+  "info/index/names/notes": {
+   "ja": "注意事項",
+   "en": "Notes",
+   "note": "ご案内 (round 9, F.info). Short section name; glossary word.chuijiko (注意事項 = notes)."
+  },
+  "info/index/names/food": {
+   "ja": "飲食販売",
+   "en": "Food and Drink",
+   "note": "ご案内 (round 9, F.info). Short section name; glossary group 飲食販売."
+  },
+  "info/index/names/shops": {
+   "ja": "店舗",
+   "en": "Shops",
+   "note": "ご案内 (round 9, F.info). Short section name (店舗)."
+  },
+  "info/index/names/access": {
+   "ja": "バリアフリー",
+   "en": "Accessibility",
+   "note": "ご案内 (round 9, F.info). Short section name; glossary convention: information tag バリアフリー = Accessibility."
+  },
+  "info/index/names/tickets": {
+   "ja": "入場とチケット",
+   "en": "Admission and tickets",
+   "note": "ご案内 (round 9, F.info). Short section name (入場とチケット)."
+  },
+  "info/index/names/theme": {
+   "ja": "テーマ",
+   "en": "Theme",
+   "note": "ご案内 (round 9, F.info). Short section name; glossary word テーマ = theme."
+  },
+  "info/index/names/about": {
+   "ja": "このガイドについて",
+   "en": "About this guide",
+   "note": "ご案内 (round 9, F.info). Short section name; the same as the section heading."
+  },
+  "info/kinds/ban": {
+   "ja": "禁止",
+   "en": "Not allowed",
+   "note": "ご案内 (round 9, F.info). The word beside a ban's mark (a ring with a stroke): 禁止 (glossary word.kinshi)."
+  },
+  "info/kinds/must": {
+   "ja": "注意",
+   "en": "Caution",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). The word beside the triangle: 注意 (was きまり)."
+  },
+  "info/kinds/ask": {
+   "ja": "お願い",
+   "en": "Request",
+   "note": "ご案内 (round 9, F.info). The word beside a request's mark (a raised hand): お願い."
+  },
+  "info/notes/rules/0/say": {
+   "ja": "学校内での|{撮影は禁止}です",
+   "en": "{Taking photos or videos is not allowed} on the school grounds",
+   "note": "ご案内 (round 9, F.info). information[0]; glossary term.satsuei (taking photos or videos), area 学校内 (school grounds). Bold as in the Japanese (撮影は禁止)."
+  },
+  "info/notes/rules/0/more": {
+   "ja": "{許可された方}を除き、写真、動画撮影は禁止されています。ご理解ください。",
+   "en": "Except for {those who have permission}, taking photos or videos is not allowed. Thank you for your understanding.",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). Glossary term.satsuei; bold as in the Japanese."
+  },
+  "info/notes/rules/1/say": {
+   "ja": "中高等部の|敷地内では、|喫煙できません",
+   "en": "Smoking is not allowed on the junior and senior high school grounds",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). 喫煙できません (a ban now, no longer the request that the pamphlet's English words as \"Please refrain from smoking\"); a headline, so no period, as the other headlines."
+  },
+  "info/notes/helpTitle": {
+   "ja": "こんなときは",
+   "en": "When you need help",
+   "note": "ご案内 (round 9, F.info). こんなときは (in cases like these)."
+  },
+  "info/notes/help/0/say": {
+   "ja": "迷子・落とし物・|その他|お困りの際",
+   "en": "Lost children, lost items or any other trouble",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). 迷子・落とし物・その他お困りの際 (when you have ...); the line under it says where to go."
+  },
+  "info/notes/help/0/more": {
+   "ja": "文化祭本部（{事務室棟1階}のBC会議室）か、近くの腕章をつけた文化祭実行委員、または教員にお尋ねください。",
+   "en": "Please ask at the School Festival Headquarters (Room BC, {Office Building, 1st floor}), or ask a teacher or a nearby festival committee member wearing an armband.",
+   "note": "ご案内 (round 9, F.info). information[1]; names from the pamphlet English (glossary). Ask at the place, ask the people (English review E2); the teacher first, so that \"wearing an armband\" can only belong to the committee member."
+  },
+  "info/notes/help/0/link": {
+   "ja": "文化祭本部を地図で見る",
+   "en": "Show the School Festival Headquarters on the map",
+   "note": "ご案内 (round 9, F.info). Link to the map."
+  },
+  "info/notes/help/1/say": {
+   "ja": "お怪我をしたとき",
+   "en": "In case of injury",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). お怪我をしたとき; information[2]'s pamphlet English begins so."
+  },
+  "info/notes/help/1/more": {
+   "ja": "お怪我がありましたら、{腕章}をつけた文化祭実行委員または教員にお伝えください。",
+   "en": "If you are injured, please tell a teacher or a festival committee member wearing an {armband}.",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). The teacher first, as in help/0/more."
+  },
+  "info/notes/help/2/say": {
+   "ja": "ベビールームの|ご利用",
+   "en": "Using the private space for baby care",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). ベビールームのご利用; glossary ベビールーム = private space for baby care (UNCERTAIN)."
+  },
+  "info/notes/help/2/more": {
+   "ja": "赤ちゃんのお世話でベビールームをご利用の方は、お近くの{腕章}をつけた文化祭実行委員にお声がけください。",
+   "en": "If you would like to use the private space for baby care, please speak to a nearby festival committee member wearing an {armband}.",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). 赤ちゃんのお世話で is said by the name of the space itself, so it is not said twice (English review E6)."
+  },
+  "info/notes/help/3/say": {
+   "ja": "公衆電話",
+   "en": "Public phone",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). 公衆電話 (glossary)."
+  },
+  "info/notes/help/3/more": {
+   "ja": "公衆電話は事務室棟1階、{事務室正面}にあります。",
+   "en": "The public phone is in the Office Building, 1st floor, {in front of the Main Office}.",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). information[5]; the pamphlet English: \"in front of the Main Office\"."
+  },
+  "info/notes/help/3/link": {
+   "ja": "事務室を地図で見る",
+   "en": "Show the Main Office on the map",
+   "note": "ご案内 (round 9, F.info). Link to the map."
+  },
+  "info/notes/help/4/say": {
+   "ja": "バリアフリートイレと|エレベーター",
+   "en": "Restrooms with wheelchair access and elevators",
+   "note": "ご案内 (round 9, F.info). information[4] (pointer)."
+  },
+  "info/notes/help/4/more": {
+   "ja": "詳しくは「バリアフリー」ページをご確認ください。",
+   "en": "For details, please see \"Accessibility\".",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). 詳しくは「バリアフリー」ページをご確認ください; \"Accessibility\" is the section's short name (info/index/names/access)."
+  },
+  "info/notes/help/4/link": {
+   "ja": "「バリアフリー」へ進む",
+   "en": "Go to \"Accessibility\"",
+   "note": "ご案内 (round 9, F.info). Link down the page to that section."
+  },
+  "info/food/hoursTitle": {
+   "ja": "営業時間",
+   "en": "Hours",
+   "note": "ご案内 (round 9, F.info). As the app's word for 営業時間 (words.js hours)."
+  },
+  "info/food/timeLabel": {
+   "ja": "営業時間の流れ",
+   "en": "Hours: start, last order, end",
+   "note": "ご案内 (round 9, F.info). The name of the line of time for a screen reader (営業時間の流れ)."
+  },
+  "info/food/open": {
+   "ja": "開始",
+   "en": "Start",
+   "note": "ご案内 (round 9, F.info). 開始, under the first time of the line."
+  },
+  "info/food/lo": {
+   "ja": "ラストオーダー",
+   "en": "Last order",
+   "note": "ご案内 (round 9, F.info). Glossary term ラストオーダー = last order."
+  },
+  "info/food/close": {
+   "ja": "終了",
+   "en": "End",
+   "note": "ご案内 (round 9, F.info). 終了, under the last time of the line (the end of the food sale; glossary word.shuryo)."
+  },
+  "info/food/sellersTitle": {
+   "ja": "出店店舗",
+   "en": "Food and drink stalls",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). 出店店舗 (the stalls taking part): the stalls of the Food Area, as the glossary calls them."
+  },
+  "info/food/colShop": {
+   "ja": "お店",
+   "en": "Stall",
+   "note": "ご案内 (round 9, F.info). Column heading (for a screen reader)."
+  },
+  "info/food/colWhat": {
+   "ja": "販売するもの",
+   "en": "What it sells",
+   "note": "ご案内 (round 9, F.info). Column heading (for a screen reader)."
+  },
+  "info/food/sellerNotes/f-subway": {
+   "ja": "SUBWAYは、大学構内でも営業しています。",
+   "en": "SUBWAY is also open on the university campus.",
+   "note": "ご案内 (round 9, F.info). As projects/f-subway/note (glossary 大学構内)."
+  },
+  "info/food/seatsTitle": {
+   "ja": "座席",
+   "en": "Seating",
+   "note": "ご案内 (round 9, F.info). Glossary 座席 = Seating."
+  },
+  "info/food/seats/0": {
+   "ja": "{288}席（晴天時）",
+   "en": "{288} seats (in fair weather)",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035; seats corrected by the published line 2429ea2). 288席（晴天時）; glossary 晴天."
+  },
+  "info/food/seats/1": {
+   "ja": "{210}席（雨天時）",
+   "en": "{210} seats (if it rains)",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035; seats corrected by the published line 2429ea2). 210席（雨天時）; glossary 雨天時 = if it rains."
+  },
+  "info/food/notesTitle": {
+   "ja": "飲食の注意事項",
+   "en": "Notes on food and drink",
+   "note": "ご案内 (round 9, F.info). Glossary word.chuijiko: 飲食に関する注意事項 = Notes on food and drink."
+  },
+  "info/food/route/0/label": {
+   "ja": "ご入場時",
+   "en": "Going in",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). ご入場時 (when you go in)."
+  },
+  "info/food/route/0/say": {
+   "ja": "第1体育館の{中央にある飲食出入口}にお並びください。",
+   "en": "Please line up at the {Food Area entrance/exit in the middle} of Gym 1.",
+   "note": "ご案内 (round 9, F.info). As food/notes/0 (glossary 飲食出入口)."
+  },
+  "info/food/route/1/say": {
+   "ja": "{一方通行}へのご協力をお願いします。",
+   "en": "Please follow the {one-way} flow.",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). {一方通行}へのご協力をお願いします (glossary 一方通行). The app keeps a bold word of one piece on one line in English (rich()), so one-way is not cut at its hyphen."
+  },
+  "info/food/route/2/label": {
+   "ja": "ご退場時",
+   "en": "Going out",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). ご退場時 (when you leave)."
+  },
+  "info/food/route/2/say": {
+   "ja": "お出口は{3か所}です。",
+   "en": "There are {three exits}.",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). お出口は3か所です."
+  },
+  "info/food/route/2/list/0": {
+   "ja": "飲食出入口",
+   "en": "Food Area entrance/exit",
+   "note": "ご案内 (round 9, F.info). Glossary 飲食出入口."
+  },
+  "info/food/route/2/list/1": {
+   "ja": "芝生側出口",
+   "en": "Lawn-side exit",
+   "note": "ご案内 (round 9, F.info). Glossary 芝生側出口."
+  },
+  "info/food/route/2/list/2": {
+   "ja": "第2体育館側出口",
+   "en": "Gym 2-side exit",
+   "note": "ご案内 (round 9, F.info). Glossary 第2体育館側出口."
+  },
+  "info/food/route/3/label": {
+   "ja": "ゴミ箱",
+   "en": "Trash cans",
+   "note": "ご案内 (round 9, F.info). Glossary ゴミ箱 = Trash cans."
+  },
+  "info/food/route/3/say": {
+   "ja": "お出口の近くに、{2か所}あります。",
+   "en": "There are trash cans {in two places}, near the exits.",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). お出口の近くに、2か所あります."
+  },
+  "info/food/route/3/ask": {
+   "ja": "ゴミの{分別}へのご協力をお願いします。",
+   "en": "Please {sort your trash}.",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). 分別へのご協力 (glossary 分別 = sort your trash)."
+  },
+  "info/food/other": {
+   "ja": "御用がありましたら、遠慮なくお近くの{胸章}または{腕章}をつけた文化祭実行委員にお尋ねください。",
+   "en": "If you need anything, please feel free to ask a nearby festival committee member wearing a {badge} or an {armband}.",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). 御用がありましたら、遠慮なく (please feel free); glossary 胸章 = badge, 腕章 = armband."
+  },
+  "info/food/map": {
+   "ja": "飲食エリアを地図で見る",
+   "en": "Show the Food Area on the map",
+   "note": "ご案内 (round 9, F.info). As the app's words.js foodOnMap."
+  },
+  "info/shops/notes/レディーバード": {
+   "ja": "11/14（土）のラストオーダーは14:00です。11/15（日）は{休業}です。",
+   "en": "Sat 11/14: last order 14:00. Sun 11/15: {closed}.",
+   "note": "ご案内 (round 9, F.info). As campusShops/1/note (Ladybird)."
+  },
+  "info/shops/map": {
+   "ja": "キャンパスマップを開く",
+   "en": "Open the campus map",
+   "note": "ご案内 (round 9, F.info). As the app's words.js openCampus."
+  },
+  "info/access/lead": {
+   "ja": "バリアフリートイレが{3か所}と、エレベーターがあります。",
+   "en": "There are restrooms with wheelchair access {in three places}, and there are elevators.",
+   "note": "ご案内 (round 9, F.info). information[4]; glossary バリアフリートイレ, エレベーター."
+  },
+  "info/access/wc/title": {
+   "ja": "バリアフリートイレ",
+   "en": "Restrooms with wheelchair access",
+   "note": "ご案内 (round 9, F.info). Glossary バリアフリートイレ (pamphlet English)."
+  },
+  "info/access/wc/count": {
+   "ja": "計{3}か所",
+   "en": "{3} in all",
+   "note": "ご案内 (round 9, F.info). 計3か所 (three in all), after the heading."
+  },
+  "info/access/wc/where/0/0": {
+   "ja": "共用棟",
+   "en": "Main Building",
+   "note": "ご案内 (round 9, F.info). Glossary 共用棟."
+  },
+  "info/access/wc/where/0/1": {
+   "ja": "2階　教員室の横",
+   "en": "2nd floor, next to the Teachers' Room",
+   "note": "ご案内 (round 9, F.info). Glossary 2階, 教員室."
+  },
+  "info/access/wc/where/1/0": {
+   "ja": "南校舎",
+   "en": "South Building",
+   "note": "ご案内 (round 9, F.info). Glossary 南校舎."
+  },
+  "info/access/wc/where/1/1": {
+   "ja": "地下1階",
+   "en": "B1F",
+   "note": "ご案内 (round 9, F.info). Glossary floor: 地下1階 = B1F (the floor code, as the map writes it)."
+  },
+  "info/access/wc/where/2/0": {
+   "ja": "南校舎",
+   "en": "South Building",
+   "note": "ご案内 (round 9, F.info). Glossary 南校舎."
+  },
+  "info/access/wc/where/2/1": {
+   "ja": "1階",
+   "en": "1st floor",
+   "note": "ご案内 (round 9, F.info). Glossary floor: 1階 = 1st floor."
+  },
+  "info/access/wc/link": {
+   "ja": "バリアフリートイレを地図で見る",
+   "en": "Show the restrooms with wheelchair access on the map",
+   "note": "ご案内 (round 9, F.info). Link to the map."
+  },
+  "info/access/ev/title": {
+   "ja": "エレベーター",
+   "en": "Elevators",
+   "note": "ご案内 (round 9, F.info). Glossary エレベーター = Elevator."
+  },
+  "info/access/ev/where/0/0": {
+   "ja": "共用棟",
+   "en": "Main Building",
+   "note": "ご案内 (round 9, F.info). Glossary 共用棟."
+  },
+  "info/access/ev/where/1/0": {
+   "ja": "南校舎",
+   "en": "South Building",
+   "note": "ご案内 (round 9, F.info). Glossary 南校舎 (the Japanese says no more of the place)."
+  },
+  "info/access/ev/link": {
+   "ja": "エレベーターを地図で見る",
+   "en": "Show the elevators on the map",
+   "note": "ご案内 (round 9, F.info). Link to the map."
+  },
+  "info/tickets/lead": {
+   "ja": "入場の方法は{3つ}あります。",
+   "en": "There are {three} ways in.",
+   "note": "ご案内 (round 9, F.info). As words.js threeWays (There are three ways in)."
+  },
+  "info/tickets/ways/0/when": {
+   "ja": "事前予約",
+   "en": "Booked in advance",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). 事前予約 (reserved in advance)."
+  },
+  "info/tickets/ways/0/say": {
+   "ja": "生徒と保護者の方で、事前に配布したチケットをお持ちの方は、チケットを持って会場にお越しください。",
+   "en": "Students, parents and guardians who have tickets handed out in advance: please bring your ticket with you to the venue.",
+   "note": "ご案内 (round 9, F.info). As admission/0/text."
+  },
+  "info/tickets/ways/0/must": {
+   "ja": "チケットの{再発行はできません}。紛失された際、お忘れになった際は、当日券または自由席をご利用ください。",
+   "en": "Tickets {cannot be reissued}. If you have lost or forgotten your ticket, please use a same-day ticket or open seating.",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). 紛失された際、お忘れになった際 (lost, forgotten)."
+  },
+  "info/tickets/ways/1/when": {
+   "ja": "開演15分前まで",
+   "en": "Until 15 minutes before showtime",
+   "note": "ご案内 (round 9, F.info). Glossary 開演 = showtime, 〜分前."
+  },
+  "info/tickets/ways/1/say": {
+   "ja": "すべての来場者の方に、当日券を校内3か所の{当日券配布ブース}で配布しています。",
+   "en": "Same-day tickets are handed out to all visitors at the three {same-day ticket booths} on the school grounds.",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). Glossary 当日券 = same-day ticket, 当日券配布ブース, 校内 = school grounds."
+  },
+  "info/tickets/ways/1/must": {
+   "ja": "当日券配布は、{開演15分前}に終了します。",
+   "en": "Same-day tickets are handed out until {15 minutes before showtime}.",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). 当日券配布は、開演15分前に終了します; glossary phrase.ticket-end."
+  },
+  "info/tickets/ways/2/when": {
+   "ja": "開演5分前",
+   "en": "5 minutes before showtime",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). 開演5分前 (glossary 開演, 〜分前)."
+  },
+  "info/tickets/ways/2/say": {
+   "ja": "{開演5分前}から、すべての空席を自由席としてご案内します。チケットをお持ちでない方もご入場が可能です。",
+   "en": "From {5 minutes before showtime}, all empty seats become open seating. You can enter even without a ticket.",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). ご入場が可能です (you can enter); glossary 自由席 = open seating."
+  },
+  "info/tickets/colBooth": {
+   "ja": "配布する場所",
+   "en": "Booth",
+   "note": "ご案内 (round 9, F.info). Column heading (for a screen reader): 配布する場所, where they are handed out."
+  },
+  "info/tickets/colShows": {
+   "ja": "配布するチケット",
+   "en": "Tickets handed out",
+   "note": "ご案内 (round 9, F.info). Column heading (for a screen reader)."
+  },
+  "info/tickets/booths/0/0": {
+   "ja": "第1体育館前",
+   "en": "In front of Gym 1",
+   "note": "ご案内 (round 9, F.info). Glossary 〜前 (as a place name: In front of ...)."
+  },
+  "info/tickets/booths/0/1": {
+   "ja": "第2体育館の公演",
+   "en": "Gym 2 performances",
+   "note": "ご案内 (round 9, F.info). Glossary 公演: 第2体育館公演 = Gym 2 performances."
+  },
+  "info/tickets/booths/1/0": {
+   "ja": "第3体育館前",
+   "en": "In front of Gym 3",
+   "note": "ご案内 (round 9, F.info). Glossary 〜前."
+  },
+  "info/tickets/booths/1/1": {
+   "ja": "第3体育館の公演",
+   "en": "Gym 3 performances",
+   "note": "ご案内 (round 9, F.info). Glossary 公演."
+  },
+  "info/tickets/booths/2/0": {
+   "ja": "150番教室前",
+   "en": "In front of Room 150",
+   "note": "ご案内 (round 9, F.info). Glossary 150番教室前."
+  },
+  "info/tickets/booths/2/1": {
+   "ja": "150番教室の公演",
+   "en": "Room 150 performances",
+   "note": "ご案内 (round 9, F.info). Glossary 150番教室公演 = Room 150 performances."
+  },
+  "info/tickets/boothsMap": {
+   "ja": "当日券配布ブースを地図で見る",
+   "en": "Show the same-day ticket booths on the map",
+   "note": "ご案内 (round 9, F.info). As words.js ticketsOnMap."
+  },
+  "info/tickets/stage": {
+   "ja": "タイムテーブルを見る",
+   "en": "See the schedule",
+   "note": "ご案内 (round 9, F.info). タイムテーブル = Schedule (the stage tab's word in words.js)."
+  },
+  "info/tickets/stageNotes": {
+   "ja": "ステージ企画注意事項を見る",
+   "en": "Read the stage performance notes",
+   "note": "ご案内 (round 9, F.info). Glossary ステージ企画注意事項 = Stage performance notes."
+  },
+  "info/about/first/0": {
+   "ja": "このガイドは、慶應義塾湘南藤沢中等部・高等部 第35回文化祭「Canvas」の公式ガイドです。",
+   "en": "This is the official guide to the 35th School Festival \"Canvas\" of Keio Shonan Fujisawa Junior & Senior High School.",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). 公式ガイド (official guide); glossary school.full, fes.title."
+  },
+  "info/about/rows/0/0": {
+   "ja": "資料",
+   "en": "Source",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). 資料 (the material it comes from)."
+  },
+  "info/about/rows/0/1": {
+   "ja": "慶應義塾湘南藤沢中等部・高等部 第35回文化祭「Canvas」の配布パンフレットです。パンフレットから必要な情報のみを抜粋しています。",
+   "en": "The pamphlet handed out at the 35th School Festival \"Canvas\" of Keio Shonan Fujisawa Junior & Senior High School. This guide takes from it only the information needed.",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). Glossary school.full, fes.title, meta.source (配布パンフレット = the pamphlet handed out); a noun phrase under the label Source (English review E6). The app keeps \"35th School Festival\" on one line (keepWhole)."
+  },
+  "info/about/rows/1/0": {
+   "ja": "内容について",
+   "en": "Content",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). 内容について (about the content)."
+  },
+  "info/about/rows/1/1": {
+   "ja": "配布されたパンフレットに掲載されている企画情報と同様のものを使用しています。企画ごとにパンフレットの掲載ページを併記しています。ご活用ください。",
+   "en": "The information on the projects is the same as in the pamphlet handed out. Each project also gives the page of the pamphlet where it appears. Please make good use of it.",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). 掲載 (glossary: appears / is included), 併記 (given beside it). A faithful translation: no words added (the recheck of enen, R3, found an added bracket \"(in English, translated from it)\" that the Japanese does not have)."
+  },
+  "info/about/rows/2/0": {
+   "ja": "マップについて",
+   "en": "Maps",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). マップについて (about the maps)."
+  },
+  "info/about/rows/2/1": {
+   "ja": "マップはパンフレットと同様のものを使用していますが、一部寸法などが異なる場合があります。ご了承ください。",
+   "en": "The maps are the same as those in the pamphlet, but some sizes and other details may differ. Thank you for your understanding.",
+   "note": "ご案内 (round 9, F.info). The user's wording (r5 4ea4035). ご了承ください = thank you for your understanding."
+  },
+  "projects/s-brass/note": {
+   "ja": "演奏中の出入りはお控えください。",
+   "en": "Please do not enter or leave during the performance.",
+   "note": "演奏中の出入りはお控えください (make_data.py PLAY_NOTE, r5 76615a1), as stageNotes/1 says it of the three clubs."
+  },
+  "projects/s-chamber/note": {
+   "ja": "演奏中の出入りはお控えください。",
+   "en": "Please do not enter or leave during the performance.",
+   "note": "演奏中の出入りはお控えください (make_data.py PLAY_NOTE, r5 76615a1), as stageNotes/1 says it of the three clubs."
+  },
+  "projects/s-chorus/note": {
+   "ja": "演奏中の出入りはお控えください。",
+   "en": "Please do not enter or leave during the performance.",
+   "note": "演奏中の出入りはお控えください (make_data.py PLAY_NOTE, r5 76615a1), as stageNotes/1 says it of the three clubs."
+  }
+ }
+}

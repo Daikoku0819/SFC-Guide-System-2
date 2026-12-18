@@ -5,16 +5,20 @@
   claude.use answering null) nothing of this shows: the guide is the printed guide. Loaded after app.js (it uses window.GUIDE).
 
   DATA (one document per item; a reader ignores documents of the wrong shape, ids the guide does not know and values
-  outside the allowed sets; every text has a length limit, LIVE.LIMITS)
-    news/<id>                 { title (1-60), body (≤1000, line breaks kept), category 'important'|'project',
-                                projects [≤10 known project ids; unknown ones are dropped], title_en (≤120), body_en (≤2000),
+  outside the allowed sets; every text has a length limit, LIVE.LIMITS. The texts marked * may carry the staff's
+  formatting, [[太字:…]] and the like (GUIDE.fmt, app.js): the field keeps the words without it, and the field of the
+  same name with _fmt (body_fmt, note_fmt, …) the words with its marks, only when there is formatting. Its limit
+  counts the characters shown; the marks with them may take 3 times the limit. A page from before the formatting
+  reads the words alone. LIVE.write takes, and LIVE gives, the marked text in the field itself)
+    news/<id>                 { title (1-60), body* (≤1000, line breaks kept), category 'important'|'project',
+                                projects [≤10 known project ids; unknown ones are dropped], title_en (≤120), body_en* (≤2000),
                                 at (ISO time of saving), hidden (boolean) }          <id>: a-z 0-9 and -, ≤48 (LIVE.newId())
     status/<projectId>        { state 'busy'|'wait'|'ticket-out'|'paused'|'closed'|'cancelled',
-                                wait (1-300 minutes, only with 'wait'), note (≤60), at }       no document: as printed
-    stage/<pid>_<day>_<HHMM>  { state 'delay'|'cancelled', delay (1-180 minutes, with 'delay'), note (≤60), at }
+                                wait (1-300 minutes, only with 'wait'), note* (≤60), at }       no document: as printed
+    stage/<pid>_<day>_<HHMM>  { state 'delay'|'cancelled', delay (1-180 minutes, with 'delay'), note* (≤60), at }
                                 one per performance of the timetable, e.g. stage/s-jdrama_sat_1450 (LIVE.stageKey)
     settings/main             { rain (boolean), at }    rain on: projects that print a rain venue (rain, rainNote) move there
-    edits/<projectId>         { title (≤60), desc (≤400), note (≤120), at }    an empty field keeps the printed text
+    edits/<projectId>         { title (≤60), desc* (≤400), note* (≤120), at }    an empty field keeps the printed text
     images/<projectId>        { asset (the id assets.upload returned: A-Z a-z 0-9 _ -, 16-64), alt (≤100), at }
                                 shown from "/_blob/" + asset; no document: no image (the card shows its placeholder)
 
@@ -37,6 +41,8 @@
     LIVE.stage(key)                { key, pid, day, start, end, state, delay, note, at, label } or null
     LIVE.stageKey(pid, day, start) 'pid_day_HHMM';   LIVE.performances(): [{ key, pid, day, start, end, place }]
     LIVE.rain()                    true while the rain programme is on;   LIVE.placeOf(p): the rain venue id then, else null
+    LIVE.rainAway(on)              [{ place, note }]: the places the map fades with the rain programme on (true) or off,
+                                   whatever it is now (G.map.setAway; the copy of the map on the admin's 雨天時プログラム page)
     LIVE.edit(projectId)           { title, desc, note, at } or null;     LIVE.printed(projectId): { title, desc, note }
     LIVE.image(projectId)          { asset, alt, at, url } or null;       LIVE.imageUrl(asset): '/_blob/' + asset
     LIVE.updatesFor(projectIds)    live changes of these projects (for あなたへ), newest first:
@@ -63,6 +69,52 @@
     LIVE.write.edit(projectId, { title, desc, note })       LIVE.remove.edit(projectId)
     LIVE.write.image(projectId, { asset, alt })             LIVE.remove.image(projectId)    (the document only)
 
+  WHO MAY WRITE WHAT, IN THIS PAGE (the admin view's members, admin.js)
+    LIVE.limitTo(fn | null)        fn(path, body) -> boolean, asked before every write of this page: a document's path
+                                   ('status/c-1a', 'members/m...'; body: what a member's document would become, null for
+                                   a removal), or 'asset' for LIVE.upload and LIVE.deleteAsset. A write
+                                   fn does not allow is refused { outcome: 'denied', code: 'role', message } before anything
+                                   goes out (and readOnly stays false). null: no limit. This is the admin view keeping to the
+                                   member's 権限: the store itself cannot tell members apart (the platform's rules know
+                                   sharing levels only; on GitHub every member saves with the same token). It keeps the
+                                   view's own controls to the 権限; it cannot stop a member who calls the store from the
+                                   browser's developer tools (LIVE.limitTo(null) is one call away).
+    LIVE.roles                     the 権限 of the members: choices (ids, in order), ok(r), word(r), order(r),
+                                   soumuLike(r) (総務 and 技術セクションサブリーダー: the same 権限), staff(r) (not
+                                   企画責任者), section(r) (a サブリーダー's section, '' if none: 依頼元 on the board).
+                                   'sub' (the サブリーダー of before the sections) stays valid, never offered
+    LIVE.isOwner()                 Promise<boolean>: user.isOwner()
+    LIVE.roster (the platform only; null elsewhere): the members of the admin view, members/<id>, which the declared
+                                   rule { path: "members", read: "admin", write: "admin" } keeps from everyone below Editor.
+                                   Subscribed on the first watch() (the admin view only; never for visitors).
+      watch(fn) -> off()           fn({ status: 'loading'|'live'|'slow'|'error', list: [{ id, name, login, org, role,
+                                   projects, pw, mustChange, pwAt, at }], bad: [ids of documents that are not a valid
+                                   record] }) now and on every change; 'live' only once the
+                                   store has confirmed it (a copy from an earlier visit stays 'loading')
+      state()                      the same object
+      write(id, body) / remove(id) Promise, as the writes above (one document at a time)
+      validate(id, body)           the clean body or null;   newId(): 'm' + 12 of a-z 0-9
+
+  THE BOARD OF THE ADMIN VIEW (掲示板, admin-board.js): LIVE.board, never used for visitors
+    watch({ col } | { col, where: [field, '==', value] } | { doc }, next, error) -> off()
+                                   next({ docs: [{ id, data }], live }) or, for a document, next({ exists, data, live });
+                                   error({ outcome, code, message }, soft): soft: no answer yet after 10 s (the
+                                   subscription goes on). Collections: bdmsg, bdhelp, bdqa, bdqok; documents bdseen/<member>,
+                                   bdqseen/<member>. In the trial: this browser's localStorage (window.SANDBOX), never the platform
+                                   On the copy on GitHub Pages: the repository's data/board-data.js (live-github.js, ext.board;
+                                   read through the API every few seconds while the board is open), each write a commit
+    get(path)                      Promise<body|null>
+    set(path, body) / update(path, fields, full, { was }) / remove(path, was)   Promise; LIVE.limitTo's function is asked with the
+                                   path and what the document becomes (full; null for a removal), and was: what it is now
+                                   (a removal; an update given it); one write at a time per document; over
+                                   200 KiB of JSON: refused (outcome 'too_large'); an update of a document that is gone:
+                                   outcome 'gone' ('このスレッドは削除されました。'), the board stays writable. A thread
+                                   deleted on the board is kept as a record (del: { by, at }); an update of it is refused
+                                   as 'gone'. A thread's write is asked again with the document as stored (was: that)
+    update(path, fields, full, { slack: true })   the same, allowed up to 250 KiB (a small note on a full thread)
+    bytes(o)                       the length of o's JSON in UTF-8 bytes
+    merge(a, b)                    the platform's update() merge (nested objects merge, the rest replaces)
+
   ADMIN HELPERS (the image editor — file input, square crop, canvas, encoding — and every control live in admin.js)
     LIVE.use(name)                 Promise<namespace|null>: claude.use, guarded (null without the platform)
     LIVE.translator()              Promise<boolean>: 英訳を作成 can be offered (sample present and not refused in this view)
@@ -78,7 +130,7 @@
     Removing one: LIVE.remove.image, then LIVE.deleteAsset.
 
   WHAT VISITORS SEE: app.js calls LIVE.card, LIVE.block, LIVE.sheet, LIVE.timetable, LIVE.placeOf and LIVE.slot (liveHook);
-  this file also keeps the banners of the home tab (#home-live) and the rain marks on the map. topbar.js may set
+  this file also keeps the banners of the home tab (#home-live) and, on the map, the places the rain programme has emptied (faded). topbar.js may set
   GUIDE.openNotice = function (id) {...}: the banners and the project sheets call it to open a notice (else they open #news).
   Tests only: window.__LIVE_TEST = { timeoutMs } set before the page loads shortens the 10 s wait for the store.
 
@@ -95,6 +147,17 @@
     LIVE.available()               true once this visit has a checked token (LIVE.github)
     the writes reject with the same outcomes, and words about the token or GitHub; 'denied' does not set readOnly
     LIVE.isAdmin() and LIVE.translator() stay false (no platform): the admin view has its own gate (admin-github.js)
+
+  THE TRIAL (お試し版, sandbox.js, loaded right after this file and before live-github.js): only when the page sets
+  window.ADMIN_SANDBOX = true before this file loads (the trial copy gets that line when it is published; index.html
+  never sets it). Then this file treats the platform as absent even where window.claude is there: LIVE.use() answers
+  null, nothing reads or writes the store, the user, the files or sample. sandbox.js attaches itself as the source
+  (LIVE.attach, as the GitHub copy does) and keeps every document in this browser's localStorage; images are kept as
+  files of the GitHub copy's shape ({ file, alt, at }, the picture itself as a data: address in localStorage).
+  LIVE.isAdmin() is true once it has attached (everyone may try the admin view), LIVE.translator() is false.
+  The marks of the notices seen are kept under the trial's prefix too (canvas-sandbox:v1:seen, not sfcfes35.newsSeen), so
+  the trial never clears the real guide's unread marks of the same site, and 「お試しの変更をすべて消す」 clears them.
+  Without the flag nothing of this runs: the guide behaves exactly as without the trial.
 */
 (function () {
   'use strict';
@@ -105,7 +168,8 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); };
   var TEST = window.__LIVE_TEST || {};
   var TIMEOUT = TEST.timeoutMs > 0 ? TEST.timeoutMs : 10000;
-  var SEEN_KEY = 'sfcfes35.newsSeen';
+  // the trial keeps its own marks under its prefix (SANDBOX_ON below is not set yet here)
+  var SEEN_KEY = window.ADMIN_SANDBOX === true ? 'canvas-sandbox:v1:seen' : 'sfcfes35.newsSeen';
 
   /* ---------------------------------------------------------------- words and limits */
   var LIMITS = { newsTitle: 60, newsBody: 1000, newsTitleEn: 120, newsBodyEn: 2000, newsProjects: 10, statusNote: 60,
@@ -142,6 +206,10 @@
   /* ---------------------------------------------------------------- validation */
   // Every reader check is also the writer's: nothing is written that a reader would throw away.
   var BAD = {};
+  // the staff's formatting (GUIDE.fmt); with an app.js older than this file (a cached one), the words as they are
+  var FMT = G.fmt || { RAW: 1, has: function () { return false; }, plain: function (s) { return s; }, escape: function (s) { return s; },
+    nodes: function (s) { return [s]; }, len: function (s) { return s.length; }, fits: function (s, max) { return s.length <= max; },
+    cut: function (s, max) { return s.slice(0, max); } };
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function isObj(b) { return !!b && typeof b === 'object' && !Array.isArray(b); }
   function text(v, max, required) {
@@ -149,6 +217,36 @@
     if (typeof v !== 'string' || v.length > max || (required && !v.trim())) return BAD;
     return v;
   }
+  /* A text that may carry the staff's formatting (GUIDE.fmt, app.js). The document keeps the words in the field f, as
+     every version of the guide reads them (within the same limit), and, when they have formatting, the same words with
+     its marks in f_fmt (its limit counts the characters shown; the marks with them may take GUIDE.fmt.RAW times as much).
+     A page from before the formatting reads f alone: the words without their formatting, never the marks.
+     What the reader keeps is the marked text: f_fmt when it says the words of f, else f written so that it shows as it
+     is (a [[ typed in it stays two brackets). */
+  function rich(b, f, max) {
+    var w = text(b[f], max);
+    if (w === BAD) return BAD;
+    var m = b[f + '_fmt'];
+    if (typeof m === 'string' && m && FMT.fits(m, max) && FMT.plain(m) === w) return m;
+    return FMT.escape(w);
+  }
+  // the marked texts of each kind of document
+  var RICH = { news: [['body', 'newsBody'], ['body_en', 'newsBodyEn']], status: [['note', 'statusNote']], stage: [['note', 'stageNote']],
+    edits: [['desc', 'editDesc'], ['note', 'editNote']] };
+  // a body as the admin view gives it (the marked texts in f) as the document keeps it (f and f_fmt). Marks round
+  // nothing but spaces leave the field empty (an empty correction keeps the printed text)
+  function toDoc(name, b) {
+    (RICH[name] || []).forEach(function (r) {
+      var f = r[0], v = b[f];
+      delete b[f + '_fmt'];
+      if (typeof v !== 'string') return;
+      var w = FMT.plain(v);
+      if (!w.trim()) { b[f] = ''; return; }
+      b[f] = w;
+      if (FMT.has(v)) b[f + '_fmt'] = v;
+    });
+  }
+  function plain(v) { return v ? FMT.plain(v) : v; }
   function isoTime(v) { return typeof v === 'string' && v.length <= 40 && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(v) && !isNaN(Date.parse(v)) ? v : BAD; }
   function whole(v, lo, hi) { return typeof v === 'number' && Math.floor(v) === v && v >= lo && v <= hi ? v : BAD; }
   function clean(o) { for (var k in o) if (o[k] === BAD) return null; return o; }
@@ -165,22 +263,22 @@
         }
       }
       return clean({
-        id: id, title: text(b.title, LIMITS.newsTitle, true), body: text(b.body, LIMITS.newsBody),
+        id: id, title: text(b.title, LIMITS.newsTitle, true), body: rich(b, 'body', LIMITS.newsBody),
         category: b.category === 'important' || b.category === 'project' ? b.category : BAD, projects: pr,
-        title_en: text(b.title_en, LIMITS.newsTitleEn), body_en: text(b.body_en, LIMITS.newsBodyEn),
+        title_en: text(b.title_en, LIMITS.newsTitleEn), body_en: rich(b, 'body_en', LIMITS.newsBodyEn),
         at: isoTime(b.at), hidden: b.hidden === undefined ? false : typeof b.hidden === 'boolean' ? b.hidden : BAD
       });
     },
     status: function (id, b) {
       if (!known(id) || !isObj(b) || !STATE_BY[b.state]) return null;
       return clean({ state: b.state, wait: b.state === 'wait' ? whole(b.wait, 1, LIMITS.waitMax) : 0,
-        note: text(b.note, LIMITS.statusNote), at: isoTime(b.at) });
+        note: rich(b, 'note', LIMITS.statusNote), at: isoTime(b.at) });
     },
     stage: function (id, b) {
       var pf = perfByKey[id];
       if (!pf || !isObj(b) || (b.state !== 'delay' && b.state !== 'cancelled')) return null;
       return clean({ key: id, pid: pf.pid, day: pf.day, start: pf.start, end: pf.end, state: b.state,
-        delay: b.state === 'delay' ? whole(b.delay, 1, LIMITS.delayMax) : 0, note: text(b.note, LIMITS.stageNote), at: isoTime(b.at) });
+        delay: b.state === 'delay' ? whole(b.delay, 1, LIMITS.delayMax) : 0, note: rich(b, 'note', LIMITS.stageNote), at: isoTime(b.at) });
     },
     settings: function (id, b) {
       if (id !== 'main' || !isObj(b) || typeof b.rain !== 'boolean') return null;
@@ -188,7 +286,7 @@
     },
     edits: function (id, b) {
       if (!known(id) || !isObj(b)) return null;
-      return clean({ title: text(b.title, LIMITS.editTitle), desc: text(b.desc, LIMITS.editDesc), note: text(b.note, LIMITS.editNote), at: isoTime(b.at) });
+      return clean({ title: text(b.title, LIMITS.editTitle), desc: rich(b, 'desc', LIMITS.editDesc), note: rich(b, 'note', LIMITS.editNote), at: isoTime(b.at) });
     },
     images: function (id, b) {
       if (ext) {
@@ -219,7 +317,10 @@
   }
 
   /* ---------------------------------------------------------------- the platform */
-  var hasPlatform = !!(window.claude && typeof window.claude.use === 'function');
+  // the trial (お試し版, sandbox.js): only when the page set window.ADMIN_SANDBOX = true before this file. The platform
+  // is then left alone entirely (no store, no user, no files, no sample), whatever window.claude offers
+  var SANDBOX_ON = window.ADMIN_SANDBOX === true;
+  var hasPlatform = !SANDBOX_ON && !!(window.claude && typeof window.claude.use === 'function');
   // the source of the copy on GitHub Pages, when it has attached itself (LIVE.attach): never on the platform
   var ext = null;
   var uses = Object.create(null);
@@ -401,6 +502,26 @@
     var w = STATE_BY[st.state];
     return w ? (short ? w.short : w.label).replace('{n}', String(st.wait)) : '';
   }
+  /* What the visitors' views show is in the language chosen (words.js, through GUIDE.say); the words above stay in
+     Japanese for the admin view and for what this file gives to others (LIVE.status().label, updatesFor). */
+  function en() { return typeof G.lang === 'function' && G.lang() === 'en'; }
+  function say(key, vars) { return typeof G.say === 'function' ? G.say(key, vars) : key; }
+  // the rain banner's title: the programme's name in blue (.lv-rain-word) where the words put it ({w})
+  function rainTitle() {
+    var t = say('rainOnTitle').split('{w}'), out = [];
+    t.forEach(function (part, i) {
+      if (i) out.push(el('span', { class: 'lv-rain-word fmt-blue', text: say('rainOnWord') }));
+      if (part) out.push(part);
+    });
+    return out;
+  }
+  function statusSaid(st, short) { return en() && STATE_BY[st.state] ? say('st-' + st.state + (short ? '-s' : ''), { n: st.wait }) : statusWords(st, short); }
+  function stageSaid(sg) {
+    if (!en()) return stageWords(sg);
+    if (sg.state === 'cancelled') return say('stCancelledAt', { t: sg.start });
+    return say('stLate', { t: sg.start, u: hhmm(G.toMin(sg.start) + sg.delay), n: sg.delay });
+  }
+  function ptext(p, k) { return typeof G.ptext === 'function' ? G.ptext(p, k) : p[k]; }
   function dayText(dayId) { var d = G.dayById(dayId); return d ? d.label + '（' + d.dow + '）' : ''; }
   // 14:50 開始予定 → 15:05 頃   /   14:50 の公演は中止
   function stageWords(sg) {
@@ -421,36 +542,45 @@
     if (!p) return;
     var o = printed[pid] || (printed[pid] = printedOf(p)), e = state.edits[pid] || null;
     setField(p, 'title', e && e.title ? e.title : o.title);
-    setField(p, 'desc', e && e.desc ? e.desc : o.desc);
-    setField(p, 'note', e && e.note ? e.note : o.note);
+    // the corrected description and note without their formatting, for every view that shows plain words (the search,
+    // the cards, the lists of the food); the project sheet draws them formatted from p._fmt (app.js: projectBlock)
+    setField(p, 'desc', e && e.desc ? plain(e.desc) : o.desc);
+    setField(p, 'note', e && e.note ? plain(e.note) : o.note);
+    var fx = {};
+    if (e && e.desc && FMT.has(e.desc)) fx.desc = e.desc;
+    if (e && e.note && FMT.has(e.note)) fx.note = e.note;
+    setField(p, '_fmt', fx.desc || fx.note ? fx : undefined);
     // the remark about a blurred photo belongs to the printed description only
     setField(p, 'descNote', e && e.desc ? undefined : o.descNote);
     p._head = e && e.title ? G.hayPlus(o.head, [e.title]) : o.head;
-    p._hay = e ? G.hayPlus(o.hay, [e.title, e.desc, e.note]) : o.hay;
+    p._hay = e ? G.hayPlus(o.hay, [e.title, plain(e.desc), plain(e.note)]) : o.hay;
   }
   function setField(p, k, v) { if (v === undefined || v === null || v === '') delete p[k]; else p[k] = v; }
 
   /* ---------------------------------------------------------------- the rain programme */
-  function placeOf(p) { return rainOn() && p && p.rain && G.placeById[p.rain] ? p.rain : null; }
+  function placeOf(p) { return placeIf(p, rainOn()); }
+  // the same with the rain programme on (on) or off, whatever it is now (the copy of the map in the admin view)
+  function placeIf(p, on) { return on && p && p.rain && G.placeById[p.rain] ? p.rain : null; }
   function movedTo(placeId) { return F.projects.filter(function (p) { return placeOf(p) === placeId; }); }
-  function shortName(id) { var pl = G.placeById[id]; return pl ? pl.short || pl.name : ''; }
-  // the marks on the map: one at each rain venue, with the classes that move there; the pins they leave are faded
-  function syncMarks() {
-    var marks = [], away = [], by = Object.create(null), order = [];
-    if (rainOn()) F.projects.forEach(function (p) {
-      var to = placeOf(p);
+  function shortName(id) {
+    var pl = G.placeById[id];
+    if (!pl) return '';
+    return typeof G.placeText === 'function' ? G.placeText(pl, 'short') || G.placeText(pl, 'name') : pl.short || pl.name;
+  }
+  // the map while it rains: the places that the projects have left are drawn faded and say where they went (the map
+  // itself shows the boxes of 4A and 4B in their rain venue, app.js holds)
+  function syncAway() { G.map.setAway(awayFor(rainOn())); }
+  // the places faded on the map with the rain programme on (on) or off, whatever it is now (the copy of the map in the
+  // admin view draws it so too)
+  function awayFor(on) {
+    var away = [];
+    if (on) F.projects.forEach(function (p) {
+      var to = placeIf(p, on);
       if (!to || !G.map.hasPlace(to)) return;
-      if (!by[to]) { by[to] = []; order.push(to); }
-      by[to].push(p);
-      var rest = (G.projsByPlace[p.place] || []).filter(function (o) { return !placeOf(o); });
-      if (!rest.length) away.push({ place: p.place, note: '雨天のため' + shortName(to) + 'に移動しています' });
+      var rest = (G.projsByPlace[p.place] || []).filter(function (o) { return !placeIf(o, on); });
+      if (!rest.length) away.push({ place: p.place, note: say('movedForRain', { w: shortName(to) }) });
     });
-    order.forEach(function (to) {
-      var ps = by[to], note = ps[0].rainNote || '';
-      marks.push({ place: to, side: /西側/.test(note) ? 'west' : /東側/.test(note) ? 'east' : null,
-        code: ps.map(function (p) { return p.org; }).join('・'), icon: 'umbrella', caption: '雨天時の会場', cls: G.gclass(ps[0]) });
-    });
-    G.map.setMarks(marks, away);
+    return away;
   }
 
   /* ---------------------------------------------------------------- images */
@@ -490,15 +620,19 @@
     var opts = card._liveOpts || {};
     // the texts that a correction or the rain programme change
     var t = card.querySelector('.card-title');
-    if (t && t.textContent !== p.title) t.textContent = p.title;
+    var title = ptext(p, 'title');
+    if (t && t.textContent !== title) { t.textContent = title; if (en() && /[\u3040-\u30ff\u3400-\u9fff]/.test(title)) t.setAttribute('lang', 'ja'); else t.removeAttribute('lang'); }
     var wh = card.querySelectorAll('.card-where');
-    var wsp = wh[0] ? wh[0].querySelector('span') : null, here = placeOf(p) || p.place, wt = G.where(G.placeById[here]);
-    if (wsp && wsp.textContent !== wt) wsp.textContent = wt;
-    if (p.group === 'food' && wh[1] && p.desc && wh[1].textContent !== p.desc) wh[1].textContent = p.desc;
+    // the place line as the card writes it (in English the short form: Room 207, Classrooms 2F), the rain venue's too
+    var wsp = wh[0] ? wh[0].querySelector('span') : null, here = G.placeById[placeOf(p) || p.place];
+    var wt = G.cardWhere ? G.cardWhere(here) : G.where(here);
+    if (wsp && wsp.textContent !== wt) { if (G.fillCardWhere) G.fillCardWhere(wsp, here); else wsp.textContent = wt; }
+    var desc = ptext(p, 'desc');
+    if (p.group === 'food' && wh[1] && desc && wh[1].textContent !== desc) wh[1].textContent = desc;
     var meta = card.querySelector('.card-meta');
     var st = state.status[p.id];
-    if (meta && st) meta.appendChild(el('span', { class: 'lv tag lv-st lv-' + st.state, text: statusWords(st, true) }));
-    if (meta && placeOf(p)) meta.appendChild(el('span', { class: 'lv tag lv-rain', text: '雨天会場' }));
+    if (meta && st) meta.appendChild(el('span', { class: 'lv tag lv-st lv-' + st.state, text: statusSaid(st, true) }));
+    if (meta && placeOf(p)) meta.appendChild(el('span', { class: 'lv tag lv-rain', text: say('rainVenue') }));
     // performances: the shifted time (or 中止) after the printed start. The card is one line high, so a changed run
     // takes the place of its printed end (still read out: .lv-chg hides it on screen only) and comes first, before
     // the runs that print as planned; the runs go back to the printed order first, as a change may have been undone.
@@ -512,7 +646,7 @@
         if (!sg || !sp) return;
         sp.classList.add('lv-chg');
         sp.appendChild(el('span', { class: 'lv lv-shift' + (sg.state === 'cancelled' ? ' off' : ''),
-          text: sg.state === 'cancelled' ? '中止' : '→ ' + hhmm(G.toMin(tm.start) + sg.delay) + ' 頃' }));
+          text: sg.state === 'cancelled' ? say('stOff') : say('stLateTag', { u: hhmm(G.toMin(tm.start) + sg.delay) }) }));
         changed.push(sp);
       });
       for (var ci = changed.length - 1; ci >= 0; ci--) times.insertBefore(changed[ci], times.firstChild);
@@ -525,8 +659,9 @@
   function lineEl(cls, kids) { return el('p', { class: 'lv lv-line ' + cls }, kids); }
   // the printed note says where the project goes in the rain ('雨天時は第1体育館内西側に移動します。'): that place,
   // else the venue's name
+  // (in English the venue's name: the English note is not taken apart)
   function rainWhere(p, to) {
-    var m = /^雨天時は(.+?)に移動します。?$/.exec(p.rainNote || '');
+    var m = !en() && /^雨天時は(.+?)に移動します。?$/.exec(p.rainNote || '');
     return m ? m[1] : G.where(G.placeById[to]);
   }
   // the block is drawn again while a sheet shows it: a control of it that had the focus (a notice below it) keeps it
@@ -538,14 +673,15 @@
     var top = [], end = [];
     var st = state.status[p.id], h = health();
     if (st) {
-      top.push(lineEl('lv-status lv-' + st.state, [el('b', { text: statusWords(st, false) }),
-        st.note ? el('span', { class: 'lv-note', text: st.note }) : null,
-        el('span', { class: 'lv-when', text: timeText(st.at) + ' 更新' + (h === 'stale' ? '（最新の情報を確認できていません）' : '') })]));
+      top.push(lineEl('lv-status lv-' + st.state, [el('b', { text: statusSaid(st, false) }),
+        st.note ? el('span', { class: 'lv-note' }, FMT.nodes(st.note)) : null,
+        el('span', { class: 'lv-when', text: say('lvUpdated', { t: timeText(st.at) }) + (h === 'stale' ? say('lvStale') : '') })]));
     }
     var to = placeOf(p);
-    if (to) top.push(lineEl('lv-rainline', [el('b', { text: '雨天時プログラム' }), el('span', { text: rainWhere(p, to) + 'で開催しています。' })]));
-    // the printed note about the rain (what will happen) steps aside while the line above says what is happening
-    if (p.rainNote) $$('.callout', block).forEach(function (c) { if (c.textContent === p.rainNote) c.hidden = !!to; });
+    if (to) top.push(lineEl('lv-rainline', [el('b', { text: say('rainProgram') }), el('span', { text: say('rainHeldAt', { w: rainWhere(p, to) }) })]));
+    // the printed note about the rain (what will happen; data-rain, in either language) steps aside while the line
+    // above says what is happening
+    if (p.rainNote) $$('.callout', block).forEach(function (c) { if (c.hasAttribute('data-rain') || c.textContent === p.rainNote) c.hidden = !!to; });
     var img = photo(p.id, 'lv-img');
     if (img) top.push(el('div', { class: 'lv lv-figure' }, img));
     top.forEach(function (n) { block.insertBefore(n, anchor); });
@@ -557,19 +693,20 @@
         var sg = slotOf(p.id, tm.day, tm.start), dd = dds[i];
         if (!sg || !dd) return;
         dd.appendChild(el('span', { class: 'lv lv-shift-line' + (sg.state === 'cancelled' ? ' off' : '') }, [
-          el('b', { text: stageWords(sg) }), sg.note ? el('span', { class: 'lv-note', text: sg.note }) : null,
-          el('span', { class: 'lv-when', text: timeText(sg.at) + ' 更新' })]));
+          el('b', { text: stageSaid(sg) }), sg.note ? el('span', { class: 'lv-note' }, FMT.nodes(sg.note)) : null,
+          el('span', { class: 'lv-when', text: say('lvUpdated', { t: timeText(sg.at) }) })]));
       });
     }
     var e = state.edits[p.id];
     if (e && (e.title || e.desc || e.note)) {
       // the note is the callout of the sheet: 注意書き, not to be taken for one of the notices (お知らせ) listed below it
-      var what = [e.title ? 'タイトル' : '', e.desc ? '紹介文' : '', e.note ? '注意書き' : ''].filter(Boolean).join('・');
-      end.push(lineEl('lv-fix', [el('span', { class: 'tag lv-fixtag', text: '運営による修正' }), el('span', { text: what + '（' + timeText(e.at) + '）' })]));
+      var what = [e.title ? say('fixTitle') : '', e.desc ? say('fixDesc') : '', e.note ? say('fixNote') : ''].filter(Boolean);
+      what = en() ? what.join(', ') + ' (' + timeText(e.at) + ')' : what.join('・') + '（' + timeText(e.at) + '）';
+      end.push(lineEl('lv-fix', [el('span', { class: 'tag lv-fixtag', text: say('fixedBy') }), el('span', { text: what })]));
     }
     var ns = newsFor(p.id);
     if (ns.length) {
-      end.push(el('div', { class: 'lv lv-related' }, [el('h3', { class: 'small muted', text: 'この企画のお知らせ' })].concat(ns.slice(0, 3).map(newsButton))));
+      end.push(el('div', { class: 'lv lv-related' }, [el('h3', { class: 'small muted', text: say('projectNews') })].concat(ns.slice(0, 3).map(newsButton))));
     }
     end.forEach(function (n) { block.appendChild(n); });
   }
@@ -580,7 +717,7 @@
     var ps = movedTo(cfg.id);
     if (!ps.length) return;
     body.insertBefore(el('div', { class: 'sec lv lv-moved' }, [
-      el('h3', { class: 'small muted', text: '雨天時プログラムでこの場所に移動している企画' }),
+      el('h3', { class: 'small muted', text: say('movedHere') }),
       el('div', { class: 'cards' }, ps.map(function (q) { return G.projectCard(q); }))
     ]), body.firstChild);
   }
@@ -641,7 +778,7 @@
       var sg = at > 0 ? slotOf(key.slice(0, at), day, key.slice(at + 1)) : null;
       if (!sg) return;
       var s0 = G.toMin(sg.start), s1 = G.toMin(sg.end), tEl = b.querySelector('.t');
-      var tag = el('span', { class: 'lv lv-tt', text: sg.state === 'cancelled' ? '中止' : '→' + hhmm(s0 + sg.delay) + '頃' });
+      var tag = el('span', { class: 'lv lv-tt', text: sg.state === 'cancelled' ? say('stOff') : say('stLateCell', { u: hhmm(s0 + sg.delay) }) });
       if (tEl && tEl.nextSibling) b.insertBefore(tag, tEl.nextSibling); else b.appendChild(tag);
       if (sg.state === 'cancelled') {
         // never marked as running: it does not take place
@@ -659,8 +796,9 @@
   function openNotice(id) { if (typeof G.openNotice === 'function') G.openNotice(id); else G.go('news'); }
   function newsButton(n) {
     var b = el('button', { type: 'button', class: 'lv-news ' + (n.category === 'important' ? 'imp' : 'prj'), 'data-nid': n.id }, [
-      el('span', { class: 'lv-cat', text: n.category === 'important' ? '重要' : '企画情報' }),
-      el('span', { class: 'lv-ntitle', text: n.title }),
+      el('span', { class: 'lv-cat', text: say(n.category === 'important' ? 'important' : 'project') }),
+      // the English title where the staff wrote one; else the Japanese, marked as such (G.el)
+      el('span', { class: 'lv-ntitle', text: en() && n.title_en ? n.title_en : n.title }),
       el('span', { class: 'lv-when', text: timeText(n.at) }),
       G.icon('arrow')
     ]);
@@ -727,9 +865,9 @@
     if (rainOn()) {
       var ps = F.projects.filter(function (p) { return !!placeOf(p); });
       kids.push(el('section', { class: 'lv-banner lv-rain-banner', 'aria-labelledby': 'lv-rain-h' }, [
-        el('h2', { id: 'lv-rain-h', class: 'lv-bh' }, [G.icon('umbrella'), el('span', null, [el('span', { class: 'lv-rain-word', text: '雨天時プログラム' }), 'で開催しています'])]),
+        el('h2', { id: 'lv-rain-h', class: 'lv-bh' }, [G.icon('umbrella'), el('span', null, rainTitle())]),
         el('div', { class: 'lv-moves' }, ps.map(function (p) {
-          var b = el('button', { type: 'button', class: 'lv-move', 'data-lvp': p.id }, [el('span', { class: 'lv-mt', text: p.org + ' ' + p.title }),
+          var b = el('button', { type: 'button', class: 'lv-move', 'data-lvp': p.id }, [el('span', { class: 'lv-mt', text: ptext(p, 'org') + ' ' + ptext(p, 'title') }),
             el('span', { class: 'lv-mw', text: shortName(p.place) + ' → ' + shortName(placeOf(p)) }), G.icon('arrow')]);
           b.addEventListener('click', function () { G.openProject(p.id, b); });
           return b;
@@ -737,9 +875,9 @@
       ]));
     }
     var imp = visibleNews().filter(function (n) { return n.category === 'important'; }).slice(0, 2);
-    if (imp.length) kids.push(el('div', { class: 'lv-imp', role: 'group', 'aria-label': '重要なお知らせ' }, imp.map(newsButton)));
+    if (imp.length) kids.push(el('div', { class: 'lv-imp', role: 'group', 'aria-label': say('importantNews') }, imp.map(newsButton)));
     if (h === 'slow' || h === 'stale') {
-      kids.push(el('p', { class: 'lv-health' }, [G.icon('info'), h === 'slow' ? '運営からの最新情報を読み込めていません。' : '運営からの最新情報を確認できていません。表示が古い場合があります。']));
+      kids.push(el('p', { class: 'lv-health' }, [G.icon('info'), say(h === 'slow' ? 'liveSlow' : 'liveStale')]));
     }
     keepFocus(homeBox, function () { clear(homeBox); kids.forEach(function (k) { homeBox.appendChild(k); }); });
     homeBox.hidden = !kids.length;
@@ -775,7 +913,7 @@
       ids.forEach(function (pid) { var p = G.projById[pid]; if (p) G.map.relabel(p.place); });
     }
     // the rain programme moves projects (4A and 4B to 第1体育館): the favourites' marks follow them before the away notes are drawn
-    if (name === 'settings') { G.map.syncFavs(); syncMarks(); }
+    if (name === 'settings') { G.map.syncFavs(); syncAway(); }
     // a corrected text, a new venue or a performance moved or called off changes the whole sheet (its 公演中 and まもなく
     // marks too): it is drawn again where it stands
     if ((name === 'edits' || name === 'settings' || name === 'stage') && sheetShows(name === 'settings' ? pids.concat(rainVenues()) : pids)) refreshSheet();
@@ -884,11 +1022,15 @@
   function confirmed(name) { return ext ? ext.confirmed() : subs[name] && subs[name].state === 'live'; }
   // checks the body as a reader would, then writes the whole document
   function save(name, id, body, keepTime) {
+    if (!allowed(name + '/' + id)) return Promise.reject(roleRefusal('保存'));
     if (!isObj(body)) return Promise.reject(failure('invalid', 'invalid_body'));
     var b = {};
     for (var k in body) if (own(body, k)) b[k] = body[k];
     if (!keepTime || isoTime(b.at) === BAD) b.at = new Date().toISOString();
+    toDoc(name, b);
     var v = validate[name](id, b);
+    // (formatting the reader would not keep, too many marks: refused, not saved without it)
+    if (v && (RICH[name] || []).some(function (r) { return own(b, r[0] + '_fmt') && v[r[0]] !== b[r[0] + '_fmt']; })) v = null;
     if (!v) return Promise.reject(failure('invalid', 'invalid_body'));
     if (confirmed(name) && same(v, state[name][id])) return Promise.resolve({ ok: true, id: id, at: state[name][id].at, unchanged: true });
     var out = {};
@@ -902,15 +1044,124 @@
     else if (name === 'edits') { out.title = v.title; out.desc = v.desc; out.note = v.note; out.at = v.at; }
     else if (name === 'images' && ext) { out.file = v.file; out.alt = v.alt; out.at = v.at; }
     else if (name === 'images') { out.asset = v.asset; out.alt = v.alt; out.at = v.at; }
+    // the marked texts: the words in f, their formatting in f_fmt (see rich)
+    (RICH[name] || []).forEach(function (r) {
+      var f = r[0], m = v[f];
+      if (typeof m !== 'string') return;
+      out[f] = FMT.plain(m);
+      if (FMT.has(m)) out[f + '_fmt'] = m;
+    });
     if (lastWritten[name + '/' + id] === keyOf(out)) return Promise.resolve({ ok: true, id: id, at: null, unchanged: true });
     return writeDoc(name + '/' + id, out, '保存');
   }
   function removeDoc(name, id) {
+    if (!allowed(name + '/' + id)) return Promise.reject(roleRefusal('削除'));
     if (name === 'news' ? !NEWS_ID.test(String(id)) : name === 'stage' ? !perfByKey[id] : !known(id)) return Promise.reject(failure('invalid', 'invalid_id', '削除'));
     if ((confirmed(name) && !state[name][id]) || lastWritten[name + '/' + id] === 'null') return Promise.resolve({ ok: true, id: id, at: null, unchanged: true });
     return writeDoc(name + '/' + id, null, '削除');
   }
   function newId() { return 'n' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1e9).toString(36); }
+
+  /* ---------------------------------------------------------------- who may write what (the admin view's members) */
+  var limit = null;
+  function allowed(path, body, was) { try { return !limit || limit(path, body, was) === true; } catch (e) { return false; } }
+  function roleRefusal(verb) { return { outcome: 'denied', code: 'role', message: 'この内容を' + (verb === '削除' ? '削除' : '変更') + 'する権限がありません。' }; }
+
+  /* ---------------------------------------------------------------- the members (the platform only) */
+  // the 権限 of a member (LIVE.roles): 総務, a サブリーダー of one of the five sections, 企画責任者. 技術セクション's
+  // サブリーダー has everything 総務 has (soumuLike). 'sub': the サブリーダー of before the sections (no section yet; as
+  // before: a サブリーダー's 権限, 依頼元 free); kept readable, never offered as a choice.
+  var ROLE_DEFS = [
+    { id: 'soumu', word: '総務', sec: '' },
+    { id: 'sl-gen', word: '一般セクションサブリーダー', sec: '一般セクション' },
+    { id: 'sl-fac', word: '施設セクションサブリーダー', sec: '施設セクション' },
+    { id: 'sl-stage', word: 'ステージセクションサブリーダー', sec: 'ステージセクション' },
+    { id: 'sl-media', word: 'メディアセクションサブリーダー', sec: 'メディアセクション' },
+    { id: 'sl-tech', word: '技術セクションサブリーダー', sec: '技術セクション' },
+    { id: 'proj', word: '企画責任者', sec: '' },
+    { id: 'sub', word: 'サブリーダー（セクション未設定）', sec: '' }
+  ];
+  var ROLE_BY = {};
+  ROLE_DEFS.forEach(function (r, i) { ROLE_BY[r.id] = { word: r.word, sec: r.sec, order: i }; });
+  function roleOk(r) { return typeof r === 'string' && ROLE_BY.hasOwnProperty(r); }
+  function soumuLike(r) { return r === 'soumu' || r === 'sl-tech'; }
+  var ROLES = {
+    // the ones a member may be given, in this order
+    choices: ROLE_DEFS.filter(function (r) { return r.id !== 'sub'; }).map(function (r) { return r.id; }),
+    ok: roleOk,
+    word: function (r) { return roleOk(r) ? ROLE_BY[r].word : ''; },
+    order: function (r) { return roleOk(r) ? ROLE_BY[r].order : 99; },
+    // everything 総務 may do (メンバー, the board's 総務 tools, …): 総務 and 技術セクションサブリーダー
+    soumuLike: soumuLike,
+    // a member of the festival committee (not a 企画責任者): 総務 and every サブリーダー
+    staff: function (r) { return roleOk(r) && r !== 'proj'; },
+    // the section a サブリーダー is fixed to on the board (依頼元): '' for 総務-like roles, 企画責任者 and the old 'sub'
+    section: function (r) { return roleOk(r) && !soumuLike(r) ? ROLE_BY[r].sec : ''; }
+  };
+  var MEMBER_ID = /^m[a-z0-9]{12}$/;
+  var PW_HASH = /^pbkdf2-sha256\$\d{6,7}\$[A-Za-z0-9+\/]{22}==\$[A-Za-z0-9+\/]{43}=$/;
+  function memberBody(id, b) {
+    if (!MEMBER_ID.test(String(id)) || !isObj(b)) return null;
+    var login = typeof b.login === 'string' && /^[a-z0-9._-]{3,32}$/.test(b.login) ? b.login : BAD;
+    var role = roleOk(b.role) ? b.role : BAD;
+    var ps = Array.isArray(b.projects) && b.projects.length <= 10 && b.projects.every(function (x) { return typeof x === 'string' && x.length <= 64; })
+      ? b.projects.filter(known) : BAD;
+    if (role === 'proj' && ps !== BAD && !ps.length) ps = BAD;
+    if (role !== 'proj' && ps !== BAD) ps = [];
+    return clean({
+      name: text(b.name, 40, true), login: login, org: text(b.org, 40, false), role: role, projects: ps,
+      pw: typeof b.pw === 'string' && PW_HASH.test(b.pw) ? b.pw : BAD,
+      mustChange: typeof b.mustChange === 'boolean' ? b.mustChange : BAD,
+      pwAt: isoTime(b.pwAt), at: isoTime(b.at)
+    });
+  }
+  // bad: the ids of documents under members/ that are not a member's record (they would be lost from the list unseen)
+  var roster = { started: false, status: 'loading', list: [], bad: [], fns: [], timer: 0 };
+  function rosterState() { return { status: roster.status, list: roster.list.map(function (m) { var c = copy(m); return c; }), bad: roster.bad.slice() }; }
+  function rosterTell() { var st = rosterState(); roster.fns.slice().forEach(function (fn) { try { fn(st); } catch (e) { window.setTimeout(function () { throw e; }, 0); } }); }
+  function rosterStart() {
+    if (roster.started || !hasPlatform) return;
+    roster.started = true;
+    roster.timer = window.setTimeout(function () { roster.timer = 0; if (roster.status === 'loading') { roster.status = 'slow'; rosterTell(); } }, TIMEOUT);
+    use('db').then(function (d) {
+      if (!d) { roster.status = 'error'; rosterTell(); return; }
+      try {
+        d.collection('members').onSnapshot(function (snap) {
+          if (roster.status === 'error') return;
+          var list = [], bad = [];
+          (snap.docs || []).forEach(function (x) {
+            if (x.exists === false) return;
+            var v = null;
+            try { v = memberBody(x.id, x.data()); } catch (e) { v = null; }
+            if (v) { v.id = x.id; list.push(v); } else if (MEMBER_ID.test(String(x.id))) bad.push(x.id);
+          });
+          roster.list = list;
+          roster.bad = bad;
+          // a copy from an earlier visit is not an answer: an empty one must never read as "no members yet"
+          if (!(snap.metadata && snap.metadata.fromCache)) {
+            if (roster.timer) { window.clearTimeout(roster.timer); roster.timer = 0; }
+            roster.status = 'live';
+          }
+          rosterTell();
+        }, function () {
+          if (roster.timer) { window.clearTimeout(roster.timer); roster.timer = 0; }
+          roster.status = 'error';
+          rosterTell();
+        });
+      } catch (e) { roster.status = 'error'; rosterTell(); }
+    });
+  }
+  function rosterWrite(id, body) {
+    if (!MEMBER_ID.test(String(id))) return Promise.reject(failure('invalid', 'invalid_id'));
+    if (!allowed('members/' + id, body)) return Promise.reject(roleRefusal(body === null ? '削除' : '保存'));
+    if (body !== null) {
+      var v = memberBody(id, body);
+      if (!v) return Promise.reject(failure('invalid', 'invalid_body'));
+      body = { name: v.name, login: v.login, org: v.org, role: v.role, projects: v.projects, pw: v.pw, mustChange: v.mustChange, pwAt: v.pwAt, at: v.at };
+    }
+    return writeDoc('members/' + id, body, body === null ? '削除' : '保存');
+  }
+  function memberId() { var s = 'm'; while (s.length < 13) s += Math.floor(Math.random() * 36).toString(36); return s; }
 
   /* ---------------------------------------------------------------- the English draft of a notice (sample) */
   var sampleHidden = false;
@@ -954,6 +1205,8 @@
         'Senior High School, on 14 and 15 November 2026) put a notice for its visitors into English.\n' +
         'Write natural, polite and plain English for visitors who do not read Japanese. Keep every fact as written: times, dates, ' +
         'numbers and class names such as 4A. Keep the line breaks of the body. Add nothing that the Japanese does not say.\n' +
+        'The body may mark words as bold, italic or coloured with [[太字:…]], [[斜体:…]], [[赤:…]], [[オレンジ:…]], [[緑:…]] ' +
+        'and [[青:…]]: keep each mark, its Japanese name exactly as written, round the English words that say the same.\n' +
         nameRule(names) +
         'Answer with one JSON object and nothing else: {"title_en": "<the English title, at most ' + LIMITS.newsTitleEn +
         ' characters>", "body_en": "<the English body, at most ' + LIMITS.newsBodyEn + ' characters; an empty string when the Japanese ' +
@@ -970,7 +1223,9 @@
       var b0 = isObj(r) ? (typeof r.body_en === 'string' ? r.body_en : r.body) : null;
       if (typeof t0 !== 'string' || typeof b0 !== 'string' || !t0.trim()) throw { code: 'invalid_json' };
       var t = t0.trim(), b = b0.replace(/^\s+|\s+$/g, '');
-      return { title: t.slice(0, LIMITS.newsTitleEn), body: b.slice(0, LIMITS.newsBodyEn), cut: t.length > LIMITS.newsTitleEn || b.length > LIMITS.newsBodyEn };
+      // (the body's limit counts the characters shown, not the marks of its formatting: cut there, the marks kept)
+      var bc = FMT.cut(b, LIMITS.newsBodyEn);
+      return { title: t.slice(0, LIMITS.newsTitleEn), body: bc, cut: t.length > LIMITS.newsTitleEn || FMT.plain(bc) !== FMT.plain(b) };
     }).then(null, function (e) { throw sampleFailure(e); });
   }
 
@@ -1008,6 +1263,7 @@
     }).then(null, function (e) { throw assetFailure(e, verb); });
   }
   function upload(blob, type) {
+    if (!allowed('asset')) return Promise.reject({ outcome: 'denied', code: 'role', message: 'この画像を保存する権限がありません。' });
     if (ext) return ext.upload(blob, type);
     return withAssets(function (a) { return a.upload(blob, type ? { type: type } : {}); }, 'upload').then(function (r) {
       if (!r || typeof r.id !== 'string' || !ASSET_ID.test(r.id)) throw assetFailure({ code: 'upstream_error' }, 'upload');
@@ -1015,10 +1271,211 @@
     });
   }
   function deleteAsset(id) {
+    if (!allowed('asset')) return Promise.reject({ outcome: 'denied', code: 'role', message: 'この画像を削除する権限がありません。' });
     if (ext) return IMG_FILE.test(String(id)) ? ext.deleteFile(id) : Promise.reject(assetFailure({ code: 'invalid_request' }, 'delete'));
     if (typeof id !== 'string' || !ASSET_ID.test(id)) return Promise.reject(assetFailure({ code: 'invalid_request' }, 'delete'));
     return withAssets(function (a) { return a.delete(id); }, 'delete');
   }
+
+  /* ---------------------------------------------------------------- the board of the admin view (掲示板) */
+  /* LIVE.board: the store of the admin view's board (admin-board.js; S/work/board/DESIGN.md §4). Never used for
+     visitors. On the platform its documents are bdmsg/<tid>, bdhelp/<tid>, bdqa/<tid> (one thread each), bdqok/<tid> (the
+     record of a 企画団体 thread's writes by 総務 and サブリーダー, DESIGN A-R11), bdseen/<member>
+     (a 総務's or サブリーダー's marks of what was read) and bdqseen/<member> (a 企画責任者's); in the trial (お試し版,
+     window.SANDBOX) the same documents are kept in this browser's localStorage under SANDBOX's own prefix (keys
+     bd/<path>), and the platform is never asked. Every write is asked of LIVE.limitTo's function first (the path and
+     the whole document it would become), one write at a time per document, and refused past 200 KiB of JSON. */
+  var BD_COL = /^(?:bdmsg|bdhelp|bdqa|bdqok|bdseen|bdqseen)$/;
+  var BD_DOC = /^(?:bdmsg|bdhelp|bdqa|bdqok|bdseen|bdqseen)\/[A-Za-z0-9_-]{1,64}$/;
+  var BD_THREAD = /^(?:bdmsg|bdhelp|bdqa)\//;
+  var BD_MAX = 200 * 1024;
+  // (a small write that may go a little past BD_MAX, under the store's own 256 KiB: the note of an old thread that a
+  // new one goes on from, 「続きのスレッドを立てる」)
+  var BD_SLACK = 250 * 1024;
+  var bdQueues = Object.create(null);
+  // the deletion of a thread (del only, a small record): not refused for its size, or a thread grown long could not be
+  // deleted (the store's own 256 KiB is still well above BD_SLACK)
+  function bdDelOnly(kind, path, body) {
+    if (kind !== 'update' || !BD_THREAD.test(path) || !isObj(body) || !isObj(body.del)) return false;
+    for (var k in body) if (k !== 'del') return false;
+    return true;
+  }
+  // a thread's write asked again of LIVE.limitTo's function with the document as stored now (was: now)
+  function recheck(kind, path, body, now) {
+    if (!BD_THREAD.test(path)) return true;
+    var after = kind === 'remove' ? null : kind === 'set' || !now ? body : bdMerge(now, body);
+    return allowed(path, after, now);
+  }
+  function bdSandbox() { return SANDBOX_ON && window.SANDBOX && window.SANDBOX.on === true ? window.SANDBOX : null; }
+  // the copy on GitHub Pages: the board is kept in its repository (live-github.js gives ext.board; never on the platform)
+  function bdExt() { return !hasPlatform && ext && isObj(ext.board) ? ext.board : null; }
+  function bdBytes(o) { try { return unescape(encodeURIComponent(JSON.stringify(o))).length; } catch (e) { return Infinity; } }
+  function bdClone(o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); }
+  // the platform's update(): nested objects merge, anything else (arrays too) replaces the field
+  function bdMerge(a, b) {
+    var out = isObj(a) ? bdClone(a) : {};
+    for (var k in b) out[k] = isObj(b[k]) && isObj(out[k]) ? bdMerge(out[k], b[k]) : bdClone(b[k]);
+    return out;
+  }
+  function bdFail(outcome, code, message) { return { outcome: outcome, code: code, message: message }; }
+  var BD_GONE = 'このスレッドは削除されました。';
+  function bdDbFail(e, verb) {
+    var code = e && e.code ? String(e.code) : 'unavailable';
+    if (code === 'quota_exceeded') return bdFail('quota', code, '保存できる量の上限に達しました。総務に連絡してください。');
+    // refused by the store (not a thread deleted a moment ago): this visit only reads from now on, as the other writes
+    if (code === 'invalid_argument' || code === 'transform_error') {
+      if (!readOnly) { readOnly = true; window.setTimeout(function () { emit({ type: 'access', ids: [] }); }, 0); }
+      return bdFail('denied', code, '権限がないため' + verb + 'できません。');
+    }
+    if (code === 'resource_exhausted') return failure('busy', code, verb);
+    if (STOP_ALL[code]) return failure('stopped', code, verb);
+    return failure('failed', code, verb);
+  }
+  // a query: { col, where: [field, '==', value] } or { doc: path }
+  function bdMatch(q, id, body) {
+    if (!q.where) return true;
+    return isObj(body) && body[q.where[0]] === q.where[2];
+  }
+  function bdWatch(q, next, error) {
+    var sb = bdSandbox(), dead = false;
+    if (q.doc ? !BD_DOC.test(String(q.doc)) : !BD_COL.test(String(q.col))) throw new TypeError('LIVE.board: bad path');
+    if (sb) {
+      var pre = 'bd/' + (q.doc || q.col + '/');
+      var tell = function () {
+        if (dead) return;
+        if (q.doc) { var v = sb.get('bd/' + q.doc); next({ exists: isObj(v), data: isObj(v) ? v : null, live: true }); return; }
+        var docs = [];
+        sb.list(pre).forEach(function (x) {
+          var id = x.key.slice(pre.length);
+          if (id && id.indexOf('/') < 0 && isObj(x.value) && bdMatch(q, id, x.value)) docs.push({ id: id, data: x.value });
+        });
+        next({ docs: docs, live: true });
+      };
+      var off = sb.listen(function (ev) {
+        if (ev.type === 'clear' || (typeof ev.key === 'string' && (q.doc ? ev.key === 'bd/' + q.doc : ev.key.indexOf(pre) === 0))) tell();
+      });
+      window.setTimeout(tell, 0);
+      return function () { dead = true; off(); };
+    }
+    var gb = bdExt();
+    if (gb) return gb.watch(q, next, error);
+    if (!hasPlatform) { window.setTimeout(function () { if (!dead && error) error(bdFail('offline', 'no_store', '管理機能に接続できません。')); }, 0); return function () { dead = true; }; }
+    var unsub = null, timer = window.setTimeout(function () { timer = 0; if (!dead && error) error(bdFail('slow', 'timeout', '掲示板を読み込めていません。通信の状態を確かめてください。'), true); }, TIMEOUT);
+    use('db').then(function (d) {
+      if (dead) return;
+      if (!d) { if (error) error(bdFail('offline', 'no_store', '管理機能に接続できません。')); return; }
+      try {
+        var ref = q.doc ? d.doc(q.doc) : q.where ? d.collection(q.col).where(q.where[0], '==', q.where[2]) : d.collection(q.col);
+        unsub = ref.onSnapshot(function (snap) {
+          if (dead) return;
+          var live = !(snap.metadata && snap.metadata.fromCache);
+          if (live && timer) { window.clearTimeout(timer); timer = 0; }
+          if (q.doc) { var b = snap.exists ? snap.data() : null; next({ exists: !!snap.exists && isObj(b), data: isObj(b) ? bdClone(b) : null, live: live }); return; }
+          var docs = [];
+          (snap.docs || []).forEach(function (x) { if (x.exists === false) return; var b = x.data(); if (isObj(b)) docs.push({ id: x.id, data: bdClone(b) }); });
+          next({ docs: docs, live: live });
+        }, function (e) {
+          if (timer) { window.clearTimeout(timer); timer = 0; }
+          var code = e && e.code ? String(e.code) : 'unavailable';
+          if (!dead && error) error(code === 'resource_exhausted' ? bdFail('busy', code, '掲示板を読み込めません。総務に連絡してください。') : bdFail('failed', code, '掲示板を読み込めませんでした。ページを開き直してください。'));
+        });
+      } catch (e) { if (error) error(bdFail('failed', 'bad_ref', '掲示板を読み込めませんでした。')); }
+    });
+    return function () { dead = true; if (timer) window.clearTimeout(timer); if (unsub) { try { unsub(); } catch (e) { /* gone */ } } };
+  }
+  function bdGet(path) {
+    if (!BD_DOC.test(String(path))) return Promise.resolve(null);
+    var sb = bdSandbox();
+    if (sb) { var v = sb.get('bd/' + path); return Promise.resolve(isObj(v) ? v : null); }
+    var gb = bdExt();
+    if (gb) return gb.get(path);
+    if (!hasPlatform) return Promise.resolve(null);
+    return use('db').then(function (d) {
+      if (!d) return null;
+      return Promise.resolve(d.doc(path).get()).then(function (s) { var b = s && s.exists ? s.data() : null; return isObj(b) ? bdClone(b) : null; });
+    });
+  }
+  // kind: 'set' (body: the whole document), 'update' (body: the fields that change; full: what the document becomes),
+  // 'remove'
+  function bdWrite(kind, path, body, full, was, slack) {
+    var verb = kind === 'remove' ? '削除' : '保存';
+    if (!BD_DOC.test(String(path))) return Promise.reject(failure('invalid', 'invalid_path', verb));
+    if (emitting) return Promise.reject(failure('failed', 'from_callback', verb));
+    var after = kind === 'remove' ? null : kind === 'set' ? body : full;
+    if (!allowed(path, after, was)) return Promise.reject(roleRefusal(verb));
+    var delOnly = bdDelOnly(kind, path, body);
+    if (after && !delOnly && bdBytes(after) > (slack ? BD_SLACK : BD_MAX)) return Promise.reject(bdFail('too_large', 'too_large', 'このスレッドは長くなったため、これ以上書き込めません。新しいスレッドを立ててください。'));
+    var sb = bdSandbox(), gb = sb ? null : bdExt();
+    if (!sb && !gb && !hasPlatform) return Promise.reject(failure('offline', 'no_store', verb));
+    if (!sb && readOnly) return Promise.reject(failure('denied', 'read_only', verb));
+    var q = bdQueues[path] || (bdQueues[path] = Promise.resolve());
+    var p = q.then(function () {
+      if (sb) {
+        var key = 'bd/' + path, cur = sb.get(key), r;
+        if (kind === 'update' && !isObj(cur)) throw bdFail('gone', 'gone', BD_GONE);
+        // (a thread deleted meanwhile is kept as a record, del: no more writes to it)
+        if (kind === 'update' && BD_THREAD.test(path) && isObj(cur.del)) throw bdFail('gone', 'gone', BD_GONE);
+        if (!recheck(kind, path, body, isObj(cur) ? cur : null)) throw roleRefusal(verb);
+        if (kind === 'remove') { sb.remove(key); return { ok: true }; }
+        r = sb.set(key, kind === 'set' ? bdClone(body) : bdMerge(cur, body), delOnly ? 4096 : 0);
+        if (!r.ok) throw r.outcome === 'too_large' ? bdFail('too_large', 'too_large', 'このスレッドは長くなったため、これ以上書き込めません。新しいスレッドを立ててください。') : bdFail(r.outcome === 'quota' ? 'quota' : 'failed', r.outcome, r.message);
+        return { ok: true };
+      }
+      if (gb) {
+        // (the repository's copy as it is at the commit the write goes on: asked again there, as on the platform)
+        return gb.write({ kind: kind, path: path, body: bdClone(body), verb: verb, merge: bdMerge, check: function (now) {
+          now = isObj(now) ? now : null;
+          if (kind === 'update' && (!now || (BD_THREAD.test(path) && isObj(now.del)))) throw bdFail('gone', 'gone', BD_GONE);
+          if (!recheck(kind, path, body, now)) throw roleRefusal(verb);
+        } }).then(function () { return { ok: true }; });
+      }
+      return use('db').then(function (d) {
+        if (!d) throw failure('offline', 'no_store', verb);
+        var ref = d.doc(path);
+        var go = function () { return kind === 'remove' ? ref.delete() : kind === 'set' ? ref.set(bdClone(body)) : ref.update(bdClone(body)); };
+        // (a thread: asked again with the document as it is now, not as the caller says it was: a deletion, its record
+        // and the 送信先 are decided on what is stored)
+        var first = !BD_THREAD.test(path) ? Promise.resolve() : Promise.resolve(ref.get()).then(function (s) {
+          var now = s && s.exists ? s.data() : null;
+          if (kind === 'update' && (!isObj(now) || isObj(now.del))) throw bdFail('gone', 'gone', BD_GONE);
+          if (!recheck(kind, path, body, isObj(now) ? now : null)) throw roleRefusal(verb);
+        }, function () { /* not read: the write itself decides (the check above was made) */ });
+        return first.then(go).then(null, function (e) {
+          if (e && e.outcome) throw e;
+          var code = e && e.code ? String(e.code) : 'unavailable';
+          if (code === 'unavailable') return wait(300 + Math.random() * 700).then(go);
+          throw e;
+        }).then(function () { return { ok: true }; }, function (e) {
+          if (e && e.outcome) throw e;
+          var code = e && e.code ? String(e.code) : '';
+          // refused: the thread may have been deleted a moment ago (then only this write fails, not the board)
+          if (kind === 'update' && code === 'invalid_argument') {
+            return Promise.resolve(ref.get()).then(function (s) { throw s && s.exists ? bdDbFail(e, verb) : bdFail('gone', 'gone', BD_GONE); }, function () { throw bdDbFail(e, verb); });
+          }
+          throw bdDbFail(e, verb);
+        });
+      });
+    });
+    bdQueues[path] = p.then(null, function () {});
+    return p;
+  }
+  var board = {
+    sandbox: function () { return !!bdSandbox(); },
+    available: function () { return !!bdSandbox() || hasPlatform || !!(bdExt() && ext.writable()); },
+    watch: bdWatch,
+    get: bdGet,
+    set: function (path, body) { return bdWrite('set', path, body); },
+    // (o.was: the document as the caller last read it; LIVE.limitTo's function is asked with it, as for a removal)
+    update: function (path, fields, full, o) { return bdWrite('update', path, fields, full, o && isObj(o.was) ? o.was : null, !!(o && o.slack)); },
+    remove: function (path, was) { return bdWrite('remove', path, null, null, was); },
+    merge: bdMerge,
+    bytes: bdBytes
+  };
+
+  /* ---------------------------------------------------------------- the language */
+  // app.js has drawn its views again (its cards, blocks and timetable come back through the hooks): the marks on the
+  // map and the home's banners follow here
+  if (typeof G.onLang === 'function') G.onLang(function () { syncAway(); showHome(); });
 
   /* ---------------------------------------------------------------- the interface */
   // what a caller gets is its own: the list of a notice's projects too (a caller that edits it changes nothing here)
@@ -1052,6 +1509,8 @@
     stageKey: stageKey,
     performances: function () { return perfs.map(copy); },
     rain: rainOn,
+    // the places the map fades with the rain programme on or off: [{ place, note }] (G.map.setAway)
+    rainAway: function (on) { return awayFor(on === true); },
     edit: function (pid) { return state.edits[pid] ? copy(state.edits[pid]) : null; },
     printed: function (pid) { var p = G.projById[pid]; if (!p) return null; var o = printedOf(p); return { title: o.title, desc: o.desc || '', note: o.note || '' }; },
     image: function (pid) { var im = state.images[pid]; if (!im) return null; var o = copy(im); o.url = imageUrl(im.asset); return o; },
@@ -1073,6 +1532,8 @@
     isAdmin: (function () {
       var p = null;
       return function () {
+        // (the trial: everyone who opens it may try the admin view; the platform's user is never asked)
+        if (!p && SANDBOX_ON) p = Promise.resolve(ext !== null);
         if (!p) p = use('user').then(function (u) {
           if (!u || typeof u.canEdit !== 'function') return false;
           return Promise.resolve(u.canEdit()).then(function (v) { return v === true; }, function () { return false; });
@@ -1080,7 +1541,28 @@
         return p;
       };
     })(),
+    isOwner: function () {
+      return use('user').then(function (u) {
+        if (!u || typeof u.isOwner !== 'function') return false;
+        return Promise.resolve(u.isOwner()).then(function (v) { return v === true; }, function () { return false; });
+      });
+    },
     readOnly: function () { return readOnly; },
+    limitTo: function (fn) { limit = typeof fn === 'function' ? fn : null; },
+    roles: ROLES,
+    roster: hasPlatform ? {
+      watch: function (fn) {
+        rosterStart();
+        roster.fns.push(fn);
+        window.setTimeout(function () { if (roster.fns.indexOf(fn) >= 0) fn(rosterState()); }, 0);
+        return function () { var i = roster.fns.indexOf(fn); if (i >= 0) roster.fns.splice(i, 1); };
+      },
+      state: rosterState,
+      write: function (id, body) { return rosterWrite(id, body); },
+      remove: function (id) { return rosterWrite(id, null); },
+      validate: memberBody,
+      newId: memberId
+    } : null,
     write: {
       news: function (id, body, o) { return save('news', id || newId(), body, !!(o && o.keepTime)); },
       status: function (pid, body) { return save('status', pid, body); },
@@ -1098,6 +1580,7 @@
       image: function (pid) { return removeDoc('images', pid); }
     },
     use: use,
+    board: board,
     translator: function () {
       return use('sample').then(function (s) { return !!s && typeof s.json === 'function' && !sampleHidden; });
     },

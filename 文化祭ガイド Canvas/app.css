@@ -101,6 +101,9 @@
   --shadow: 0 6px 24px rgba(20, 24, 36, .14), 0 1px 3px rgba(20, 24, 36, .10);
 }
 
+/* Night: the phone's setting. Each night block below is followed by its twin, word for word the same rules, for a page
+   set to data-theme="dark" and for the starry mode (html.starry, starry.js), which wears the night on every phone
+   (build/starry/night_twins.py checks that the twins match their blocks: change a block, and its twin with it). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
@@ -169,7 +172,7 @@
     --shadow: 0 8px 28px rgba(0, 0, 0, .5), 0 1px 3px rgba(0, 0, 0, .4);
   }
 }
-:root[data-theme="dark"] {
+:root:is([data-theme="dark"], .starry) {
   color-scheme: dark;
   --canvas: #14161d;
   --surface: #1d2029;
@@ -386,6 +389,8 @@ h1, h2, h3 { text-wrap: balance; line-height: 1.3; }
 .hero .dates { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
 .hero .dates span { display: inline-flex; align-items: baseline; gap: 5px; }
 .hero .dates i { font-style: normal; font-size: 11.5px; width: 20px; height: 20px; display: inline-grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--canvas); align-self: center; }
+/* in English the day is a word (Sat): the disc becomes a pill as wide as it */
+.hero .dates i:lang(en) { width: auto; min-width: 20px; padding: 0 6px; border-radius: 10px; }
 .paint { position: absolute; z-index: -1; mix-blend-mode: var(--blend); opacity: var(--hero-alpha); pointer-events: none; }
 /* the washes .paint.a to .paint.e: see "home hero: theme logo and painted ground" near the end of this file */
 @media (prefers-reduced-motion: no-preference) {
@@ -609,6 +614,8 @@ details > summary::-webkit-details-marker { display: none; }
 .tt-ev .t { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 10.5px; }
 .tt-ev .t span, .tt-ev .nt span { display: inline-block; white-space: nowrap; }
 .tt-ev .ti { overflow-wrap: anywhere; text-wrap: balance; }
+/* in English a line breaks between words; a word longer than the column is hyphenated, else broken */
+.tt-ev b:lang(en), .tt-ev .ti:lang(en) { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
 .tt-ev .nt { font-size: 10px; color: var(--ink-2); }
 .tt-ev.done { opacity: .55; }
 /* the slot's star (お気に入り): small, in the upper right corner, the first line kept clear of it. Its target reaches
@@ -635,6 +642,8 @@ details > summary::-webkit-details-marker { display: none; }
 .tt-ev.tight { gap: 0; padding-top: 3px; padding-bottom: 2px; }
 .tt-ev.tight b { font-size: 11px; }
 .tt-ev.tight .ti, .tt-ev.tighter .nt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* English: a title cut to the lines that fit (fitSlots sets --clamp), the whole of it still in the button's name */
+.tt-ev.clamp .ti { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--clamp); line-clamp: var(--clamp); overflow: hidden; flex: none; }
 .tt-ev.live { outline: 2px solid var(--accent); outline-offset: 1px; }
 .tt-now { position: absolute; left: var(--axis); right: 0; height: 0; border-top: 2px solid var(--accent); z-index: 3; pointer-events: none; }
 .tt-now::before { content: ""; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
@@ -896,6 +905,10 @@ details > summary::-webkit-details-marker { display: none; }
 .gd-where li { display: flex; flex-wrap: wrap; column-gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
 .gd-where b { flex: 0 0 4.6em; }
 .gd-where span { flex: 1 1 7em; }     /* under its building when less than this is left beside it */
+/* English: the building's name is two words (South Building, 8.3em in bold) and, in the 4.6em made for 共用棟, was cut
+   inside a word (Buildin|g). The column is as wide as the longest name, so the floors still start in one line, and
+   never narrower than a name: a longer one pushes its floor along or under it instead of being cut */
+.gd-where b:lang(en) { flex-basis: 8.6em; min-width: max-content; overflow-wrap: normal; }
 .gd-where li:first-child { border-top: 0; }
 
 /* the three ways in: stops on a line down the page, each under the time one has to act by */
@@ -957,6 +970,16 @@ details > summary::-webkit-details-marker { display: none; }
   .gd-acc > div, .gd-colophon dl > div { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
   .gd-key > li { grid-template-columns: 40px minmax(0, 1fr); column-gap: 10px; }
   .gd-sign { width: 40px; height: 40px; }
+}
+/* English: the booths' names are longer (In front of Room 150, 200 px against 92 for 150番教室前), so on a phone
+   narrower than 390 px the table of the same-day tickets left its second column about 110 px and cut a word in two
+   (perfor|mances). Below 23em of the page that table stands down the page as above; Japanese keeps the
+   published width */
+@container gd-page (max-width: 23em) {
+  .gd-ways .gd-table:lang(en), .gd-ways .gd-table:lang(en) tbody, .gd-ways .gd-table:lang(en) tr,
+  .gd-ways .gd-table:lang(en) th[scope="row"], .gd-ways .gd-table:lang(en) td { display: block; width: auto; }
+  .gd-ways .gd-table:lang(en) th[scope="row"] { white-space: normal; padding: 11px 0 0; }
+  .gd-ways .gd-table:lang(en) td, .gd-ways .gd-table:lang(en) tbody tr:first-child > td { border-top: 0; padding-top: 2px; }
 }
 
 /* a low screen (a phone held sideways) keeps its lines for the text: the index stands beside the title in one row
@@ -1043,6 +1066,9 @@ details > summary::-webkit-details-marker { display: none; }
   max-width: calc(100% - 24px); max-height: calc(var(--map-free-h, 100vh) - 72px - env(safe-area-inset-top)); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 .legend div { display: flex; align-items: center; gap: 7px; min-width: 0; line-height: 1.35; }
 .legend .wide, .legend .note { grid-column: 1 / -1; }
+/* English words are about twice as wide: on a narrow phone two columns broke items into 3-4 lines, one column
+   gives each its line */
+@media (max-width: 360px) { .legend:lang(en) { grid-template-columns: minmax(0, 1fr); } }
 .legend .note { margin: 1px 0 0; color: var(--ink-2); font-size: 11.5px; line-height: 1.45; }
 .legend svg.sym { width: 16px; height: 15px; flex: none; overflow: visible; }
 .legend svg.sym path { stroke: var(--m-wall); stroke-width: 1.2px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -1159,6 +1185,8 @@ details > summary::-webkit-details-marker { display: none; }
 #map .lbl { font-family: var(--font-body); fill: var(--m-label); text-anchor: middle; pointer-events: none; font-weight: 700; }
 #map .lbl .sub { font-weight: 400; fill: var(--m-label-2); }
 #map .lbl.area { fill: var(--m-label-2); font-weight: 700; letter-spacing: .08em; paint-order: stroke; stroke: var(--m-ground); stroke-width: 3px; stroke-linejoin: round; }
+/* spaced letters suit the Japanese names; English words keep their own spacing (app.js measures them so: setLines) */
+#map .lbl.area:lang(en) { letter-spacing: 0; }
 #map .lbl.closed { fill: var(--m-label-2); font-weight: 400; }
 #map .pin circle.bg { fill: var(--surface); stroke: var(--m-wall); stroke-width: 1.4; }
 #map .pin text { font-family: var(--font-body); font-weight: 700; font-size: 10px; text-anchor: middle; fill: var(--m-label); pointer-events: none; }
@@ -1383,6 +1411,11 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
 .card:has(.card-main > :nth-child(4):not(.vmark)) .card-title, .card.four .card-title { -webkit-line-clamp: 1; line-clamp: 1; }
+/* English breaks only between words: a one-line clamp stopped at the first word that fit ('The…' for The
+   Incomprehensible Master Detective at 320 px), so the one line is cut where the line ends instead */
+.card:has(.card-main > :nth-child(4):not(.vmark)) .card-title:lang(en), .card.four .card-title:lang(en) {
+  display: block; white-space: nowrap; text-overflow: ellipsis;
+}
 /* one line of 20 px: what does not fit wraps into a hidden second line, so a tag drops out whole instead of being cut;
    a live state and 公演中 come before the kind's tag, so they are the last to go */
 .card-meta { flex-wrap: wrap; height: 20px; overflow: hidden; line-height: 20px; }
@@ -1402,6 +1435,13 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .card-times > .lv-chg .t-end { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .card-where > span, .card-where:not(:has(svg)) { overflow: hidden; text-overflow: ellipsis; }
 .card-where > span { min-width: 0; }
+/* a narrow phone in English: Room 161, South Bldg 1F is 3 px too wide for the line at 320 px */
+@media (max-width: 360px) { .card-where:lang(en) { letter-spacing: -.02em; } }
+/* English, a short name in three parts (app.js cardWhereParts): the room and the floor stay whole, only the building
+   between them gives way (Room 207, Classr… 2F); the spaces are in the text, for what is read out */
+.card-where > .cw { display: flex; gap: .28em; }
+.cw > span { white-space: nowrap; flex: none; }
+.cw > .cw-b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .card-where:not(:has(svg)) { display: block; }
 .card > .star { position: absolute; top: 0; right: 0; margin: 0; }
 /* the card's foot (回った) under its star: the sheet's own round foot button (.visit, the star's size and look: faint
@@ -1445,8 +1485,8 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
   :root:not([data-theme="light"]) .card-media .ph::before { opacity: .3; }
   :root:not([data-theme="light"]) .g-deco .card-media .ph::before { opacity: .22; }
 }
-:root[data-theme="dark"] .card-media .ph::before { opacity: .3; }
-:root[data-theme="dark"] .g-deco .card-media .ph::before { opacity: .22; }
+:root:is([data-theme="dark"], .starry) .card-media .ph::before { opacity: .3; }
+:root:is([data-theme="dark"], .starry) .g-deco .card-media .ph::before { opacity: .22; }
 
 /* ------------------------------------------------------------ live data (live.js) */
 /* the state of a project, in words; the colour only groups them: going on / over for today / stopped */
@@ -1478,8 +1518,14 @@ select.route-from { min-height: 44px; min-width: 0; width: 100%; padding: 0 10px
 .lv-news.imp .lv-cat { background: var(--accent-ink); color: var(--on-accent); }
 .lv-news .lv-ntitle { font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
 .lv-news svg { width: 16px; height: 16px; fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* in English the badge's word (Important, Project news) is twice as wide as 重要: beside it a title at 320 px had a
+   column of 110 px and took 7 lines, so the badge stands on a line of its own and the title has the row */
+.lv-news:lang(en) { grid-template-columns: minmax(0, 1fr) auto auto; }
+.lv-news:lang(en) .lv-cat { grid-column: 1 / -1; justify-self: start; }
 /* the timetable: the time it now starts, or 中止, under the printed time */
 .tt-ev .lv-tt { font-size: 10.5px; font-weight: 700; color: var(--accent-ink); white-space: nowrap; }
+/* '→ about 15:05' is wider than a column at 320 px: it may break after 'about', never inside the time */
+.tt-ev .lv-tt:lang(en) { white-space: normal; }
 .tt-ev.lv-off { background: repeating-linear-gradient(135deg, var(--ct) 0 7px, var(--surface) 7px 10px); }
 .tt-ev.lv-off b, .tt-ev.lv-off .ti { text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .tt-ev.tight.lv-late .t, .tt-ev.tight.lv-off .t { display: none; }
@@ -1856,7 +1902,7 @@ textarea.adm-input { resize: vertical; min-height: 5.5em; }
   border-radius: 3px 10px 6px 12px / 6px 8px 5px 9px;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tb-word::before { opacity: .38; } }
-:root[data-theme="dark"] .tb-word::before { opacity: .38; }
+:root:is([data-theme="dark"], .starry) .tb-word::before { opacity: .38; }
 .tb-end { justify-self: end; position: relative; display: flex; align-items: center; gap: 2px; }
 /* the bell: a dot while there are notices this visitor has not seen; a stroke of paint under it while #news is open */
 .tb-dot { position: absolute; top: calc(50% - 13px); right: 9px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--top-ring); }
@@ -1864,6 +1910,12 @@ textarea.adm-input { resize: vertical; min-height: 5.5em; }
   content: ""; position: absolute; left: 50%; bottom: 1px; width: 26px; height: 4px; transform: translateX(-50%) rotate(-1.5deg);
   background: var(--accent); border-radius: 1px 4px 6px 3px / 3px 5px 3px 5px;
 }
+
+/* A language kept on this phone other than Japanese: until app.js has put its words into the page (index.html is
+   Japanese), index.html's head marks the page lang-wait and the page's own Japanese words are not shown, so that the
+   first thing an English visitor sees is not the bars in Japanese. Only hidden: everything keeps its size and place. */
+.lang-wait [data-w] { visibility: hidden; }
+.lang-wait input::placeholder { color: transparent; }
 
 /* the language chooser: a small menu under the globe */
 .lang-pop {
@@ -1925,6 +1977,31 @@ textarea.adm-input { resize: vertical; min-height: 5.5em; }
 .dr-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
 @media (hover: hover) { .dr-toggle:hover { background: var(--surface-2); } }
 @media (prefers-reduced-motion: reduce) { .dr-toggle svg { transition: none; } }
+/* 星月夜モード (topbar.js, starry.js): a switch, the whole row its target; on the right its track, the knob to the right
+   and the track in the accent while the mode is on. The track's edge is the controls' edge (3:1 and more on the menu) */
+.dr-switch .dr-toggle {
+  position: relative; flex: none; width: 42px; height: 26px; margin-left: auto; border-radius: 13px;
+  border: 1.5px solid var(--edge); background: var(--surface-2);
+}
+.dr-switch .dr-knob {
+  position: absolute; left: 3px; top: 50%; width: 17px; height: 17px; margin-top: -8.5px; border-radius: 50%;
+  background: var(--ink-2);
+}
+.dr-switch[aria-checked="true"] .dr-toggle { border-color: var(--accent); background: var(--accent); }
+.dr-switch[aria-checked="true"] .dr-knob { background: var(--on-accent, #ffffff); transform: translateX(16px); }
+/* the two painting looks together (topbar.js looksPart): a caption that says only one is on at a time, the two
+   switches, and a line that says what a switch does to the other */
+.dr-cap { margin: 0 14px 4px; font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--ink-2); }
+.dr-capnote { margin: 4px 14px 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
+@media (prefers-reduced-motion: no-preference) {
+  .dr-switch .dr-knob, .dr-switch .dr-toggle { transition: transform .18s ease-out, background-color .18s ease-out, border-color .18s ease-out; }
+}
+@media (forced-colors: active) {
+  .dr-switch .dr-toggle { border-color: ButtonText; background: Canvas; }
+  .dr-switch .dr-knob { background: ButtonText; }
+  .dr-switch[aria-checked="true"] .dr-toggle { border-color: Highlight; background: Highlight; }
+  .dr-switch[aria-checked="true"] .dr-knob { background: HighlightText; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .drawer { animation: dr-in .24s cubic-bezier(.2, .8, .2, 1); }
   .dr-scrim { animation: dr-fade .2s ease-out; }
@@ -2088,7 +2165,7 @@ textarea.adm-input { resize: vertical; min-height: 5.5em; }
     --glow: 19, 21, 42; --glow-in: .7; --glow-mid: .42;
   }
 }
-:root[data-theme="dark"] {
+:root:is([data-theme="dark"], .starry) {
   --wash-1: 40, 98, 172; --wash-2: 64, 72, 164; --wash-3: 22, 100, 130; --wash-4: 72, 80, 172; --wash-5: 30, 88, 154;
   --wash-in: .28; --wash-mid: .34; --wash-rim: .42;
   --glow: 19, 21, 42; --glow-in: .7; --glow-mid: .42;
@@ -2161,7 +2238,7 @@ textarea.adm-input { resize: vertical; min-height: 5.5em; }
    turquoise is only a pale room tint there.) */
 :root { --wc: #0b7889; --on-wc: #ffffff; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wc: #56d0d0; --on-wc: #14161d; } }
-:root[data-theme="dark"] { --wc: #56d0d0; --on-wc: #14161d; }
+:root:is([data-theme="dark"], .starry) { --wc: #56d0d0; --on-wc: #14161d; }
 #map .k-wc, #map .k-wc_acc { fill: var(--wc); }
 #map .lbl-ico.pict { fill: var(--on-wc); stroke: none; }
 #map .lbl-ico.on-wc { stroke: var(--on-wc); }
@@ -2216,7 +2293,7 @@ svg.pict { fill: currentColor; stroke: none; }
     --fl-3F: #c4d55f;  --fl-3F-on: #14161d;
   }
 }
-:root[data-theme="dark"] {
+:root:is([data-theme="dark"], .starry) {
   --fl-B1F: #7267bb; --fl-B1F-on: #ffffff;
   --fl-1F: #db6a50;  --fl-1F-on: #14161d;
   --fl-2F: #56afe0;  --fl-2F-on: #14161d;
@@ -2297,7 +2374,7 @@ svg.pict { fill: currentColor; stroke: none; }
     --m-ghost-fill: var(--m-ground);
   }
 }
-:root[data-theme="dark"] {
+:root:is([data-theme="dark"], .starry) {
   --mk-class: #0a6387;  --mk-stage: #372455;
   --mk-food: #876435;   --mk-other: #68341c;
   --mk-class-ink: #f1f3f7; --mk-stage-ink: #f1f3f7; --mk-food-ink: #f1f3f7; --mk-other-ink: #f1f3f7;
@@ -2363,7 +2440,7 @@ svg.pict { fill: currentColor; stroke: none; }
    pins clear where they stand on trees */
 #map, .legend { --accent: #a3175a; --accent-ink: #9a1253; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(#map, .legend) { --accent: #eb6a9e; --accent-ink: #f48ab2; } }
-:root[data-theme="dark"] :is(#map, .legend) { --accent: #eb6a9e; --accent-ink: #f48ab2; }
+:root:is([data-theme="dark"], .starry) :is(#map, .legend) { --accent: #eb6a9e; --accent-ink: #f48ab2; }
 #map .pin.k-poi { filter: drop-shadow(0 0 1.2px var(--m-poi-halo)); }
 
 /* ================================================================ Favourites on the map
@@ -2380,7 +2457,7 @@ svg.pict { fill: currentColor; stroke: none; }
    under it. A theme sets these three. */
 :root { --fav: #9e6a00; --on-fav: #ffffff; --fav-edge: #ffffff; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fav: #f2c644; --on-fav: #1b2030; --fav-edge: #14161d; } }
-:root[data-theme="dark"] { --fav: #f2c644; --on-fav: #1b2030; --fav-edge: #14161d; }
+:root:is([data-theme="dark"], .starry) { --fav: #f2c644; --on-fav: #1b2030; --fav-edge: #14161d; }
 /* the stroke is twice the band's width and cut to the inside of the room (a clip path): 3.5 px of it is seen */
 #map .favband { fill: none; stroke: var(--fav); stroke-width: 7px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; pointer-events: none; }
 #map .favedge { fill: none; stroke: var(--fav-edge); stroke-width: 10px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; pointer-events: none; }
@@ -2408,6 +2485,10 @@ svg.pict { fill: currentColor; stroke: none; }
 .legend svg.sym.fav .fb-star { stroke: none; }
 /* the heading of the home's favourites with 地図で見る at its right */
 .sec-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+/* its button never breaks (Show list, See on map); a longer English heading wraps as one line of text, its count
+   right after its last word (not a column of its own between the heading and the button) */
+.sec-row > .link-btn { flex: none; white-space: nowrap; }
+.sec-row > .sec-title:lang(en) { display: block; }
 
 /* ------------------------------------------------------------ tab bar: floating glass
    The bar of tabs is a capsule of glass that floats over the views, inset from the edges of the screen. It blurs and
@@ -2452,7 +2533,7 @@ svg.pict { fill: currentColor; stroke: none; }
     --bar-ink-on: #ffffff;
   }
 }
-:root[data-theme="dark"] {
+:root:is([data-theme="dark"], .starry) {
   --glass-tint: rgba(31, 34, 44, .88);
   --glass-sheen: rgba(255, 255, 255, .07);
   --glass-rim: rgba(255, 255, 255, .32);

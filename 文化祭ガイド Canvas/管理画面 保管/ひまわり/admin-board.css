@@ -1,0 +1,210 @@
+/* 文化祭ガイド Canvas: 管理画面の掲示板（admin-board.js）。admin-pc.css の決まりに合わせる: 主タブと副タブ、下線の見出し、
+   罫線の行。箱・カード・影は使わない（ボタン・入力欄・状態のしるしは自分の線を持つ）。PC は左に一覧、右にスレッド。
+   スマートフォンは1列で、一覧かスレッドのどちらか。 */
+
+/* ---- the unread mark: a round dot of madder and the number (掲示板 ●3) */
+.bd-badge { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-variant-numeric: tabular-nums; font-weight: 700; }
+.bd-badge::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--madder)); box-shadow: 0 0 0 1.5px var(--canvas); }
+
+/* ---- the boards: rounded tabs on a PC (admin-pc's .adm-subtabs), a row of choices on a phone */
+.adm .bd-boards { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.adm-pc #adm-board .bd-boards { justify-content: center; gap: 12px 16px; margin: 4px 0 14px; }
+.adm-pc #adm-board .bd-boards [role="tab"] { min-width: 230px; }
+.adm:not(.adm-pc) .bd-boards [role="tab"] {
+  flex: 1 1 auto; min-height: 44px; padding: 4px 10px; border: 1.5px solid var(--adm-key); border-radius: 999px;
+  background: var(--canvas); color: var(--adm-key); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+}
+.adm:not(.adm-pc) .bd-boards [role="tab"][aria-selected="true"] { background: var(--adm-key); color: var(--adm-on); }
+.bd-boards [role="tab"][aria-selected="true"] .bd-badge::before { box-shadow: 0 0 0 1.5px var(--adm-on); }
+
+/* ---- the two sides on a PC; each scrolls on its own */
+.adm-pc .bd-split {
+  display: grid; grid-template-columns: minmax(360px, 440px) minmax(0, 1fr); align-items: stretch;
+  height: calc(100vh - 360px); min-height: 420px;
+}
+.adm-pc .bd-left { min-height: 0; overflow-y: auto; padding: 2px 24px 24px 2px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: thin; }
+.adm-pc .bd-right { min-height: 0; overflow-y: auto; border-left: 1px solid var(--line-2); padding: 2px 4px 40px 32px; scrollbar-width: thin; }
+.adm-pc .bd-back { display: none; }
+.adm-pc #adm-board.bd-proj .bd-split { margin-top: 12px; }
+.adm:not(.adm-pc) .bd-split { display: flex; flex-direction: column; gap: 12px; }
+.adm:not(.adm-pc) .bd-left { display: flex; flex-direction: column; gap: 12px; }
+.adm:not(.adm-pc) .bd-split.bd-open > .bd-left, .adm:not(.adm-pc) .bd-split:not(.bd-open) > .bd-right { display: none; }
+
+/* the tools over the list */
+.bd-tools { display: flex; align-items: center; gap: 12px; }
+.bd-tools .btn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; }
+.bd-tools .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.bd-tools .search { flex: 1 1 0; min-width: 0; width: auto; height: 44px; }
+.bd-tools .search input { font-size: 15px; }
+.bd-flts { display: flex; flex-direction: column; gap: 8px; }
+.bd-flt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.bd-flt-l { flex: none; min-width: 2.6em; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.adm-pc .bd-flt .adm-fbtn { min-height: 36px; padding: 0 12px; font-size: 13.5px; }
+.bd-cbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.bd-count { flex: 1 1 auto; margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.bd-cbar .btn { min-height: 38px; }
+.bd-cbar .btn[aria-disabled="true"] { opacity: .5; cursor: default; }
+.bd-sound[aria-pressed="true"] { background: var(--adm-key); color: var(--adm-on); border-color: var(--adm-key); }
+.bd-newline { margin: 0; }
+.bd-newline:empty, .bd-loadmsg:empty { display: none; }
+.bd-hint { margin: 8px 0 0; font-size: 14.5px; color: var(--ink-2); }
+
+/* ---- the list: rows under hairlines; the chosen one has a bar at its left (not a box) */
+.bd-list { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--adm-rule); }
+.bd-none { padding: 14px 4px; font-size: 14px; color: var(--ink-2); }
+/* a section's サブリーダー: 全体あて and their section's 業務連絡, as two groups with their numbers */
+.bd-grp { padding: 14px 4px 6px; border-bottom: 1px solid var(--adm-rule); }
+.bd-grp:not(:first-child) { margin-top: 10px; }
+.bd-grp-h { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+.bd-grp-n { font-size: 13px; font-weight: 400; color: var(--ink-2); }
+.bd-grp-none { padding: 8px 4px; }
+.bd-row {
+  position: relative; display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; column-gap: 6px; row-gap: 3px; align-items: baseline;
+  width: 100%; min-height: 44px; padding: 10px 6px 11px 4px; border: 0; border-bottom: 1px solid var(--line-2); border-radius: 0; background: none;
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+}
+.bd-row:hover { background: var(--adm-wash); }
+.bd-row:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.bd-row[aria-current="true"] { box-shadow: inset 4px 0 0 var(--adm-key); padding-left: 12px; }
+.bd-row[aria-current="true"] .bd-row-t { color: var(--adm-key); }
+.bd-un { grid-column: 1; grid-row: 1; align-self: center; display: block; width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--madder)); }
+.bd-un.off { visibility: hidden; }
+.bd-row-t { grid-column: 2; grid-row: 1; font-size: 15px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+.bd-row-at { grid-column: 3; grid-row: 1; font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bd-row-x { grid-column: 2 / -1; font-size: 13px; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-row-m { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+.bd-row.done .bd-row-t { color: var(--ink-2); }
+.adm:not(.adm-pc) .bd-row-x { white-space: normal; }
+
+/* ---- the marks: the state (in words; colour helps only), 公開, 回答あり, 固定, クラス / クラス以外 */
+.bd-st { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 4px; font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.bd-st.open { color: rgb(var(--madder)); box-shadow: inset 0 0 0 1.5px rgb(var(--madder)); }
+.bd-st.doing { color: var(--adm-key); box-shadow: inset 0 0 0 1.5px var(--adm-key); }
+.bd-st.sent { color: var(--canvas); background: var(--adm-key); }
+.bd-st.done { color: var(--canvas); background: rgb(var(--viridian)); }
+.bd-st.big { height: 26px; padding: 0 10px; font-size: 13px; }
+.bd-pub { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 4px; font-size: 12px; font-weight: 700; color: var(--adm-key); background: rgb(var(--prussian) / .1); }
+.bd-to { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 4px; font-size: 12px; font-weight: 700; color: var(--ink); background: rgb(var(--prussian) / .08); white-space: nowrap; }
+.bd-ans { font-weight: 700; color: rgb(var(--viridian)); }
+.bd-pin { font-size: 12px; font-weight: 700; color: var(--adm-key); }
+.bd-kind { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 4px; font-size: 12px; font-weight: 700; background: var(--surface-2); color: var(--ink); }
+
+/* ---- the thread */
+.bd-th { display: flex; flex-direction: column; }
+.bd-th-c { display: flex; flex-direction: column; }
+.bd-th-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 24px; padding-bottom: 12px; border-bottom: 1px solid var(--line-2); }
+.adm .bd-th-t { margin: 0; font-size: 21px; font-weight: 700; line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; }
+.bd-th-t:focus { outline: none; }
+.bd-th-t:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.bd-th-meta { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13.5px; color: var(--ink-2); }
+.bd-th-meta b { color: var(--ink); }
+.bd-th-acts { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: flex-start; gap: 10px; }
+.bd-th-acts .btn { min-height: 42px; padding: 0 16px; }
+.btn.bd-key { border: 1.5px solid var(--adm-key); color: var(--adm-key); background: var(--canvas); }
+.btn.bd-done { border: 1.5px solid rgb(var(--viridian)); color: rgb(var(--viridian)); background: var(--canvas); }
+.btn.bd-more { min-width: 42px; padding: 0 !important; font-size: 18px; }
+.bd-menu { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line-2); }
+.bd-menu .btn { min-height: 40px; }
+.bd-edited { font-size: 12.5px; color: var(--ink-2); }
+.bd-facts { display: grid; grid-template-columns: 6em minmax(0, 1fr) 6em minmax(0, 1fr); margin: 0; }
+.bd-facts > dt, .bd-facts > dd { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line-2); min-height: 46px; display: flex; align-items: center; }
+.bd-facts > dt { font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+.bd-facts > dd { font-size: 15px; color: var(--ink); flex-wrap: wrap; gap: 4px 12px; padding-right: 16px; }
+.bd-facts > dd.wide { grid-column: 2 / -1; }
+.bd-facts .big { font-size: 17px; font-weight: 700; }
+.bd-facts .sub { font-size: 13px; color: var(--ink-2); }
+.bd-body { margin-top: 16px; max-width: 46em; font-size: 15.5px; line-height: 1.85; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+.bd-gone { color: var(--ink-2); font-style: italic; }
+.bd-linkbtn { min-height: 32px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--adm-key); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.bd-own-acts { margin-top: 8px; }
+.bd-hist { margin-top: 14px; font-size: 13px; line-height: 1.7; color: var(--ink-2); }
+.bd-hist summary { cursor: pointer; min-height: 32px; font-weight: 700; }
+.bd-hist ul { margin: 4px 0 0; padding-left: 1.2em; }
+.adm .bd-rh { margin-top: 24px; }
+.bd-replies { margin: 0; padding: 0; list-style: none; }
+.bd-replies > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 12px 0 13px; border-bottom: 1px solid var(--line-2); }
+.bd-rp-who { font-size: 14px; font-weight: 700; color: var(--ink); }
+.bd-rp-who .r { font-weight: 400; color: var(--ink-2); }
+.bd-rp-at { font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bd-rp-b { grid-column: 1 / -1; margin: 0; font-size: 15px; line-height: 1.75; white-space: pre-line; overflow-wrap: anywhere; }
+.bd-rp-acts { grid-column: 1 / -1; display: flex; gap: 14px; }
+.bd-rp-acts .bd-linkbtn { font-size: 12.5px; min-height: 28px; color: var(--ink-2); }
+.bd-reply { display: flex; flex-direction: column; gap: 8px; margin-top: 22px; }
+.bd-locked { margin-top: 20px; font-weight: 700; color: var(--ink-2); }
+
+/* ---- a new post, or an edit */
+.bd-form-head { padding-bottom: 8px; border-bottom: 1px solid var(--line-2); }
+.adm .bd-form-t { margin: 0; font-size: 20px; color: var(--ink); font-weight: 700; }
+.bd-form { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; max-width: 46em; }
+.bd-formwrap > .btn-row { margin-top: 16px; }
+.bd-timerow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-top: 10px; }
+.adm-pc .bd-timerow > .adm-label { border: 0; padding: 0; margin-right: 6px; }
+.bd-timerow input[type="time"] { width: 8em; font-variant-numeric: tabular-nums; }
+.bd-timerow .tilde { font-weight: 700; }
+.bd-timerow .adm-check { margin: 0 0 0 6px; }
+.bd-step { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; }
+.bd-step .btn { width: 44px; min-height: 44px; padding: 0; font-size: 20px; }
+.bd-step .adm-input { width: 5em; text-align: center; font-variant-numeric: tabular-nums; }
+.bd-fixed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; margin: 0; font-size: 15px; }
+
+/* ---- 総務: 掲示板の書き出しと削除 */
+.bd-admin { display: flex; flex-direction: column; gap: 8px; margin-top: 28px; }
+.bd-admin .btn-row .btn, .bd-delall .btn { min-height: 40px; }
+
+/* ---- the phone */
+.adm:not(.adm-pc) .bd-tools { flex-direction: column; align-items: stretch; gap: 10px; }
+.adm:not(.adm-pc) .bd-tools .search { flex: none; height: 46px; }
+.adm:not(.adm-pc) .bd-flt .adm-fbtn { min-height: 44px; padding: 0 10px; font-size: 13.5px; }
+.adm:not(.adm-pc) .bd-flt-l { flex-basis: 100%; }
+.adm:not(.adm-pc) .bd-back { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 44px; padding: 0 4px 0 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 700; color: var(--adm-key); cursor: pointer; }
+.adm:not(.adm-pc) .bd-th-head { grid-template-columns: minmax(0, 1fr); }
+.adm:not(.adm-pc) .bd-th-t { font-size: 19px; }
+.adm:not(.adm-pc) .bd-th-acts { grid-column: 1; grid-row: auto; justify-content: flex-start; margin-top: 6px; }
+.adm:not(.adm-pc) .bd-th-acts .btn { min-height: 46px; padding: 0 12px; font-size: 14px; }
+.adm:not(.adm-pc) .bd-facts { grid-template-columns: 4.6em minmax(0, 1fr); }
+.adm:not(.adm-pc) .bd-facts > dd.wide { grid-column: 2; }
+.adm:not(.adm-pc) .bd-facts > dd { padding-right: 0; }
+.adm:not(.adm-pc) .bd-body { font-size: 15px; }
+.adm:not(.adm-pc) .bd-formwrap > .btn-row .btn { flex: 1 1 100%; min-height: 48px; }
+/* (every control 44px high on a phone: the small buttons and the links of a thread too) */
+.adm:not(.adm-pc) .bd-cbar .btn, .adm:not(.adm-pc) .bd-menu .btn, .adm:not(.adm-pc) .bd-admin .btn-row .btn, .adm:not(.adm-pc) .bd-delall .btn { min-height: 44px; }
+.adm:not(.adm-pc) .bd-linkbtn, .adm:not(.adm-pc) .bd-rp-acts .bd-linkbtn { min-height: 44px; }
+.adm:not(.adm-pc) .bd-hist summary { display: flex; align-items: center; min-height: 44px; }
+.adm:not(.adm-pc) [data-k="toreply"] { align-self: flex-start; }
+
+@media (forced-colors: active) {
+  .bd-un, .bd-badge::before { forced-color-adjust: none; background: CanvasText; }
+  .bd-st { border: 1px solid CanvasText; }
+  .bd-row[aria-current="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+
+/* ---- 行先を「地図で選ぶ」: a copy of the guide's map that can be tapped (admin-pc's svg.mapcopy takes no tap elsewhere) */
+.bd-mapwrap { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; }
+.bd-mapwrap .btn { min-height: 40px; }
+.bd-mapnote { margin: 0; }
+.bd-mapnote:empty { display: none; }
+.bd-mappick { display: flex; flex-direction: column; gap: 8px; align-self: stretch; }
+.bd-mappick[hidden] { display: none; }
+.bd-mapfl .adm-fbtn { min-height: 36px; padding: 0 12px; font-size: 13.5px; }
+.bd-mapstage { position: relative; height: 360px; overflow: hidden; background: var(--m-bg); border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
+.adm .bd-mapstage svg.mapcopy { pointer-events: auto; cursor: pointer; }
+.adm:not(.adm-pc) .bd-mapstage { height: 300px; }
+.adm:not(.adm-pc) .bd-mapwrap .btn, .adm:not(.adm-pc) .bd-mapfl .adm-fbtn { min-height: 44px; }
+
+/* ---- 続きのスレッド: the lines to the thread before and after, and the button on a full thread */
+.bd-chain { margin: 10px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.bd-cont { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 18px; padding-top: 12px; border-top: 2px solid var(--adm-rule); }
+.bd-cont p { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+.bd-cont .btn { min-height: 40px; }
+.adm:not(.adm-pc) .bd-cont .btn { min-height: 44px; }
+
+/* ---- a phone: the error right under the wrong field (as well as the summary under the buttons) */
+.bd-ferr { margin: 4px 0 0; font-size: 14px; font-weight: 700; }
+
+/* ---- the search box of the 全企画 list (どの企画の質問か) */
+.bd-pqrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0 8px; }
+.adm .bd-pql { margin: 0; padding: 0; border: 0; font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+.bd-pq { flex: 1 1 14em; max-width: 24em; min-height: 40px; }
+.bd-pqn { margin: 0; font-variant-numeric: tabular-nums; }
+.bd-pqn:empty { display: none; }
+.adm:not(.adm-pc) .bd-pq { min-height: 44px; max-width: none; }

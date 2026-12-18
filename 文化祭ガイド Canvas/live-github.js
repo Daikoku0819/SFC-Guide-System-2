@@ -66,6 +66,15 @@
   'live' after a read that worked and 'stale' otherwise, never writes and makes no LIVE.github (the admin view says it
   cannot be used here). rev 0 (the empty file the repository starts with): nothing, as before.
 
+  THE EDITIONS (星月夜版 and ひまわり版: build/starry/edition.py, build/sunflower/edition.py; window.STARRY_MAIN, the main
+  version's folder, is set by starry.js or sunflower.js only there, before this file runs): on GitHub Pages (or the tests'
+  stand-in) in the folder beside the main version, an edition shows the main version's notices and never writes. Each
+  read asks the main version's data/live-data.js first (as text, never run; its pictures from the main version's
+  img/uploads/, or its live/img/ for the names in oldImg); missing (404) or rev 0: the main version's live/data.json as
+  before (its pictures in its live/img/); that missing too (404): the edition's own live/data.json. A failed read of the
+  main version's files (no answer, a timeout, 5xx) is a failed read ('slow' / 'stale'), never a switch. The edition's
+  page has no script tag of data/live-data.js (edition.py), no token and no LIVE.github; elsewhere it does nothing.
+
   WRITING: each write of LIVE.write.* and LIVE.remove.* (and each change of the members' list) is ONE commit through the
   Git Data API: the branch's head (GET git/ref), its tree, the files at that commit (contents ?ref=<sha>), then a new
   tree with the changed file and the restore memo, a commit on the head, and the branch moved to it (PATCH git/refs,
@@ -230,8 +239,11 @@
   })();
 
   var at = where();
+  // 星月夜版 / ひまわり版: the main version's folder (named once, in starry.js / sunflower.js MAIN_FOLDER), read only (THE EDITIONS above)
+  var MAIN = typeof window.STARRY_MAIN === 'string' && window.STARRY_MAIN ? window.STARRY_MAIN : null;
+  if (MAIN && !at) return;
   // THE COPY: not on GitHub Pages, a script tag with saved documents: read only
-  var copy = !at;
+  var copy = !at && !MAIN;
   if (copy && !(initial && initial.rev >= 1 && /^(?:https?|file):$/.test(window.location.protocol))) return;
   var canFetch = /^https?:$/.test(window.location.protocol);
 
@@ -241,6 +253,7 @@
   var floorRev = 0;          // the newest rev this page has seen (written, read, or in its script tag): older copies are ignored
   var shownCopy = false;     // the script tag's documents are shown, not yet confirmed by a read
   var oldImg = [];           // the pictures still in live/img/ (the newest file's list)
+  var imgDirs = null;        // 星月夜版 / ひまわり版: { up, old }, the folders of the pictures of the file shown (readEdition)
   var token = null, kept = null, tokenOk = false, branch = at ? at.branch : null, login = '', fullName = '';
   var saved = null;          // { at, rev, published } of this page's last commit of the data
   var watchUntil = 0, watchTimer = 0, polls = 0;
@@ -289,13 +302,28 @@
     if (!canFetch) { missed(); return Promise.resolve(); }
     if (reading) return reading;
     lastRead = Date.now();
-    reading = pagesFile(DATA, q, parseCode).then(function (f) {
-      if (f && (f.rev >= 1 || f.bad)) return f;
+    reading = (MAIN ? readEdition(q) : pagesFile(DATA, q, parseCode)).then(function (f) {
+      if (MAIN || (f && (f.rev >= 1 || f.bad))) return f;
       // the older place, until the first save here (not for a copy elsewhere: it keeps what it was given)
       if (copy) return f || none();
       return pagesFile(LEGACY, q, parseLegacy).then(function (g) { return g && g.rev >= 1 ? g : f || none(); });
     }).then(function (f) { got(f, false); }, function () { missed(); }).then(function () { reading = null; });
     return reading;
+  }
+  // 星月夜版 / ひまわり版: the main version's data/live-data.js (rev 1 or more), else its live/data.json, else (404) the
+  // edition's own live/data.json; each answer says where its pictures are (dirs: up, the uploads; old, the older ones)
+  function readEdition(q) {
+    function from(f, dirs) { f.dirs = dirs; return f; }
+    return pagesFile(encodeURI(MAIN + DATA), q, parseCode).then(function (f) {
+      // (like the main version's own reading of the older place, but a file broken by hand reads as missing here)
+      if (f && !f.bad && f.rev >= 1) return from(f, { up: MAIN + IMG_DIR, old: MAIN + LEGACY_IMG });
+      return pagesFile(encodeURI(MAIN + LEGACY), q, parseLegacy).then(function (g) {
+        if (g) return from(g, { up: MAIN + LEGACY_IMG, old: MAIN + LEGACY_IMG });
+        return pagesFile(LEGACY, q, parseLegacy).then(function (h) {
+          return h ? from(h, { up: LEGACY_IMG, old: LEGACY_IMG }) : from(none(), { up: MAIN + IMG_DIR, old: MAIN + LEGACY_IMG });
+        });
+      });
+    });
   }
   // through the API (a checked token): the repository's own copy
   function readApi() {
@@ -320,6 +348,7 @@
       floorRev = Math.max(own ? f.rev : floorRev, f.rev);
       if (own) floorRev = f.rev;
       oldImg = f.oldImg || [];
+      imgDirs = f.dirs || null;
       hooks.take(f.docs);
     }
     hooks.healthChanged();
@@ -357,11 +386,13 @@
   function imageUrl(name) {
     var s = String(name);
     if (!hooks || !hooks.IMG_FILE.test(s)) return '';
-    return localImg[s] || (oldImg.indexOf(s) >= 0 ? LEGACY_IMG : IMG_DIR) + s;
+    if (localImg[s]) return localImg[s];
+    if (imgDirs) return encodeURI(oldImg.indexOf(s) >= 0 ? imgDirs.old : imgDirs.up) + s;
+    return (oldImg.indexOf(s) >= 0 ? LEGACY_IMG : IMG_DIR) + s;
   }
 
-  /* ---------------------------------------------------------------- THE COPY: read only, then done */
-  if (copy) {
+  /* ---------------------------------------------------------------- THE COPY and THE EDITIONS: read only, then done */
+  if (copy || MAIN) {
     hooks = L.attach({
       health: health,
       confirmed: function () { return answered; },
@@ -373,11 +404,13 @@
     });
     if (!hooks) return;
     // the documents saved last, shown at once; 'stale' until a read of the file has worked (never, from a disk)
-    floorRev = initial.rev;
-    oldImg = initial.oldImg;
-    shownCopy = true;
-    hooks.take(initial.docs);
-    failing = !canFetch;
+    if (copy) {
+      floorRev = initial.rev;
+      oldImg = initial.oldImg;
+      shownCopy = true;
+      hooks.take(initial.docs);
+      failing = !canFetch;
+    }
     hooks.healthChanged();
     slowTimer = window.setTimeout(function () { if (!answered && !dead) { slow = true; hooks.healthChanged(); } }, TIMEOUT);
     if (canFetch) {

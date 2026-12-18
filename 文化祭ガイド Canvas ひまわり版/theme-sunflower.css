@@ -182,6 +182,16 @@
   :where(html.sunflower) .hero #hero-title { grid-area: 4 / 1 / 6 / 2; align-self: center; font-size: 22px; }
   :where(html.sunflower) .hero .dates { grid-area: 4 / 2 / 6 / 3; margin-top: 2px; }
 }
+/* English on phones: the school's name is longer than the Japanese and would take three lines beside the days. It takes
+   the plaque's whole width, the title stands beside the days, and the plaque is a little taller (the painting stands
+   higher), so that the words stay on the plain wall under the table */
+@media (max-width: 479px), (max-width: 599px) and (min-height: 481px) {
+  :where(html.sunflower) .hero:lang(en) { grid-template-rows: 1fr auto auto auto auto; --plaque: 136px; }
+  :where(html.sunflower) .hero:lang(en) h1 { grid-area: 1 / 1 / 6 / 3; }
+  :where(html.sunflower) .hero:lang(en) .school { grid-area: 3 / 1 / 4 / 3; }
+  :where(html.sunflower) .hero:lang(en) #hero-title { grid-area: 4 / 1 / 6 / 2; align-self: center; font-size: 22px; }
+  :where(html.sunflower) .hero:lang(en) .dates { grid-area: 4 / 2 / 6 / 3; margin-top: 2px; }
+}
 /* the plaque, as a gallery's label: the painting's name in small spaced letters in ink-2 (8.0:1) after a small
    sunflower head, on a fine line of ochre; then the school, the title in the display face and the days */
 :where(html.sunflower) .hero .sf-name {
@@ -259,6 +269,9 @@
    and the deep ink on it (9.6:1) */
 :where(html.sunflower) .star[aria-pressed="true"] { color: var(--umber); }
 :where(html.sunflower) .star[aria-pressed="true"] svg { fill: var(--sun); }
+/* (a star drawn on by its class, as the stage slots' are: the same umber outline round the yellow, 3:1 and more on the slot) */
+:where(html.sunflower) .star.on { color: var(--umber); }
+:where(html.sunflower) .star.on svg { fill: var(--sun); stroke: var(--umber); }
 :where(html.sunflower) .chip { background: var(--wall-1); }
 :where(html.sunflower) .chip:not([class*="g-"])[aria-pressed="true"] { background: var(--sun); border-color: var(--sun-edge); color: var(--on-sun); }
 :where(html.sunflower) .seg { background: var(--wall-2); box-shadow: inset 0 0 0 1px var(--edge); }
@@ -404,3 +417,7 @@
 
 /* ======== the switch from one look to the other (sunflower.js; not scoped, for the switch goes both ways) */
 html.sf-fading::view-transition-old(root), html.sf-fading::view-transition-new(root) { animation-duration: .32s; animation-timing-function: ease-out; }
+
+/* ======== the home's rain banner: the words 雨天時プログラム in its blue (lv-rain-word, live.js), the day's #1d5fc0 on the
+   banner's light water whatever the phone's own scheme (the mode is light on every phone) */
+html.sunflower .lv-rain-banner .lv-rain-word { color: #1d5fc0; }

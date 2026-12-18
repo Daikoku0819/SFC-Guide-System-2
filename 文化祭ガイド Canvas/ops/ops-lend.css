@@ -38,6 +38,9 @@
 .ops-lend-code { font-size: 12.5px; color: var(--ink-2); font-weight: 400; }
 .ops-lend-cell { display: inline-block; min-width: 7em; max-width: 24em; white-space: normal; }
 .ops-table th[scope="row"] { font-weight: 700; }
+/* a table a group reads on a phone: narrow cells, and the last column (the place) may break into lines */
+.ops-lend-fit .ops-table th, .ops-lend-fit .ops-table td { padding-left: 6px; padding-right: 6px; }
+.ops-lend-fit .ops-table td:last-child { white-space: normal; overflow-wrap: anywhere; }
 
 /* the sheet of labels on the screen: paper, black on white in both themes */
 .ops-lend-labels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 10px; }

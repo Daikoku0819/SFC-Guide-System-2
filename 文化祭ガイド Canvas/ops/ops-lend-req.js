@@ -16,8 +16,8 @@
   var K = O.kit, U = O.util, el = K.el, own = U.own;
   var AVAIL = { ok: ['ok', 'あり'], few: ['warn', '残りわずか'], none: ['err', 'なし'] };
 
-  function table(label, head, rows) {
-    return el('div', { class: 'ops-scroll', tabindex: '0', role: 'group', 'aria-label': label }, el('table', { class: 'ops-table' }, [
+  function table(label, head, rows, fit) {
+    return el('div', { class: fit ? 'ops-scroll ops-lend-fit' : 'ops-scroll', tabindex: '0', role: 'group', 'aria-label': label }, el('table', { class: 'ops-table' }, [
       el('thead', null, el('tr', null, head.map(function (h) { return el('th', { scope: 'col', text: h }); }))),
       el('tbody', null, rows.map(function (r) { return el('tr', null, r.map(function (c, i) { return el(i === 0 ? 'th' : 'td', i === 0 ? { scope: 'row' } : null, c); })); }))
     ]));
@@ -81,10 +81,11 @@
         if (!al) b.appendChild(K.note('申請済みの備品はありません。'));
         else {
           var left = 0;
-          b.appendChild(table('申請済みの備品', ['品目', '申請', '受け取った数', '残り', '受け取る場所'], Object.keys(al).sort().map(function (code) {
+          // (the group reads this on a phone: the table is kept narrow enough that the place to go to is seen without scrolling sideways)
+          b.appendChild(table('申請済みの備品', ['品目', '申請', '受取済み', '残り', '受け取る場所'], Object.keys(al).sort().map(function (code) {
             left += al[code].left;
             return [L.itemName(code), String(al[code].q), String(al[code].given), al[code].left ? K.state('go', String(al[code].left)) : K.state('ok', '0'), L.locName(al[code].loc)];
-          })));
+          }), true));
           b.appendChild(K.note(!left ? '申請済みの備品は、すべて受け取りました。' : O.phase.feat('equip') ? '「受け取る場所」で、委員に団体名を伝えて受け取ってください。' : '準備日1日目から、「受け取る場所」で受け取れます。'));
         }
         // where to go: every place something waits for the group
@@ -92,7 +93,8 @@
         function see(loc) { var s = spotOf(loc); if (s && spots.indexOf(s) < 0) spots.push(s); }
         if (al) Object.keys(al).forEach(function (code) { if (al[code].left) see(al[code].loc); });
         pend.forEach(function (r) { see(r.ans.loc); });
-        if (spots.length) { b.appendChild(K.sub('受け取る場所')); map = O.map.draw(b, { spots: spots, mode: 'many' }); }
+        // (the places are marked ここ: 'many' is for places with a state of their own, and would mark none of these)
+        if (spots.length) { b.appendChild(K.sub('受け取る場所')); map = O.map.draw(b, { spots: spots, mode: 'one' }); }
       });
     }
     function formNow() {

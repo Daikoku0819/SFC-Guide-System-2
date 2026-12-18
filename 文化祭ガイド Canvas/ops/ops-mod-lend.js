@@ -7,6 +7,7 @@
     ops-lend-stock.js   #stock  委員: 拠点ごとの在庫・工具の番号ごとの今の場所・団体別・履歴。備品の担当: 調整、拠点の間の移動、書き出し
     ops-lend-req.js     #req    企画団体: 借りている物、申請済みの備品、追加申請。備品の担当: 申請への答え、用意、受け渡し、代理の申請
     ops-lend-admin.js   #stock の中の「品目」「QR ラベル」: 品目のマスタ、CSV（備品マスタ・拠点在庫・申請済みの備品）、ラベルの紙
+                        （「品目」は、設定 → 備品 にも出る: 本部総務が、ほかの表の取り込みと同じ所で入れられるように）
     ops-lend.css        the looks of the four
 
   THE RECORDS (design §4.2; nothing here is a number that is written over: every count is worked out from events)
@@ -863,6 +864,28 @@
       };
     };
   }
+  // 設定 → 備品: the tool of 在庫 → 品目 once more (the item master and its three CSV tables), where the person who sets the
+  // system up looks for it, beside the other tables. The same code (ops-lend-admin.js), nothing of its own.
+  function setupItems(host, ctx) {
+    var inner = null, gone = false;
+    function draw() { if (!gone && inner && inner.draw && ready()) { try { inner.draw(); } catch (e) { K.report(e); } } }
+    var release = use(draw);
+    host.appendChild(el('p', { class: 'ops-lend-wait', text: '読み込み中…' }));
+    O.load('ops-lend-admin.js').then(function () {
+      if (gone) return;
+      K.clear(host);
+      host.appendChild(K.note('品目と、備品マスタ・拠点在庫・申請済みの備品の CSV です（「在庫」の「品目」と同じ画面）。QR ラベルは、「在庫」の「QR ラベル」で作れます。'));
+      var box = el('div', { class: 'ops-lend-stock' });
+      host.appendChild(box);
+      inner = O.lend.admin.items(box, ctx) || null;
+      draw();
+    }, function (e) {
+      if (gone) return;
+      K.clear(host);
+      host.appendChild(K.note((e && e.message) || 'この画面を読み込めませんでした。ページを開き直してください。', 'err'));
+    });
+    return { unmount: function () { gone = true; release(); } };
+  }
   O.loadCss('ops-lend.css').then(null, U.noop);
   O.on('cfg', function () { if (hub.offs.length) touch(); });
 
@@ -892,6 +915,7 @@
       { id: 'req', feat: ['equip', 'req'], title: '備品の申請', mount: lazy('ops-lend-req.js', 'req') }
     ],
     rules: { opmv: ruleMv, opadj: ruleAdj, opreq: ruleReq, opans: ruleAns, opitem: ruleItem, opalloc: ruleAlloc },
+    setup: [{ id: 'items', title: '備品', mount: setupItems }],
     start: function () { loadQueue(); log = []; },
     stop: function () { hub.n = 0; hub.subs = []; closeHub(); log = []; queue = []; },
     api: L

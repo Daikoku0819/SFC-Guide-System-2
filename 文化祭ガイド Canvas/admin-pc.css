@@ -1,114 +1,130 @@
-/* 文化祭ガイド Canvas: 管理画面の PC 版（横長・タブ式）。admin.js が .adm.adm-pc と html.adm-pc-on を付けます。
-   The admin view on a PC (a window at least 900 px wide and 540 px tall: admin.js PC_Q). Loaded after the theme.
-   - The view takes the whole window: the guide's top bar and tab bar step aside while it shows (html.adm-pc-on).
-   - A header row: the guide's logo, the title in the middle, and at the right a short column (the state of the store
-     and the last save, where it saves, who is working, the way back to the guide and 「ロック」).
-   - A bar of tabs of the same width, one per section (the chosen one filled), a breadcrumb, a row of rounded tabs for
-     the parts of the section, and the chosen part laid out in columns.
+/* 文化祭ガイド Canvas: 管理画面（PC 専用。admin.js が .adm.adm-pc と html.adm-pc-on を付けます）。
+   The admin view is made for a PC only. A phone shows the same screen, smaller (admin.js fitView: the viewport set to
+   1280 px wide, or in a frame the view drawn at 1280 px and scaled down). Loaded after the theme.
+   - The view takes the whole window: the guide's top bar and tab bar step aside while it shows (html.adm-pc-on). The
+     page itself does not scroll: the view is as high as the window (--adm-h, set by admin.js).
+   - At the left a column: the guide's logo, the name of the system and the state of the store; the menu of the
+     sections (a column of tabs, hairlines between its groups), which scrolls on its own; at its foot the trial's note,
+     who is working, where it saves, 「ロック」 and 「ガイドに戻る」.
+   - At the right the chosen section alone: a heading row (its name, its rounded tabs, its own buttons) and its body,
+     laid out side by side (a list and what is chosen in it; the fields in columns). Each pane scrolls on its own.
    - No boxes: no panel, card, frame or shadow round a group. Groups are told apart by their underlined headings, by
-     alignment and by white space. Tabs, choices, buttons and fields keep their outlines (they are controls).
-   Below that size (a phone, a phone held sideways, a narrow window) the view is the phone layout of app.css: every part
-   one under the other, with the row of chips; the pieces of this file that are PC only are not shown there. */
-
-/* ======== the pieces of the PC layout, out of the phone layout */
-.adm-ph, .adm-tabs, .adm-crumbs, .adm-subtabs, .adm-wideonly, .adm-pickhint { display: none; }
-.adm-part { display: contents; }
+     alignment, by hairlines and by white space. Tabs, choices, buttons and fields keep their outlines (they are controls). */
 
 /* ======== colours: the theme's Prussian blue for the tabs and the chosen choices (white words on it: 9.5:1; at night
    the lit Prussian with the night paper's words on it) */
-/* (the same colours in the phone layout, which also has no boxes: the end of this file) */
 .adm {
   --adm-key: rgb(var(--prussian));
   --adm-on: var(--canvas);
   --adm-wash: rgb(var(--prussian) / .08);
   --adm-rule: var(--ink);
 }
+.adm-wideonly { display: block; }
 
-/* ======== the shell: the whole window */
-@media (min-width: 900px) and (min-height: 540px) {
-  html.adm-pc-on .app { max-width: none; padding-top: 0; border-left: 0; border-right: 0; box-shadow: none; }
-  html.adm-pc-on .topbar, html.adm-pc-on .tabbar { display: none; }
-  html.adm-pc-on #v-admin { scroll-padding-bottom: 24px; }
-}
-
+/* ======== the shell: the whole window, one screen */
+html.adm-pc-on .app { max-width: none; padding-top: 0; border-left: 0; border-right: 0; box-shadow: none; }
+html.adm-pc-on .topbar, html.adm-pc-on .tabbar { display: none; }
+html.adm-pc-on #v-admin { padding: 0; overflow-x: auto; scroll-padding: 0; }
 .adm.adm-pc {
-  display: block; max-width: 1520px; margin: 0 auto; padding: 0 40px 64px; font-size: 14.5px;
+  display: grid; grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  height: var(--adm-h, 100vh); min-width: 1024px; margin: 0; padding: 0; gap: 0; font-size: 14.5px;
 }
-.adm-pc > .adm-head { display: none; }
+/* (the theme's own ornament of a page's pad: none here) */
+.adm.adm-pc::before, .adm.adm-pc::after { display: none; }
+.adm-pc > .adm-ph { grid-column: 1; grid-row: 1; }
+.adm-pc > :not(.adm-ph) { grid-column: 2; grid-row: 1; }
 
-/* ---- the header row */
+/* ---- the column at the left */
 .adm-pc .adm-ph {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px;
-  padding: 8px 0; border-bottom: 1px solid var(--line-2);
+  display: flex; flex-direction: column; min-height: 0; height: 100%;
+  border-right: 1px solid var(--line-2); background: var(--canvas);
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
 }
-.adm-ph-logo { justify-self: start; display: block; line-height: 0; border-radius: 6px; }
-.adm-ph-logo img { display: block; width: auto; height: 52px; }
-.adm-ph-title { text-align: center; }
-.adm-ph-h { display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: var(--font-display); font-weight: var(--fw-display); }
-.adm-ph-name { font-size: 15px; letter-spacing: .06em; color: var(--ink-2); }
-.adm-ph-sub { font-size: 28px; line-height: 1.1; letter-spacing: .04em; color: var(--adm-key); }
-.adm-ph-lead { margin-top: 2px; font-size: 12.5px; color: var(--ink-2); letter-spacing: .08em; }
-.adm-ph-col { justify-self: end; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; max-width: 100%; font-size: 13.5px; line-height: 1.45; }
-.adm-ph-line { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink); }
-.adm-ph-line span { overflow-wrap: anywhere; }
-.adm-ph svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--adm-key); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.adm-ph-acts { display: flex; gap: 4px 16px; flex-wrap: wrap; }
-.adm-ph-act {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 2px; border: 0; background: none;
-  font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2);
-}
-.adm-ph-act:hover { text-decoration-color: currentColor; }
-/* the bar of the phone layout becomes the first line of the column: the state of the store and the last save */
+.adm-ph-head { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 16px 10px; border-bottom: 1px solid var(--line-2); }
+.adm-ph-logo { display: block; line-height: 0; border-radius: 6px; }
+.adm-ph-logo img { display: block; width: auto; height: 34px; }
+.adm-ph-title { text-align: left; }
+.adm-ph-h { display: block; font-family: var(--font-display); font-weight: var(--fw-display); }
+.adm-ph-sub { display: block; font-size: 17px; line-height: 1.3; letter-spacing: .03em; color: var(--adm-key); }
+.adm-ph svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--adm-key); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* the state of the store and the time of the last save, under the name */
 .adm-pc .adm-bar {
   position: static; margin: 0; padding: 0; min-height: 0; border: 0; background: none;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: 13.5px; line-height: 1.45;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 12.5px; line-height: 1.5;
 }
-.adm-pc .adm-bar .adm-dot { width: 10px; height: 10px; margin: 0 4px; }
-.adm-pc .adm-bar-s { margin-left: 0; }
-.adm-pc .adm-bar-s:not(:empty)::before { content: "・"; }
-.adm-pc .adm-jump { display: none; }
-
-/* ---- the bar of tabs: the same width each, rectangular; the chosen one filled */
-.adm-pc .adm-main { display: block; }
-.adm-pc .adm-toc { display: none; }
-.adm-pc .adm-tabs {
-  position: sticky; top: 0; z-index: 6; display: flex; gap: 10px; margin: 0; padding: 10px 0;
-  background: var(--canvas); border-bottom: 1px solid var(--line-2);
-}
+.adm-pc .adm-bar .adm-dot { width: 9px; height: 9px; margin: 0 2px 0 0; }
+.adm-pc .adm-bar-t { flex: 1 1 auto; min-width: 0; white-space: normal; }
+.adm-pc .adm-bar-s { flex: 1 1 100%; margin-left: 15px; }
+.adm-pc .adm-bar-s:empty { display: none; }
+/* the menu: all its items always show whole; in a window too short for the menu and the foot together, the foot goes
+   below the menu and the whole column at the left scrolls (a short window of a PC, the お試し版's longer foot) */
+.adm-nav { flex: 1 0 auto; }
+.adm-tabs { display: flex; flex-direction: column; gap: 1px; padding: 6px 10px 8px; }
 .adm-tabs [role="tab"] {
-  flex: 1 1 0; min-width: 0; min-height: 46px; padding: 4px 8px; border: 1.5px solid var(--adm-key); border-radius: 0;
-  background: var(--canvas); color: var(--adm-key); font: inherit; font-size: 15px; font-weight: 700; line-height: 1.3; cursor: pointer;
+  position: relative; display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; padding: 4px 12px;
+  border: 0; border-radius: 6px; background: none; color: var(--ink); text-align: left;
+  font: inherit; font-size: 14.5px; font-weight: 700; line-height: 1.35; cursor: pointer;
 }
+.adm-tabs [role="tab"][hidden] { display: none; }
 .adm-tabs [role="tab"]:hover { background: var(--adm-wash); }
 .adm-tabs [role="tab"][aria-selected="true"] { background: var(--adm-key); color: var(--adm-on); }
-.adm-tabs [role="tab"]:focus-visible, .adm-subtabs [role="tab"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 0; }
-
-/* ---- the breadcrumb */
-.adm-pc .adm-crumbs { display: block; margin: 12px 0 2px; font-size: 14px; }
-.adm-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin: 0; padding: 0; list-style: none; }
-.adm-crumbs li { display: inline-flex; align-items: center; color: var(--ink-2); }
-.adm-crumbs li + li::before { content: "›"; margin: 0 14px; color: var(--ink-2); font-size: 16px; }
-.adm-crumbs a { color: var(--ink); text-underline-offset: 3px; }
-.adm-crumbs [aria-current="page"] { color: var(--ink); font-weight: 700; }
-
-/* ---- a section: its title and lead, then its rounded tabs, then the chosen part. No panel round it */
-.adm-pc .adm-sec { display: block; padding: 0; margin: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
-/* (!important: the layouts of single sections and parts below are more specific) */
-.adm-pc .adm-sec.adm-off, .adm-pc .adm-part.adm-off { display: none !important; }
-.adm-pc .adm-sec > .adm-h { margin-top: 6px; font-size: 22px; }
-.adm-pc .adm-sec > .adm-lead { margin-top: 4px; max-width: 64em; font-size: 13.5px; }
-.adm-pc .adm-wideonly { display: block; }
-.adm-pc .adm-subtabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 16px; margin: 10px 0 16px; }
-.adm-subtabs [role="tab"] {
-  min-width: 200px; min-height: 42px; padding: 4px 28px; border: 1.5px solid var(--adm-key); border-radius: 999px;
-  background: var(--canvas); color: var(--adm-key); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+.adm-tabs [role="tab"] .bd-badge { margin-left: auto; }
+/* (a hairline between the groups of the menu: no words) */
+.adm-tabs [role="tab"].adm-tab-gap { margin-top: 11px; }
+.adm-tabs [role="tab"].adm-tab-gap::before { content: ""; position: absolute; left: 4px; right: 4px; top: -7px; border-top: 1px solid var(--line-2); }
+.adm-tabs [role="tab"]:focus-visible, .adm-subtabs [role="tab"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* the foot: who is working, where it saves, the way out */
+.adm-ph-foot { flex: none; display: flex; flex-direction: column; gap: 4px; padding: 10px 16px 14px; border-top: 1px solid var(--line-2); font-size: 12.5px; line-height: 1.5; }
+.adm-ph-line { display: flex; align-items: flex-start; gap: 6px; min-width: 0; margin: 0; color: var(--ink); }
+.adm-ph-line svg { margin-top: 2px; }
+/* (a long name or place: two lines, then 「…」; the whole in title) */
+.adm-ph-line span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.adm-ph-acts { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; }
+.adm-ph-act {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 2px; border: 0; background: none;
+  font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2);
 }
+.adm-ph-act[hidden] { display: none; }
+.adm-ph-act:hover { text-decoration-color: currentColor; }
+
+/* ---- the right side: the chosen section alone */
+.adm-pc .adm-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; padding: 0 24px; gap: 0; }
+.adm-pc .adm-main[hidden] { display: none; }
+.adm-pc .adm-sec {
+  display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; padding: 0; margin: 0;
+  background: none; border: 0; border-radius: 0; box-shadow: none; gap: 0;
+}
+/* (!important: the layouts of single sections and parts below are more specific) */
+.adm-pc .adm-sec.adm-off, .adm-pc .adm-part.adm-off, .adm-pc .adm-sec[hidden] { display: none !important; }
+/* (ステージ: the form of a performance of another day than the tab's) */
+.adm-pc .adm-editor.adm-dayoff { display: none !important; }
+/* the heading row: the name, the rounded tabs, the section's own buttons at its right */
+.adm-shead { flex: none; display: flex; align-items: center; gap: 10px 20px; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--line-2); }
+.adm-pc .adm-shead > .adm-h { flex: none; margin: 0; font-size: 18px; line-height: 1.3; }
+.adm-pc .adm-shead > .adm-h::after { display: none; }
+.adm-shead > .adm-new { margin-left: auto; flex: none; min-height: 40px; }
+.adm-shead > h3.adm-sub.bd-head { border: 0; padding: 0; font-size: 15px; color: var(--ink-2); }
+.adm-subtabs { display: flex; flex-wrap: nowrap; gap: 8px; margin: 0; min-width: 0; }
+.adm-subtabs [role="tab"] {
+  flex: none; min-height: 36px; padding: 2px 18px; border: 1.5px solid var(--adm-key); border-radius: 999px;
+  background: var(--canvas); color: var(--adm-key); font: inherit; font-size: 14px; font-weight: 700; line-height: 1.3; cursor: pointer; white-space: nowrap;
+}
+.adm-subtabs [role="tab"][hidden] { display: none; }
 .adm-subtabs [role="tab"]:hover { background: var(--adm-wash); }
 .adm-subtabs [role="tab"][aria-selected="true"] { background: var(--adm-key); color: var(--adm-on); }
 .adm-subtabs [role="tab"]:focus-visible { border-radius: 999px; }
-/* a section with one part: room above its contents where the row would be */
-.adm-pc .adm-sec:not(:has(.adm-subtabs)) > .adm-lead, .adm-pc #adm-rain > .adm-h { margin-bottom: 30px; }
-.adm-pc #adm-about:not(:has(.adm-subtabs)) .adm-part { display: block; margin-top: 30px; }
+/* the body: what does not fit scrolls inside it (the layouts below give their panes the height and scroll there) */
+.adm-body { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; margin: 0 -6px; padding: 14px 6px 12px; scrollbar-width: thin; }
+.adm-pc .adm-part { display: block; }
+.adm-body > .adm-part > :first-child, .adm-body > :first-child { margin-top: 0; }
+/* a heading that only says again the name of the item or of its rounded tab: for screen readers only (a heading that
+   takes the focus shows while it has it) */
+.adm-pc .adm-dup:not(:focus) {
+  display: block; position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+/* an empty place of an editor before a project (or a performance) is chosen */
+.adm-pickhint { display: none; margin: 0; padding: 4px 0 0; font-size: 14px; color: var(--ink-2); }
 
 /* ---- underlined headings: every group and field is named by a line of words with a rule under it */
 .adm-pc h3.adm-sub, .adm-pc .adm-label, .adm-pc .adm-lrow {
@@ -149,7 +165,6 @@
 .adm-pc .btn { cursor: pointer; }
 
 /* ---- what is not a box any more: the editors, notes, previews, the English fields, the printed texts, the gate */
-.adm-pc .adm-editor { padding: 0; background: none; border: 0; border-radius: 0; }
 .adm-pc .adm-msg.err { background: none; padding: 2px 0 2px 12px; border-radius: 0; }
 .adm-pc .adm-note { background: none; border-left: 4px solid rgb(var(--prussian-lift)); border-radius: 0; padding: 2px 0 2px 12px; }
 .adm-pc .adm-prev { background: none; border: 0; border-radius: 0; padding: 8px 0 0; }
@@ -157,103 +172,15 @@
 .adm-pc .adm-en { border: 0; border-radius: 0; padding: 0; margin: 0; }
 .adm-pc .adm-en > legend { padding: 0 0 6px; }
 .adm-pc .adm-printed { background: none; padding: 0; border-radius: 0; }
-.adm-pc .adm-fix, .adm-pc .adm-fix:first-of-type { border-top: 0; padding-top: 0; }
-.adm-pc .adm-gate { background: none; border: 0; border-radius: 0; padding: 0; }
 .adm-pc .agh-panel { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
-.adm-pc #adm-status .adm-editor > .btn-row { position: static; margin: 0; padding: 0; background: none; box-shadow: none; }
 
-/* ---- a part with a project to choose: the search at the left, the editor at the right */
-.adm-pc .adm-part.adm-pick { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); align-items: start; column-gap: 64px; }
-.adm-pc .adm-part.adm-pick > .adm-finder { grid-column: 1; grid-row: 1 / span 3; position: sticky; top: calc(var(--adm-stick-h, 80px) + 16px); }
-.adm-pc .adm-part.adm-pick > :not(.adm-finder) { grid-column: 2; }
-/* (the editor stands in the tab it was opened from: the hint holds its place in the other tab, and in its own while it is closed) */
-.adm-pc .adm-part.adm-pick > .adm-pickhint { display: block; font-size: 14px; color: var(--ink-2); border-top: 2px solid var(--line-2); padding-top: 12px; }
-.adm-pc .adm-part.adm-pick > .adm-editor:not([hidden]) + .adm-pickhint { display: none; }
-.adm-pc .adm-finder { gap: 8px; }
-.adm-pc .adm-hits { gap: 0; max-height: 56vh; overflow-y: auto; }
+
 /* a project found: a row of the list under a hairline, like the rows of the lists (no frame round it) */
 .adm-pc .adm-hit { background: none; border: 0; border-bottom: 1px solid var(--line-2); border-radius: 0; padding: 8px 4px; cursor: pointer; }
 .adm-pc .adm-hits li:first-child .adm-hit { border-top: 1px solid var(--line-2); }
 .adm-pc .adm-hit:hover { background: var(--adm-wash); }
 .adm-pc .adm-hit:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 
-/* ---- an editor in columns: the fields at the left, what visitors will see (or the square of the picture) at the right.
-   Its rows have no gap of their own (the empty rows of the spans take no room): each piece keeps its distance above */
-.adm-pc .adm-editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 36%); column-gap: 56px; row-gap: 0; align-items: start; }
-.adm-pc .adm-editor > * { grid-column: 1; margin-top: 22px; }
-.adm-pc .adm-editor > :first-child { margin-top: 0; }
-.adm-pc .adm-editor > .adm-ed-head, .adm-pc .adm-editor > .adm-form-head { grid-column: 1 / -1; padding-bottom: 12px; border-bottom: 1px solid var(--line-2); }
-.adm-pc .adm-editor > .adm-prevbox, .adm-pc .adm-editor > .adm-cropbox { grid-column: 2; grid-row: 2 / span 40; }
-.adm-pc .adm-editor.adm-inline > .adm-prevbox { grid-row: 1 / span 40; margin-top: 0; }
-.adm-pc .adm-editor > .adm-msg { margin-top: 12px; }
-.adm-pc .adm-ed-head { grid-template-columns: 12px minmax(0, 1fr) 44px; }
-.adm-pc h3.adm-ed-t { font-size: 18px; }
-.adm-pc .adm-prevbox > .adm-hint:first-child, .adm-pc .adm-pvbox > .adm-hint { font-weight: 700; color: var(--ink); }
-.adm-pc .adm-prevbox > .adm-hint:first-child { padding-bottom: 6px; border-bottom: 2px solid var(--adm-rule); font-size: 15px; }
-.adm-pc .adm-current { font-weight: 400; color: var(--ink-2); }
-
-/* the status of a project, sideways so that 保存 is in sight on a 1280 x 800 screen: the choices in a row across the
-   editor; under them 待ち時間 | 補足 | what visitors will see (with what shows now); the buttons under the fields.
-   (待ち時間 shows only for the choice 待ち時間: 補足 then takes its column) */
-.adm-pc #adm-status .adm-editor { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; }
-.adm-pc #adm-status .adm-editor > * { grid-column: 1 / -1; }
-.adm-pc #adm-status .adm-editor > .adm-radios { margin-top: 12px; }
-.adm-pc #adm-status .adm-editor > .adm-wait, .adm-pc #adm-status .adm-editor > .adm-memo { grid-column: auto; grid-row: 4; margin-top: 18px; }
-.adm-pc #adm-status .adm-editor > .adm-prevbox { grid-column: 3; grid-row: 4; margin-top: 18px; }
-.adm-pc #adm-status .adm-editor > .adm-current { grid-column: 3; grid-row: 5; margin-top: 10px; font-size: 13px; }
-.adm-pc #adm-status .adm-editor > .btn-row { grid-column: 1 / 3; grid-row: 5; margin-top: 18px; }
-.adm-pc #adm-status .adm-editor > .adm-msg { grid-row: 6; }
-.adm-pc #adm-status .adm-editor .adm-quick { padding: 0; gap: 8px; }
-.adm-pc #adm-status .adm-editor .adm-quick .chip { min-height: 36px; padding: 0 12px; }
-/* 待ち時間: the field and its hint side by side, the quick choices under them */
-.adm-pc #adm-status .adm-wait { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 14px; }
-.adm-pc #adm-status .adm-wait > .adm-label, .adm-pc #adm-status .adm-wait > .adm-quick { grid-column: 1 / -1; }
-.adm-pc #adm-status .adm-wait > .adm-hint { font-size: 12.5px; line-height: 1.5; }
-@media (min-width: 1200px) {
-  /* with 待ち時間 shown, 補足 (and its tools of formatting, app.css .adm-lrow-fmt) takes the two columns at its right, so
-     that the tools stay in the row of its name and 保存 stays in sight; what visitors will see goes under it, as wide,
-     beside the buttons (保存 a little narrower, so that 通常に戻す stays beside it) */
-  .adm-pc #adm-status .adm-editor:has(> .adm-wait:not([hidden])) > .adm-memo { grid-column: 2 / 4; }
-  .adm-pc #adm-status .adm-editor:has(> .adm-wait:not([hidden])) > .adm-prevbox { grid-column: 2 / 4; grid-row: 5; }
-  /* (the row of the buttons and of what visitors will see a little closer to the fields: the visitors' line stays
-     whole in sight at 1280 x 800 as the editor opens) */
-  .adm-pc #adm-status .adm-editor:has(> .adm-wait:not([hidden])) > .adm-prevbox,
-  .adm-pc #adm-status .adm-editor:has(> .adm-wait:not([hidden])) > .btn-row { margin-top: 10px; }
-  .adm-pc #adm-status .adm-editor:has(> .adm-wait:not([hidden])) > .adm-current { grid-column: 2 / 4; grid-row: 6; }
-  .adm-pc #adm-status .adm-editor:has(> .adm-wait:not([hidden])) > .btn-row { grid-column: 1; align-self: start; }
-  .adm-pc #adm-status .adm-editor:has(> .adm-wait:not([hidden])) > .btn-row .btn.primary { min-width: 150px; }
-  .adm-pc #adm-status .adm-editor:has(> .adm-wait:not([hidden])) > .adm-msg { grid-column: 1; }
-  /* (without 待ち時間, 補足 takes the two columns at the left, what visitors will see stays at the right) */
-  .adm-pc #adm-status .adm-editor:not(:has(> .adm-wait:not([hidden]))) > .adm-memo { grid-column: 1 / 3; }
-}
-@media (max-width: 1199px) {
-  /* (a narrower PC window: 待ち時間 | 補足, then what visitors will see) */
-  .adm-pc #adm-status .adm-editor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .adm-pc #adm-status .adm-editor > .adm-prevbox { grid-column: 1 / -1; grid-row: 5; }
-  .adm-pc #adm-status .adm-editor > .adm-current { grid-column: 1 / -1; grid-row: 6; }
-  .adm-pc #adm-status .adm-editor > .btn-row { grid-column: 1 / -1; grid-row: 7; }
-  .adm-pc #adm-status .adm-editor > .adm-msg { grid-row: 8; }
-  /* the search a little narrower: the choices keep two or more to a line */
-  .adm-pc .adm-part.adm-pick { grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); column-gap: 40px; }
-}
-@media (min-width: 1200px) and (max-width: 1399px) {
-  /* (1280 wide: the search a little narrower, so that the quick choices of 待ち時間 keep one line) */
-  .adm-pc .adm-part.adm-pick { grid-template-columns: minmax(240px, 280px) minmax(0, 1fr); column-gap: 48px; }
-}
-
-/* the notice: Japanese | English | what visitors will see */
-.adm-pc .adm-newsform { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 48px; }
-.adm-pc .adm-newsform > .adm-en { grid-column: 2; grid-row: 2 / span 40; }
-.adm-pc .adm-newsform > .adm-pvbox { grid-column: 3; grid-row: 2 / span 40; }
-.adm-pc .adm-en { gap: 16px; }
-/* the corrections: title | description | note, each over its printed text */
-.adm-pc #adm-edits .adm-editor { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; }
-.adm-pc #adm-edits .adm-editor > * { grid-column: 1 / -1; }
-.adm-pc #adm-edits .adm-editor > .adm-fix { grid-column: auto; }
-/* the picture: the square and its controls at the right */
-.adm-pc .adm-cropper { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.adm-pc .adm-crop { align-self: start; width: min(100%, 340px); }
-.adm-pc .adm-nowimg { gap: 16px; }
 
 /* ---- lists: a table of rows divided by hairlines */
 .adm-pc .adm-rows { gap: 0; margin-top: 4px; }
@@ -265,28 +192,8 @@
 .adm-pc .adm-row-x { flex: 1 1 14em; font-size: 13.5px; }
 .adm-pc .adm-row-main > .lv-when, .adm-pc .adm-row-main > .lv-when.adm-at { order: 6; flex: none; margin-left: auto; }
 .adm-pc .adm-empty { padding: 12px 4px; }
-.adm-pc .adm-nrow { grid-template-columns: minmax(0, 1fr) auto; }
-.adm-pc .adm-perf .adm-ptime { min-width: 8em; }
-.adm-pc .adm-perf .adm-row-t { flex: 0 1 22em; }
-.adm-pc .adm-perf .adm-pst { order: 5; }
-.adm-pc .adm-perf > .adm-editor { padding: 18px 0 8px 2em; }
 .adm-pc .adm-imgs .adm-row { grid-template-columns: 48px minmax(0, 1fr) auto; }
-.adm-pc #adm-news > .adm-new { margin: 0 0 22px; }
-/* the heading of the list is the section's child (as on the phone): on a PC it shows with the list's tab only */
-.adm-pc #adm-news:has(> #adm-news-p-list.adm-off) > .adm-news-h { display: none; }
 
-/* ---- the rain programme: the switch and the projects that move at the left, the map as visitors see it at the right
-   (the last row takes what the map is taller than the left column, which keeps its own spacing) */
-.adm-pc #adm-rain { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); grid-template-rows: repeat(7, auto) 1fr; column-gap: 64px; row-gap: 0; align-items: start; }
-.adm-pc #adm-rain > * { grid-column: 1; }
-.adm-pc #adm-rain > .adm-h { grid-column: 1 / -1; }
-.adm-pc #adm-rain > .adm-rain-h1 { grid-row: 2; }
-.adm-pc #adm-rain > .adm-current { grid-row: 3; margin-top: 14px; font-weight: 700; color: var(--ink); }
-.adm-pc #adm-rain > .adm-switch { grid-row: 4; margin-top: 14px; }
-.adm-pc #adm-rain > .adm-msg { grid-row: 5; }
-.adm-pc #adm-rain > .adm-rain-h2 { grid-row: 6; margin-top: 36px; }
-.adm-pc #adm-rain > .adm-rain-x { grid-row: 7; margin-top: 14px; }
-.adm-pc #adm-rain > .adm-rainmap { grid-column: 2; grid-row: 2 / -1; margin: 0; }
 /* the switch: its words and the toggle on one line, no frame round them (the toggle keeps its track) */
 .adm-pc .btn.adm-switch { width: auto; justify-self: start; min-width: 0; padding: 6px 2px; gap: 16px; border: 0; background: none; box-shadow: none; border-radius: 0; }
 .adm-pc .btn.adm-switch:hover .adm-track { box-shadow: inset 0 0 0 1px var(--ink-3), 0 0 0 4px var(--adm-wash); }
@@ -294,148 +201,14 @@
 .adm-pc #adm-rain > .adm-msg { margin-top: 12px; }
 .adm-pc .adm-moves { font-size: 14px; gap: 6px; }
 
+
 /* ---- 表示される範囲 and the GitHub copy's place of saving */
 .adm-pc .adm-about { max-width: 60em; margin-top: 14px; font-size: 14px; gap: 10px; }
 .adm-pc .agh-panel { display: grid; grid-template-columns: minmax(0, 560px); gap: 14px; }
 .adm-pc .agh-panel-t { padding-bottom: 6px; border-bottom: 2px solid var(--adm-rule); }
 .adm-pc .agh-dl { font-size: 14px; gap: 6px 24px; }
 
-/* ---- the gate (checking, who cannot use it, the GitHub copy's password and token): one calm column in the middle */
-.adm-pc > .adm-gate { max-width: 600px; margin: 48px auto 0; gap: 16px; }
-.adm-pc > .adm-gate .adm-gate-t { padding-bottom: 8px; border-bottom: 2px solid var(--adm-rule); font-size: 22px; }
-.adm-pc > .adm-gate .btn-row .btn { min-width: 160px; }
 
-/* the dialog keeps its frame: it is a dialog over the page, not a group of the page */
-
-
-/* ======================================================================================================================
-   The phone layout (below 900 x 540: .adm without .adm-pc) without boxes, in the PC layout's language (the user's
-   decision: 「枠を使わないルールは共通」). The order of the phone layout stays: the bar, the chips, every section one under
-   the other. What changes is only how the groups are told apart:
-   - no panel round a section: a hairline above each section after the first, the section's own brushed heading;
-   - underlined headings (a 2 px rule of ink) for the lists, the search for a project, the gate and the name of what is
-     edited; the fields, the choices and the previews named by bold words without a rule (the editors open in the
-     long page under the lists: their labels must not look like more lists);
-   - lists as rows under hairlines (the rows of the statuses, the performances, the notices, the corrections, the
-     pictures, the projects found), no card round a row;
-   - choices as buttons in rows that wrap, the chosen one filled in Prussian blue (the radio lies over its button);
-   - the editors, the notes, the error lines, the English fields, the printed texts, the rain switch and the GitHub
-     copy's panel and gate: no frame, no paper of their own (a note or an error keeps a bar down its left side).
-   Kept: the controls' own outlines (fields, buttons, chips, the switch's track, focus rings), the tags, the pictures and
-   the square of the cropper, the visitors' own cards in the previews of a notice and of a picture, and the dialog.
-   Touch targets stay at least 44 px. Every rule here starts with .adm:not(.adm-pc), so the PC layout is untouched. */
-
-/* ---- sections: no panel; a hairline above each one after the first */
-.adm:not(.adm-pc) .adm-sec, .adm:not(.adm-pc) .agh-panel {
-  padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; gap: 14px;
-}
-.adm:not(.adm-pc) .adm-main { gap: 0; }
-.adm:not(.adm-pc) .adm-main > .adm-sec, .adm:not(.adm-pc) .adm-main > .agh-panel { padding: 22px 0 26px; }
-.adm:not(.adm-pc) .adm-main > :is(.adm-sec, .agh-panel) ~ :is(.adm-sec, .agh-panel) { border-top: 1px solid var(--line-2); }
-.adm:not(.adm-pc) .adm-sec > .adm-h { font-size: 20px; }
-/* the rain section ends with its switch, whose own height leaves room under its words */
-.adm:not(.adm-pc) .adm-main > #adm-rain { padding-bottom: 12px; }
-/* a section that ends with a list: the next section's hairline closes it (not two lines one over the other) */
-.adm:not(.adm-pc) .adm-sec > .adm-part:last-child > .adm-rows:last-child > .adm-row:last-child { border-bottom: 0; }
-
-/* ---- two levels of headings. On the phone every editor opens in the long page, under the lists, so a field's label
-   must not look like a list's heading:
-   - a group (a list, the search for a project, the gate's title) and the name of what is edited: a 2 px ink rule;
-   - the English fields inside the form of a notice: a hairline;
-   - a field, a set of choices, what visitors will see (and the search for the projects of a notice, a field of its form):
-     bold words only, no rule. */
-.adm:not(.adm-pc) h3.adm-sub:not(.adm-wideonly), .adm:not(.adm-pc) .adm-finder > .adm-label, .adm:not(.adm-pc) .adm-gate-t,
-.adm:not(.adm-pc) .adm-en > legend {
-  display: block; margin: 0; padding: 0 0 5px; border-bottom: 2px solid var(--adm-rule);
-  font-size: 15px; font-weight: 700; line-height: 1.45; color: var(--ink);
-}
-.adm:not(.adm-pc) h3.adm-sub:not(.adm-wideonly) { margin-top: 6px; }
-.adm:not(.adm-pc) .adm-en > legend { border-bottom: 1px solid var(--line-2); }
-.adm:not(.adm-pc) .adm-lrow, .adm:not(.adm-pc) .adm-field > .adm-label, .adm:not(.adm-pc) h4.adm-label,
-.adm:not(.adm-pc) .adm-radios > legend, .adm:not(.adm-pc) .adm-ctrl > .adm-label,
-.adm:not(.adm-pc) .adm-prevbox > .adm-hint:first-child, .adm:not(.adm-pc) .adm-pvbox > .adm-hint,
-.adm:not(.adm-pc) .adm-editor .adm-finder > .adm-label {
-  display: block; margin: 0; padding: 0; border: 0;
-  font-size: 14px; font-weight: 700; line-height: 1.45; color: var(--ink);
-}
-.adm:not(.adm-pc) .adm-lrow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.adm:not(.adm-pc) .adm-lrow > .adm-label { border: 0; padding: 0; }
-/* a legend does not take a border of its own across the field: it floats over the whole width (as on the PC) */
-.adm:not(.adm-pc) .adm-radios > legend { float: left; width: 100%; margin-bottom: 8px; }
-.adm:not(.adm-pc) .adm-en > legend { float: left; width: 100%; margin-bottom: 10px; }
-.adm:not(.adm-pc) .adm-radios > legend + *, .adm:not(.adm-pc) .adm-en > legend + * { clear: left; }
-.adm:not(.adm-pc) .adm-field { gap: 6px; }
-/* (the GitHub copy's panel is a section: its heading keeps the theme's brush stroke, as the sections' headings do) */
-.adm:not(.adm-pc) .adm-gate-t { font-size: 19px; }
-.adm:not(.adm-pc) .adm-gate.checking .adm-gate-t { font-size: 15px; color: var(--ink-2); border-bottom: 1px solid var(--line-2); }
-
-/* ---- lists: rows under hairlines (the heading's rule above the first) */
-.adm:not(.adm-pc) .adm-rows { gap: 0; }
-.adm:not(.adm-pc) .adm-row {
-  padding: 10px 2px 10px 2px; background: none; border: 0; border-bottom: 1px solid var(--line-2); border-radius: 0;
-}
-.adm:not(.adm-pc) .adm-hits { gap: 0; }
-/* (a hairline above each project found, none under the last: the list is followed by the editor's ruled name or by
-   the next section's hairline, which close it) */
-.adm:not(.adm-pc) .adm-hit { padding: 8px 2px; background: none; border: 0; border-top: 1px solid var(--line-2); border-radius: 0; }
-.adm:not(.adm-pc) .adm-hit:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
-.adm:not(.adm-pc) .adm-empty { padding: 10px 2px; }
-/* a thumbnail is a picture, not a frame: no ring round it (a lost picture keeps its stripes and ring) */
-.adm:not(.adm-pc) .adm-thumb:not(.gone), .adm:not(.adm-pc) .adm-bigthumb:not(.gone) { box-shadow: none; }
-/* the theme's brush stroke under a search field (a visitor screen's ornament): not here, as on the PC */
-.adm:not(.adm-pc) .search::before { display: none; }
-
-/* ---- choices: buttons in rows, the chosen one filled */
-.adm:not(.adm-pc) .adm-radios { display: flex; flex-wrap: wrap; gap: 8px; }
-.adm:not(.adm-pc) .adm-radio {
-  position: relative; flex: 0 1 auto; min-height: 44px; padding: 4px 16px; gap: 8px; justify-content: center;
-  border: 1.5px solid var(--adm-key); border-radius: 4px; background: var(--canvas); box-shadow: none;
-  color: var(--adm-key); font-size: 14px; font-weight: 700; line-height: 1.35;
-}
-/* the fill needs :has(): only where it works is the radio itself hidden (elsewhere its own dot shows what is chosen) */
-@supports selector(:has(*)) {
-  .adm:not(.adm-pc) .adm-radio { gap: 0; }
-  .adm:not(.adm-pc) .adm-radio input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  .adm:not(.adm-pc) .adm-radio:has(input:checked) { background: var(--adm-key); color: var(--adm-on); border-color: var(--adm-key); box-shadow: none; }
-  .adm:not(.adm-pc) .adm-radio:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
-}
-/* the two choices of the token gate (one of them long): one under the other, each the whole width */
-.adm:not(.adm-pc) .adm-gate .adm-radio { flex: 1 1 100%; justify-content: flex-start; text-align: left; }
-@media (hover: hover) { .adm:not(.adm-pc) .adm-radio:not(:has(input:checked)):hover { background: var(--adm-wash); } }
-
-/* ---- the editors: no frame; the name of what is edited over a 2 px ink rule (its fields under it have no rule) */
-.adm:not(.adm-pc) .adm-editor { gap: 14px; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
-.adm:not(.adm-pc) .adm-finder ~ .adm-editor, .adm:not(.adm-pc) .adm-newsform { margin-top: 10px; }
-.adm:not(.adm-pc) .adm-ed-head, .adm:not(.adm-pc) .adm-form-head { padding-bottom: 8px; border-bottom: 2px solid var(--adm-rule); }
-.adm:not(.adm-pc) .adm-editor .adm-sub + * { margin-top: 0; }
-/* a performance's editor, in its row: set in a little under the row's own line */
-.adm:not(.adm-pc) .adm-perf > .adm-editor { padding: 12px 0 6px; border-top: 1px solid var(--line-2); }
-/* the save row of a project's status, which stays at the foot of the screen (app.css): the page's own paper under it
-   (what scrolls past must not show through) and a hairline above it instead of the shadow */
-@media (min-height: 521px) {
-  .adm:not(.adm-pc) #adm-status .adm-editor > .btn-row { margin: 0; padding: 8px 0; background: var(--canvas); box-shadow: none; border-top: 1px solid var(--line-2); }
-}
-.adm:not(.adm-pc) .adm-msg.err { background: none; padding: 2px 0 2px 12px; border-radius: 0; }
-.adm:not(.adm-pc) .adm-note { background: none; border-left: 4px solid rgb(var(--prussian-lift)); border-radius: 0; padding: 2px 0 2px 12px; }
-/* what visitors will see: the words under their heading, the visitors' own cards as they are */
-.adm:not(.adm-pc) .adm-prev { padding: 4px 0 0; background: none; border: 0; border-radius: 0; }
-.adm:not(.adm-pc) .adm-pv { padding: 0; background: none; border: 0; border-radius: 0; gap: 10px; }
-.adm:not(.adm-pc) .adm-en { padding: 0; margin: 0; border: 0; border-radius: 0; gap: 12px; }
-.adm:not(.adm-pc) .adm-printed { padding: 0; background: none; border-radius: 0; }
-.adm:not(.adm-pc) .adm-fix { padding-top: 14px; }
-.adm:not(.adm-pc) .adm-gate { padding: 6px 0 0; background: none; border: 0; border-radius: 0; gap: 12px; }
-
-/* ---- the rain switch: its words and the toggle on one line, no frame (the toggle keeps its track) */
-.adm:not(.adm-pc) .btn.adm-switch { padding: 6px 2px; border: 0; border-radius: 0; background: none; box-shadow: none; }
-.adm:not(.adm-pc) .btn.adm-switch:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-
-/* ---- forced colours: the chosen choice and tab are filled with the system's highlight, in both layouts (a filled
-   background would otherwise be taken away, leaving the chosen one like the others) */
-@media (forced-colors: active) {
-  .adm-tabs [role="tab"][aria-selected="true"], .adm-subtabs [role="tab"][aria-selected="true"] {
-    forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight;
-  }
-}
 /* ======== the lists of every project (企画の状況, 掲載内容の修正, 企画の画像 › the second tab; both layouts). Under the
    search field, from the start, every project as a row under a hairline (no boxes), narrowed as the admin types; above
    the rows the page's filter (すべて | 設定中 | the others, each with its number), the visitor list's kinds and places, on
@@ -495,8 +268,6 @@
 .adm-nothumb { display: grid; place-items: center; background: color-mix(in srgb, var(--c, var(--ink-3)) 20%, var(--canvas)); box-shadow: none; }
 .adm-nothumb svg { width: 20px; height: 20px; fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .adm-plist-l > .adm-empty { padding: 12px 6px; }
-.adm-cmore { margin: 12px 0 0; }
-.adm-cmore .btn { width: 100%; min-height: 46px; }
 @media (forced-colors: active) {
   .adm-fbtn[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   .adm-plist .adm-hit[aria-current="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
@@ -516,11 +287,6 @@
 .adm .adm-pcards > .adm-empty { padding: 12px 6px; }
 @media (forced-colors: active) {
   .adm .adm-pcards > .card.cur { outline-color: Highlight; }
-}
-/* (the column of the preview is as wide as a phone's list where the window allows it, so that a card shows as there) */
-.adm-pc .adm-part.adm-pick:has(> .adm-preview) { grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); }
-@media (max-width: 1199px) {
-  .adm-pc .adm-part.adm-pick:has(> .adm-preview) { grid-template-columns: minmax(320px, 340px) minmax(0, 1fr); }
 }
 
 /* the tab 状況を設定 (状況・修正・画像), before the preview also the first tab: the same list with its own search and filters, ordered by the setting from the start;
@@ -548,55 +314,9 @@
   .adm .adm-prow .tag { border: 1px solid CanvasText; }
 }
 
-/* on a PC: the list at the left, under its search and filters, which stay at the top of the view while the list scrolls;
-   the editor at the right, which stays in view too (it scrolls inside itself when it is taller than the window) */
-.adm-pc .adm-part.adm-pick { grid-template-columns: minmax(330px, 400px) minmax(0, 1fr); column-gap: 56px; }
-.adm-pc .adm-part.adm-pick > .adm-plist { position: static; }
-.adm-pc .adm-ptools { position: sticky; top: var(--adm-stick-h, 66px); z-index: 3; padding-top: 6px; background: var(--canvas); box-shadow: -8px 0 0 var(--canvas), 8px 0 0 var(--canvas); }  /* (the cards' outer ring and the open card's outline pass under it, out to 5px) */
-.adm-pc .adm-part.adm-pick > .adm-editor.adm-side, .adm-pc .adm-part.adm-pick > .adm-pickhint {
-  position: sticky; top: calc(var(--adm-stick-h, 66px) + 12px);
-}
-.adm-pc .adm-part.adm-pick > .adm-editor.adm-side {
-  max-height: calc(100vh - var(--adm-stick-h, 66px) - 24px); overflow-y: auto; overscroll-behavior: contain;
-  /* (room for the focus rings of the fields at its edges) */
-  margin: -6px -6px 0; padding: 6px 6px 8px;
-}
-@media (max-width: 1399px) {
-  .adm-pc .adm-part.adm-pick { grid-template-columns: minmax(300px, 330px) minmax(0, 1fr); column-gap: 40px; }
-  /* (the quick choices of 待ち時間 keep one line) */
-  .adm-pc #adm-status .adm-editor { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) minmax(0, .9fr); column-gap: 28px; }
-}
-/* the editors beside this wider list keep the tools of formatting (app.css .adm-fmtbar) on one row:
-   - 企画の状況 at 1200-1399: 待ち時間 takes no more than its quick choices need, so that 補足 (two columns) keeps its tools
-     and its count in the row of its name, its hint on one line, and 保存 stays in sight at 1280 x 800;
-   - 掲載内容の修正: the title (short, no tools) narrower, the description and the note wider */
-@media (min-width: 1200px) and (max-width: 1399px) {
-  .adm-pc #adm-status .adm-editor { grid-template-columns: minmax(0, 330px) minmax(0, 1fr) minmax(0, .9fr); }
-}
-.adm-pc #adm-edits .adm-editor { grid-template-columns: minmax(0, .8fr) minmax(0, 1.1fr) minmax(0, 1.1fr); }
-@media (max-width: 1199px) {
-  .adm-pc .adm-part.adm-pick { grid-template-columns: minmax(280px, 300px) minmax(0, 1fr); column-gap: 28px; }
-  .adm-pc #adm-status .adm-editor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .adm-pc .adm-fbtn { padding: 0 9px; }
-  .adm-pc .adm-fbtns { gap: 6px; }
-}
-/* a narrow phone: the three filters stay on one line */
-@media (max-width: 379px) {
-  .adm:not(.adm-pc) .adm-fbtn { padding: 0 9px; }
-  .adm:not(.adm-pc) .adm-fbtns { gap: 6px; }
-}
-/* (a rule of its own: a browser without :has() drops only this one, not the tabs' rule above. Its selectors are as
-   specific as the layouts' own fills, which come before it, so it wins in both) */
-@media (forced-colors: active) {
-  @supports selector(:has(*)) {
-    .adm.adm-pc .adm-radio:has(input:checked), .adm:not(.adm-pc) .adm-radio:has(input:checked) {
-      forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight;
-    }
-  }
-}
+
 /* ======== the copy of the map on the rain programme page (admin.js rainMap; drawn by app.js mapCopy): the map as
-   visitors see it, now or as a preview of the other state. Both layouts: under the switch on a phone, at the right
-   on a PC. The map itself is a picture of the visitor's screen, as the preview cards are: it keeps its edge. */
+   visitors see it, now or as a preview of the other state, at the right of the switch. The map itself is a picture of the visitor's screen, as the preview cards are: it keeps its edge. */
 .adm .adm-rainmap { --rm-key: rgb(var(--prussian)); display: flex; flex-direction: column; gap: 10px; margin: 22px 0 0; min-width: 0; }
 .adm .adm-rainmap[hidden] { display: none; }
 .adm-rm-opts { display: flex; flex-wrap: wrap; gap: 10px 20px; }
@@ -617,10 +337,8 @@
   color: var(--rm-key); font-size: 12.5px; font-weight: 700; line-height: 1.6; vertical-align: 1px;
 }
 .adm-rm-sub { color: var(--ink-2); font-size: 13px; }
-/* (how it stands to what visitors see: after the words on a PC, which fit there on one line down to 1024 wide; on a line
-   of its own on a phone, in both states, so that the map does not move when the preview is turned on or off) */
+/* (how it stands to what visitors see: after the words) */
 .adm-pc .adm-rm-sub { margin-left: 10px; }
-.adm:not(.adm-pc) .adm-rm-sub { display: block; line-height: 1.6; }
 .adm-rm-stage { position: relative; height: 320px; overflow: hidden; background: var(--m-bg); border: 1px solid var(--line-2); border-radius: 6px; }
 /* a preview: a dashed edge in the colour of the choices, and its word above */
 /* (an outline over its edge: the picture keeps its size, and is not drawn again for the preview's edge) */
@@ -634,24 +352,9 @@
   .adm-rainmap.is-preview .adm-rm-stage { outline-color: CanvasText; }
 }
 
-/* (PC: as high as the screen leaves under the page's head, the choices and the words, so that the words under it are on
-   the screen too; a screen less high than 800, as 1024 x 768, gives a little less, as its words under the map take three
-   lines) */
-.adm-pc .adm-rm-stage { height: clamp(320px, calc(100vh - 480px), 640px); }
-@media (max-height: 799px) { .adm-pc .adm-rm-stage { height: clamp(240px, calc(100vh - 505px), 640px); } }
-/* the whole floor: it is taller than wide, and is given the height to be read (the page scrolls for its words) */
-.adm-rainmap.is-whole .adm-rm-stage { height: 460px; }
-.adm-pc .adm-rainmap.is-whole .adm-rm-stage { height: clamp(460px, calc(100vh - 200px), 900px); }
-/* ======== メンバー（admin.js membersSection, ownSection, loginUI; both layouts). No boxes: rules and underlined
+
+/* ======== メンバー（admin.js membersSection, ownSection, loginUI; the PC). No boxes: rules and underlined
    headings; the table is a table of hairlines; the controls keep their outlines. */
-.adm-who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 2px 0; font-size: 13.5px; font-weight: 700; }
-.adm-who-t { overflow-wrap: anywhere; }
-.adm-who .btn { min-height: 44px; }
-.adm-pc .adm-who { display: none; }
-.adm-bootnote { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 2px 0 2px 12px; border-left: 4px solid rgb(var(--prussian-lift)); font-size: 13.5px; font-weight: 700; }
-.adm-bootnote .link-btn { min-height: 44px; }
-/* (on a PC the tab メンバー is always in sight, and the header says the members are not registered yet: the line is for the phone) */
-.adm-pc .adm-bootnote { display: none; }
 .adm-locked { padding: 2px 0 2px 12px; border-left: 4px solid rgb(var(--prussian-lift)); font-weight: 700; }
 .adm-mbad:not([hidden]) { display: block; padding: 2px 0 2px 12px; border-left: 4px solid var(--accent-ink); font-weight: 700; }
 .adm-handed:not([hidden]) { display: block; max-width: 52em; }
@@ -666,7 +369,7 @@
 .adm-mtable { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; line-height: 1.5; }
 .adm-mtable th { text-align: left; font-weight: 700; padding: 6px 8px; border-bottom: 2px solid var(--ink); }
 .adm-mtable td { padding: 10px 8px; border-bottom: 1px solid var(--line-2); vertical-align: top; overflow-wrap: anywhere; }
-.adm-mc-name { width: 14%; } .adm-mc-id { width: 12%; } .adm-mc-org { width: 11%; } .adm-mc-role { width: 22%; } .adm-mc-proj { width: 18%; } .adm-mc-ops { width: 23%; }
+.adm-mc-name { width: 14%; } .adm-mc-id { width: 12%; } .adm-mc-org { width: 11%; } .adm-mc-role { width: 22%; } .adm-mc-proj { width: 16%; } .adm-mc-ops { width: 25%; }
 .adm-mid { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; }
 .adm-mfirst, .adm-mwarn { display: block; font-size: 12.5px; font-weight: 400; color: var(--ink-2); }
 .adm-mwarn { font-weight: 700; color: var(--accent-ink); }
@@ -683,53 +386,22 @@
 .adm-given .btn { flex: none; white-space: nowrap; }
 .adm-given-pw { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em; }
 
-/* the row that adds a member: on a PC, the columns of the table */
+/* the fields that add a member (a rounded tab of their own) */
 .adm .adm-sub.adm-madd-h { margin-top: 40px; }
 .adm-madd { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .adm-madd-pick[hidden] { display: none; }
 .adm-madd-go { display: flex; }
 .adm-madd-go .btn { min-height: 44px; }
 .btn.adm-addbtn { min-width: 120px; font-weight: 700; }
-.adm-pc .adm-madd {
-  display: grid; grid-template-columns: minmax(0, 13fr) minmax(0, 11fr) minmax(0, 10fr) minmax(0, 25fr) minmax(0, 20fr) minmax(0, 21fr);
-  column-gap: 16px; row-gap: 14px; align-items: start;
-}
-.adm-pc .adm-madd > * { min-width: 0; }
-.adm-pc .adm-madd > .adm-madd-pick { grid-column: 1 / 6; grid-row: 2; }
-.adm-pc .adm-madd > .adm-madd-go { grid-column: 6; grid-row: 1; padding-top: 30px; }
-.adm-pc .adm-madd.is-proj > .adm-madd-go { grid-row: 1; }
-.adm-pc .adm-madd .adm-label { font-size: 13.5px; }
-.adm-pc .adm-madd .agh-row { flex-wrap: wrap; }
-.adm-pc .adm-madd .agh-row .adm-input { flex: 1 1 8em; }
-.adm-pc .adm-madd .agh-show { min-width: 56px; }
-.adm-pc .adm-madd .adm-madd-go .btn { min-width: 0; width: 100%; max-width: 200px; }
-.adm-pc .adm-madd .adm-picker { max-width: 640px; }
 
 /* the forms of one column: own password, the first 総務, the token */
 .adm-ownform, .adm-bootform { max-width: 520px; margin-top: 14px; }
-.adm-pc #adm-members .adm-part[data-part="token"] { max-width: 680px; }
 .adm-pc #adm-members .adm-part[data-part="token"] > * + * { margin-top: 14px; }
 .adm-pc #adm-members .adm-part[data-part="boot"] > * + *, .adm-pc #adm-own .adm-part > * + * { margin-top: 14px; }
 .adm-bootx { max-width: 46em; font-size: 14px; line-height: 1.7; }
 .adm-tokstate { font-weight: 700; }
 
-/* the phone: each member a group of lines under a hairline */
-.adm:not(.adm-pc) .adm-mtable, .adm:not(.adm-pc) .adm-mtable tbody, .adm:not(.adm-pc) .adm-mtable tr, .adm:not(.adm-pc) .adm-mtable td { display: block; width: auto; }
-.adm:not(.adm-pc) .adm-mtable thead, .adm:not(.adm-pc) .adm-mtable colgroup { display: none; }
-.adm:not(.adm-pc) .adm-mtable tr { padding: 10px 0; border-bottom: 1px solid var(--line-2); }
-.adm:not(.adm-pc) .adm-mtable tr.adm-mx { border-top: 0; padding-top: 0; }
-.adm:not(.adm-pc) .adm-mtable td { padding: 1px 0; border: 0; }
-.adm:not(.adm-pc) .adm-mtable td:not(.adm-mname):not(.adm-mopscell)[data-l]::before { content: attr(data-l) "："; color: var(--ink-2); font-size: 13px; }
-/* (a cell of the row being edited that holds a field: the field has its own label) */
-.adm:not(.adm-pc) .adm-mtable td.adm-hasfield:not(.adm-mname):not(.adm-mopscell)[data-l]::before { content: none; }
-.adm:not(.adm-pc) .adm-mtable .adm-mname { font-size: 15px; }
-.adm:not(.adm-pc) .adm-mtable .adm-mopscell { padding-top: 8px; }
-.adm:not(.adm-pc) .adm-mops .btn { min-height: 44px; }
-.adm:not(.adm-pc) .adm-mx td { padding: 4px 0 8px; }
 
-@media (forced-colors: active) {
-  .adm-bootnote, .adm-locked, .adm-rotate, .adm-mbad, .adm-given { border-left-color: CanvasText; }
-}
 /* ======== the tools of a field that takes formatting (app.css .adm-fmtbar): a little lower on a PC (a mouse) */
 .adm-pc .adm-fmtbtn, .adm-pc .adm-palbtn { min-height: 34px; padding: 0 10px; font-size: 13px; }
 /* (the preview of a notice's whole body is beside the form on a PC: the one under each body is for a phone) */
@@ -737,13 +409,209 @@
 /* (a preview's search, with its label for screen readers only: a little room under the page title) */
 .adm-pfind > .vh:first-child + .adm-search { margin-top: 12px; }
 
-/* ======== the phone: the chips at the top are tabs (admin.js showTab). The chosen section alone shows, its chip filled
-   in Prussian blue as the PC's tabs; no hairline above it unless the GitHub copy's panel stands over it. */
-.adm:not(.adm-pc) .adm-main > .adm-sec.adm-off { display: none; }
-.adm:not(.adm-pc) .adm-main > .adm-sec ~ .adm-sec { border-top: 0; }
-.adm:not(.adm-pc) .adm-main > .agh-panel ~ .adm-sec { border-top: 1px solid var(--line-2); }
-.adm-toc .chip[aria-selected="true"] { background: var(--adm-key); border-color: var(--adm-key); color: var(--adm-on); }
-.adm-toc .chip[aria-selected="true"] .bd-badge::before { box-shadow: 0 0 0 1.5px var(--adm-on); }
+
+/* ======== 企画の状況・掲載内容の修正・企画の画像: the search and the filters in one row across the body; under it the
+   list (340 px; 360 px on a wider window) and the editor beside it. The list and the editor's fields each scroll in
+   their own pane; the editor's name stays at its top and its row of buttons at its foot (admin.js edRows) */
+.adm-body:has(> .adm-pick:not(.adm-off)) { overflow: hidden; padding-bottom: 0; }
+.adm-pc .adm-part.adm-pick {
+  display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  column-gap: 32px; height: 100%; min-height: 0;
+}
+@media (min-width: 1340px) { .adm-pc .adm-part.adm-pick { grid-template-columns: 360px minmax(0, 1fr); } }
+.adm-pc .adm-part.adm-pick > .adm-finder { display: contents; }
+.adm-pc .adm-part.adm-pick > .adm-finder > .adm-ptools {
+  grid-column: 1 / -1; grid-row: 1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  margin: 0 0 10px; padding: 0 0 10px; border-bottom: 1px solid var(--line-2);
+}
+.adm-pc .adm-part.adm-pick > .adm-finder > :not(.adm-ptools) { grid-column: 1; grid-row: 2; }
+.adm-pc .adm-part.adm-pick > .adm-finder > .adm-pcards, .adm-pc .adm-part.adm-pick > .adm-finder > .adm-hits {
+  min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  padding: 6px 6px 12px; margin: 0 -6px;
+}
+/* (the cards and the rows keep their height in the pane that scrolls) */
+.adm-pc .adm-part.adm-pick > .adm-finder > :is(.adm-pcards, .adm-hits) > * { flex-shrink: 0; }
+.adm-pc .adm-part.adm-pick > .adm-finder > .adm-hits { border-top: 0; }
+.adm-pc .adm-part.adm-pick > :not(.adm-finder) { grid-column: 2; grid-row: 2; min-height: 0; }
+.adm-pc .adm-part.adm-pick > .adm-editor:not([hidden]) ~ .adm-pickhint { display: none; }
+.adm-pc .adm-part.adm-pick > .adm-pickhint { display: block; }
+/* (the search gives room first, so that the count, 「条件をクリア」 and the order stay on the row when a filter is on) */
+.adm-pc .adm-ptools > .adm-pfind { flex: 1 1 180px; min-width: 150px; max-width: 340px; }
+.adm-pc .adm-ptools .adm-search { min-width: 0; height: 40px; }
+.adm-pc .adm-ptools .adm-search input { font-size: 15px; }
+.adm-pc .adm-ptools > .adm-pfind > .adm-label { padding-bottom: 4px; }
+.adm-pc .adm-pfind > .vh:first-child + .adm-search { margin-top: 0; }
+.adm-pc .adm-ptools > .adm-pflt { flex: none; }
+.adm-pc .adm-ptools .adm-fbtn { min-height: 38px; padding: 0 10px; }
+.adm-pc .adm-ptools .adm-fbtns { gap: 6px; }
+.adm-pc .adm-ptools > .adm-psels { flex: 0 1 auto; display: flex; gap: 8px; }
+.adm-pc .adm-ptools .adm-csel { width: auto; min-width: 8em; max-width: 14em; min-height: 38px; padding: 4px 8px; font-size: 14px; }
+.adm-pc .adm-ptools > .adm-cbar { flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; gap: 2px 14px; }
+.adm-pc .adm-ptools > .adm-cbar > .adm-ccount { white-space: nowrap; }
+.adm-pc .adm-ptools > .adm-cbar > .adm-csel { margin-left: 0; }
+.adm-pc .adm-ptools > .adm-cbar > .adm-cgone:not(:empty) { flex: 0 1 auto; }
+.adm-pc .adm-ptools .adm-cclear { min-height: 38px; }
+/* a long name in the list: one line, cut with 「…」 (the whole in the row's title, admin.js) */
+.adm-plist .adm-hit-t, .adm .adm-prow > .adm-row-main > .adm-row-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- an editor beside a list: its name, its fields (a pane that scrolls), its buttons */
+.adm-pc .adm-editor { padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.adm-pc .adm-editor.adm-side, .adm-pc .adm-newsform {
+  display: flex; flex-direction: column; gap: 0; min-height: 0; height: 100%; container-type: inline-size;
+}
+.adm-pc .adm-editor.adm-side[hidden], .adm-pc .adm-newsform[hidden] { display: none; }
+.adm-pc .adm-editor > .adm-ed-head, .adm-pc .adm-editor > .adm-form-head { flex: none; padding-bottom: 10px; border-bottom: 1px solid var(--line-2); }
+.adm-pc .adm-ed-head { grid-template-columns: 12px minmax(0, 1fr) 44px; align-items: center; }
+.adm-pc .adm-ed-head .adm-sw { margin-top: 0; }
+.adm-pc .adm-ed-head .adm-x { margin: 0 -6px 0 0; }
+.adm-pc h3.adm-ed-t, .adm-pc h3.adm-form-t { font-size: 17px; }
+.adm-pc .adm-ed-name { min-width: 0; }
+.adm-pc .adm-ed-t, .adm-pc .adm-ed-w { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-edbody {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 32px; row-gap: 0; align-items: start; align-content: start;
+  /* (room for the focus rings of the fields at its edges) */
+  margin: 0 -6px; padding: 4px 6px 16px;
+}
+.adm-edbody > * { grid-column: 1 / -1; margin-top: 16px; }
+.adm-edbody > :first-child { margin-top: 10px; }
+.adm-edfoot { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 0 12px; border-top: 1px solid var(--line-2); background: var(--canvas); }
+.adm-edfoot > .btn-row { margin: 0; padding: 0; position: static; background: none; box-shadow: none; border: 0; }
+.adm-edfoot > .adm-msg { flex: 1 1 14em; margin: 0; }
+.adm-edfoot > .adm-msg:empty { display: none; }
+.adm-pc .adm-prevbox > .adm-hint:first-child, .adm-pc .adm-pvbox > .adm-hint { font-weight: 700; color: var(--ink); }
+.adm-pc .adm-prevbox > .adm-hint:first-child { padding-bottom: 6px; border-bottom: 2px solid var(--adm-rule); font-size: 15px; }
+.adm-pc .adm-current { font-weight: 400; color: var(--ink-2); }
+
+/* 企画の状況: the choices in a row across the editor; under them 待ち時間 | 補足 | what visitors will see, and what shows
+   now under that (待ち時間 shows only for the choice 待ち時間: 補足 then takes its column). By the width of the editor's
+   pane, not of the window: three columns from 600 px, else two */
+#adm-status .adm-edbody { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+#adm-status .adm-edbody > .adm-wait, #adm-status .adm-edbody > .adm-memo { grid-column: auto; grid-row: 10; }
+#adm-status .adm-edbody > .adm-wait[hidden] + .adm-memo { grid-column: 1 / -1; }
+#adm-status .adm-edbody > .adm-prevbox { grid-row: 11; }
+#adm-status .adm-edbody > .adm-current { grid-row: 12; margin-top: 10px; font-size: 13px; }
+@container (min-width: 600px) {
+  #adm-status .adm-edbody { grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(0, .9fr); }
+  #adm-status .adm-edbody > .adm-wait[hidden] + .adm-memo { grid-column: 1 / 3; }
+  #adm-status .adm-edbody > .adm-prevbox { grid-column: 3; grid-row: 10; }
+  #adm-status .adm-edbody > .adm-current { grid-column: 3; grid-row: 11; }
+}
+.adm-pc #adm-status .adm-quick { padding: 0; gap: 8px; }
+.adm-pc #adm-status .adm-quick .chip { min-height: 36px; padding: 0 12px; }
+/* 待ち時間: the field and its hint side by side, the quick choices under them */
+.adm-pc #adm-status .adm-wait { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 14px; }
+.adm-pc #adm-status .adm-wait[hidden] { display: none; }
+.adm-pc #adm-status .adm-wait > .adm-label, .adm-pc #adm-status .adm-wait > .adm-quick { grid-column: 1 / -1; }
+.adm-pc #adm-status .adm-wait > .adm-hint { font-size: 12.5px; line-height: 1.5; }
+
+/* 掲載内容の修正: title | description | note, each over its printed text (narrower, never fewer columns) */
+#adm-edits .adm-edbody { grid-template-columns: minmax(0, .8fr) minmax(0, 1.1fr) minmax(0, 1.1fr); column-gap: 24px; }
+#adm-edits .adm-edbody > .adm-fix { grid-column: auto; }
+.adm-pc .adm-fix, .adm-pc .adm-fix:first-of-type { border-top: 0; padding-top: 0; }
+
+/* 企画の画像: the file, the picture now and its description at the left; the square and its controls at the right */
+#adm-images .adm-edbody { grid-template-columns: minmax(0, 1fr) minmax(260px, 40%); }
+#adm-images .adm-edbody > * { grid-column: 1; }
+#adm-images .adm-edbody > .adm-cropbox { grid-column: 2; grid-row: 1 / span 40; }
+.adm-pc .adm-cropper { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.adm-pc .adm-crop { align-self: start; width: min(100%, 320px); }
+.adm-pc .adm-nowimg { gap: 16px; }
+
+/* ======== ステージ: the performances of a day (56%) and the editor of the one chosen beside them */
+#adm-stage > .adm-body { display: grid; grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); grid-template-rows: minmax(0, 1fr); column-gap: 32px; overflow: hidden; padding-bottom: 0; }
+#adm-stage > .adm-body > .adm-part { grid-column: 1; grid-row: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 4px 12px 0; }
+#adm-stage > .adm-body > .adm-stdetail { grid-column: 2; grid-row: 1; min-height: 0; display: flex; flex-direction: column; }
+.adm-stdetail > .adm-pickhint { display: block; }
+.adm-stdetail > .adm-editor.adm-side { flex: 1 1 auto; }
+.adm-pc .adm-perf { grid-template-columns: minmax(0, 1fr) auto; }
+.adm-pc .adm-perf > .adm-row-main {
+  display: grid; grid-template-columns: 7.6em 4.2em minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: 12px; row-gap: 2px;
+}
+.adm-pc .adm-perf .adm-ptime { grid-column: 1; grid-row: 1; min-width: 0; }
+.adm-pc .adm-perf .adm-pst { grid-column: 2; grid-row: 1; justify-self: start; }
+.adm-pc .adm-perf .adm-row-t { grid-column: 3; grid-row: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-pc .adm-perf .adm-row-x { grid-column: 3; grid-row: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-pc .adm-perf:hover { background: var(--adm-wash); }
+.adm-pc .adm-perf.cur { background: var(--adm-wash); box-shadow: inset 5px 0 0 var(--adm-key); padding-left: 14px; }
+
+/* ======== お知らせ: the list across the body; the form in three columns (Japanese | English | what visitors will see),
+   its fields in one pane that scrolls, 保存 at its foot */
+#adm-news > .adm-body:has(> .adm-part[data-part="form"]:not(.adm-off)) { overflow: hidden; padding-bottom: 0; }
+#adm-news .adm-part[data-part="form"] { height: 100%; min-height: 0; }
+#adm-news .adm-newsform .adm-edbody { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; }
+#adm-news .adm-newsform .adm-edbody > * { grid-column: 1; }
+#adm-news .adm-newsform .adm-edbody > .adm-en { grid-column: 2; grid-row: 1 / span 40; margin-top: 10px; }
+#adm-news .adm-newsform .adm-edbody > .adm-pvbox { grid-column: 3; grid-row: 1 / span 40; margin-top: 10px; }
+.adm-pc .adm-en { gap: 16px; }
+.adm-pc .adm-nrow { grid-template-columns: minmax(0, 1fr) auto; }
+.adm-pc .adm-nrow:hover { background: var(--adm-wash); }
+
+/* ======== 雨天時プログラム: the switch and the projects that move at the left (420 px; their list scrolls), the map as
+   visitors see it at the right, as high as the body */
+#adm-rain > .adm-body {
+  display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto minmax(0, 1fr); column-gap: 48px; row-gap: 0; align-items: start;
+  overflow: hidden; padding-bottom: 12px;
+}
+#adm-rain > .adm-body > * { grid-column: 1; }
+#adm-rain > .adm-body > .adm-rain-h1 { grid-row: 1; }
+#adm-rain > .adm-body > .adm-current { grid-row: 2; margin-top: 14px; font-weight: 700; color: var(--ink); }
+#adm-rain > .adm-body > .adm-switch { grid-row: 3; margin-top: 10px; }
+#adm-rain > .adm-body > .adm-msg { grid-row: 4; margin-top: 8px; }
+#adm-rain > .adm-body > .adm-rain-h2 { grid-row: 5; margin-top: 28px; }
+#adm-rain > .adm-body > .adm-rain-x { grid-row: 6; align-self: stretch; min-height: 0; margin-top: 12px; overflow-y: auto; scrollbar-width: thin; }
+#adm-rain > .adm-body > .adm-rainmap { grid-column: 2; grid-row: 1 / -1; align-self: stretch; margin: 0; min-height: 0; }
+#adm-rain .adm-rainmap .adm-rm-stage, #adm-rain .adm-rainmap.is-whole .adm-rm-stage { flex: 1 1 auto; height: auto; min-height: 240px; }
+
+/* ======== 掲示板: the two sides as high as the body (admin-board.css) */
+#adm-board > .adm-body { overflow: hidden; padding: 12px 6px 0; display: flex; flex-direction: column; }
+#adm-board > .adm-body > .adm-part { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#adm-board > .adm-body > .adm-part > .bd-admin { overflow-y: auto; padding: 14px 0 12px; }
+.adm-shead > .bd-boards { flex-wrap: nowrap; gap: 8px; margin: 0; }
+
+/* ======== メンバー: the list (its notes above, the table in a pane under them with its header row kept in sight);
+   メンバーを追加 (the fields at the left, the password to hand at the right); the one-column forms */
+#adm-members > .adm-body:has(> .adm-part[data-part="list"]:not(.adm-off)) { overflow: hidden; padding-bottom: 0; }
+#adm-members .adm-part[data-part="list"] { display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; }
+#adm-members .adm-part[data-part="list"] > * { flex: none; margin: 0; }
+#adm-members .adm-part[data-part="list"] > .adm-mwrap { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding-bottom: 12px; }
+.adm-mtable thead th { position: sticky; top: 0; z-index: 1; background: var(--canvas); }
+.adm-maddrow { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 420px); column-gap: 48px; align-items: start; }
+.adm-maddrow > .adm-given { grid-column: 2; grid-row: 1; margin-top: 12px; }
+.adm-maddcol { min-width: 0; }
+
+/* ======== 表示される範囲: two columns of notes */
+.adm-pc .adm-about { display: block; max-width: none; column-count: 2; column-width: 30em; column-gap: 48px; margin-top: 4px; font-size: 14px; }
+.adm-pc .adm-about > li { break-inside: avoid; margin-bottom: 8px; }
+
+/* ======== the gate (checking, who cannot use it, the passwords and the token): one calm column in the middle */
+.adm-pc > .adm-gate {
+  align-self: start; justify-self: center; width: min(600px, calc(100% - 48px)); max-height: 100%; overflow-y: auto;
+  margin: 0; padding: 48px 0 24px; gap: 16px; background: none; border: 0; border-radius: 0;
+}
+
+/* ======== what reads the width of the window is read as the view's own (the view may be scaled: admin.js fitView) */
+.adm-pc .adm-fmtpal { max-width: 360px; }
+.adm-pc .adm-crop { width: min(100%, 320px); }
+.adm-dlg { width: 400px; max-width: calc(100% - 32px); }
+/* (scaled, in a frame: the browser draws the arrow of a select at its own size, not scaled with the view, and the
+   select grows by it (a row of the filters then breaks in two): the arrow is drawn here, in the view's pixels) */
+.adm.adm-zoomed select:not([multiple]) {
+  -webkit-appearance: none; appearance: none; padding-right: 26px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 14px center, right 9px center; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+}
+
+/* ---- forced colours: the chosen choice, tab and item of the menu are filled with the system's highlight (a filled
+   background would otherwise be taken away, leaving the chosen one like the others) */
 @media (forced-colors: active) {
-  .adm-toc .chip[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .adm-tabs [role="tab"][aria-selected="true"], .adm-subtabs [role="tab"][aria-selected="true"] {
+    forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight;
+  }
+  .adm-pc .adm-perf.cur { outline: 2px solid Highlight; outline-offset: -2px; }
+  .adm-tabs [role="tab"].adm-tab-gap::before { border-top-color: CanvasText; }
+  @supports selector(:has(*)) {
+    .adm.adm-pc .adm-radio:has(input:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  }
 }

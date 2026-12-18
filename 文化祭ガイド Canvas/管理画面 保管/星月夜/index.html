@@ -98,6 +98,9 @@ html.sunflower body, html.sfop-first .app { background: #e5f3ef; }</style>
     // and falls back to the home under a notice) shows its page at once (the opening plays it on a later visit).
     // The address is kept for the opening: by the time it runs, app.js may have put #home in place of a lost link
     d.opFirstHash = location.hash;
+    // the admin view is laid out for a PC, and a phone shows it as on a PC: an address of the view takes the PC's width
+    // from the start (admin.js keeps the guide's own in admVp, and gives it back when the view is left)
+    if (/^#admin(-[a-z]+)?$/.test(location.hash)) { var vp = document.querySelector('meta[name="viewport"]'); if (vp) { d.admVp = vp.getAttribute('content'); vp.setAttribute('content', 'width=1280'); } }
     if (!/^(#(home)?)?$/.test(location.hash)) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     try { if (window.localStorage.getItem(sun ? 'sfcfes35.opening.sunflower' : starry ? 'sfcfes35.opening.starry' : 'sfcfes35.opening') === '1') return; } catch (e) { /* no storage: it plays */ }

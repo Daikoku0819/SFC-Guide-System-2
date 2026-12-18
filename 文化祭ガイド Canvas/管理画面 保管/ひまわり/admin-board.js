@@ -13,7 +13,7 @@
   thread is written; a write in their name that does not match is shown as 確かめられない書き込み (DESIGN A-R11, §16).
 
   admin.js calls window.ADMIN_BOARD(kit) while it builds the view and gets the section back. kit: the view's own
-  helpers (el, section, part, run, say, msgBox, textField, radios, checkbox, firstProblem, ask, tabRow, selectIn, isWide,
+  helpers (el, section, part, run, say, msgBox, textField, radios, checkbox, firstProblem, ask, tabRow, selectIn,
   focusEl, ic, report, pname, dayText) and who ({ m, name, role }), mine(pid), myProjects(), badge(n), sandbox.
   The section gives admin.js: stop() (the view goes: every subscription ends), hasDraft(), shown() (its tab opened).
 */
@@ -215,11 +215,17 @@
     /* ---------------------------------------------------------------- the section */
     var s = K.section('board', '掲示板', null);
     var LABEL = { msg: BOARDS.msg.label, help: BOARDS.help.label, qa: staff ? BOARDS.qa.label : '文実への質問' };
-    var boardRow = null;
+    var boardRow = null, toolsTab = null, toolsOn = false;
+    // (総務 writes out and removes the whole board; 技術セクションサブリーダー only writes out)
+    var TOOLS_TAB = boss ? '書き出しと削除' : '書き出し', TOOLS_HEAD = boss ? '掲示板の書き出しと削除' : '掲示板の書き出し';
     if (boards.length > 1) {
-      boardRow = K.tabRow('adm-subtabs bd-boards', '掲示板の種類', boards.map(function (b) {
+      // (総務 and 技術セクションサブリーダー: the export (総務: and the removal of the whole board) are a tab of their own after the boards)
+      var tabItems = boards.map(function (b) {
         return { key: b, id: K.nid('bdtab'), controls: 'adm-board-split', label: LABEL[b] };
-      }), function (k) { switchBoard(k); });
+      });
+      if (soumu) tabItems.push({ key: 'tools', id: K.nid('bdtab'), controls: 'adm-board-tools', label: TOOLS_TAB });
+      boardRow = K.tabRow('adm-subtabs bd-boards', '掲示板の種類', tabItems, function (k) { if (k === 'tools') showTools(); else switchBoard(k); });
+      if (soumu) toolsTab = tabItems[tabItems.length - 1].btn;
     }
     var newLine = el('p', { class: 'bd-newline', role: 'status' });
     var newBtn = el('button', { type: 'button', class: 'btn primary bd-new' }, [K.ic('plus'), el('span')]);
@@ -234,11 +240,14 @@
     var left = el('div', { class: 'bd-left' }, [tools, flt, el('div', { class: 'bd-cbar' }, [countLine, soundBtn, allRead]), newLine, listMsg, list]);
     var right = el('div', { class: 'bd-right' });
     var split = el('div', { class: 'bd-split', id: 'adm-board-split' }, [left, right]);
-    if (soumu) left.appendChild(toolsPart());
+    var toolsBox = soumu ? toolsPart() : null;
     s.node.classList.add(staff ? 'bd-staff' : 'bd-proj');
     // (the board tabs control the two sides; a 企画責任者 has one board: its heading 文実への質問 instead)
     if (boardRow) split.setAttribute('role', 'tabpanel');
-    s.node.appendChild(K.part(s, 'board', '掲示板', [boardRow || el('h3', { class: 'adm-sub bd-head', text: LABEL.qa }), split]));
+    if (toolsBox && toolsTab) { toolsBox.id = 'adm-board-tools'; toolsBox.hidden = true; toolsBox.setAttribute('role', 'tabpanel'); toolsBox.setAttribute('aria-labelledby', toolsTab.id); }
+    // (the tabs of the boards stand in the heading row of the section, beside its name)
+    s.inHead = [boardRow || el('h3', { class: 'adm-sub bd-head', text: LABEL.qa })];
+    s.node.appendChild(K.part(s, 'board', '掲示板', [split, toolsBox]));
 
     newBtn.addEventListener('click', function () { openForm(); });
     var qTimer = 0;
@@ -617,8 +626,10 @@
       b.addEventListener('click', fn);
       return b;
     }
+    var toSelId = K.nid('bdto');
     function drawFilters(c) {
       var keep = document.activeElement && flt.contains(document.activeElement) ? document.activeElement.textContent : null;
+      var keepSel = document.activeElement && flt.contains(document.activeElement) && document.activeElement.tagName === 'SELECT';
       K.clear(flt);
       var W = BOARDS[cur.b].st;
       var stItems = [['all', 'すべて', c.all]].concat(Object.keys(W).map(function (k) { return [k, W[k], c[k]]; }));
@@ -626,10 +637,15 @@
         // 送信先: すべて, 全体, or one section (cur.to 'all' or 'to:' + the stored value)
         var tc = {};
         visibleIn('msg').forEach(function (th) { tc[th.to] = (tc[th.to] || 0) + 1; });
-        flt.appendChild(el('div', { class: 'bd-flt' }, [el('span', { class: 'bd-flt-l', text: '送信先' }), el('div', { class: 'adm-fbtns', role: 'group', 'aria-label': '送信先' },
+        // (one choice with the number of each: the buttons took three lines. A section's サブリーダー first has 全体と〇〇,
+        // their start, shown as two groups)
+        var toSel = el('select', { id: toSelId, class: 'adm-input adm-csel bd-tosel', 'aria-label': '送信先' },
           (mySec ? [[TO_MINE, '全体と' + mySec, (tc.all || 0) + (tc[mySec] || 0)]] : []).concat([['all', 'すべて', c.all], ['to:all', '全体', tc.all || 0]]).concat(SECTIONS.map(function (x) { return ['to:' + x, x, tc[x] || 0]; })).map(function (x) {
-            return fBtn(x[1], x[2], cur.to === x[0], function () { cur.to = x[0]; drawList(); });
-          }))]));
+            return el('option', { value: x[0], text: x[1] + '（' + x[2] + '）' });
+          }));
+        toSel.value = cur.to;
+        toSel.addEventListener('change', function () { cur.to = toSel.value; drawList(); });
+        flt.appendChild(el('div', { class: 'bd-flt' }, [el('label', { class: 'bd-flt-l', for: toSelId, text: '送信先' }), toSel]));
       }
       if (cur.b === 'qa') {
         flt.appendChild(el('div', { class: 'bd-flt' }, [el('span', { class: 'bd-flt-l', text: '種類' }), el('div', { class: 'adm-fbtns', role: 'group', 'aria-label': '種類' },
@@ -639,7 +655,8 @@
       }
       flt.appendChild(el('div', { class: 'bd-flt' }, [el('span', { class: 'bd-flt-l', text: '状態' }), el('div', { class: 'adm-fbtns', role: 'group', 'aria-label': '状態' },
         stItems.map(function (x) { return fBtn(x[1], x[2], cur.st === x[0], function () { cur.st = x[0]; drawList(); }); }))]));
-      if (keep) $$('button', flt).forEach(function (b) { if (b.textContent === keep) K.focusEl(b); });
+      if (keepSel) K.focusEl(document.getElementById(toSelId));
+      else if (keep) $$('button', flt).forEach(function (b) { if (b.textContent === keep) K.focusEl(b); });
     }
     function $$(sel, r) { return Array.prototype.slice.call(r.querySelectorAll(sel)); }
     function row(th) {
@@ -703,31 +720,42 @@
     function badge(n) {
       return el('span', { class: 'bd-badge' }, [el('span', { 'aria-hidden': 'true', text: n > 99 ? '99+' : String(n) }), el('span', { class: 'vh', text: '（未読 ' + n + '件）' })]);
     }
-    // on a PC the two sides fill the window below the tabs (each scrolls on its own; the view itself does not)
-    function fitSplit() {
-      if (!K.isWide() || !s.node.isConnected || s.node.classList.contains('adm-off')) { split.style.height = ''; return; }
-      var v = document.getElementById('v-admin'), top = split.getBoundingClientRect().top + (v ? v.scrollTop : 0) - (v ? v.getBoundingClientRect().top : 0);
-      split.style.height = Math.max(420, Math.floor((v ? v.clientHeight : window.innerHeight) - top - 12)) + 'px';
-    }
-    window.addEventListener('resize', function () { fitSplit(); });
     function drawAll() {
       newBtn.lastChild.textContent = cur.b === 'help' ? '新しく依頼する' : cur.b === 'qa' ? (staff ? '代理で質問を記録する' : '質問する') : '新しく連絡する';
       qIn.placeholder = cur.b === 'help' ? '題・行先・本文をさがす' : cur.b === 'qa' ? '題・企画名・本文をさがす' : '題・本文をさがす';
       drawList();
       drawTabs();
       drawRight();
-      fitSplit();
     }
 
     /* ---------------------------------------------------------------- switching */
     function shownNow() {
       var v = document.getElementById('v-admin');
       if (!v || v.hidden || !s.node.isConnected) return false;
-      if (K.isWide()) return !s.node.classList.contains('adm-off');
-      var r = s.node.getBoundingClientRect();
-      return r.bottom > 0 && r.top < window.innerHeight;
+      // (書き出しと削除 open: the list and the thread are hidden, so nothing new is read)
+      if (toolsOn) return false;
+      return !s.node.classList.contains('adm-off');
+    }
+    // 書き出しと削除 / 書き出し: its panel in the place of the list and the thread
+    function showTools() {
+      if (toolsOn) return;
+      saveSeen();
+      toolsOn = true;
+      split.hidden = true;
+      toolsBox.hidden = false;
+      K.selectIn(boardRow, toolsTab);
     }
     function switchBoard(b) {
+      if (toolsOn) {
+        toolsOn = false;
+        toolsBox.hidden = true;
+        split.hidden = false;
+        if (b === cur.b) {
+          $$('[role="tab"]', boardRow).forEach(function (x, i) { if (boards[i] === b) K.selectIn(boardRow, x); });
+          drawAll();
+          return;
+        }
+      }
       if (b === cur.b) return;
       saveSeen();
       cur.b = b; cur.tid = null; cur.mode = 'list'; cur.st = 'all'; cur.tag = 'all'; cur.to = toStart;
@@ -743,32 +771,24 @@
       markRead(th);
       saveSeen();
       drawAll();
-      right.scrollTop = 0;   // (on a PC the right side scrolls on its own: a thread opens at its top)
+      right.scrollTop = 0;   // (the right side scrolls on its own: a thread opens at its top)
       var h = right.querySelector('.bd-th-t');
       if (h) K.focusEl(h);
-      if (!K.isWide()) s.node.scrollIntoView({ block: 'start' });
     }
-    // after a post or a reply: the board from its top (掲示板の最上段), on a phone and on a PC; the focus on the thread's
+    // after a post or a reply: the board from its top (掲示板の最上段); the focus on the thread's
     // title (what was sent is in it)
     function toTop() {
       left.scrollTop = 0; right.scrollTop = 0;
       var h = right.querySelector('.bd-th-t');
       if (h) K.focusEl(h);
-      try { s.node.scrollIntoView({ block: 'start' }); } catch (e) { s.node.scrollIntoView(true); }
     }
     function backToList() {
       var tid = cur.tid;
       cur.mode = 'list';
-      if (!K.isWide()) cur.tid = null;
       saveSeen();
       drawAll();
       var r = tid ? list.querySelector('[data-tid="' + tid + '"]') : null;
       K.focusEl(r || newBtn);
-    }
-    function backBtn() {
-      var b = el('button', { type: 'button', class: 'bd-back' }, [el('span', { 'aria-hidden': 'true', text: '←' }), el('span', { text: '一覧へ' })]);
-      b.addEventListener('click', backToList);
-      return b;
     }
 
     /* ---------------------------------------------------------------- the right side */
@@ -788,7 +808,7 @@
         right.appendChild(el('p', { class: 'bd-hint', text: '左の一覧からスレッドを選ぶか、「' + newBtn.lastChild.textContent + '」を押してください。' }));
         return;
       }
-      var key = JSON.stringify(th) + ':' + (cur.menu || '') + ':' + K.isWide();
+      var key = JSON.stringify(th) + ':' + (cur.menu || '');
       if (key === drawnKey && right.querySelector('.bd-th')) return;
       drawnKey = key;
       var act = document.activeElement, actKey = act && right.contains(act) ? act.getAttribute('data-k') : null;
@@ -868,19 +888,17 @@
       if (th.edAt) meta.push(el('span', { class: 'bd-edited', text: '編集済み ' + L.timeText(th.edAt) }));
       if (th.mod.pin) meta.push(el('span', { class: 'bd-pin', text: '固定' }));
       var out = [
-        K.isWide() ? null : backBtn(),
         el('div', { class: 'bd-th-head' }, [
           el('h3', { class: 'bd-th-t', id: 'bd-th-t', tabindex: '-1', text: th.title }),
           el('div', { class: 'bd-th-meta' }, meta),
           acts.length ? el('div', { class: 'bd-th-acts' }, acts) : null
         ]),
         menu && menu.items ? el('div', { class: 'bd-menu', id: 'bd-menu', role: 'group', 'aria-label': 'ほかの操作' }, menu.items) : null,
-        // (what an operation of the thread did: under its buttons, where it is seen, also on a phone)
+        // (what an operation of the thread did: under its buttons, where it is seen)
         thMsg
       ];
       if (th.prev) out.push(chainLine('前のスレッド: ', th.b, th.prev));
       if (th.next) out.push(chainLine('続きのスレッド: ', th.b, th.next));
-      if (!K.isWide() && canReply(th)) out.push(link('返信を書く', 'toreply', function () { var r = replies[th.id]; if (r) { r.field.input.scrollIntoView({ block: 'center' }); K.focusEl(r.field.input); } }));
       if (th.help) {
         var h = th.help;
         out.push(el('dl', { class: 'bd-facts' }, [
@@ -1036,7 +1054,6 @@
       n = n || right.querySelector('.bd-th-t');
       if (!n) return;
       K.focusEl(n);
-      if (!K.isWide()) { try { n.scrollIntoView({ block: 'center' }); } catch (e) { n.scrollIntoView(); } }
     }
     function setState(th, v, btn) {
       var at = new Date().toISOString();
@@ -1149,6 +1166,11 @@
     }
 
     /* ---------------------------------------------------------------- the forms: a new thread, and editing one's own */
+    function formBox(parts, nAbout) {
+      var about = parts.slice(0, nAbout), words = parts.slice(nAbout);
+      if (about.length < 2 || !words.length) return el('div', { class: 'bd-form' }, parts);
+      return el('div', { class: 'bd-form bd-two' }, [el('div', { class: 'bd-fcol' }, about), el('div', { class: 'bd-fcol' }, words)]);
+    }
     function openForm(cont) {
       var key = cont ? 'cont:' + cont.id : 'new:' + cur.b;
       if (!forms[key]) forms[key] = buildForm(cur.b, null, cont);
@@ -1156,7 +1178,6 @@
       drawAll();
       right.scrollTop = 0;
       K.focusEl(forms[key].first());
-      if (!K.isWide()) s.node.scrollIntoView({ block: 'start' });
     }
     function openEdit(th) {
       var key = 'edit:' + th.id;
@@ -1243,7 +1264,6 @@
           var pl0 = sel.value ? G.placeById[sel.value] : null;
           setFloor(pl0 && floors.indexOf(pl0.floor) >= 0 ? pl0.floor : floors.indexOf('1F') >= 0 ? '1F' : floors[0]);
           note.textContent = '場所を押すと、行先に入ります。';
-          if (!K.isWide()) { try { box.scrollIntoView({ block: 'nearest' }); } catch (e) { /* (an old browser) */ } }
         } else if (cp) { cp.dispose(); cp = null; }
       }
       btn.addEventListener('click', function () { open(box.hidden); });
@@ -1412,6 +1432,9 @@
         title.set(t0);
         parts.unshift(el('p', { class: 'bd-fixed' }, [el('span', { text: '前のスレッド: ' }), el('b', { text: cont.title })]));
       }
+      // (what the post is about at the left, its title and words at the right: two columns, when there is more than one
+      // thing at the left)
+      var nAbout = parts.length;
       if (textOk) { parts.push(title.node, body.node); fields.push(title, body); }
       else if (th && own(th)) parts.push(el('p', { class: 'adm-hint', text: th.hid ? actorWord(th.hid.by) + 'が本文を非表示にしたため、題と本文は直せません。' : 'ほかの人の返信が付いたため、題と本文は直せません。返信で補ってください。' }));
       if (quiet) parts.push(quiet.node);
@@ -1420,18 +1443,11 @@
       var cancel = el('button', { type: 'button', class: 'btn', text: editing ? 'やめる' : '閉じる' });
       var head = editing ? (b === 'msg' && !textOk ? '送信先を変える' : '編集する') : cont ? '続きのスレッドを立てる' : b === 'help' ? '新しく依頼する' : b === 'qa' ? (staff ? '企画団体の代わりに質問を記録する' : '文実に質問する') : '新しく連絡する';
       var h3 = el('h3', { class: 'bd-form-t', tabindex: '-1', text: head });
-      var node = el('div', { class: 'bd-formwrap' }, [K.isWide() ? null : backBtnForm(), el('div', { class: 'bd-form-head' }, [h3]),
-        el('div', { class: 'bd-form' }, parts), el('div', { class: 'btn-row' }, [send, cancel]), msg]);
-      function backBtnForm() {
-        var bb = el('button', { type: 'button', class: 'bd-back' }, [el('span', { 'aria-hidden': 'true', text: '←' }), el('span', { text: '一覧へ' })]);
-        bb.addEventListener('click', function () { closeForm(key); });
-        return bb;
-      }
+      var node = el('div', { class: 'bd-formwrap' }, [el('div', { class: 'bd-form-head' }, [h3]),
+        formBox(parts, nAbout), el('div', { class: 'btn-row' }, [send, cancel]), msg]);
       cancel.addEventListener('click', function () { closeForm(key); });
       msg.id = K.nid('bdfm');
       var flagged = null;
-      // on a phone the message also stands right under the wrong field (the summary under the buttons is far below it)
-      var ferr = el('p', { class: 'adm-msg err bd-ferr', id: K.nid('bdfe') });
       // the field that is wrong: marked (aria-invalid, and the message as its description), focused and scrolled to
       function flag(input, text) {
         unflag();
@@ -1439,21 +1455,11 @@
         flagged = { input: input, desc: input.getAttribute('aria-describedby') };
         input.setAttribute('aria-invalid', 'true');
         var said = msg.id;
-        if (!K.isWide() && text) {
-          // (under the field itself; under its row where it shares one: 時間, 人数)
-          var at = input.parentNode && /\b(bd-timerow|bd-step)\b/.test(input.parentNode.className) ? input.parentNode : input;
-          ferr.textContent = text;
-          at.parentNode.insertBefore(ferr, at.nextSibling);
-          said = ferr.id;
-          input.addEventListener('input', unflag);
-          input.addEventListener('change', unflag);
-        }
         input.setAttribute('aria-describedby', (flagged.desc ? flagged.desc + ' ' : '') + said);
         K.focusEl(input);
         try { input.scrollIntoView({ block: 'center' }); } catch (e) { input.scrollIntoView(); }
       }
       function unflag() {
-        if (ferr.parentNode) ferr.parentNode.removeChild(ferr);
         if (!flagged) return;
         flagged.input.removeEventListener('input', unflag);
         flagged.input.removeEventListener('change', unflag);
@@ -1622,7 +1628,7 @@
         });
       });
       s.syncNums = function () { nums.textContent = boards.map(function (b) { return LABEL[b] + ' ' + visibleIn(b).length + '件'; }).join('・'); };
-      return el('div', { class: 'bd-admin' }, [el('h3', { class: 'adm-sub', text: boss ? '掲示板の書き出しと削除' : '掲示板の書き出し' }), nums, el('div', { class: 'btn-row' }, [exp, delAll]), boss ? confirmBox : null, m]);
+      return el('div', { class: 'bd-admin' }, [el('h3', { class: 'adm-sub adm-dup', text: TOOLS_HEAD }), nums, el('div', { class: 'btn-row' }, [exp, delAll]), boss ? confirmBox : null, m]);
     }
     // a document as written out: a hidden body and deleted or hidden replies without their text (as on the screen)
     function exportDoc(d) {

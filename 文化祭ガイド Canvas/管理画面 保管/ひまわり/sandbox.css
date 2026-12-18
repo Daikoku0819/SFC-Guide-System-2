@@ -1,5 +1,5 @@
 /* 文化祭ガイド Canvas: お試し版の表示（sandbox.js）。お試し版でないときは、ここの指定に当てはまる要素はありません。
-   The line at the top of the admin view (.sbx-note: words with a bar at the left, no box) and the small line at the end
+   The note at the foot of the admin view's menu (.sbx-note: words with a bar at the left, no box) and the small line at the end
    of the menu (.dr-sbx). Loaded after the admin's own styles. */
 .sbx-note {
   display: flex; flex-direction: column; gap: 4px; margin: 2px 0 0; padding: 2px 0 2px 12px;
@@ -16,9 +16,13 @@
 .sbx-clear { min-height: 36px; padding: 0 14px; font-size: 13px; }
 .sbx-msg { font-size: 12.5px; color: var(--ink-2); }
 .sbx-msg:empty { display: none; }
-/* on a PC: one row under the header, the button at its right */
-.adm-pc > .sbx-note { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 12px 0 0; }
-.adm-pc > .sbx-note .sbx-t { flex: 1 1 auto; min-width: 0; }
+/* in the admin view: at the foot of the menu at the left, one piece under the other, small */
+.adm-ph-foot > .sbx-note { margin: 0 0 4px; font-size: 12px; line-height: 1.5; }
+.adm-ph-foot > .sbx-note .sbx-t2 { font-size: 11.5px; }
+.adm-ph-foot > .sbx-note .sbx-row, .adm-ph-foot > .sbx-note .sbx-tools { flex-direction: column; align-items: stretch; gap: 6px; }
+.adm-ph-foot > .sbx-note .sbx-role-f { display: flex; flex-direction: column; align-items: stretch; gap: 2px; font-size: 12px; }
+.adm-ph-foot > .sbx-note .sbx-role-f .sbx-role { max-width: none; width: 100%; min-height: 32px; font-size: 12.5px; }
+.adm-ph-foot > .sbx-note .sbx-clear { min-height: 32px; padding: 0 8px; font-size: 12px; }
 
 /* the menu: the last line, small and quiet */
 .dr-sbx { margin-top: 12px; padding: 0 12px 0 10px; border-left: 2px solid var(--accent-ink); font-size: 12px; line-height: 1.55; color: var(--ink-2); }

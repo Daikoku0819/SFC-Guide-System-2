@@ -1506,6 +1506,8 @@
     if (TABS.indexOf(h) >= 0) return { tab: h };
     // one notice in full (topbar.js draws it)
     if (/^news-[a-z0-9-]+$/.test(h)) return { tab: 'news' };
+    // a section of the admin view: #admin-board, … (admin.js opens it, and puts #admin back in the address)
+    if (/^admin-[a-z]+$/.test(h)) return { tab: 'admin' };
     // a section of the ご案内 tab: #info-notes, #info-food, … (#panel-<part>, the section's own id, is what a link of
     // the page's index holds, should one be copied and opened)
     if ((m = /^(?:info|panel)-([a-z]+)$/.exec(h)) && INFO_PARTS.indexOf(m[1]) >= 0) return { tab: 'info', part: m[1] };

@@ -1,40 +1,28 @@
 /* 文化祭ガイド Canvas: 管理画面の掲示板（admin-board.js）。admin-pc.css の決まりに合わせる: 主タブと副タブ、下線の見出し、
-   罫線の行。箱・カード・影は使わない（ボタン・入力欄・状態のしるしは自分の線を持つ）。PC は左に一覧、右にスレッド。
-   スマートフォンは1列で、一覧かスレッドのどちらか。 */
+   罫線の行。箱・カード・影は使わない（ボタン・入力欄・状態のしるしは自分の線を持つ）。左に一覧、右にスレッド
+   （PC 専用。スマートフォンでも同じ画面を縮小して表示: admin.js fitView）。 */
 
 /* ---- the unread mark: a round dot of madder and the number (掲示板 ●3) */
 .bd-badge { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-variant-numeric: tabular-nums; font-weight: 700; }
 .bd-badge::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--madder)); box-shadow: 0 0 0 1.5px var(--canvas); }
 
-/* ---- the boards: rounded tabs on a PC (admin-pc's .adm-subtabs), a row of choices on a phone */
-.adm .bd-boards { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
-.adm-pc #adm-board .bd-boards { justify-content: center; gap: 12px 16px; margin: 4px 0 14px; }
-.adm-pc #adm-board .bd-boards [role="tab"] { min-width: 230px; }
-.adm:not(.adm-pc) .bd-boards [role="tab"] {
-  flex: 1 1 auto; min-height: 44px; padding: 4px 10px; border: 1.5px solid var(--adm-key); border-radius: 999px;
-  background: var(--canvas); color: var(--adm-key); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
-}
-.adm:not(.adm-pc) .bd-boards [role="tab"][aria-selected="true"] { background: var(--adm-key); color: var(--adm-on); }
+/* ---- the boards: rounded tabs in the heading row of the section (admin-pc's .adm-subtabs) */
 .bd-boards [role="tab"][aria-selected="true"] .bd-badge::before { box-shadow: 0 0 0 1.5px var(--adm-on); }
 
-/* ---- the two sides on a PC; each scrolls on its own */
+/* ---- the two sides, as high as the section's body; each scrolls on its own */
 .adm-pc .bd-split {
-  display: grid; grid-template-columns: minmax(360px, 440px) minmax(0, 1fr); align-items: stretch;
-  height: calc(100vh - 360px); min-height: 420px;
+  display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); align-items: stretch;
+  flex: 1 1 auto; height: 100%; min-height: 0;
 }
 .adm-pc .bd-left { min-height: 0; overflow-y: auto; padding: 2px 24px 24px 2px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: thin; }
 .adm-pc .bd-right { min-height: 0; overflow-y: auto; border-left: 1px solid var(--line-2); padding: 2px 4px 40px 32px; scrollbar-width: thin; }
-.adm-pc .bd-back { display: none; }
-.adm-pc #adm-board.bd-proj .bd-split { margin-top: 12px; }
-.adm:not(.adm-pc) .bd-split { display: flex; flex-direction: column; gap: 12px; }
-.adm:not(.adm-pc) .bd-left { display: flex; flex-direction: column; gap: 12px; }
-.adm:not(.adm-pc) .bd-split.bd-open > .bd-left, .adm:not(.adm-pc) .bd-split:not(.bd-open) > .bd-right { display: none; }
 
 /* the tools over the list */
-.bd-tools { display: flex; align-items: center; gap: 12px; }
+/* (a long name of the button, 「代理で質問を記録する」: the search box goes under it, whole, rather than cut) */
+.bd-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
 .bd-tools .btn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; }
 .bd-tools .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.bd-tools .search { flex: 1 1 0; min-width: 0; width: auto; height: 44px; }
+.bd-tools .search { flex: 1 1 228px; min-width: 0; width: auto; height: 44px; }
 .bd-tools .search input { font-size: 15px; }
 .bd-flts { display: flex; flex-direction: column; gap: 8px; }
 .bd-flt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
@@ -43,6 +31,8 @@
 .bd-cbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .bd-count { flex: 1 1 auto; margin: 0; font-size: 13.5px; color: var(--ink-2); }
 .bd-cbar .btn { min-height: 38px; }
+/* 送信先: one choice with the number of each */
+.bd-flt > .bd-tosel { width: auto; min-width: 12em; max-width: 100%; min-height: 36px; padding: 4px 10px; font-size: 13.5px; }
 .bd-cbar .btn[aria-disabled="true"] { opacity: .5; cursor: default; }
 .bd-sound[aria-pressed="true"] { background: var(--adm-key); color: var(--adm-on); border-color: var(--adm-key); }
 .bd-newline { margin: 0; }
@@ -74,7 +64,6 @@
 .bd-row-x { grid-column: 2 / -1; font-size: 13px; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bd-row-m { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
 .bd-row.done .bd-row-t { color: var(--ink-2); }
-.adm:not(.adm-pc) .bd-row-x { white-space: normal; }
 
 /* ---- the marks: the state (in words; colour helps only), 公開, 回答あり, 固定, クラス / クラス以外 */
 .bd-st { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 4px; font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap; }
@@ -137,6 +126,13 @@
 .adm .bd-form-t { margin: 0; font-size: 20px; color: var(--ink); font-weight: 700; }
 .bd-form { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; max-width: 46em; }
 .bd-formwrap > .btn-row { margin-top: 16px; }
+/* (two columns: what it is about | the title and the words) */
+.bd-form.bd-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 14px 28px; max-width: none; }
+.bd-fcol { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+/* (a PC: a form in the right side as high as the side; its fields scroll, its buttons and their message stay in sight) */
+.adm-pc .bd-right > .bd-formwrap { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.adm-pc .bd-right > .bd-formwrap > .bd-form { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-left: -2px; padding: 2px 4px 4px 2px; scrollbar-width: thin; }
+.adm-pc .bd-right > .bd-formwrap > .bd-form-head, .adm-pc .bd-right > .bd-formwrap > .btn-row, .adm-pc .bd-right > .bd-formwrap > .adm-msg { flex: none; }
 .bd-timerow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-top: 10px; }
 .adm-pc .bd-timerow > .adm-label { border: 0; padding: 0; margin-right: 6px; }
 .bd-timerow input[type="time"] { width: 8em; font-variant-numeric: tabular-nums; }
@@ -147,30 +143,12 @@
 .bd-step .adm-input { width: 5em; text-align: center; font-variant-numeric: tabular-nums; }
 .bd-fixed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; margin: 0; font-size: 15px; }
 
-/* ---- 総務: 掲示板の書き出しと削除 */
-.bd-admin { display: flex; flex-direction: column; gap: 8px; margin-top: 28px; }
+/* ---- 総務: 掲示板の書き出しと削除 (技術セクションサブリーダー: 書き出し), a rounded tab of its own after the boards
+   (admin-board.js showTools), in the place of the list and the thread */
+.bd-admin { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; max-width: 46em; }
+.bd-admin[hidden], .bd-split[hidden] { display: none; }
 .bd-admin .btn-row .btn, .bd-delall .btn { min-height: 40px; }
 
-/* ---- the phone */
-.adm:not(.adm-pc) .bd-tools { flex-direction: column; align-items: stretch; gap: 10px; }
-.adm:not(.adm-pc) .bd-tools .search { flex: none; height: 46px; }
-.adm:not(.adm-pc) .bd-flt .adm-fbtn { min-height: 44px; padding: 0 10px; font-size: 13.5px; }
-.adm:not(.adm-pc) .bd-flt-l { flex-basis: 100%; }
-.adm:not(.adm-pc) .bd-back { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 44px; padding: 0 4px 0 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 700; color: var(--adm-key); cursor: pointer; }
-.adm:not(.adm-pc) .bd-th-head { grid-template-columns: minmax(0, 1fr); }
-.adm:not(.adm-pc) .bd-th-t { font-size: 19px; }
-.adm:not(.adm-pc) .bd-th-acts { grid-column: 1; grid-row: auto; justify-content: flex-start; margin-top: 6px; }
-.adm:not(.adm-pc) .bd-th-acts .btn { min-height: 46px; padding: 0 12px; font-size: 14px; }
-.adm:not(.adm-pc) .bd-facts { grid-template-columns: 4.6em minmax(0, 1fr); }
-.adm:not(.adm-pc) .bd-facts > dd.wide { grid-column: 2; }
-.adm:not(.adm-pc) .bd-facts > dd { padding-right: 0; }
-.adm:not(.adm-pc) .bd-body { font-size: 15px; }
-.adm:not(.adm-pc) .bd-formwrap > .btn-row .btn { flex: 1 1 100%; min-height: 48px; }
-/* (every control 44px high on a phone: the small buttons and the links of a thread too) */
-.adm:not(.adm-pc) .bd-cbar .btn, .adm:not(.adm-pc) .bd-menu .btn, .adm:not(.adm-pc) .bd-admin .btn-row .btn, .adm:not(.adm-pc) .bd-delall .btn { min-height: 44px; }
-.adm:not(.adm-pc) .bd-linkbtn, .adm:not(.adm-pc) .bd-rp-acts .bd-linkbtn { min-height: 44px; }
-.adm:not(.adm-pc) .bd-hist summary { display: flex; align-items: center; min-height: 44px; }
-.adm:not(.adm-pc) [data-k="toreply"] { align-self: flex-start; }
 
 @media (forced-colors: active) {
   .bd-un, .bd-badge::before { forced-color-adjust: none; background: CanvasText; }
@@ -188,18 +166,12 @@
 .bd-mapfl .adm-fbtn { min-height: 36px; padding: 0 12px; font-size: 13.5px; }
 .bd-mapstage { position: relative; height: 360px; overflow: hidden; background: var(--m-bg); border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
 .adm .bd-mapstage svg.mapcopy { pointer-events: auto; cursor: pointer; }
-.adm:not(.adm-pc) .bd-mapstage { height: 300px; }
-.adm:not(.adm-pc) .bd-mapwrap .btn, .adm:not(.adm-pc) .bd-mapfl .adm-fbtn { min-height: 44px; }
 
 /* ---- 続きのスレッド: the lines to the thread before and after, and the button on a full thread */
 .bd-chain { margin: 10px 0 0; font-size: 13.5px; color: var(--ink-2); }
 .bd-cont { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 18px; padding-top: 12px; border-top: 2px solid var(--adm-rule); }
 .bd-cont p { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
 .bd-cont .btn { min-height: 40px; }
-.adm:not(.adm-pc) .bd-cont .btn { min-height: 44px; }
-
-/* ---- a phone: the error right under the wrong field (as well as the summary under the buttons) */
-.bd-ferr { margin: 4px 0 0; font-size: 14px; font-weight: 700; }
 
 /* ---- the search box of the 全企画 list (どの企画の質問か) */
 .bd-pqrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0 8px; }
@@ -207,4 +179,3 @@
 .bd-pq { flex: 1 1 14em; max-width: 24em; min-height: 40px; }
 .bd-pqn { margin: 0; font-variant-numeric: tabular-nums; }
 .bd-pqn:empty { display: none; }
-.adm:not(.adm-pc) .bd-pq { min-height: 44px; max-width: none; }

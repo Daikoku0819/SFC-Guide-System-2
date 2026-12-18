@@ -113,6 +113,13 @@ html = edit(html, '<script src="admin-github.js"></script>\n<script src="admin-b
             '<!-- ひまわり版: no admin view (admin-github.js, admin-board.js, admin.js): #admin points to the main version\'s (sunflower.js) -->\n')
 assert not re.search(r'(src|href)="[^"]*starry[^"]*"', html), 'edition.py: a starry file is still named'
 assert not re.search(r'(src|href)="(admin-pc|admin-board|members-crypto|sandbox)[^"]*"', html), 'edition.py: an admin-only file is still named'
+# no admin view, so nothing would give the guide its own width back: an address of the view keeps the phone's width here
+# (index.html sets the PC's width for #admin in the main version only, where admin.js gives it back when the view is left)
+html = edit(html, """    // the admin view is laid out for a PC, and a phone shows it as on a PC: an address of the view takes the PC's width
+    // from the start (admin.js keeps the guide's own in admVp, and gives it back when the view is left)
+    if (/^#admin(-[a-z]+)?$/.test(location.hash)) { var vp = document.querySelector('meta[name="viewport"]'); if (vp) { d.admVp = vp.getAttribute('content'); vp.setAttribute('content', 'width=1280'); } }
+""", '')
+assert 'width=1280' not in html, 'edition.py: the PC width of the admin view is still set'
 # the main version's newest state is read by live-github.js from the main folder (as text): no script tag of its own
 html = edit(html, '<!-- the GitHub copy\'s newest state, as code (live-github.js; the admin view rewrites it): not in the single file -->\n<script src="data/live-data.js"></script>\n', '')
 assert 'data/live-data.js' not in html, 'edition.py: data/live-data.js is still named'

@@ -51,42 +51,41 @@
   function nid(p) { seq += 1; return 'adm-' + p + '-' + seq; }
   function append(node, kids) { kids.forEach(function (k) { if (k) node.appendChild(k); }); return node; }
   function focusEl(n) { if (!n) return; try { n.focus({ preventScroll: true }); } catch (e) { n.focus(); } }
-  // An editor that opens comes into view as scrollIntoView 'nearest' would bring it (below the sticky parts of the view:
-  // its scroll padding), and so does the control that has the focus: on a short screen the editor can be taller than
-  // the view, and that control must not stay under the tab bar.
+  // The page itself does not scroll: an editor's fields scroll in its own pane (.adm-edbody, between its name and its row
+  // of buttons, which stay in sight). An editor that opens shows its pane from the top, and the control that has the
+  // focus comes into the pane's sight.
+  function paneOf(n) { return n && n.closest ? n.closest('.adm-edbody') : null; }
+  // (the page's own pixels per pixel on the screen: the view may be scaled down to fit a narrow window, fitView)
+  function zk(n) { var h = n.getBoundingClientRect().height; return h > 0 ? n.offsetHeight / h : 1; }
   function reveal(box, target) {
-    // On a PC an editor of a tab's part opens with the top of the view in sight (the breadcrumb and the title stay on
-    // screen); the view scrolls only as far as its save row needs, when it does not fit
-    if (isWide() && !box.classList.contains('adm-inline')) {
-      // (an editor beside the list of every project stays at the top of the view while the list scrolls (admin-pc.css):
-      // the list keeps its place, and the editor shows from its top)
-      var side = box.classList.contains('adm-side');
-      if (side) box.scrollTop = 0; else view.scrollTop = 0;
-      var rows = $$('.btn-row', box).filter(function (r) { return r.getClientRects().length; });
-      var last = rows.length ? rows[rows.length - 1] : target;
-      if (!last) return;
-      // (an editor taller than the window scrolls inside itself)
-      if (side) { var bb = box.getBoundingClientRect().bottom, sb = last.getBoundingClientRect().bottom; if (sb > bb) box.scrollTop += sb - bb; }
-      var vb = view.getBoundingClientRect().bottom - (parseFloat(window.getComputedStyle(view).scrollPaddingBottom) || 0);
-      var lb = last.getBoundingClientRect().bottom;
-      if (lb > vb) view.scrollBy({ top: lb - vb, behavior: 'auto' });
-      return;
-    }
-    var cs = window.getComputedStyle(view), v = view.getBoundingClientRect(), b = box.getBoundingClientRect();
-    var top = v.top + (parseFloat(cs.scrollPaddingTop) || 0), bottom = v.bottom - (parseFloat(cs.scrollPaddingBottom) || 0);
-    var dy = b.top < top ? b.top - top : b.bottom > bottom ? Math.min(b.top - top, b.bottom - bottom) : 0;
-    if (target) { var t = target.getBoundingClientRect(); if (t.bottom - dy > bottom) dy = t.bottom - bottom; }
-    if (Math.abs(dy) >= 1) view.scrollBy({ top: dy, behavior: reduceMotion ? 'auto' : 'smooth' });
+    var pane = box.querySelector('.adm-edbody') || paneOf(box);
+    if (pane) pane.scrollTop = 0;
+    if (!target || !box.contains(target) || !target.getClientRects().length) return;
+    var p = paneOf(target);
+    if (!p) return;
+    var v = p.getBoundingClientRect(), t = target.getBoundingClientRect(), k = zk(p);
+    var dy = t.top < v.top ? t.top - v.top : t.bottom > v.bottom ? Math.min(t.top - v.top, t.bottom - v.bottom) : 0;
+    if (Math.abs(dy) >= 1) p.scrollTop += dy * k;
   }
-  // On a PC, what visitors will see stays in sight while a note is typed: when it grows past the bottom of the view, the
-  // view moves up as far as that needs, never so far that the field typed in (keep) goes under the sticky tabs
+  // what visitors will see stays in sight while a note is typed: when it grows past the bottom of its pane, the pane
+  // moves up as far as that needs, never so far that the field typed in (keep) goes out at the top
   function keepInSight(node, keep) {
-    if (!isWide()) return;
-    var cs = window.getComputedStyle(view), v = view.getBoundingClientRect();
-    var top = v.top + (parseFloat(cs.scrollPaddingTop) || 0), bottom = v.bottom - (parseFloat(cs.scrollPaddingBottom) || 0);
-    var dy = node.getBoundingClientRect().bottom - bottom;
-    if (keep) dy = Math.min(dy, keep.getBoundingClientRect().top - top);
-    if (dy >= 1) view.scrollBy({ top: dy, behavior: 'auto' });
+    var p = paneOf(node);
+    if (!p) return;
+    var v = p.getBoundingClientRect(), k = zk(p);
+    var dy = node.getBoundingClientRect().bottom - v.bottom;
+    if (keep) dy = Math.min(dy, keep.getBoundingClientRect().top - v.top);
+    if (dy >= 1) p.scrollTop += dy * k;
+  }
+  // An editor in three rows: its name (head) at the top, its fields in a pane that scrolls, its row of buttons and the
+  // words of the last save at the foot (the row of buttons that comes last among kids, and what follows it)
+  function edRows(box, head, kids) {
+    var last = -1;
+    kids.forEach(function (k, i) { if (k && k.classList && k.classList.contains('btn-row')) last = i; });
+    var body = el('div', { class: 'adm-edbody' }), foot = el('div', { class: 'adm-edfoot' });
+    kids.forEach(function (k, i) { if (k) (last >= 0 && i >= last ? foot : body).appendChild(k); });
+    append(box, [head, body, foot]);
+    return body;
   }
   // a few marks of this view only (the guide's own are GUIDE.icon)
   var SVGNS = 'http://www.w3.org/2000/svg';
@@ -805,8 +804,8 @@
   // filters (the kinds of F.groups by their short names, the places of GUIDE.listAreas, tested on where a project is now: a
   // rain programme moves some), the page's own filter (すべて | 設定中 | the others), and on 企画の状況 the order. A project
   // found in its title or organisation comes first, as in the list of projects. An item is a button that opens the page's
-  // editor of its project: on a PC beside the list, on a phone under it. On a phone the list starts with its first items
-  // (「すべて表示」 shows the rest); the search and the filters always look at every project.
+  // editor of its project beside the list. The list shows every project, in a pane of its own that scrolls; the search
+  // and the filters always look at every project.
   // The same list stands in both tabs of these pages, each with its own search and filters: under 状況を設定 (修正する,
   // 画像を設定) an item is one button (the kind's mark, the name, the place, the setting at its end); under プレビュー
   // (its first tab) an item is the visitor's own card of the list of projects (o.card); before it, an item was a row as the list of the settings had it (the setting's tag, the name, the place, its note and
@@ -842,9 +841,6 @@
     // (an item that leaves the list by a change made elsewhere while it has the focus: said here)
     var gone = el('p', { class: 'adm-hint adm-cgone', role: 'status' });
     var clr = el('button', { type: 'button', class: 'link-btn adm-cclear', text: '条件をクリア', hidden: true });
-    var PHONE_N = 8, more = false;
-    var moreBtn = el('button', { type: 'button', class: 'btn adm-cmore-b', 'aria-controls': lid });
-    var moreRow = el('p', { class: 'adm-cmore', hidden: true }, moreBtn);
     var flt = 'all', kind = '', area = '', order = o.order ? 'state' : 'book', tmr = 0, keep = null, sel = null, shown = [];
     var fBtns = o.flt.map(function (f) {
       var b = el('button', { type: 'button', class: 'adm-fbtn', 'aria-pressed': f[0] === flt ? 'true' : 'false', 'data-f': f[0] }, [el('span', { text: f[1] }), el('span', { class: 'adm-fn' })]);
@@ -873,7 +869,7 @@
       el('div', { class: 'adm-psels' }, [kSel, aSel]),
       el('div', { class: 'adm-cbar' }, [count, clr, oSel, gone])
     ]);
-    var node = el('div', { class: 'adm-finder adm-plist' + (o.card ? ' adm-preview' : '') }, [tools, cardNote, list, moreRow]);
+    var node = el('div', { class: 'adm-finder adm-plist' + (o.card ? ' adm-preview' : '') }, [tools, cardNote, list]);
 
     input.addEventListener('input', function () { window.clearTimeout(tmr); tmr = window.setTimeout(refresh, 120); });
     input.addEventListener('keydown', function (e) {
@@ -886,15 +882,6 @@
       if (first && tokens(input.value).length) o.pick(first.id, 'search');
     });
     clr.addEventListener('click', function () { clearAll(); });
-    moreBtn.addEventListener('click', function () {
-      more = !more;
-      var n0 = list.querySelectorAll('[data-key]').length;
-      refresh();
-      // shown: the focus to the first item that was not there; fewer: it stays on the button
-      var next = more ? list.querySelectorAll('[data-key] [data-act]')[n0] : null;
-      if (next) focusEl(next); else focusEl(moreBtn);
-    });
-    if (pcQuery) { var onW = function () { refresh(); }; if (pcQuery.addEventListener) pcQuery.addEventListener('change', onW); else if (pcQuery.addListener) pcQuery.addListener(onW); }
     function clearAll() {
       input.value = ''; flt = 'all'; kind = ''; area = ''; kSel.value = ''; aSel.value = '';
       refresh();
@@ -937,28 +924,16 @@
       });
       shown = ps;
       syncAreas();
-      var lim = ps.length;
-      if (!isWide() && !more && ps.length > PHONE_N + 2) {
-        lim = PHONE_N;
-        // (the item that has the focus, or that the editor was opened from, stays in the list)
-        var ki = -1;
-        ps.forEach(function (p, i) { if (p.id === keep) ki = i; });
-        if (ki >= lim) lim = ki + 1;
-      }
       var all = ps.length === myProjects().length;
       var t = all ? '全' + ps.length + '件' : ps.length + '件を表示（全' + myProjects().length + '件）';
-      if (lim < ps.length) t = (all ? '全' + ps.length + '件' : ps.length + '件（全' + myProjects().length + '件）') + 'のうち' + lim + '件を表示';
       if (count.textContent !== t) count.textContent = t;
       clr.hidden = !(input.value || flt !== 'all' || kind || area);
-      moreRow.hidden = !(lim < ps.length || (more && !isWide() && ps.length > PHONE_N + 2));
-      var mt = lim < ps.length ? 'すべて表示（あと' + (ps.length - lim) + '件）' : 'はじめの' + PHONE_N + '件だけ表示';
-      if (moreBtn.textContent !== mt) moreBtn.textContent = mt;
       if (!ps.length) {
         var none = o.none && flt === 'set' && !n.set && !toks.length && !kind && !area;
         box.appendChild(el(o.card ? 'p' : 'li', { class: 'adm-empty', text: none ? o.none : '条件に合う企画はありません。' }));
         return;
       }
-      ps.slice(0, lim).forEach(function (p) { box.appendChild(o.card ? card(p) : o.row ? row(p) : item(p)); });
+      ps.forEach(function (p) { box.appendChild(o.card ? card(p) : o.row ? row(p) : item(p)); });
     }
     // a row of the tab 設定中: what is set (or not), the name, where it is, the note and the time; its button opens the
     // editor, and so does a click on the rest of the row (the button is the way of the keyboard)
@@ -1045,13 +1020,13 @@
           if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
         });
       },
-      // an item, drawn into the list if needed (a phone's short list): its button, or null when it is not in the list
+      // an item (the list drawn again): its button, or null when it is not in the list
       item: function (pid) { repaint(pid, false); return list.querySelector('[data-key="' + pid + '"] [data-act]'); }
     };
   }
   // A project chosen in one of the two lists of a page (both tabs have one: lists, [{ key: the part's key, pl, node: the
   // part, hint }]), from an item ('hit') or by Enter in its search ('search'): the page's one editor moves to that tab,
-  // beside its list on a PC and under it on a phone, and opens there (another project's editor with something typed and
+  // beside its list, and opens there (another project's editor with something typed and
   // not saved asks first: leave()); closing it goes back to the item or the search it was opened from.
   function chooser(s, lists, edBox, o) {
     var from = null, at = lists[lists.length - 1];
@@ -1065,7 +1040,7 @@
     }
     function openFrom(pid, src, key) {
       var x = listOf(key), c = o.cur();
-      var top = view.scrollTop;
+      var top = x.pl.list.scrollTop;
       function go() {
         from = { src: src, x: x, top: src === 'hit' ? top : null };
         moveTo(x);
@@ -1086,8 +1061,8 @@
         o.open(pid);
       });
     }
-    function nearest(b) {
-      var r = b.getBoundingClientRect(), v = view.getBoundingClientRect();
+    function nearest(b, pane) {
+      var r = b.getBoundingClientRect(), v = pane.getBoundingClientRect();
       if ((r.top < v.top || r.bottom > v.bottom) && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' });
     }
     // the editor has closed: back to the item or the search it was opened from
@@ -1097,9 +1072,9 @@
       selectAll(null);
       if (f.src === 'hit') {
         var b = f.x.pl.item(pid);
-        // (the list scrolled back to where it was when the item was pressed; the item then brought into view if it moved)
-        if (f.top !== null) view.scrollTop = f.top;
-        if (b) { focusEl(b); nearest(b); } else focusEl(f.x.pl.input);
+        // (the list's pane scrolled back to where it was when the item was pressed; the item then brought into view if it moved)
+        if (f.top !== null) f.x.pl.list.scrollTop = f.top;
+        if (b) { focusEl(b); nearest(b, f.x.pl.list); } else focusEl(f.x.pl.input);
         return;
       }
       focusEl(f.x.pl.input);
@@ -1200,8 +1175,6 @@
     bar.querySelector('.adm-bar-t').textContent = t;
     bar.querySelector('.adm-bar-s').textContent = pending ? '保存しています…' : lastSave ? (lastSave.ok ? '保存しました ' : '保存できませんでした ') + hm(lastSave.at) : '';
     syncHead();
-    // its words can take a second line
-    if (main && !main.hidden) stickH();
   }
 
   /* ================================================================ 企画の状況 */
@@ -1260,7 +1233,7 @@
       var save = actBtn('保存', 'primary', doSave);
       var reset = actBtn('通常に戻す', '', doReset);
       save.setAttribute('data-act', 'save');
-      append(edBox, [projectHead(p, close), current, note, rg.node, wait.node, memo.node,
+      edRows(edBox, projectHead(p, close), [current, note, rg.node, wait.node, memo.node,
         el('div', { class: 'adm-prevbox' }, [el('p', { class: 'adm-hint', text: '訪問者に見える表示' }), prev]),
         el('div', { class: 'btn-row' }, [save, reset]), msg]);
       var tr = tracker(function (st) {
@@ -1343,6 +1316,9 @@
     });
     var rows = {};
     s.empty = !perfs.length;
+    // the list of a day at the left, the changes of the performance opened at the right (one at a time)
+    var hint = pickHint('左の一覧の「変更」を押すと、ここで遅れや中止を設定できます。');
+    var detail = el('div', { class: 'adm-stdetail' }, [hint]);
     dayOrder.forEach(function (day) {
       // (a 企画責任者 sees the days of their own performances only)
       if (!perfs.some(function (pf) { return pf.day === day; })) return;
@@ -1352,16 +1328,17 @@
         var edId = nid('pe');
         var badge = el('span', { class: 'adm-pst' });
         var b = el('button', { type: 'button', class: 'btn adm-small', 'aria-expanded': 'false', 'aria-controls': edId }, '変更');
-        var ed = el('div', { class: 'adm-editor adm-inline', id: edId, hidden: true });
+        var ed = el('div', { class: 'adm-editor adm-side', id: edId, hidden: true });
         var li = el('li', { class: 'adm-row adm-perf', 'data-perf': pf.key }, [
           el('div', { class: 'adm-row-main' }, [
             el('span', { class: 'adm-ptime', text: pf.start + '〜' + pf.end }),
+            badge,
             el('b', { class: 'adm-row-t', text: pname(p) }),
-            el('span', { class: 'adm-row-x', text: where(G.placeById[pf.place]) }),
-            badge
+            el('span', { class: 'adm-row-x', text: where(G.placeById[pf.place]) })
           ]),
-          b, ed
+          b
         ]);
+        detail.appendChild(ed);
         rows[pf.key] = { pf: pf, p: p, li: li, badge: badge, btn: b, ed: ed, form: null };
         nameBtn(rows[pf.key]);
         b.addEventListener('click', function () { toggle(pf.key); });
@@ -1369,6 +1346,7 @@
       });
       append(s.node, [part(s, day, dayText(day), [el('h3', { class: 'adm-sub', text: dayText(day) }), list])]);
     });
+    s.node.appendChild(detail);
 
     function badgeOf(r) {
       var sg = L.stage(r.pf.key);
@@ -1387,20 +1365,38 @@
       // one performance at a time
       for (var k in rows) if (!rows[k].ed.hidden) shut(rows[k]);
       r.ed.hidden = false;
+      daySync(s.sub);
+      r.li.classList.add('cur');
+      r.li.setAttribute('aria-current', 'true');
       r.btn.setAttribute('aria-expanded', 'true');
       nameBtn(r);
       if (!r.form) r.form = form(r);
       r.form.tr.load(L.stage(key));
       syncActs();
-      // a row low on the screen: its form comes up into view (its top first when it is taller than the screen)
       r.form.rg.focus();
-      reveal(r.li, doc.activeElement);
+      reveal(r.ed, doc.activeElement);
     }
     function shut(r) {
       r.ed.hidden = true;
+      r.li.classList.remove('cur');
+      r.li.removeAttribute('aria-current');
       r.btn.setAttribute('aria-expanded', 'false');
       nameBtn(r);
+      daySync(s.sub);
     }
+    // The pane at the right shows the performance opened on the day of the tab shown (a performance opened on another day
+    // waits, as it was, for its day's tab: its form is not left beside the list of another day, where its 保存 would read
+    // as about that day's rows).
+    function daySync(day) {
+      var any = false;
+      for (var k in rows) {
+        var r = rows[k], here = r.pf.day === day;
+        r.ed.classList.toggle('adm-dayoff', !here);
+        if (here && !r.ed.hidden) any = true;
+      }
+      hint.hidden = any;
+    }
+    s.onSub = daySync;
     function form(r) {
       var key = r.pf.key, msg = msgBox(), note = noteBox();
       var prev = el('p', { class: 'adm-prev adm-prev-l' });
@@ -1410,7 +1406,16 @@
       delay.input.addEventListener('input', sync);
       var save = actBtn('保存', 'primary', doSave);
       save.setAttribute('data-act', 'save');
-      append(r.ed, [note, rg.node, delay.node, memo.node,
+      // (its name, the day, the time and the place at the top; the close button closes it as the row's button does)
+      var head = el('div', { class: 'adm-ed-head ' + G.gclass(r.p) }, [
+        el('span', { class: 'adm-sw', 'aria-hidden': 'true' }),
+        el('div', { class: 'adm-ed-name' }, [
+          el('h3', { class: 'adm-ed-t', text: pname(r.p) }),
+          el('p', { class: 'adm-ed-w', text: dayText(r.pf.day) + ' ' + r.pf.start + '〜' + r.pf.end + '・' + where(G.placeById[r.pf.place]) })
+        ]),
+        closeBtn(dayText(r.pf.day) + ' ' + r.pf.start + '「' + pname(r.p) + '」の変更を閉じる', function () { shut(r); focusEl(r.btn); })
+      ]);
+      edRows(r.ed, head, [note, rg.node, delay.node, memo.node,
         el('div', { class: 'adm-prevbox' }, [el('p', { class: 'adm-hint', text: '訪問者に見える表示' }), prev]),
         el('div', { class: 'btn-row' }, [save]), msg]);
       var tr = tracker(function (sg) {
@@ -1461,7 +1466,7 @@
       for (var k in rows) {
         var r = rows[k];
         badgeOf(r);
-        if (ev && ev.type === 'edits') { r.li.querySelector('.adm-row-t').textContent = pname(r.p); nameBtn(r); }
+        if (ev && ev.type === 'edits') { r.li.querySelector('.adm-row-t').textContent = pname(r.p); if (r.form) r.ed.querySelector('.adm-ed-t').textContent = pname(r.p); nameBtn(r); }
         if (ev && ev.type === 'stage' && r.form && !r.ed.hidden && ev.ids.indexOf(k) >= 0) { var sg = L.stage(k); r.form.tr.changed(sg, sg ? sg.at : null); }
       }
     };
@@ -1475,12 +1480,12 @@
     var add = el('button', { type: 'button', class: 'btn primary adm-new', 'data-act': 'new' }, [ic('plus'), '新しいお知らせを作る']);
     var formBox = el('div', { class: 'adm-editor adm-newsform', hidden: true });
     var list = el('ul', { class: 'adm-rows adm-news' });
-    // (the list's tab comes first; the form's tab shows while a notice is open in it)
-    // (the list's message stays the section's own child, above the list: what a hide or a delete did is read there)
-    // (and under the list's heading, as on the phone before: the heading is the section's child too, and on a PC it
-    // shows with the list's part only: admin-pc.css)
-    var listPart = part(s, 'list', 'お知らせの一覧', [list]);
-    append(s.node, [add, part(s, 'form', '編集中のお知らせ', [formBox]), el('h3', { class: 'adm-sub adm-news-h', text: 'お知らせの一覧' }), listMsg, listPart]);
+    // (the list's tab comes first; the form's tab shows while a notice is open in it; 「新しいお知らせを作る」 at the right
+    // of the section's heading row)
+    // (the list's message stays above the list: what a hide or a delete did is read there)
+    var listPart = part(s, 'list', 'お知らせの一覧', [el('h3', { class: 'adm-sub adm-news-h', text: 'お知らせの一覧' }), listMsg, list]);
+    s.inHead = [add];
+    append(s.node, [part(s, 'form', '編集中のお知らせ', [formBox]), listPart]);
     s.subHidden('form', true);
     add.addEventListener('click', function () { leaveForm().then(function (ok) { if (ok) openForm(null); }); });
     var form = null, removing = null;
@@ -1578,7 +1583,7 @@
       // (the trial: no 英訳を作成; said where its button would be)
       var tsbx = SB ? el('p', { class: 'adm-hint adm-trsbx', text: 'お試し版では「英訳を作成」は使えません。英語の欄に直接入力してください。' }) : null;
       var pvJa = el('div', { class: 'adm-pv' }), pvEn = el('div', { class: 'adm-pv', lang: 'en' });
-      // (on a phone the preview of the whole notice is far below: each body has its own under it, as visitors read it)
+      // (the preview of each body under it: not shown, the preview of the whole notice is beside the form, admin-pc.css)
       function bodyPv(lang) {
         var box = el('div', { class: 'adm-fmtpv-v' });
         return { box: box, node: el('div', { class: 'adm-fmtpv adm-fmtpv-narrow', 'aria-hidden': 'true' }, [el('p', { class: 'adm-hint adm-fmtpv-h', text: '訪問者に見える表示' }), box]), lang: lang };
@@ -1589,8 +1594,7 @@
         bp.node.hidden = !v;
         if (v) bp.box.appendChild(el('div', { class: 'nw-dbody', lang: bp.lang }, G.fmt.nodes(v)));
       }
-      append(formBox, [
-        el('div', { class: 'adm-form-head' }, [title, closeBtn('お知らせの編集を閉じる', function () { leaveForm().then(function (ok) { if (ok) closeForm(); }); })]),
+      edRows(formBox, el('div', { class: 'adm-form-head' }, [title, closeBtn('お知らせの編集を閉じる', function () { leaveForm().then(function (ok) { if (ok) closeForm(); }); })]), [
         note, cat.node, ti.node, bo.node, bpJa.node, pk.node,
         el('fieldset', { class: 'adm-en' }, [
           el('legend', { class: 'adm-label', text: '英語（任意）' }),
@@ -1728,7 +1732,6 @@
 
       tr.load(editing);
       syncActs();
-      if (!isWide()) formBox.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
       focusEl(title);
     }
 
@@ -1925,7 +1928,7 @@
     };
     return s;
   }
-  /* The map as visitors see it, at the right of the switch (PC) or under it (phone). It is drawn by the guide's own map
+  /* The map as visitors see it, at the right of the switch. It is drawn by the guide's own map
      code (G.map.copy, app.js) in a picture of its own: with the rain programme as it is now, or, as a preview that saves
      nothing, as it will be once switched. It starts at the places that change (the old places and the rain venues of the
      projects that move: the lawn of 4A and 4B and 第1体育館), or shows the whole floor, and follows the switch, from this
@@ -1963,8 +1966,7 @@
     function setPreview(v) { if (preview === v) return; preview = v; dirty = true; words(); later(); }
     function setWhole(v) { if (whole === v) return; whole = v; dirty = true; words(); later(); }
     function shortName(id) { var pl = G.placeById[id]; return pl ? pl.short || pl.name : ''; }
-    /* The line above the map: what it shows, and how that stands to what visitors see (admin-pc.css: after it on a PC,
-       on a line of its own on a phone, so that the map does not move when the preview is turned on or off). */
+    /* The line above the map: what it shows, and how that stands to what visitors see (admin-pc.css: after it). */
     function words() {
       var r = on(), shown = preview ? !r : r, label = shown ? '雨天時' : '晴天時';
       clear(state);
@@ -2121,7 +2123,7 @@
       var save = actBtn('保存', 'primary', doSave);
       var reset = actBtn('もとの掲載内容に戻す', '', doReset);
       save.setAttribute('data-act', 'save');
-      append(edBox, [projectHead(p, function () { leave().then(function (ok) { if (ok) close(); }); }), note].concat(fields.map(function (f) { return f.box; })).concat([el('div', { class: 'btn-row' }, [save, reset]), msg]));
+      edRows(edBox, projectHead(p, function () { leave().then(function (ok) { if (ok) close(); }); }), [note].concat(fields.map(function (f) { return f.box; })).concat([el('div', { class: 'btn-row' }, [save, reset]), msg]));
       // the printed words written again are no correction (they are saved as an empty field): so they count here too
       // (the printed words as they are: no correction; with formatting also as GUIDE.fmt.escape writes them)
       function fixOf(f, v) { var p0 = pr[f.key] || ''; return v === p0 || (f.fmt && v === G.fmt.escape(p0)) ? '' : v; }
@@ -2244,7 +2246,7 @@
       save.setAttribute('data-act', 'save');
       var drop = el('button', { type: 'button', class: 'btn', hidden: true, text: '選んだ画像をやめる' });
       var remove = actBtn('画像を外す', 'adm-danger-t', doRemove);
-      append(edBox, [projectHead(p, function () { leave().then(function (ok) { if (ok) close(); }); }), note, nowFig,
+      edRows(edBox, projectHead(p, function () { leave().then(function (ok) { if (ok) close(); }); }), [note, nowFig,
         el('div', { class: 'adm-filerow' }, [file, pickBtn, el('p', { class: 'adm-hint', text: 'スマートフォンでは、写真の一覧かカメラから選べます。保存するときに、600×600ピクセルの正方形に縮小し、撮影場所などの情報は取り除きます。' })]),
         cropBox, alt.node, el('div', { class: 'btn-row' }, [save, drop, remove]), msg]);
       var crop = null, srcUrl = null, uploaded = null, saving = false, removing = false;
@@ -2447,13 +2449,12 @@
       // (a view built again since: this one is gone)
       if (sections.indexOf(s) < 0) return;
       s.node.hidden = !a;
-      if (s.chip) s.chip.hidden = !a;
       if (s.tab) s.tab.hidden = !a;
+      syncGaps();
       // (the tab of a section that goes away gives way to the first one)
       if (!a && curTab === s.key) showTab(firstTab());
       // (the tab asked for before the images were known: 企画の画像 kept from before a reload)
       if (a && wantTab === s.key) showTab(s.key);
-      chipNow();
     };
     return s;
   }
@@ -2542,7 +2543,8 @@
       if (!q) return;
       var ids = Object.keys(ptrs);
       if (ids.length === 1) {
-        var per = side() / (frame.clientWidth || 1);
+        // (the pointer's move on the screen, against the square as it shows: the view may be scaled down, fitView)
+        var per = side() / (frame.getBoundingClientRect().width || frame.clientWidth || 1);
         st.cx -= (e.clientX - q.x) * per;
         st.cy -= (e.clientY - q.y) * per;
       } else if (ids.length === 2) {
@@ -2618,16 +2620,15 @@
   }
   function aboutSection() {
     var s = section('about', '表示される範囲', null);
-    // the GitHub copy: on a wide screen, the box that says where it saves stands in a tab of its own here (moved in by
-    // placeAll); on a phone it stays at the top of the view as before
+    // the GitHub copy: the box that says where it saves stands in a tab of its own here (moved in by arrange)
     if (GH) s.node.appendChild(part(s, 'gh', '保存先（GitHub）', []));
     s.node.appendChild(part(s, 'about', '表示される範囲', [el('h3', { class: 'adm-sub adm-wideonly', text: '表示される範囲' }), el('ul', { class: 'note-list adm-about' }, (GH ? GH.about() : (SB ? [
       'お試し版です。ここで保存した内容は、このブラウザの中にだけ保存され、このブラウザで開いたガイドの画面（同じブラウザのほかのタブも）にだけ表示されます。',
       '本番のガイド（claude.ai で公開しているガイドと GitHub Pages のコピー）には、何も保存されず、何も反映されません。ほかの人の端末にも表示されません。',
       '画像は1枚300KBまで、お試しの変更は全部で約400万文字分まで保存できます（ブラウザによっては、もっと少なくなります）。いっぱいになったときは、何も保存せずにそのことをお知らせします。',
       'お試し版では「英訳を作成」は使えません。英語の欄には直接入力できます。',
-      '上の「役割を試す」で、総務・各セクションのサブリーダー・企画責任者のそれぞれに見える管理画面を試せます。お試し版にはログインがないため、メンバーの登録とパスワードの変更は試せません。',
-      '上の「お試しの変更をすべて消す」で、お試しで保存した内容をすべて消して、パンフレットのとおりの表示に戻せます。'
+      '左下の「役割を試す」で、総務・各セクションのサブリーダー・企画責任者のそれぞれに見える管理画面を試せます。お試し版にはログインがないため、メンバーの登録とパスワードの変更は試せません。',
+      '左下の「お試しの変更をすべて消す」で、お試しで保存した内容をすべて消して、パンフレットのとおりの表示に戻せます。'
     ] : [
       'ここで保存した内容は、claude.ai にログインしてこのガイドを開いている方に、すぐに表示されます。',
       'ログインしていない方や、claude.ai の外で開いたガイド（1つのファイルにまとめたものなど）には、パンフレットの内容だけが表示されます。',
@@ -2663,10 +2664,7 @@
   var BOARD_IDLE_MS = TEST.boardIdleMs > 0 ? TEST.boardIdleMs : 2 * 60 * 60000;
   var boardSec = null;
   function boardShowing() {
-    if (!boardSec || !boardSec.node.isConnected) return false;
-    if (isWide()) return curTab === 'board';
-    var r = boardSec.node.getBoundingClientRect();
-    return r.bottom > 0 && r.top < window.innerHeight;
+    return !!boardSec && boardSec.node.isConnected && curTab === 'board';
   }
   var viewWho = null;          // the member this view was built for (null: no members yet, or no members' list)
   var imgPid = null;           // the project whose image editor is open (LIVE.limitTo's question for the files)
@@ -2813,25 +2811,21 @@
     return {
       el: el, ic: ic, clear: clear, nid: nid, focusEl: focusEl, report: report, pname: pname, dayText: dayText,
       section: section, part: part, run: run, say: say, msgBox: msgBox, textField: textField, radios: radios, checkbox: checkbox,
-      firstProblem: firstProblem, ask: ask, tabRow: tabRow, selectIn: selectIn, isWide: isWide,
+      firstProblem: firstProblem, ask: ask, tabRow: tabRow, selectIn: selectIn,
       who: boardWho(), mine: mine, myProjects: myProjects, sandbox: SB, badge: function (n) { boardBadge(n); }
     };
   }
-  // the number of unread threads: after 掲示板 in its tab and its chip (●3), and at the start of the page's title
+  // the number of unread threads: after 掲示板 in its item of the menu (●3), and at the start of the page's title
   var boardUnread = 0, baseTitle = null;
   function boardBadge(n) {
     boardUnread = n;
     if (baseTitle === null) baseTitle = doc.title.replace(/^\(\d+\+?\) /, '');
     doc.title = (n ? '(' + (n > 99 ? '99+' : n) + ') ' : '') + baseTitle;
-    if (!boardSec) return;
-    [boardSec.tab, boardSec.chip].forEach(function (b) {
-      if (!b) return;
-      var label = b === boardSec.tab ? boardSec.tabLabel || '掲示板' : '掲示板';
-      clear(b);
-      b.appendChild(doc.createTextNode(label));
-      if (n) b.appendChild(el('span', { class: 'bd-badge' }, [el('span', { 'aria-hidden': 'true', text: n > 99 ? '99+' : String(n) }), el('span', { class: 'vh', text: '（未読 ' + n + '件）' })]));
-    });
-    chipNow();
+    var b = boardSec ? boardSec.tab : null;
+    if (!b) return;
+    clear(b);
+    b.appendChild(doc.createTextNode(boardSec.tabLabel || '掲示板'));
+    if (n) b.appendChild(el('span', { class: 'bd-badge' }, [el('span', { 'aria-hidden': 'true', text: n > 99 ? '99+' : String(n) }), el('span', { class: 'vh', text: '（未読 ' + n + '件）' })]));
   }
   // a member who is not 総務 writes their own document only, and in it only the password (pw, mustChange, pwAt, at):
   // never their name, 所属, 権限 or projects, and never its removal
@@ -3253,7 +3247,8 @@
     var form = el('form', { class: 'agh-form adm-ownform', method: 'post', action: '#admin', novalidate: true }, [user, cur.node, a.node, b.node, el('div', { class: 'btn-row' }, [go]), msg]);
     form.addEventListener('submit', function (e) { e.preventDefault(); go.click(); });
     enterSends(form, go);
-    return part(s, 'own', '自分のパスワード', [el('h3', { class: 'adm-sub', text: '自分のパスワードを変更' }), form]);
+    // (its heading says again the name of the item or of the rounded tab, 自分のパスワード: for screen readers only)
+    return part(s, 'own', '自分のパスワード', [el('h3', { class: 'adm-sub adm-dup', text: '自分のパスワードを変更' }), form]);
   }
   function ownSection() {
     var s = section('own', '自分のパスワード', 'ログインに使うパスワードを変更します。パスワードはどこにも保存されません。再設定が必要な場合は総務までお問い合わせください。');
@@ -3412,17 +3407,18 @@
     // words of an earlier try go once something is typed again
     addForm.addEventListener('input', function () { if (/\berr\b/.test(addMsg.className)) say(addMsg, ''); });
 
-    append(s.node, [
-      part(s, 'list', 'メンバーの一覧', [el('h3', { id: cid, class: 'adm-sub', tabindex: '-1', text: 'メンバーの一覧' }), warn, soft, badLine, pendLine, listMsg, el('div', { class: 'adm-mwrap' }, table), given,
-        el('h3', { class: 'adm-sub adm-madd-h', text: 'メンバーを追加' }), addForm, addMsg]),
-      ownPart(s)
-    ]);
+    // (the list and the row that adds a member are tabs of their own: the table scrolls in its own pane. The password
+    // given to a member shows in the tab where it was made: under the table after a reset, beside the row after an add)
+    var listPart = part(s, 'list', 'メンバーの一覧', [el('h3', { id: cid, class: 'adm-sub', tabindex: '-1', text: 'メンバーの一覧' }), warn, soft, badLine, pendLine, listMsg, el('div', { class: 'adm-mwrap' }, table)]);
+    var addPart = part(s, 'add', 'メンバーを追加', [el('h3', { class: 'adm-sub adm-madd-h', text: 'メンバーを追加' }), el('div', { class: 'adm-maddrow' }, [el('div', { class: 'adm-maddcol' }, [addForm, addMsg])])]);
+    append(s.node, [listPart, addPart, ownPart(s)]);
     var tok = null;
     if (M.token) { tok = tokenPart(s); s.node.appendChild(tok.node); }
 
     // the password given to a new member (or set again): shown once, in a field of its own, until the admin leaves
     function showGiven(who, pw, words, reset) {
       clear(given);
+      if (reset) listPart.appendChild(given); else addPart.querySelector('.adm-maddrow').appendChild(given);
       var id = nid('given');
       var f = el('input', { id: id, class: 'adm-input adm-given-pw', type: 'text', readonly: true, autocomplete: 'off', spellcheck: 'false' });
       f.value = pw;
@@ -3655,15 +3651,16 @@
   }
 
   /* ---------------------------------------------------------------- sections and the view */
-  // A section has a heading, its lead and its parts. One section shows at a time (showTab): on a phone the one of the
-  // chosen chip at the top, every part of it one under the other; on a PC (PC_Q: a wide and tall enough window) the one
-  // of the bar of tabs, and the row of rounded tabs under the breadcrumb one part of it (showSub); the parts lay their
-  // contents out side by side.
+  // The view is for a PC only, and shows as on a PC also on a phone (fitView): one screen, the page itself does not
+  // scroll. At the left the menu: the guide's logo, the name of the system and the state of the store; the sections as a
+  // column of tabs (only the ones of the role, as build() chooses them); at its foot the trial's line, who is working,
+  // where it saves, 「ロック」 and 「ガイドに戻る」. At the right the chosen section alone (showTab): its heading row (its
+  // name, its rounded tabs, its own buttons) and its body, whose lists and editors scroll in their own panes.
   function section(key, title, lead) {
     var hid = 'adm-' + key + '-h';
     var h = el('h2', { id: hid, class: 'adm-h', tabindex: '-1', text: title });
     var node = el('section', { class: 'panel adm-sec', id: 'adm-' + key, 'aria-labelledby': hid }, [h, lead ? el('p', { class: 'adm-lead', text: lead }) : null]);
-    var s = { key: key, label: title, node: node, head: h, draw: null, chip: null, tab: null, parts: [], sub: null, subRow: null };
+    var s = { key: key, label: title, node: node, head: h, draw: null, tab: null, parts: [], sub: null, subRow: null, inHead: null, body: null };
     // the number of rows of a list, in the name of its tab: いま表示している状況（3）
     s.count = function (pk, n) {
       var pt = partOf(s, pk);
@@ -3685,33 +3682,34 @@
     return node;
   }
   function partOf(s, key) { for (var i = 0; i < s.parts.length; i++) if (s.parts[i].key === key) return s.parts[i]; return null; }
-  // on a PC, the empty place of an editor before a project is chosen says what to do (CSS shows it there only)
+  // the empty place of an editor before a project is chosen says what to do
   function pickHint(t) { return el('p', { class: 'adm-pickhint', text: t }); }
 
-  var PC_Q = '(min-width: 900px) and (min-height: 540px)';
-  var pcQuery = window.matchMedia ? window.matchMedia(PC_Q) : null;
-  function isWide() { return !!(pcQuery && pcQuery.matches); }
-  var tabs = null, crumbs = null, pchead = null, ghPanel = null, curTab = null, wideNow = null, wantTab = null;
-  var TAB_KEY = 'sfcfes35.admTab';
+  var tabs = null, side = null, ghPanel = null, curTab = null, wantTab = null;
+  // (the section and the rounded tab chosen last, for this tab of the browser: the view built again opens there)
+  var TAB_KEY = 'sfcfes35.admTab', SUB_KEY = 'sfcfes35.admSub';
+  // the groups of the menu, a hairline between them: the projects | the day's notices | the board | who and what
+  var GROUP = { status: 1, edits: 1, images: 1, stage: 2, news: 2, rain: 2, board: 3, members: 4, own: 4, about: 4 };
   function setRole(n, role, label) {
     if (role) { n.setAttribute('role', role); if (label) n.setAttribute('aria-labelledby', label); }
     else { n.removeAttribute('role'); n.removeAttribute('aria-labelledby'); }
   }
-  // A row of tabs (role tablist): the arrow keys, Home and End move along it and open the tab they reach (the others
-  // are out of the Tab order: tabindex -1).
-  function tabRow(cls, label, items, onPick) {
-    var row = el('div', { class: cls, role: 'tablist', 'aria-label': label });
+  // A row of tabs (role tablist): the arrow keys (up and down in the menu, which is a column), Home and End move along
+  // it and open the tab they reach (the others are out of the Tab order: tabindex -1).
+  function tabRow(cls, label, items, onPick, column) {
+    var row = el('div', { class: cls, role: 'tablist', 'aria-label': label, 'aria-orientation': column ? 'vertical' : null });
     items.forEach(function (it) {
       var b = el('button', { type: 'button', role: 'tab', id: it.id, 'aria-controls': it.controls, 'aria-selected': 'false', tabindex: '-1', class: it.cls || null, text: it.label });
       b.addEventListener('click', function () { onPick(it.key, b); });
       it.btn = b;
       row.appendChild(b);
     });
+    var next = column ? 'ArrowDown' : 'ArrowRight', prev = column ? 'ArrowUp' : 'ArrowLeft';
     row.addEventListener('keydown', function (e) {
       var all = $$('[role="tab"]', row).filter(function (b) { return !b.hidden; });
       var i = all.indexOf(doc.activeElement);
       if (i < 0) return;
-      var j = e.key === 'ArrowRight' ? (i + 1) % all.length : e.key === 'ArrowLeft' ? (i - 1 + all.length) % all.length
+      var j = e.key === next ? (i + 1) % all.length : e.key === prev ? (i - 1 + all.length) % all.length
         : e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : -1;
       if (j < 0) return;
       e.preventDefault();
@@ -3727,12 +3725,14 @@
       b.tabIndex = on ? 0 : -1;
     });
   }
-  // the section of a tab of the top bar (focus: the tab keeps the focus when it was used by the keyboard)
+  function secOf(key) { for (var i = 0; i < sections.length; i++) if (sections[i].key === key) return sections[i]; return null; }
+  // the section shown first: the first of the menu (企画の状況)
+  function firstTab() { return sections[0].key; }
+  // the section of an item of the menu (the item keeps the focus when it was used by the keyboard)
   function showTab(key) {
-    var s = null;
-    sections.forEach(function (x) { if (x.key === key) s = x; });
-    // (a tab that is not there yet, 企画の画像 before the images are known, gives way to the first one: the one asked for
-    // is kept, and opens when it comes: s.assets)
+    var s = secOf(key);
+    // (an item that is not there yet, 企画の画像 before the images are known, gives way to the first one: the one asked
+    // for is kept, and opens when it comes: s.assets)
     if (!s || (s.tab && s.tab.hidden)) { wantTab = key; s = secOf(firstTab()); }
     else {
       wantTab = null;
@@ -3742,136 +3742,119 @@
     curTab = s.key;
     sections.forEach(function (x) { x.node.classList.toggle('adm-off', x !== s); });
     if (tabs) selectIn(tabs, s.tab);
-    if (toc) selectIn(toc, s.chip);
-    if (!s.sub) showSub(s, firstSub(s)); else syncCrumbs();
-    if (isWide() && view.scrollTop > 0) view.scrollTop = 0;
-    if (!isWide()) phoneTop(s);
+    if (!s.sub) showSub(s, keptSub(s) || firstSub(s));
     if (s.shown) { try { s.shown(); } catch (e) { report(e); } }
     poke();
   }
-  function secOf(key) { for (var i = 0; i < sections.length; i++) if (sections[i].key === key) return sections[i]; return null; }
-  // the section shown first: on a phone the board (the user's choice), on a PC the first tab
-  function firstTab() { return !isWide() && boardSec && sections.indexOf(boardSec) >= 0 ? boardSec.key : sections[0].key; }
-  // On a phone the chips at the top are tabs too: the chosen section alone shows. When the view was scrolled down into
-  // the one before, it goes back to the top of the new one (under the bar and the chips), and its chip comes into the
-  // row's sight.
-  function phoneTop(s) {
-    if (!main || main.hidden || view.hidden) return;
-    var vr = view.getBoundingClientRect(), pad = parseFloat(window.getComputedStyle(view).scrollPaddingTop) || 0;
-    var dy = s.node.getBoundingClientRect().top - vr.top - pad;
-    if (dy < -1) view.scrollBy({ top: dy, behavior: 'auto' });
-    chipInSight(s.chip);
-  }
-  // (the chosen chip back in the row's sight after the row changed: a chip shown or hidden, a badge before it)
-  function chipNow() { if (toc && curTab && !isWide() && secOf(curTab)) chipInSight(secOf(curTab).chip); }
-  function chipInSight(c) {
-    if (!toc || !c || toc.scrollWidth <= toc.clientWidth) return;
-    var tr = toc.getBoundingClientRect(), cr = c.getBoundingClientRect();
-    if (cr.left < tr.left + 16) toc.scrollLeft += cr.left - tr.left - 16;
-    else if (cr.right > tr.right - 16) toc.scrollLeft += cr.right - tr.right + 16;
-  }
-  // a way to another section (a link, a note): its tab or chip opens it. The focus goes to its tab on a PC, and on a
-  // phone to its heading (the start of what was asked for)
-  function goSec(key) {
-    var s = secOf(key);
-    if (!s) return;
-    showTab(key);
-    focusEl(isWide() ? s.tab : s.head);
-  }
-  // (a chip chosen on a phone keeps the focus while it is in sight; on a short screen the row scrolls away with the page,
-  // and the focus goes to the section's heading)
-  function chipGone(c) {
-    var r = c.getBoundingClientRect(), v = view.getBoundingClientRect();
-    return r.bottom <= v.top + (bar ? bar.offsetHeight : 0) || r.top >= v.bottom;
-  }
   function firstSub(s) { for (var i = 0; i < s.parts.length; i++) if (!s.parts[i].off) return s.parts[i].key; return null; }
+  function subsKept() { try { return JSON.parse(window.sessionStorage.getItem(SUB_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function keptSub(s) { var k = subsKept()[s.key], pt = k ? partOf(s, k) : null; return pt && !pt.off ? k : null; }
   function showSub(s, key) {
     var pt = partOf(s, key) || partOf(s, firstSub(s));
-    if (!pt) { s.sub = null; syncCrumbs(); return; }
+    if (!pt) { s.sub = null; return; }
     s.sub = pt.key;
     s.parts.forEach(function (x) { x.node.classList.toggle('adm-off', x !== pt); });
     if (s.subRow) selectIn(s.subRow, pt.tab);
-    syncCrumbs();
+    if (s.onSub) s.onSub(pt.key);
+    if (s.parts.length > 1) {
+      var kept = subsKept();
+      kept[s.key] = pt.key;
+      try { window.sessionStorage.setItem(SUB_KEY, JSON.stringify(kept)); } catch (e) { /* this visit only */ }
+    }
   }
-  // 管理画面 › 企画の状況 › 状況を設定
-  function syncCrumbs() {
-    if (!crumbs || !curTab) return;
-    var s = null;
-    sections.forEach(function (x) { if (x.key === curTab) s = x; });
-    var pt = s && s.sub && s.parts.length > 1 ? partOf(s, s.sub) : null;
-    var ol = crumbs.firstChild;
-    clear(ol);
-    // (it starts at the admin's own top: the way out to the guide is 「ガイドに戻る」 in the header, not a link here,
-    // so the next stop of the Tab key after the bar of tabs is the row of rounded tabs)
-    var items = [el('span', { text: '管理画面' }), el('span', { text: s ? s.tabLabel || s.label : '' })];
-    if (pt) items.push(el('span', { text: pt.label }));
-    items.forEach(function (n, i) {
-      if (i === items.length - 1) n.setAttribute('aria-current', 'page');
-      ol.appendChild(el('li', null, n));
+  // the separators of the menu: a hairline above the first item of each group after the first (the items shown)
+  function syncGaps() {
+    if (!tabs) return;
+    var last = 0;
+    sections.forEach(function (s) {
+      if (!s.tab) return;
+      var g = GROUP[s.key] || 9;
+      s.tab.classList.toggle('adm-tab-gap', !s.tab.hidden && last > 0 && g !== last);
+      if (!s.tab.hidden) last = g;
     });
   }
-  // the parts that live in two places: the bar (on a phone at the top of the view, on a PC in the header's right
-  // column) and, on the GitHub copy, the box that says where it saves (on a phone at the top of the view, on a PC in
-  // the tab 表示される範囲). The roles of the tabs' panels are set only where the tabs show.
+  // the roles of the tabs' panels, and on the GitHub copy the box that says where it saves (in the tab of its own of
+  // 保存先と表示範囲)
+  function arrange() {
+    sections.forEach(function (s) {
+      setRole(s.node, 'tabpanel', 'adm-tab-' + s.key);
+      s.parts.forEach(function (pt) { setRole(pt.node, s.parts.length > 1 && pt.tab ? 'tabpanel' : null, s.parts.length > 1 && pt.tab ? pt.tab.id : null); });
+    });
+    if (ghPanel) {
+      var about = null;
+      sections.forEach(function (x) { if (x.key === 'about') about = partOf(x, 'gh'); });
+      if (about) about.node.appendChild(ghPanel);
+    }
+  }
   function placeAll() {
     if (!root) return;
-    var w = isWide();
-    if (w !== wideNow) {
-      wideNow = w;
-      root.classList.toggle('adm-pc', w);
-      if (bar && pchead) {
-        if (w) pchead.querySelector('.adm-ph-col').insertBefore(bar, pchead.querySelector('.adm-ph-col').firstChild);
-        else root.insertBefore(bar, root.firstChild);
-      }
-      sections.forEach(function (s) {
-        // (on a phone the panel of a chip, named by its heading)
-        setRole(s.node, 'tabpanel', w ? 'adm-tab-' + s.key : 'adm-' + s.key + '-h');
-        s.parts.forEach(function (pt) { setRole(pt.node, w && s.parts.length > 1 ? 'tabpanel' : null, w && s.parts.length > 1 ? pt.tab.id : null); });
-      });
-      // the board: first on a phone (the user's choice); on a PC its tab stays in the order of the tabs
-      if (boardSec && main && toc) {
-        var bi = sections.indexOf(boardSec), next = w ? sections[bi + 1] : sections[0];
-        if (next && next !== boardSec) { main.insertBefore(boardSec.node, next.node); toc.insertBefore(boardSec.chip, next.chip); }
-      }
-      // (the chosen chip in the row's sight, the row in its new order)
-      if (!w && toc && curTab) { toc.scrollLeft = 0; chipNow(); }
-      if (ghPanel && main) {
-        var about = null;
-        sections.forEach(function (x) { if (x.key === 'about') about = partOf(x, 'gh'); });
-        if (w && about) about.node.appendChild(ghPanel);
-        else main.insertBefore(ghPanel, main.firstChild);
-      }
-    }
-    doc.documentElement.classList.toggle('adm-pc-on', w && G.tab() === 'admin');
     syncHead();
-    stickH();
+    fitView();
   }
-  // The bar (and, where the screen is tall enough, the row of sections under it) stays at the top of the view: what is
-  // scrolled into view or focused lands below them (scroll-padding of the view, from their height). On a PC the bar of
-  // tabs does.
-  var toc = null;
-  function stickH() {
-    // (a hidden view measures nothing: it is measured again when it shows)
-    if (view.hidden) return;
-    if (isWide()) {
-      var th = tabs && main && !main.hidden ? tabs.offsetHeight : 0;
-      view.style.setProperty('--adm-bar-h', '0px');
-      view.style.setProperty('--adm-stick-h', th + 'px');
-      return;
+
+  /* ---------------------------------------------------------------- the size of a PC, also on a phone */
+  // The view is laid out for a PC window 1280 px wide (wider: its panes grow). On a phone (or in any narrower window) the
+  // same layout shows, not one made for the phone:
+  // - where the page is the whole tab of the browser, its viewport is set to that width while the view is open (the
+  //   phone shows the PC's page, smaller, and fingers can zoom it), and given back as it was to the guide when the view
+  //   is left (the guide stays as it is for visitors);
+  // - in a frame, where the viewport cannot be set (the viewer of the trial), or where a window stays narrower, the
+  //   view is drawn at 1280 px and scaled to the width it has (CSS zoom). The height it is given is the window's,
+  //   counted in the view's own scaled pixels, so that it fills the window (at least 560 px).
+  var PC_W = 1280, PC_MIN_H = 560;
+  var vpMeta = doc.querySelector('meta[name="viewport"]');
+  // (the guide's own: index.html may have set the PC's width before this ran, for an address of the view, and keeps
+  // the guide's own in admVp)
+  var vpGuide = doc.documentElement.admVp || (vpMeta ? vpMeta.getAttribute('content') : null);
+  function pcViewport(on) {
+    if (!vpMeta || !vpGuide) return;
+    var pc = 'width=' + PC_W, now = vpMeta.getAttribute('content');
+    if (on) { if (now !== pc) vpMeta.setAttribute('content', pc); return; }
+    if (now === vpGuide) return;
+    vpMeta.setAttribute('content', vpGuide);
+    // (a browser that keeps the PC's scale for the guide: once at the scale of 1, then free again)
+    var vv = window.visualViewport;
+    if (vv && Math.abs(vv.scale - 1) > 0.01) {
+      vpMeta.setAttribute('content', vpGuide + ', maximum-scale=1');
+      window.setTimeout(function () { if (vpMeta.getAttribute('content') === vpGuide + ', maximum-scale=1') vpMeta.setAttribute('content', vpGuide); }, 60);
     }
-    if (!bar || !bar.offsetHeight) return;
-    var h = bar.offsetHeight, t = toc && window.getComputedStyle(toc).position === 'sticky' ? toc.offsetHeight : 0;
-    view.style.setProperty('--adm-bar-h', h + 'px');
-    view.style.setProperty('--adm-stick-h', h + t + 'px');
   }
-  window.addEventListener('resize', function () { if (root) placeAll(); });
-  if (pcQuery) {
-    var onQ = function () { if (root) placeAll(); };
-    if (pcQuery.addEventListener) pcQuery.addEventListener('change', onQ); else if (pcQuery.addListener) pcQuery.addListener(onQ);
+  function fitView() {
+    if (!root) return;
+    var on = G.tab() === 'admin';
+    // the guide's bars step aside while the view shows (app.css and admin-pc.css, html.adm-pc-on)
+    doc.documentElement.classList.toggle('adm-pc-on', on);
+    if (!on || view.hidden) return;
+    var w = doc.documentElement.clientWidth || window.innerWidth || PC_W;
+    var cs = window.getComputedStyle(view);
+    var h = view.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+    var z = w < PC_W ? Math.floor(w / PC_W * 10000) / 10000 : 1;
+    root.style.zoom = z < 1 ? String(z) : '';
+    root.style.width = z < 1 ? PC_W + 'px' : '';
+    root.style.setProperty('--adm-h', Math.max(PC_MIN_H, Math.floor(h / z)) + 'px');
+    root.classList.toggle('adm-zoomed', z < 1);
   }
-  // the PC header: the guide's logo, the title, and at the right the state of the store, where it saves and who is
-  // working, and the way back to the guide (and, on the GitHub copy, 「ロック」)
-  function headPC() {
+  window.addEventListener('resize', function () { if (root) fitView(); });
+  // An address of a section, #admin-<key> (as #admin-board): the view opens there. The address then becomes #admin
+  // again (the sections are not addresses of the guide: changing them does not write the address)
+  function hashKey() {
+    var m = /^#admin-([a-z]+)$/.exec(location.hash || '');
+    if (!m) return null;
+    try { window.history.replaceState(window.history.state, '', '#admin'); } catch (e) { /* the address stays */ }
+    return m[1];
+  }
+  var askedTab = null;
+  function takeHash() {
+    var k = hashKey();
+    if (!k) return;
+    if (main && secOf(k)) showTab(k);
+    else askedTab = k;
+  }
+  window.addEventListener('hashchange', function () { if (G.tab() === 'admin') takeHash(); });
+
+  // the column at the left: the guide's logo, the name of the system (the state of the store comes under it once the
+  // view is built), the menu, and at its foot who is working, where it saves, 「ロック」 and the way back to the guide
+  function sideMenu() {
     var back = el('button', { type: 'button', class: 'adm-ph-act' }, [ic('exit'), el('span', { text: 'ガイドに戻る' })]);
     back.addEventListener('click', function () { G.go('home'); });
     var lock = null;
@@ -3884,21 +3867,24 @@
         if (b) b.click();
       });
     }
-    return el('header', { class: 'adm-ph' }, [
-      el('a', { class: 'adm-ph-logo', href: '#home', 'aria-label': '文化祭ガイド Canvas のホームへ' }, el('img', { src: 'img/canvas-logo.svg', width: '671', height: '451', alt: '' })),
-      el('div', { class: 'adm-ph-title' }, [
-        el('h1', { class: 'adm-ph-h' }, el('span', { class: 'adm-ph-sub', text: 'SFC文化祭基幹管理システム' }))
+    return el('div', { class: 'adm-ph' }, [
+      el('header', { class: 'adm-ph-head' }, [
+        el('a', { class: 'adm-ph-logo', href: '#home', 'aria-label': '文化祭ガイド Canvas のホームへ' }, el('img', { src: 'img/canvas-logo.svg', width: '671', height: '451', alt: '' })),
+        el('div', { class: 'adm-ph-title' }, [
+          el('h1', { class: 'adm-ph-h' }, el('span', { class: 'adm-ph-sub', text: 'SFC文化祭基幹管理システム' }))
+        ])
       ]),
-      el('div', { class: 'adm-ph-col' }, [
-        el('p', { class: 'adm-ph-line adm-ph-where' }, [ic('store'), el('span')]),
+      el('div', { class: 'adm-nav' }),
+      el('div', { class: 'adm-ph-foot' }, [
         el('p', { class: 'adm-ph-line adm-ph-who' }, [ic('user'), el('span')]),
-        el('div', { class: 'adm-ph-acts' }, [back, lock])
+        el('p', { class: 'adm-ph-line adm-ph-where' }, [ic('store'), el('span')]),
+        el('div', { class: 'adm-ph-acts' }, [lock, back])
       ])
     ]);
   }
   function whoText(m) { return m.name + '（' + roleWord(m.role) + '）' + (m.role === 'proj' ? '・担当: ' + projNames(m.projects, 1) : ''); }
   function syncHead() {
-    if (!pchead) return;
+    if (!side) return;
     var gh = GH && L.github ? L.github : null, open = access === 'admin';
     var where = gh ? 'GitHub に保存' + (gh.repo && gh.repo().name ? '（' + gh.repo().name + '）' : '') : SB ? 'このブラウザにだけ保存（お試し版）' : 'claude.ai のガイドに保存';
     var who = !open ? (gh ? 'パスワードとトークンで入ります' : '確認しています') : gh ? ((gh.login && gh.login()) ? gh.login() + ' のトークン' : 'トークン確認済み') : SB ? 'お試し（ログインなし）・' + sbWhoText() : 'このガイドの編集者';
@@ -3908,27 +3894,28 @@
     if (m) who = whoText(m);
     else if (M && M.loggedIn() && M.mustChange() && M.me()) who = M.me().name + '（新しいパスワードを決めています）';
     else if (open && M && M.mode() === 'legacy') who += '（メンバー未登録）';
-    pchead.querySelector('.adm-ph-where span').textContent = where;
-    pchead.querySelector('.adm-ph-who span').textContent = who;
-    var lk = pchead.querySelector('.adm-ph-lock');
+    var ws = side.querySelector('.adm-ph-where span'), hs = side.querySelector('.adm-ph-who span');
+    ws.textContent = where;
+    hs.textContent = who;
+    // (the whole, where the narrow column cuts it with 「…」: admin-pc.css)
+    ws.title = where;
+    hs.title = who;
+    var lk = side.querySelector('.adm-ph-lock');
     if (lk) lk.hidden = !open || (!GH && !m);
-    if (whoRow) whoRow.querySelector('.adm-who-t').textContent = m ? 'ログイン中: ' + whoText(m) : '';
   }
-  var whoRow = null, bootNote = null;
   function build() {
     if (main) return;
     // who this view is for: it is built again when that changes (a lock, another member, a new 権限)
     viewWho = M && M.loggedIn() ? M.me() : sbWho();
     perfPid = null;
     L.limitTo(allowedPath);
-    // on a short screen the row of sections does not stay at the top: this takes the admin to it
-    var jump = el('button', { type: 'button', class: 'adm-jump', 'aria-label': '管理画面の項目へ移動' }, '項目');
-    bar = el('div', { class: 'adm-bar' }, [el('span', { class: 'adm-dot', 'aria-hidden': 'true' }), el('span', { class: 'adm-bar-t' }), el('span', { class: 'adm-bar-s' }), jump]);
-    root.insertBefore(bar, root.firstChild);
+    // the state of the store and of the last save, under the name of the system
+    bar = el('div', { class: 'adm-bar' }, [el('span', { class: 'adm-dot', 'aria-hidden': 'true' }), el('span', { class: 'adm-bar-t' }), el('span', { class: 'adm-bar-s' })]);
+    side.querySelector('.adm-ph-head').appendChild(bar);
     main = el('div', { class: 'adm-main' });
     var img = imagesSection();
     var stage = stageSection(), st0 = statusSection(), ed0 = editsSection();
-    // (the order of the tabs, and of the sections on a phone: the user's choice)
+    // (the order of the menu: the user's choice)
     // 企画責任者: their projects' status, corrections, images and performances (if any); 総務 and the サブリーダー: everything,
     // and 総務 (and 技術セクションサブリーダー) the members too (before the first 総務 is registered, everyone who gets in may register one)
     sections = [st0, ed0, img].concat(stage.empty ? [] : [stage]).concat(full() ? [newsSection(), rainSection()] : []);
@@ -3941,79 +3928,51 @@
     if (M && (RL.soumuLike(myRole()) || (myRole() === 'legacy' && !membersOn()))) sections.push(membersSection());
     else if (viewWho && M) sections.push(ownSection());
     sections.push(aboutSection());
-    var SHORT = { status: '状況', stage: 'ステージ', news: 'お知らせ', rain: '雨天', edits: '修正', images: '画像', board: '掲示板', members: 'メンバー', own: 'パスワード', about: '表示範囲' };
-    // the phone's row of chips: one chip per section, the chosen section alone shows (a row of tabs, as on a PC)
-    var chips = sections.map(function (s) { return { key: s.key, id: 'adm-chip-' + s.key, controls: 'adm-' + s.key, label: SHORT[s.key], cls: 'chip' }; });
-    toc = tabRow('chip-row adm-toc', '管理画面の項目', chips, function (k, c) {
-      showTab(k);
-      if (chipGone(c)) focusEl(secOf(k).head);
-    });
-    jump.addEventListener('click', function () {
-      toc.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
-      var on = $$('.chip', toc).filter(function (c) { return !c.hidden && c.getAttribute('aria-selected') === 'true'; })[0];
-      focusEl(on || $$('.chip', toc).filter(function (c) { return !c.hidden; })[0]);
-    });
-    sections.forEach(function (s, i) {
-      s.chip = chips[i].btn;
-      main.appendChild(s.node);
-    });
-    img.chip.hidden = true;
-    // the bar of tabs (PC): one tab per section, the same width each
+    sections.forEach(function (s) { main.appendChild(s.node); });
     var TABL = { about: GH ? '保存先と表示範囲' : '表示される範囲' };
     // (a 企画責任者 with one project: its editors are open from the start)
     if (viewWho && viewWho.role === 'proj' && viewWho.projects.length === 1) {
       var only = viewWho.projects[0];
       [st0, ed0, img].forEach(function (x) { try { x.openFor(only, true); } catch (e) { report(e); } });
     }
+    // the menu: one item per section
     var items = sections.map(function (s) { return { key: s.key, id: 'adm-tab-' + s.key, controls: 'adm-' + s.key, label: TABL[s.key] || s.label }; });
-    tabs = tabRow('adm-tabs', '管理画面の項目', items, function (k) { showTab(k); });
+    tabs = tabRow('adm-tabs', '管理画面の項目', items, function (k) { showTab(k); }, true);
     items.forEach(function (it, i) { sections[i].tab = it.btn; sections[i].tabLabel = it.label; });
     if (boardSec) boardBadge(boardUnread);
     img.tab.hidden = true;
-    crumbs = el('nav', { class: 'adm-crumbs', 'aria-label': '現在の位置' }, el('ol'));
-    // the rounded tabs of each section's parts (none where a section has one part)
     sections.forEach(function (s) {
-      if (s.parts.length < 2) return;
-      var its = s.parts.map(function (pt) { return { key: pt.key, id: 'adm-st-' + s.key + '-' + pt.key, controls: pt.node.id, label: pt.label }; });
-      s.subRow = tabRow('adm-subtabs', s.label + 'の項目', its, function (k) { showSub(s, k); });
-      its.forEach(function (it) { var pt = partOf(s, it.key); pt.tab = it.btn; it.btn.hidden = pt.off; if (pt.n !== null) s.count(pt.key, pt.n); });
-      // (a row has its chosen tab from the start, before its section is first shown)
-      selectIn(s.subRow, partOf(s, s.sub || firstSub(s)).tab);
-      var first = $$('.adm-part', s.node)[0];
-      // (before the first part, or before what stands above the parts: お知らせ's button, 企画の画像's line)
-      var before = s.key === 'news' || s.key === 'images' ? first.previousSibling : first;
-      s.node.insertBefore(s.subRow, before);
+      // the rounded tabs of each section's parts (none where a section has one part)
+      if (s.parts.length > 1) {
+        var its = s.parts.map(function (pt) { return { key: pt.key, id: 'adm-st-' + s.key + '-' + pt.key, controls: pt.node.id, label: pt.label }; });
+        s.subRow = tabRow('adm-subtabs', s.label + 'の項目', its, function (k) { showSub(s, k); });
+        its.forEach(function (it) { var pt = partOf(s, it.key); pt.tab = it.btn; it.btn.hidden = pt.off; if (pt.n !== null) s.count(pt.key, pt.n); });
+        // (a row has its chosen tab from the start, before its section is first shown)
+        selectIn(s.subRow, partOf(s, s.sub || firstSub(s)).tab);
+      }
+      // the heading row (the name, the rounded tabs, the section's own buttons) over the body
+      var body = el('div', { class: 'adm-body' });
+      $$(':scope > *', s.node).forEach(function (n) { if (n !== s.head) body.appendChild(n); });
+      s.node.appendChild(el('div', { class: 'adm-shead' }, [s.head, s.subRow].concat(s.inHead || [])));
+      s.node.appendChild(body);
+      s.body = body;
+      // (a heading that only says again the name of its item or of its rounded tab: for screen readers only, admin-pc.css)
+      var names = [s.label, s.tabLabel].concat(s.parts.length > 1 || s.key === 'about' ? s.parts.map(function (pt) { return pt.label; }) : []);
+      $$('h3.adm-sub', body).forEach(function (h) { if (names.indexOf(h.textContent) >= 0) h.classList.add('adm-dup'); });
     });
-    main.insertBefore(crumbs, main.firstChild);
-    main.insertBefore(tabs, main.firstChild);
-    main.insertBefore(toc, crumbs.nextSibling);
-    // who is logged in, and 「ロック」 (on a PC: the header's right column)
-    if (viewWho && M) {
-      var lk = null;
-      if (!GH) { lk = el('button', { type: 'button', class: 'btn adm-small adm-who-lock', text: 'ロック' }); lk.addEventListener('click', function () { lockAsk(); }); }
-      whoRow = el('div', { class: 'adm-who' }, [el('span', { class: 'adm-who-t' }), lk]);
-      main.insertBefore(whoRow, toc.nextSibling);
-    }
-    // before the first 総務: a line that says so, and the way to the registration
-    if (M && !viewWho && !membersOn()) {
-      var goB = el('button', { type: 'button', class: 'link-btn', text: '最初の総務を登録する' });
-      goB.addEventListener('click', function () {
-        goSec('members');
-      });
-      bootNote = el('p', { class: 'adm-bootnote' }, [el('span', { text: 'メンバーがまだ登録されていません。' }), goB]);
-      main.insertBefore(bootNote, (whoRow || toc).nextSibling);
-    }
-    // the GitHub copy: where the view saves, and its lock, above everything (on a PC: in its tab)
-    if (GH) { ghPanel = GH.panel(function () { setAccess('github'); }); main.insertBefore(ghPanel, main.firstChild); }
+    side.querySelector('.adm-nav').appendChild(tabs);
+    syncGaps();
+    // the GitHub copy: where the view saves, and its lock, in the tab 保存先（GitHub）
+    if (GH) ghPanel = GH.panel(function () { setAccess('github'); });
     root.appendChild(main);
-    var start = null;
-    try { start = window.sessionStorage.getItem(TAB_KEY); } catch (e) { start = null; }
+    arrange();
+    var start = askedTab;
+    askedTab = null;
+    if (!start) { try { start = window.sessionStorage.getItem(TAB_KEY); } catch (e) { start = null; } }
     showTab(start || firstTab());
-    // (the bar and the GitHub box are new: they are put in their place for the layout of now)
-    wideNow = null;
     placeAll();
     // (the GitHub copy keeps its images as files in the repository: always there)
-    (GH || SB ? Promise.resolve(true) : L.use('assets')).then(function (a) { img.assets(a); stickH(); });
+    (GH || SB ? Promise.resolve(true) : L.use('assets')).then(function (a) { img.assets(a); });
     drawAll(null);
   }
   function drawAll(ev) {
@@ -4030,10 +3989,10 @@
     sections.forEach(function (x) { if (x.stop) { try { x.stop(); } catch (e) { report(e); } } });
     boardSec = null;
     boardBadge(0);
-    [main, bar].forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); });
-    main = bar = tabs = crumbs = toc = ghPanel = whoRow = bootNote = null;
+    [main, bar, tabs].forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); });
+    main = bar = tabs = ghPanel = null;
     sections = [];
-    curTab = null; wantTab = null; wideNow = null; imgPid = null; viewWho = null;
+    curTab = null; wantTab = null; imgPid = null; viewWho = null;
     if (root) placeAll();
   }
   // the members' list changed (this page or another): the view follows
@@ -4216,7 +4175,7 @@
       build();
       main.hidden = false;
       drawAll(null);
-      stickH();
+      fitView();
       poke();
       if (flash && M && M.loggedIn()) {
         var fl = flash;
@@ -4250,22 +4209,23 @@
     }).then(setAccess, function (e) { report(e); setAccess('absent'); });
   }
   function onShow() {
-    if (main && !main.hidden) stickH();
+    pcViewport(true);
     if (!root) {
-      pchead = headPC();
-      // (the phone's header first: on a PC it is not shown, and the PC header takes the top)
-      root = el('div', { class: 'view-pad adm', lang: 'ja' }, [
-        el('header', { class: 'adm-head' }, [el('h1', { class: 'sec-title', text: '管理画面' }), el('p', { class: 'adm-lead', text: '掲示板、お知らせ、企画の状況、ステージの遅れと中止、雨天時プログラム、掲載内容の修正、企画の画像' })]),
-        pchead
-      ]);
+      side = sideMenu();
+      // the menu at the left; the gate (or the chosen section) at the right
+      root = el('div', { class: 'view-pad adm adm-pc', lang: 'ja' }, [side]);
       gate = el('div', { class: 'adm-gate', hidden: true });
-      // the trial: one line above everything, that it saves in this browser only, with the way to clear it
-      if (SB) { SB.addNoticeTool(roleTool); root.appendChild(SB.notice({ ask: ask })); }
+      // the trial: at the foot of the menu, that it saves in this browser only, with the way to clear it
+      if (SB) { SB.addNoticeTool(roleTool); var foot = side.querySelector('.adm-ph-foot'); foot.insertBefore(SB.notice({ ask: ask }), foot.firstChild); }
       root.appendChild(gate);
       view.appendChild(root);
+      takeHash();
       placeAll();
       checkAccess();
+      return;
     }
+    takeHash();
+    placeAll();
   }
 
   // the trial: 「役割を試す」, the role the view is built for (総務, a section's サブリーダー, or 企画責任者 of one project)
@@ -4390,11 +4350,13 @@
   }
   G.onTab(function (tab) {
     plainLook(tab === 'admin');
-    // on a PC the view takes the whole window: the guide's bars step aside while it shows (app.css, html.adm-pc-on)
-    doc.documentElement.classList.toggle('adm-pc-on', tab === 'admin' && !!root && isWide());
-    if (tab === 'admin') onShow();
+    // the view takes the whole window at the width of a PC: the guide's bars step aside while it shows (app.css,
+    // html.adm-pc-on), and the guide gets its own width back when it is left
+    if (tab === 'admin') { onShow(); return; }
+    doc.documentElement.classList.remove('adm-pc-on');
+    pcViewport(false);
     // a dialog left open would keep the whole page out of reach (modal) while its view is hidden: it is cancelled
-    else if (asking) asking.cancel();
+    if (asking) asking.cancel();
   });
   if (G.tab() === 'admin') { plainLook(true); onShow(); }
 

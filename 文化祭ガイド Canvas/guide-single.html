@@ -94,6 +94,9 @@ html.sunflower body, html.sfop-first .app { background: #e5f3ef; }</style>
     // and falls back to the home under a notice) shows its page at once (the opening plays it on a later visit).
     // The address is kept for the opening: by the time it runs, app.js may have put #home in place of a lost link
     d.opFirstHash = location.hash;
+    // the admin view is laid out for a PC, and a phone shows it as on a PC: an address of the view takes the PC's width
+    // from the start (admin.js keeps the guide's own in admVp, and gives it back when the view is left)
+    if (/^#admin(-[a-z]+)?$/.test(location.hash)) { var vp = document.querySelector('meta[name="viewport"]'); if (vp) { d.admVp = vp.getAttribute('content'); vp.setAttribute('content', 'width=1280'); } }
     if (!/^(#(home)?)?$/.test(location.hash)) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     try { if (window.localStorage.getItem(sun ? 'sfcfes35.opening.sunflower' : starry ? 'sfcfes35.opening.starry' : 'sfcfes35.opening') === '1') return; } catch (e) { /* no storage: it plays */ }
@@ -1927,10 +1930,6 @@ textarea.adm-input { resize: vertical; min-height: 5.5em; }
 @media (prefers-reduced-motion: no-preference) {
   .adm-dlg[open] { animation: rise .2s cubic-bezier(.2, .8, .2, 1); }
 }
-@media (max-width: 360px) {
-  .adm-sec { padding: 12px 12px 14px; }
-  .adm-editor { padding: 10px; }
-}
 
 /* ------------------------------------------------------------ top bar, menu, language and notifications (topbar.js) */
 /* The bar stands above the views (it does not float over them): the views, the map with its buttons, the sheets and the
@@ -2200,43 +2199,8 @@ textarea.adm-input { resize: vertical; min-height: 5.5em; }
 /* The buttons of the top bar show once topbar.js has made them work: a copy of the guide without it (the single file)
    shows the bar with the festival's mark only, not buttons that do nothing. */
 .topbar:not(.tb-ready) .tb-btn { visibility: hidden; }
-/* The admin view: its bar, and on a screen tall enough the row of its sections, stay at the top. What is scrolled into
-   view or takes the focus lands below them: admin.js measures their height (--adm-bar-h, --adm-stick-h). */
-#v-admin { scroll-padding-top: calc(var(--adm-stick-h, 36px) + 8px); }
-.adm-sec { scroll-margin-top: 0; }
-.adm-toc {
-  position: sticky; top: var(--adm-bar-h, 36px); z-index: 5;
-  margin: -8px -16px 0; padding: 8px 16px; background: var(--canvas); border-bottom: 1px solid var(--line);
-}
-.adm-jump { display: none; }
-/* a short screen keeps its height for the forms: the row stays where it is, and 項目 in the bar leads back to it */
-@media (max-height: 520px) {
-  .adm-toc { position: static; margin: -2px -16px; padding: 4px 16px; background: none; border-bottom: 0; }
-  .adm-jump {
-    display: inline-flex; align-items: center; position: relative; flex: none; min-height: 30px; padding: 0 12px;
-    border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 700;
-  }
-  /* a touch area of 44 px, over the bar's own padding */
-  .adm-jump::after { content: ""; position: absolute; inset: -7px -2px; }
-}
-/* the words of the bar keep together: the time of the last save goes to a line of its own when both do not fit */
-.adm-bar { flex-wrap: wrap; row-gap: 0; }
-.adm-bar-t { white-space: nowrap; }
-.adm-bar-s { margin-left: auto; }
 /* the choices of a form side by side where two fit with their words on one line (a wide screen) */
 .adm-radios { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
-/* The state of a project: once 待ち is chosen its editor is taller than a phone's screen (seven states, the minutes, a
-   note and the preview). Its save row stays at the bottom of the screen while the editor is in view, and what takes the
-   focus in the admin view lands above such a row. (A short screen keeps its height for the form, as with the row of
-   sections; there the choices stand two by two.) */
-@media (min-height: 521px) {
-  #adm-status .adm-editor > .btn-row {
-    position: sticky; bottom: 0; z-index: 2; margin: 0 -12px; padding: 8px 12px;
-    background: var(--canvas); box-shadow: 0 -1px 0 var(--line);
-  }
-  #v-admin { scroll-padding-bottom: 64px; }
-}
-@media (min-height: 521px) and (max-width: 360px) { #adm-status .adm-editor > .btn-row { margin: 0 -10px; padding: 8px 10px; } }
 /* 混雑 and 待ち on a card: drawn, not filled, so that they are not taken for the kind of a project (the other states keep
    their dark fill) */
 .tag.lv-st.lv-busy, .tag.lv-st.lv-wait { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink-2); }
@@ -2246,15 +2210,6 @@ textarea.adm-input { resize: vertical; min-height: 5.5em; }
    called off keeps its stripes. */
 .tt-ev.done { opacity: 1; }
 .tt-ev.done:not(.lv-off) { background: var(--canvas); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); }
-
-/* ------------------------------------------------------------ recheck of the admin feature */
-/* The status editor's save row, and the room the admin view keeps free under what takes the focus, clear the tab bar
-   also where the bar floats over the views (the glass tab bar sets --bar-clear: the views reach to the foot of the
-   screen). Where the bar stood under the views the property was not set, and they stayed as above. */
-@media (min-height: 521px) {
-  #adm-status .adm-editor > .btn-row { bottom: var(--bar-clear, 0px); }
-  #v-admin { scroll-padding-bottom: calc(64px + var(--bar-clear, 0px)); }
-}
 
 /* ------------------------------------------------------------ home hero: theme logo and painted ground
    The theme is shown as the festival's own brush logo, img/canvas-logo.svg: the outline of the paint traced into
@@ -4119,117 +4074,133 @@ svg.pict { fill: currentColor; stroke: none; }
 
 </style>
 <style>
-/* 文化祭ガイド Canvas: 管理画面の PC 版（横長・タブ式）。admin.js が .adm.adm-pc と html.adm-pc-on を付けます。
-   The admin view on a PC (a window at least 900 px wide and 540 px tall: admin.js PC_Q). Loaded after the theme.
-   - The view takes the whole window: the guide's top bar and tab bar step aside while it shows (html.adm-pc-on).
-   - A header row: the guide's logo, the title in the middle, and at the right a short column (the state of the store
-     and the last save, where it saves, who is working, the way back to the guide and 「ロック」).
-   - A bar of tabs of the same width, one per section (the chosen one filled), a breadcrumb, a row of rounded tabs for
-     the parts of the section, and the chosen part laid out in columns.
+/* 文化祭ガイド Canvas: 管理画面（PC 専用。admin.js が .adm.adm-pc と html.adm-pc-on を付けます）。
+   The admin view is made for a PC only. A phone shows the same screen, smaller (admin.js fitView: the viewport set to
+   1280 px wide, or in a frame the view drawn at 1280 px and scaled down). Loaded after the theme.
+   - The view takes the whole window: the guide's top bar and tab bar step aside while it shows (html.adm-pc-on). The
+     page itself does not scroll: the view is as high as the window (--adm-h, set by admin.js).
+   - At the left a column: the guide's logo, the name of the system and the state of the store; the menu of the
+     sections (a column of tabs, hairlines between its groups), which scrolls on its own; at its foot the trial's note,
+     who is working, where it saves, 「ロック」 and 「ガイドに戻る」.
+   - At the right the chosen section alone: a heading row (its name, its rounded tabs, its own buttons) and its body,
+     laid out side by side (a list and what is chosen in it; the fields in columns). Each pane scrolls on its own.
    - No boxes: no panel, card, frame or shadow round a group. Groups are told apart by their underlined headings, by
-     alignment and by white space. Tabs, choices, buttons and fields keep their outlines (they are controls).
-   Below that size (a phone, a phone held sideways, a narrow window) the view is the phone layout of app.css: every part
-   one under the other, with the row of chips; the pieces of this file that are PC only are not shown there. */
-
-/* ======== the pieces of the PC layout, out of the phone layout */
-.adm-ph, .adm-tabs, .adm-crumbs, .adm-subtabs, .adm-wideonly, .adm-pickhint { display: none; }
-.adm-part { display: contents; }
+     alignment, by hairlines and by white space. Tabs, choices, buttons and fields keep their outlines (they are controls). */
 
 /* ======== colours: the theme's Prussian blue for the tabs and the chosen choices (white words on it: 9.5:1; at night
    the lit Prussian with the night paper's words on it) */
-/* (the same colours in the phone layout, which also has no boxes: the end of this file) */
 .adm {
   --adm-key: rgb(var(--prussian));
   --adm-on: var(--canvas);
   --adm-wash: rgb(var(--prussian) / .08);
   --adm-rule: var(--ink);
 }
+.adm-wideonly { display: block; }
 
-/* ======== the shell: the whole window */
-@media (min-width: 900px) and (min-height: 540px) {
-  html.adm-pc-on .app { max-width: none; padding-top: 0; border-left: 0; border-right: 0; box-shadow: none; }
-  html.adm-pc-on .topbar, html.adm-pc-on .tabbar { display: none; }
-  html.adm-pc-on #v-admin { scroll-padding-bottom: 24px; }
-}
-
+/* ======== the shell: the whole window, one screen */
+html.adm-pc-on .app { max-width: none; padding-top: 0; border-left: 0; border-right: 0; box-shadow: none; }
+html.adm-pc-on .topbar, html.adm-pc-on .tabbar { display: none; }
+html.adm-pc-on #v-admin { padding: 0; overflow-x: auto; scroll-padding: 0; }
 .adm.adm-pc {
-  display: block; max-width: 1520px; margin: 0 auto; padding: 0 40px 64px; font-size: 14.5px;
+  display: grid; grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  height: var(--adm-h, 100vh); min-width: 1024px; margin: 0; padding: 0; gap: 0; font-size: 14.5px;
 }
-.adm-pc > .adm-head { display: none; }
+/* (the theme's own ornament of a page's pad: none here) */
+.adm.adm-pc::before, .adm.adm-pc::after { display: none; }
+.adm-pc > .adm-ph { grid-column: 1; grid-row: 1; }
+.adm-pc > :not(.adm-ph) { grid-column: 2; grid-row: 1; }
 
-/* ---- the header row */
+/* ---- the column at the left */
 .adm-pc .adm-ph {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px;
-  padding: 8px 0; border-bottom: 1px solid var(--line-2);
+  display: flex; flex-direction: column; min-height: 0; height: 100%;
+  border-right: 1px solid var(--line-2); background: var(--canvas);
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
 }
-.adm-ph-logo { justify-self: start; display: block; line-height: 0; border-radius: 6px; }
-.adm-ph-logo img { display: block; width: auto; height: 52px; }
-.adm-ph-title { text-align: center; }
-.adm-ph-h { display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: var(--font-display); font-weight: var(--fw-display); }
-.adm-ph-name { font-size: 15px; letter-spacing: .06em; color: var(--ink-2); }
-.adm-ph-sub { font-size: 28px; line-height: 1.1; letter-spacing: .04em; color: var(--adm-key); }
-.adm-ph-lead { margin-top: 2px; font-size: 12.5px; color: var(--ink-2); letter-spacing: .08em; }
-.adm-ph-col { justify-self: end; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; max-width: 100%; font-size: 13.5px; line-height: 1.45; }
-.adm-ph-line { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink); }
-.adm-ph-line span { overflow-wrap: anywhere; }
-.adm-ph svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--adm-key); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.adm-ph-acts { display: flex; gap: 4px 16px; flex-wrap: wrap; }
-.adm-ph-act {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 2px; border: 0; background: none;
-  font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2);
-}
-.adm-ph-act:hover { text-decoration-color: currentColor; }
-/* the bar of the phone layout becomes the first line of the column: the state of the store and the last save */
+.adm-ph-head { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 16px 10px; border-bottom: 1px solid var(--line-2); }
+.adm-ph-logo { display: block; line-height: 0; border-radius: 6px; }
+.adm-ph-logo img { display: block; width: auto; height: 34px; }
+.adm-ph-title { text-align: left; }
+.adm-ph-h { display: block; font-family: var(--font-display); font-weight: var(--fw-display); }
+.adm-ph-sub { display: block; font-size: 17px; line-height: 1.3; letter-spacing: .03em; color: var(--adm-key); }
+.adm-ph svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--adm-key); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* the state of the store and the time of the last save, under the name */
 .adm-pc .adm-bar {
   position: static; margin: 0; padding: 0; min-height: 0; border: 0; background: none;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: 13.5px; line-height: 1.45;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 12.5px; line-height: 1.5;
 }
-.adm-pc .adm-bar .adm-dot { width: 10px; height: 10px; margin: 0 4px; }
-.adm-pc .adm-bar-s { margin-left: 0; }
-.adm-pc .adm-bar-s:not(:empty)::before { content: "・"; }
-.adm-pc .adm-jump { display: none; }
-
-/* ---- the bar of tabs: the same width each, rectangular; the chosen one filled */
-.adm-pc .adm-main { display: block; }
-.adm-pc .adm-toc { display: none; }
-.adm-pc .adm-tabs {
-  position: sticky; top: 0; z-index: 6; display: flex; gap: 10px; margin: 0; padding: 10px 0;
-  background: var(--canvas); border-bottom: 1px solid var(--line-2);
-}
+.adm-pc .adm-bar .adm-dot { width: 9px; height: 9px; margin: 0 2px 0 0; }
+.adm-pc .adm-bar-t { flex: 1 1 auto; min-width: 0; white-space: normal; }
+.adm-pc .adm-bar-s { flex: 1 1 100%; margin-left: 15px; }
+.adm-pc .adm-bar-s:empty { display: none; }
+/* the menu: all its items always show whole; in a window too short for the menu and the foot together, the foot goes
+   below the menu and the whole column at the left scrolls (a short window of a PC, the お試し版's longer foot) */
+.adm-nav { flex: 1 0 auto; }
+.adm-tabs { display: flex; flex-direction: column; gap: 1px; padding: 6px 10px 8px; }
 .adm-tabs [role="tab"] {
-  flex: 1 1 0; min-width: 0; min-height: 46px; padding: 4px 8px; border: 1.5px solid var(--adm-key); border-radius: 0;
-  background: var(--canvas); color: var(--adm-key); font: inherit; font-size: 15px; font-weight: 700; line-height: 1.3; cursor: pointer;
+  position: relative; display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; padding: 4px 12px;
+  border: 0; border-radius: 6px; background: none; color: var(--ink); text-align: left;
+  font: inherit; font-size: 14.5px; font-weight: 700; line-height: 1.35; cursor: pointer;
 }
+.adm-tabs [role="tab"][hidden] { display: none; }
 .adm-tabs [role="tab"]:hover { background: var(--adm-wash); }
 .adm-tabs [role="tab"][aria-selected="true"] { background: var(--adm-key); color: var(--adm-on); }
-.adm-tabs [role="tab"]:focus-visible, .adm-subtabs [role="tab"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 0; }
-
-/* ---- the breadcrumb */
-.adm-pc .adm-crumbs { display: block; margin: 12px 0 2px; font-size: 14px; }
-.adm-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin: 0; padding: 0; list-style: none; }
-.adm-crumbs li { display: inline-flex; align-items: center; color: var(--ink-2); }
-.adm-crumbs li + li::before { content: "›"; margin: 0 14px; color: var(--ink-2); font-size: 16px; }
-.adm-crumbs a { color: var(--ink); text-underline-offset: 3px; }
-.adm-crumbs [aria-current="page"] { color: var(--ink); font-weight: 700; }
-
-/* ---- a section: its title and lead, then its rounded tabs, then the chosen part. No panel round it */
-.adm-pc .adm-sec { display: block; padding: 0; margin: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
-/* (!important: the layouts of single sections and parts below are more specific) */
-.adm-pc .adm-sec.adm-off, .adm-pc .adm-part.adm-off { display: none !important; }
-.adm-pc .adm-sec > .adm-h { margin-top: 6px; font-size: 22px; }
-.adm-pc .adm-sec > .adm-lead { margin-top: 4px; max-width: 64em; font-size: 13.5px; }
-.adm-pc .adm-wideonly { display: block; }
-.adm-pc .adm-subtabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 16px; margin: 10px 0 16px; }
-.adm-subtabs [role="tab"] {
-  min-width: 200px; min-height: 42px; padding: 4px 28px; border: 1.5px solid var(--adm-key); border-radius: 999px;
-  background: var(--canvas); color: var(--adm-key); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+.adm-tabs [role="tab"] .bd-badge { margin-left: auto; }
+/* (a hairline between the groups of the menu: no words) */
+.adm-tabs [role="tab"].adm-tab-gap { margin-top: 11px; }
+.adm-tabs [role="tab"].adm-tab-gap::before { content: ""; position: absolute; left: 4px; right: 4px; top: -7px; border-top: 1px solid var(--line-2); }
+.adm-tabs [role="tab"]:focus-visible, .adm-subtabs [role="tab"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* the foot: who is working, where it saves, the way out */
+.adm-ph-foot { flex: none; display: flex; flex-direction: column; gap: 4px; padding: 10px 16px 14px; border-top: 1px solid var(--line-2); font-size: 12.5px; line-height: 1.5; }
+.adm-ph-line { display: flex; align-items: flex-start; gap: 6px; min-width: 0; margin: 0; color: var(--ink); }
+.adm-ph-line svg { margin-top: 2px; }
+/* (a long name or place: two lines, then 「…」; the whole in title) */
+.adm-ph-line span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.adm-ph-acts { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; }
+.adm-ph-act {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 2px; border: 0; background: none;
+  font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2);
 }
+.adm-ph-act[hidden] { display: none; }
+.adm-ph-act:hover { text-decoration-color: currentColor; }
+
+/* ---- the right side: the chosen section alone */
+.adm-pc .adm-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; padding: 0 24px; gap: 0; }
+.adm-pc .adm-main[hidden] { display: none; }
+.adm-pc .adm-sec {
+  display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; padding: 0; margin: 0;
+  background: none; border: 0; border-radius: 0; box-shadow: none; gap: 0;
+}
+/* (!important: the layouts of single sections and parts below are more specific) */
+.adm-pc .adm-sec.adm-off, .adm-pc .adm-part.adm-off, .adm-pc .adm-sec[hidden] { display: none !important; }
+/* (ステージ: the form of a performance of another day than the tab's) */
+.adm-pc .adm-editor.adm-dayoff { display: none !important; }
+/* the heading row: the name, the rounded tabs, the section's own buttons at its right */
+.adm-shead { flex: none; display: flex; align-items: center; gap: 10px 20px; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--line-2); }
+.adm-pc .adm-shead > .adm-h { flex: none; margin: 0; font-size: 18px; line-height: 1.3; }
+.adm-pc .adm-shead > .adm-h::after { display: none; }
+.adm-shead > .adm-new { margin-left: auto; flex: none; min-height: 40px; }
+.adm-shead > h3.adm-sub.bd-head { border: 0; padding: 0; font-size: 15px; color: var(--ink-2); }
+.adm-subtabs { display: flex; flex-wrap: nowrap; gap: 8px; margin: 0; min-width: 0; }
+.adm-subtabs [role="tab"] {
+  flex: none; min-height: 36px; padding: 2px 18px; border: 1.5px solid var(--adm-key); border-radius: 999px;
+  background: var(--canvas); color: var(--adm-key); font: inherit; font-size: 14px; font-weight: 700; line-height: 1.3; cursor: pointer; white-space: nowrap;
+}
+.adm-subtabs [role="tab"][hidden] { display: none; }
 .adm-subtabs [role="tab"]:hover { background: var(--adm-wash); }
 .adm-subtabs [role="tab"][aria-selected="true"] { background: var(--adm-key); color: var(--adm-on); }
 .adm-subtabs [role="tab"]:focus-visible { border-radius: 999px; }
-/* a section with one part: room above its contents where the row would be */
-.adm-pc .adm-sec:not(:has(.adm-subtabs)) > .adm-lead, .adm-pc #adm-rain > .adm-h { margin-bottom: 30px; }
-.adm-pc #adm-about:not(:has(.adm-subtabs)) .adm-part { display: block; margin-top: 30px; }
+/* the body: what does not fit scrolls inside it (the layouts below give their panes the height and scroll there) */
+.adm-body { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; margin: 0 -6px; padding: 14px 6px 12px; scrollbar-width: thin; }
+.adm-pc .adm-part { display: block; }
+.adm-body > .adm-part > :first-child, .adm-body > :first-child { margin-top: 0; }
+/* a heading that only says again the name of the item or of its rounded tab: for screen readers only (a heading that
+   takes the focus shows while it has it) */
+.adm-pc .adm-dup:not(:focus) {
+  display: block; position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+/* an empty place of an editor before a project (or a performance) is chosen */
+.adm-pickhint { display: none; margin: 0; padding: 4px 0 0; font-size: 14px; color: var(--ink-2); }
 
 /* ---- underlined headings: every group and field is named by a line of words with a rule under it */
 .adm-pc h3.adm-sub, .adm-pc .adm-label, .adm-pc .adm-lrow {
@@ -4270,7 +4241,6 @@ svg.pict { fill: currentColor; stroke: none; }
 .adm-pc .btn { cursor: pointer; }
 
 /* ---- what is not a box any more: the editors, notes, previews, the English fields, the printed texts, the gate */
-.adm-pc .adm-editor { padding: 0; background: none; border: 0; border-radius: 0; }
 .adm-pc .adm-msg.err { background: none; padding: 2px 0 2px 12px; border-radius: 0; }
 .adm-pc .adm-note { background: none; border-left: 4px solid rgb(var(--prussian-lift)); border-radius: 0; padding: 2px 0 2px 12px; }
 .adm-pc .adm-prev { background: none; border: 0; border-radius: 0; padding: 8px 0 0; }
@@ -4278,103 +4248,15 @@ svg.pict { fill: currentColor; stroke: none; }
 .adm-pc .adm-en { border: 0; border-radius: 0; padding: 0; margin: 0; }
 .adm-pc .adm-en > legend { padding: 0 0 6px; }
 .adm-pc .adm-printed { background: none; padding: 0; border-radius: 0; }
-.adm-pc .adm-fix, .adm-pc .adm-fix:first-of-type { border-top: 0; padding-top: 0; }
-.adm-pc .adm-gate { background: none; border: 0; border-radius: 0; padding: 0; }
 .adm-pc .agh-panel { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
-.adm-pc #adm-status .adm-editor > .btn-row { position: static; margin: 0; padding: 0; background: none; box-shadow: none; }
 
-/* ---- a part with a project to choose: the search at the left, the editor at the right */
-.adm-pc .adm-part.adm-pick { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); align-items: start; column-gap: 64px; }
-.adm-pc .adm-part.adm-pick > .adm-finder { grid-column: 1; grid-row: 1 / span 3; position: sticky; top: calc(var(--adm-stick-h, 80px) + 16px); }
-.adm-pc .adm-part.adm-pick > :not(.adm-finder) { grid-column: 2; }
-/* (the editor stands in the tab it was opened from: the hint holds its place in the other tab, and in its own while it is closed) */
-.adm-pc .adm-part.adm-pick > .adm-pickhint { display: block; font-size: 14px; color: var(--ink-2); border-top: 2px solid var(--line-2); padding-top: 12px; }
-.adm-pc .adm-part.adm-pick > .adm-editor:not([hidden]) + .adm-pickhint { display: none; }
-.adm-pc .adm-finder { gap: 8px; }
-.adm-pc .adm-hits { gap: 0; max-height: 56vh; overflow-y: auto; }
+
 /* a project found: a row of the list under a hairline, like the rows of the lists (no frame round it) */
 .adm-pc .adm-hit { background: none; border: 0; border-bottom: 1px solid var(--line-2); border-radius: 0; padding: 8px 4px; cursor: pointer; }
 .adm-pc .adm-hits li:first-child .adm-hit { border-top: 1px solid var(--line-2); }
 .adm-pc .adm-hit:hover { background: var(--adm-wash); }
 .adm-pc .adm-hit:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 
-/* ---- an editor in columns: the fields at the left, what visitors will see (or the square of the picture) at the right.
-   Its rows have no gap of their own (the empty rows of the spans take no room): each piece keeps its distance above */
-.adm-pc .adm-editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 36%); column-gap: 56px; row-gap: 0; align-items: start; }
-.adm-pc .adm-editor > * { grid-column: 1; margin-top: 22px; }
-.adm-pc .adm-editor > :first-child { margin-top: 0; }
-.adm-pc .adm-editor > .adm-ed-head, .adm-pc .adm-editor > .adm-form-head { grid-column: 1 / -1; padding-bottom: 12px; border-bottom: 1px solid var(--line-2); }
-.adm-pc .adm-editor > .adm-prevbox, .adm-pc .adm-editor > .adm-cropbox { grid-column: 2; grid-row: 2 / span 40; }
-.adm-pc .adm-editor.adm-inline > .adm-prevbox { grid-row: 1 / span 40; margin-top: 0; }
-.adm-pc .adm-editor > .adm-msg { margin-top: 12px; }
-.adm-pc .adm-ed-head { grid-template-columns: 12px minmax(0, 1fr) 44px; }
-.adm-pc h3.adm-ed-t { font-size: 18px; }
-.adm-pc .adm-prevbox > .adm-hint:first-child, .adm-pc .adm-pvbox > .adm-hint { font-weight: 700; color: var(--ink); }
-.adm-pc .adm-prevbox > .adm-hint:first-child { padding-bottom: 6px; border-bottom: 2px solid var(--adm-rule); font-size: 15px; }
-.adm-pc .adm-current { font-weight: 400; color: var(--ink-2); }
-
-/* the status of a project, sideways so that 保存 is in sight on a 1280 x 800 screen: the choices in a row across the
-   editor; under them 待ち時間 | 補足 | what visitors will see (with what shows now); the buttons under the fields.
-   (待ち時間 shows only for the choice 待ち時間: 補足 then takes its column) */
-.adm-pc #adm-status .adm-editor { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; }
-.adm-pc #adm-status .adm-editor > * { grid-column: 1 / -1; }
-.adm-pc #adm-status .adm-editor > .adm-radios { margin-top: 12px; }
-.adm-pc #adm-status .adm-editor > .adm-wait, .adm-pc #adm-status .adm-editor > .adm-memo { grid-column: auto; grid-row: 4; margin-top: 18px; }
-.adm-pc #adm-status .adm-editor > .adm-prevbox { grid-column: 3; grid-row: 4; margin-top: 18px; }
-.adm-pc #adm-status .adm-editor > .adm-current { grid-column: 3; grid-row: 5; margin-top: 10px; font-size: 13px; }
-.adm-pc #adm-status .adm-editor > .btn-row { grid-column: 1 / 3; grid-row: 5; margin-top: 18px; }
-.adm-pc #adm-status .adm-editor > .adm-msg { grid-row: 6; }
-.adm-pc #adm-status .adm-editor .adm-quick { padding: 0; gap: 8px; }
-.adm-pc #adm-status .adm-editor .adm-quick .chip { min-height: 36px; padding: 0 12px; }
-/* 待ち時間: the field and its hint side by side, the quick choices under them */
-.adm-pc #adm-status .adm-wait { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 14px; }
-.adm-pc #adm-status .adm-wait > .adm-label, .adm-pc #adm-status .adm-wait > .adm-quick { grid-column: 1 / -1; }
-.adm-pc #adm-status .adm-wait > .adm-hint { font-size: 12.5px; line-height: 1.5; }
-@media (min-width: 1200px) {
-  /* with 待ち時間 shown, 補足 (and its tools of formatting, app.css .adm-lrow-fmt) takes the two columns at its right, so
-     that the tools stay in the row of its name and 保存 stays in sight; what visitors will see goes under it, as wide,
-     beside the buttons (保存 a little narrower, so that 通常に戻す stays beside it) */
-  .adm-pc #adm-status .adm-editor:has(> .adm-wait:not([hidden])) > .adm-memo { grid-column: 2 / 4; }
-  .adm-pc #adm-status .adm-editor:has(> .adm-wait:not([hidden])) > .adm-prevbox { grid-column: 2 / 4; grid-row: 5; }
-  /* (the row of the buttons and of what visitors will see a little closer to the fields: the visitors' line stays
-     whole in sight at 1280 x 800 as the editor opens) */
-  .adm-pc #adm-status .adm-editor:has(> .adm-wait:not([hidden])) > .adm-prevbox,
-  .adm-pc #adm-status .adm-editor:has(> .adm-wait:not([hidden])) > .btn-row { margin-top: 10px; }
-  .adm-pc #adm-status .adm-editor:has(> .adm-wait:not([hidden])) > .adm-current { grid-column: 2 / 4; grid-row: 6; }
-  .adm-pc #adm-status .adm-editor:has(> .adm-wait:not([hidden])) > .btn-row { grid-column: 1; align-self: start; }
-  .adm-pc #adm-status .adm-editor:has(> .adm-wait:not([hidden])) > .btn-row .btn.primary { min-width: 150px; }
-  .adm-pc #adm-status .adm-editor:has(> .adm-wait:not([hidden])) > .adm-msg { grid-column: 1; }
-  /* (without 待ち時間, 補足 takes the two columns at the left, what visitors will see stays at the right) */
-  .adm-pc #adm-status .adm-editor:not(:has(> .adm-wait:not([hidden]))) > .adm-memo { grid-column: 1 / 3; }
-}
-@media (max-width: 1199px) {
-  /* (a narrower PC window: 待ち時間 | 補足, then what visitors will see) */
-  .adm-pc #adm-status .adm-editor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .adm-pc #adm-status .adm-editor > .adm-prevbox { grid-column: 1 / -1; grid-row: 5; }
-  .adm-pc #adm-status .adm-editor > .adm-current { grid-column: 1 / -1; grid-row: 6; }
-  .adm-pc #adm-status .adm-editor > .btn-row { grid-column: 1 / -1; grid-row: 7; }
-  .adm-pc #adm-status .adm-editor > .adm-msg { grid-row: 8; }
-  /* the search a little narrower: the choices keep two or more to a line */
-  .adm-pc .adm-part.adm-pick { grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); column-gap: 40px; }
-}
-@media (min-width: 1200px) and (max-width: 1399px) {
-  /* (1280 wide: the search a little narrower, so that the quick choices of 待ち時間 keep one line) */
-  .adm-pc .adm-part.adm-pick { grid-template-columns: minmax(240px, 280px) minmax(0, 1fr); column-gap: 48px; }
-}
-
-/* the notice: Japanese | English | what visitors will see */
-.adm-pc .adm-newsform { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 48px; }
-.adm-pc .adm-newsform > .adm-en { grid-column: 2; grid-row: 2 / span 40; }
-.adm-pc .adm-newsform > .adm-pvbox { grid-column: 3; grid-row: 2 / span 40; }
-.adm-pc .adm-en { gap: 16px; }
-/* the corrections: title | description | note, each over its printed text */
-.adm-pc #adm-edits .adm-editor { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; }
-.adm-pc #adm-edits .adm-editor > * { grid-column: 1 / -1; }
-.adm-pc #adm-edits .adm-editor > .adm-fix { grid-column: auto; }
-/* the picture: the square and its controls at the right */
-.adm-pc .adm-cropper { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.adm-pc .adm-crop { align-self: start; width: min(100%, 340px); }
-.adm-pc .adm-nowimg { gap: 16px; }
 
 /* ---- lists: a table of rows divided by hairlines */
 .adm-pc .adm-rows { gap: 0; margin-top: 4px; }
@@ -4386,28 +4268,8 @@ svg.pict { fill: currentColor; stroke: none; }
 .adm-pc .adm-row-x { flex: 1 1 14em; font-size: 13.5px; }
 .adm-pc .adm-row-main > .lv-when, .adm-pc .adm-row-main > .lv-when.adm-at { order: 6; flex: none; margin-left: auto; }
 .adm-pc .adm-empty { padding: 12px 4px; }
-.adm-pc .adm-nrow { grid-template-columns: minmax(0, 1fr) auto; }
-.adm-pc .adm-perf .adm-ptime { min-width: 8em; }
-.adm-pc .adm-perf .adm-row-t { flex: 0 1 22em; }
-.adm-pc .adm-perf .adm-pst { order: 5; }
-.adm-pc .adm-perf > .adm-editor { padding: 18px 0 8px 2em; }
 .adm-pc .adm-imgs .adm-row { grid-template-columns: 48px minmax(0, 1fr) auto; }
-.adm-pc #adm-news > .adm-new { margin: 0 0 22px; }
-/* the heading of the list is the section's child (as on the phone): on a PC it shows with the list's tab only */
-.adm-pc #adm-news:has(> #adm-news-p-list.adm-off) > .adm-news-h { display: none; }
 
-/* ---- the rain programme: the switch and the projects that move at the left, the map as visitors see it at the right
-   (the last row takes what the map is taller than the left column, which keeps its own spacing) */
-.adm-pc #adm-rain { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); grid-template-rows: repeat(7, auto) 1fr; column-gap: 64px; row-gap: 0; align-items: start; }
-.adm-pc #adm-rain > * { grid-column: 1; }
-.adm-pc #adm-rain > .adm-h { grid-column: 1 / -1; }
-.adm-pc #adm-rain > .adm-rain-h1 { grid-row: 2; }
-.adm-pc #adm-rain > .adm-current { grid-row: 3; margin-top: 14px; font-weight: 700; color: var(--ink); }
-.adm-pc #adm-rain > .adm-switch { grid-row: 4; margin-top: 14px; }
-.adm-pc #adm-rain > .adm-msg { grid-row: 5; }
-.adm-pc #adm-rain > .adm-rain-h2 { grid-row: 6; margin-top: 36px; }
-.adm-pc #adm-rain > .adm-rain-x { grid-row: 7; margin-top: 14px; }
-.adm-pc #adm-rain > .adm-rainmap { grid-column: 2; grid-row: 2 / -1; margin: 0; }
 /* the switch: its words and the toggle on one line, no frame round them (the toggle keeps its track) */
 .adm-pc .btn.adm-switch { width: auto; justify-self: start; min-width: 0; padding: 6px 2px; gap: 16px; border: 0; background: none; box-shadow: none; border-radius: 0; }
 .adm-pc .btn.adm-switch:hover .adm-track { box-shadow: inset 0 0 0 1px var(--ink-3), 0 0 0 4px var(--adm-wash); }
@@ -4415,148 +4277,14 @@ svg.pict { fill: currentColor; stroke: none; }
 .adm-pc #adm-rain > .adm-msg { margin-top: 12px; }
 .adm-pc .adm-moves { font-size: 14px; gap: 6px; }
 
+
 /* ---- 表示される範囲 and the GitHub copy's place of saving */
 .adm-pc .adm-about { max-width: 60em; margin-top: 14px; font-size: 14px; gap: 10px; }
 .adm-pc .agh-panel { display: grid; grid-template-columns: minmax(0, 560px); gap: 14px; }
 .adm-pc .agh-panel-t { padding-bottom: 6px; border-bottom: 2px solid var(--adm-rule); }
 .adm-pc .agh-dl { font-size: 14px; gap: 6px 24px; }
 
-/* ---- the gate (checking, who cannot use it, the GitHub copy's password and token): one calm column in the middle */
-.adm-pc > .adm-gate { max-width: 600px; margin: 48px auto 0; gap: 16px; }
-.adm-pc > .adm-gate .adm-gate-t { padding-bottom: 8px; border-bottom: 2px solid var(--adm-rule); font-size: 22px; }
-.adm-pc > .adm-gate .btn-row .btn { min-width: 160px; }
 
-/* the dialog keeps its frame: it is a dialog over the page, not a group of the page */
-
-
-/* ======================================================================================================================
-   The phone layout (below 900 x 540: .adm without .adm-pc) without boxes, in the PC layout's language (the user's
-   decision: 「枠を使わないルールは共通」). The order of the phone layout stays: the bar, the chips, every section one under
-   the other. What changes is only how the groups are told apart:
-   - no panel round a section: a hairline above each section after the first, the section's own brushed heading;
-   - underlined headings (a 2 px rule of ink) for the lists, the search for a project, the gate and the name of what is
-     edited; the fields, the choices and the previews named by bold words without a rule (the editors open in the
-     long page under the lists: their labels must not look like more lists);
-   - lists as rows under hairlines (the rows of the statuses, the performances, the notices, the corrections, the
-     pictures, the projects found), no card round a row;
-   - choices as buttons in rows that wrap, the chosen one filled in Prussian blue (the radio lies over its button);
-   - the editors, the notes, the error lines, the English fields, the printed texts, the rain switch and the GitHub
-     copy's panel and gate: no frame, no paper of their own (a note or an error keeps a bar down its left side).
-   Kept: the controls' own outlines (fields, buttons, chips, the switch's track, focus rings), the tags, the pictures and
-   the square of the cropper, the visitors' own cards in the previews of a notice and of a picture, and the dialog.
-   Touch targets stay at least 44 px. Every rule here starts with .adm:not(.adm-pc), so the PC layout is untouched. */
-
-/* ---- sections: no panel; a hairline above each one after the first */
-.adm:not(.adm-pc) .adm-sec, .adm:not(.adm-pc) .agh-panel {
-  padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; gap: 14px;
-}
-.adm:not(.adm-pc) .adm-main { gap: 0; }
-.adm:not(.adm-pc) .adm-main > .adm-sec, .adm:not(.adm-pc) .adm-main > .agh-panel { padding: 22px 0 26px; }
-.adm:not(.adm-pc) .adm-main > :is(.adm-sec, .agh-panel) ~ :is(.adm-sec, .agh-panel) { border-top: 1px solid var(--line-2); }
-.adm:not(.adm-pc) .adm-sec > .adm-h { font-size: 20px; }
-/* the rain section ends with its switch, whose own height leaves room under its words */
-.adm:not(.adm-pc) .adm-main > #adm-rain { padding-bottom: 12px; }
-/* a section that ends with a list: the next section's hairline closes it (not two lines one over the other) */
-.adm:not(.adm-pc) .adm-sec > .adm-part:last-child > .adm-rows:last-child > .adm-row:last-child { border-bottom: 0; }
-
-/* ---- two levels of headings. On the phone every editor opens in the long page, under the lists, so a field's label
-   must not look like a list's heading:
-   - a group (a list, the search for a project, the gate's title) and the name of what is edited: a 2 px ink rule;
-   - the English fields inside the form of a notice: a hairline;
-   - a field, a set of choices, what visitors will see (and the search for the projects of a notice, a field of its form):
-     bold words only, no rule. */
-.adm:not(.adm-pc) h3.adm-sub:not(.adm-wideonly), .adm:not(.adm-pc) .adm-finder > .adm-label, .adm:not(.adm-pc) .adm-gate-t,
-.adm:not(.adm-pc) .adm-en > legend {
-  display: block; margin: 0; padding: 0 0 5px; border-bottom: 2px solid var(--adm-rule);
-  font-size: 15px; font-weight: 700; line-height: 1.45; color: var(--ink);
-}
-.adm:not(.adm-pc) h3.adm-sub:not(.adm-wideonly) { margin-top: 6px; }
-.adm:not(.adm-pc) .adm-en > legend { border-bottom: 1px solid var(--line-2); }
-.adm:not(.adm-pc) .adm-lrow, .adm:not(.adm-pc) .adm-field > .adm-label, .adm:not(.adm-pc) h4.adm-label,
-.adm:not(.adm-pc) .adm-radios > legend, .adm:not(.adm-pc) .adm-ctrl > .adm-label,
-.adm:not(.adm-pc) .adm-prevbox > .adm-hint:first-child, .adm:not(.adm-pc) .adm-pvbox > .adm-hint,
-.adm:not(.adm-pc) .adm-editor .adm-finder > .adm-label {
-  display: block; margin: 0; padding: 0; border: 0;
-  font-size: 14px; font-weight: 700; line-height: 1.45; color: var(--ink);
-}
-.adm:not(.adm-pc) .adm-lrow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.adm:not(.adm-pc) .adm-lrow > .adm-label { border: 0; padding: 0; }
-/* a legend does not take a border of its own across the field: it floats over the whole width (as on the PC) */
-.adm:not(.adm-pc) .adm-radios > legend { float: left; width: 100%; margin-bottom: 8px; }
-.adm:not(.adm-pc) .adm-en > legend { float: left; width: 100%; margin-bottom: 10px; }
-.adm:not(.adm-pc) .adm-radios > legend + *, .adm:not(.adm-pc) .adm-en > legend + * { clear: left; }
-.adm:not(.adm-pc) .adm-field { gap: 6px; }
-/* (the GitHub copy's panel is a section: its heading keeps the theme's brush stroke, as the sections' headings do) */
-.adm:not(.adm-pc) .adm-gate-t { font-size: 19px; }
-.adm:not(.adm-pc) .adm-gate.checking .adm-gate-t { font-size: 15px; color: var(--ink-2); border-bottom: 1px solid var(--line-2); }
-
-/* ---- lists: rows under hairlines (the heading's rule above the first) */
-.adm:not(.adm-pc) .adm-rows { gap: 0; }
-.adm:not(.adm-pc) .adm-row {
-  padding: 10px 2px 10px 2px; background: none; border: 0; border-bottom: 1px solid var(--line-2); border-radius: 0;
-}
-.adm:not(.adm-pc) .adm-hits { gap: 0; }
-/* (a hairline above each project found, none under the last: the list is followed by the editor's ruled name or by
-   the next section's hairline, which close it) */
-.adm:not(.adm-pc) .adm-hit { padding: 8px 2px; background: none; border: 0; border-top: 1px solid var(--line-2); border-radius: 0; }
-.adm:not(.adm-pc) .adm-hit:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
-.adm:not(.adm-pc) .adm-empty { padding: 10px 2px; }
-/* a thumbnail is a picture, not a frame: no ring round it (a lost picture keeps its stripes and ring) */
-.adm:not(.adm-pc) .adm-thumb:not(.gone), .adm:not(.adm-pc) .adm-bigthumb:not(.gone) { box-shadow: none; }
-/* the theme's brush stroke under a search field (a visitor screen's ornament): not here, as on the PC */
-.adm:not(.adm-pc) .search::before { display: none; }
-
-/* ---- choices: buttons in rows, the chosen one filled */
-.adm:not(.adm-pc) .adm-radios { display: flex; flex-wrap: wrap; gap: 8px; }
-.adm:not(.adm-pc) .adm-radio {
-  position: relative; flex: 0 1 auto; min-height: 44px; padding: 4px 16px; gap: 8px; justify-content: center;
-  border: 1.5px solid var(--adm-key); border-radius: 4px; background: var(--canvas); box-shadow: none;
-  color: var(--adm-key); font-size: 14px; font-weight: 700; line-height: 1.35;
-}
-/* the fill needs :has(): only where it works is the radio itself hidden (elsewhere its own dot shows what is chosen) */
-@supports selector(:has(*)) {
-  .adm:not(.adm-pc) .adm-radio { gap: 0; }
-  .adm:not(.adm-pc) .adm-radio input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  .adm:not(.adm-pc) .adm-radio:has(input:checked) { background: var(--adm-key); color: var(--adm-on); border-color: var(--adm-key); box-shadow: none; }
-  .adm:not(.adm-pc) .adm-radio:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
-}
-/* the two choices of the token gate (one of them long): one under the other, each the whole width */
-.adm:not(.adm-pc) .adm-gate .adm-radio { flex: 1 1 100%; justify-content: flex-start; text-align: left; }
-@media (hover: hover) { .adm:not(.adm-pc) .adm-radio:not(:has(input:checked)):hover { background: var(--adm-wash); } }
-
-/* ---- the editors: no frame; the name of what is edited over a 2 px ink rule (its fields under it have no rule) */
-.adm:not(.adm-pc) .adm-editor { gap: 14px; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
-.adm:not(.adm-pc) .adm-finder ~ .adm-editor, .adm:not(.adm-pc) .adm-newsform { margin-top: 10px; }
-.adm:not(.adm-pc) .adm-ed-head, .adm:not(.adm-pc) .adm-form-head { padding-bottom: 8px; border-bottom: 2px solid var(--adm-rule); }
-.adm:not(.adm-pc) .adm-editor .adm-sub + * { margin-top: 0; }
-/* a performance's editor, in its row: set in a little under the row's own line */
-.adm:not(.adm-pc) .adm-perf > .adm-editor { padding: 12px 0 6px; border-top: 1px solid var(--line-2); }
-/* the save row of a project's status, which stays at the foot of the screen (app.css): the page's own paper under it
-   (what scrolls past must not show through) and a hairline above it instead of the shadow */
-@media (min-height: 521px) {
-  .adm:not(.adm-pc) #adm-status .adm-editor > .btn-row { margin: 0; padding: 8px 0; background: var(--canvas); box-shadow: none; border-top: 1px solid var(--line-2); }
-}
-.adm:not(.adm-pc) .adm-msg.err { background: none; padding: 2px 0 2px 12px; border-radius: 0; }
-.adm:not(.adm-pc) .adm-note { background: none; border-left: 4px solid rgb(var(--prussian-lift)); border-radius: 0; padding: 2px 0 2px 12px; }
-/* what visitors will see: the words under their heading, the visitors' own cards as they are */
-.adm:not(.adm-pc) .adm-prev { padding: 4px 0 0; background: none; border: 0; border-radius: 0; }
-.adm:not(.adm-pc) .adm-pv { padding: 0; background: none; border: 0; border-radius: 0; gap: 10px; }
-.adm:not(.adm-pc) .adm-en { padding: 0; margin: 0; border: 0; border-radius: 0; gap: 12px; }
-.adm:not(.adm-pc) .adm-printed { padding: 0; background: none; border-radius: 0; }
-.adm:not(.adm-pc) .adm-fix { padding-top: 14px; }
-.adm:not(.adm-pc) .adm-gate { padding: 6px 0 0; background: none; border: 0; border-radius: 0; gap: 12px; }
-
-/* ---- the rain switch: its words and the toggle on one line, no frame (the toggle keeps its track) */
-.adm:not(.adm-pc) .btn.adm-switch { padding: 6px 2px; border: 0; border-radius: 0; background: none; box-shadow: none; }
-.adm:not(.adm-pc) .btn.adm-switch:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-
-/* ---- forced colours: the chosen choice and tab are filled with the system's highlight, in both layouts (a filled
-   background would otherwise be taken away, leaving the chosen one like the others) */
-@media (forced-colors: active) {
-  .adm-tabs [role="tab"][aria-selected="true"], .adm-subtabs [role="tab"][aria-selected="true"] {
-    forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight;
-  }
-}
 /* ======== the lists of every project (企画の状況, 掲載内容の修正, 企画の画像 › the second tab; both layouts). Under the
    search field, from the start, every project as a row under a hairline (no boxes), narrowed as the admin types; above
    the rows the page's filter (すべて | 設定中 | the others, each with its number), the visitor list's kinds and places, on
@@ -4616,8 +4344,6 @@ svg.pict { fill: currentColor; stroke: none; }
 .adm-nothumb { display: grid; place-items: center; background: color-mix(in srgb, var(--c, var(--ink-3)) 20%, var(--canvas)); box-shadow: none; }
 .adm-nothumb svg { width: 20px; height: 20px; fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .adm-plist-l > .adm-empty { padding: 12px 6px; }
-.adm-cmore { margin: 12px 0 0; }
-.adm-cmore .btn { width: 100%; min-height: 46px; }
 @media (forced-colors: active) {
   .adm-fbtn[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   .adm-plist .adm-hit[aria-current="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
@@ -4637,11 +4363,6 @@ svg.pict { fill: currentColor; stroke: none; }
 .adm .adm-pcards > .adm-empty { padding: 12px 6px; }
 @media (forced-colors: active) {
   .adm .adm-pcards > .card.cur { outline-color: Highlight; }
-}
-/* (the column of the preview is as wide as a phone's list where the window allows it, so that a card shows as there) */
-.adm-pc .adm-part.adm-pick:has(> .adm-preview) { grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); }
-@media (max-width: 1199px) {
-  .adm-pc .adm-part.adm-pick:has(> .adm-preview) { grid-template-columns: minmax(320px, 340px) minmax(0, 1fr); }
 }
 
 /* the tab 状況を設定 (状況・修正・画像), before the preview also the first tab: the same list with its own search and filters, ordered by the setting from the start;
@@ -4669,55 +4390,9 @@ svg.pict { fill: currentColor; stroke: none; }
   .adm .adm-prow .tag { border: 1px solid CanvasText; }
 }
 
-/* on a PC: the list at the left, under its search and filters, which stay at the top of the view while the list scrolls;
-   the editor at the right, which stays in view too (it scrolls inside itself when it is taller than the window) */
-.adm-pc .adm-part.adm-pick { grid-template-columns: minmax(330px, 400px) minmax(0, 1fr); column-gap: 56px; }
-.adm-pc .adm-part.adm-pick > .adm-plist { position: static; }
-.adm-pc .adm-ptools { position: sticky; top: var(--adm-stick-h, 66px); z-index: 3; padding-top: 6px; background: var(--canvas); box-shadow: -8px 0 0 var(--canvas), 8px 0 0 var(--canvas); }  /* (the cards' outer ring and the open card's outline pass under it, out to 5px) */
-.adm-pc .adm-part.adm-pick > .adm-editor.adm-side, .adm-pc .adm-part.adm-pick > .adm-pickhint {
-  position: sticky; top: calc(var(--adm-stick-h, 66px) + 12px);
-}
-.adm-pc .adm-part.adm-pick > .adm-editor.adm-side {
-  max-height: calc(100vh - var(--adm-stick-h, 66px) - 24px); overflow-y: auto; overscroll-behavior: contain;
-  /* (room for the focus rings of the fields at its edges) */
-  margin: -6px -6px 0; padding: 6px 6px 8px;
-}
-@media (max-width: 1399px) {
-  .adm-pc .adm-part.adm-pick { grid-template-columns: minmax(300px, 330px) minmax(0, 1fr); column-gap: 40px; }
-  /* (the quick choices of 待ち時間 keep one line) */
-  .adm-pc #adm-status .adm-editor { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) minmax(0, .9fr); column-gap: 28px; }
-}
-/* the editors beside this wider list keep the tools of formatting (app.css .adm-fmtbar) on one row:
-   - 企画の状況 at 1200-1399: 待ち時間 takes no more than its quick choices need, so that 補足 (two columns) keeps its tools
-     and its count in the row of its name, its hint on one line, and 保存 stays in sight at 1280 x 800;
-   - 掲載内容の修正: the title (short, no tools) narrower, the description and the note wider */
-@media (min-width: 1200px) and (max-width: 1399px) {
-  .adm-pc #adm-status .adm-editor { grid-template-columns: minmax(0, 330px) minmax(0, 1fr) minmax(0, .9fr); }
-}
-.adm-pc #adm-edits .adm-editor { grid-template-columns: minmax(0, .8fr) minmax(0, 1.1fr) minmax(0, 1.1fr); }
-@media (max-width: 1199px) {
-  .adm-pc .adm-part.adm-pick { grid-template-columns: minmax(280px, 300px) minmax(0, 1fr); column-gap: 28px; }
-  .adm-pc #adm-status .adm-editor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .adm-pc .adm-fbtn { padding: 0 9px; }
-  .adm-pc .adm-fbtns { gap: 6px; }
-}
-/* a narrow phone: the three filters stay on one line */
-@media (max-width: 379px) {
-  .adm:not(.adm-pc) .adm-fbtn { padding: 0 9px; }
-  .adm:not(.adm-pc) .adm-fbtns { gap: 6px; }
-}
-/* (a rule of its own: a browser without :has() drops only this one, not the tabs' rule above. Its selectors are as
-   specific as the layouts' own fills, which come before it, so it wins in both) */
-@media (forced-colors: active) {
-  @supports selector(:has(*)) {
-    .adm.adm-pc .adm-radio:has(input:checked), .adm:not(.adm-pc) .adm-radio:has(input:checked) {
-      forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight;
-    }
-  }
-}
+
 /* ======== the copy of the map on the rain programme page (admin.js rainMap; drawn by app.js mapCopy): the map as
-   visitors see it, now or as a preview of the other state. Both layouts: under the switch on a phone, at the right
-   on a PC. The map itself is a picture of the visitor's screen, as the preview cards are: it keeps its edge. */
+   visitors see it, now or as a preview of the other state, at the right of the switch. The map itself is a picture of the visitor's screen, as the preview cards are: it keeps its edge. */
 .adm .adm-rainmap { --rm-key: rgb(var(--prussian)); display: flex; flex-direction: column; gap: 10px; margin: 22px 0 0; min-width: 0; }
 .adm .adm-rainmap[hidden] { display: none; }
 .adm-rm-opts { display: flex; flex-wrap: wrap; gap: 10px 20px; }
@@ -4738,10 +4413,8 @@ svg.pict { fill: currentColor; stroke: none; }
   color: var(--rm-key); font-size: 12.5px; font-weight: 700; line-height: 1.6; vertical-align: 1px;
 }
 .adm-rm-sub { color: var(--ink-2); font-size: 13px; }
-/* (how it stands to what visitors see: after the words on a PC, which fit there on one line down to 1024 wide; on a line
-   of its own on a phone, in both states, so that the map does not move when the preview is turned on or off) */
+/* (how it stands to what visitors see: after the words) */
 .adm-pc .adm-rm-sub { margin-left: 10px; }
-.adm:not(.adm-pc) .adm-rm-sub { display: block; line-height: 1.6; }
 .adm-rm-stage { position: relative; height: 320px; overflow: hidden; background: var(--m-bg); border: 1px solid var(--line-2); border-radius: 6px; }
 /* a preview: a dashed edge in the colour of the choices, and its word above */
 /* (an outline over its edge: the picture keeps its size, and is not drawn again for the preview's edge) */
@@ -4755,24 +4428,9 @@ svg.pict { fill: currentColor; stroke: none; }
   .adm-rainmap.is-preview .adm-rm-stage { outline-color: CanvasText; }
 }
 
-/* (PC: as high as the screen leaves under the page's head, the choices and the words, so that the words under it are on
-   the screen too; a screen less high than 800, as 1024 x 768, gives a little less, as its words under the map take three
-   lines) */
-.adm-pc .adm-rm-stage { height: clamp(320px, calc(100vh - 480px), 640px); }
-@media (max-height: 799px) { .adm-pc .adm-rm-stage { height: clamp(240px, calc(100vh - 505px), 640px); } }
-/* the whole floor: it is taller than wide, and is given the height to be read (the page scrolls for its words) */
-.adm-rainmap.is-whole .adm-rm-stage { height: 460px; }
-.adm-pc .adm-rainmap.is-whole .adm-rm-stage { height: clamp(460px, calc(100vh - 200px), 900px); }
-/* ======== メンバー（admin.js membersSection, ownSection, loginUI; both layouts). No boxes: rules and underlined
+
+/* ======== メンバー（admin.js membersSection, ownSection, loginUI; the PC). No boxes: rules and underlined
    headings; the table is a table of hairlines; the controls keep their outlines. */
-.adm-who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 2px 0; font-size: 13.5px; font-weight: 700; }
-.adm-who-t { overflow-wrap: anywhere; }
-.adm-who .btn { min-height: 44px; }
-.adm-pc .adm-who { display: none; }
-.adm-bootnote { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 2px 0 2px 12px; border-left: 4px solid rgb(var(--prussian-lift)); font-size: 13.5px; font-weight: 700; }
-.adm-bootnote .link-btn { min-height: 44px; }
-/* (on a PC the tab メンバー is always in sight, and the header says the members are not registered yet: the line is for the phone) */
-.adm-pc .adm-bootnote { display: none; }
 .adm-locked { padding: 2px 0 2px 12px; border-left: 4px solid rgb(var(--prussian-lift)); font-weight: 700; }
 .adm-mbad:not([hidden]) { display: block; padding: 2px 0 2px 12px; border-left: 4px solid var(--accent-ink); font-weight: 700; }
 .adm-handed:not([hidden]) { display: block; max-width: 52em; }
@@ -4787,7 +4445,7 @@ svg.pict { fill: currentColor; stroke: none; }
 .adm-mtable { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; line-height: 1.5; }
 .adm-mtable th { text-align: left; font-weight: 700; padding: 6px 8px; border-bottom: 2px solid var(--ink); }
 .adm-mtable td { padding: 10px 8px; border-bottom: 1px solid var(--line-2); vertical-align: top; overflow-wrap: anywhere; }
-.adm-mc-name { width: 14%; } .adm-mc-id { width: 12%; } .adm-mc-org { width: 11%; } .adm-mc-role { width: 22%; } .adm-mc-proj { width: 18%; } .adm-mc-ops { width: 23%; }
+.adm-mc-name { width: 14%; } .adm-mc-id { width: 12%; } .adm-mc-org { width: 11%; } .adm-mc-role { width: 22%; } .adm-mc-proj { width: 16%; } .adm-mc-ops { width: 25%; }
 .adm-mid { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; }
 .adm-mfirst, .adm-mwarn { display: block; font-size: 12.5px; font-weight: 400; color: var(--ink-2); }
 .adm-mwarn { font-weight: 700; color: var(--accent-ink); }
@@ -4804,53 +4462,22 @@ svg.pict { fill: currentColor; stroke: none; }
 .adm-given .btn { flex: none; white-space: nowrap; }
 .adm-given-pw { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em; }
 
-/* the row that adds a member: on a PC, the columns of the table */
+/* the fields that add a member (a rounded tab of their own) */
 .adm .adm-sub.adm-madd-h { margin-top: 40px; }
 .adm-madd { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .adm-madd-pick[hidden] { display: none; }
 .adm-madd-go { display: flex; }
 .adm-madd-go .btn { min-height: 44px; }
 .btn.adm-addbtn { min-width: 120px; font-weight: 700; }
-.adm-pc .adm-madd {
-  display: grid; grid-template-columns: minmax(0, 13fr) minmax(0, 11fr) minmax(0, 10fr) minmax(0, 25fr) minmax(0, 20fr) minmax(0, 21fr);
-  column-gap: 16px; row-gap: 14px; align-items: start;
-}
-.adm-pc .adm-madd > * { min-width: 0; }
-.adm-pc .adm-madd > .adm-madd-pick { grid-column: 1 / 6; grid-row: 2; }
-.adm-pc .adm-madd > .adm-madd-go { grid-column: 6; grid-row: 1; padding-top: 30px; }
-.adm-pc .adm-madd.is-proj > .adm-madd-go { grid-row: 1; }
-.adm-pc .adm-madd .adm-label { font-size: 13.5px; }
-.adm-pc .adm-madd .agh-row { flex-wrap: wrap; }
-.adm-pc .adm-madd .agh-row .adm-input { flex: 1 1 8em; }
-.adm-pc .adm-madd .agh-show { min-width: 56px; }
-.adm-pc .adm-madd .adm-madd-go .btn { min-width: 0; width: 100%; max-width: 200px; }
-.adm-pc .adm-madd .adm-picker { max-width: 640px; }
 
 /* the forms of one column: own password, the first 総務, the token */
 .adm-ownform, .adm-bootform { max-width: 520px; margin-top: 14px; }
-.adm-pc #adm-members .adm-part[data-part="token"] { max-width: 680px; }
 .adm-pc #adm-members .adm-part[data-part="token"] > * + * { margin-top: 14px; }
 .adm-pc #adm-members .adm-part[data-part="boot"] > * + *, .adm-pc #adm-own .adm-part > * + * { margin-top: 14px; }
 .adm-bootx { max-width: 46em; font-size: 14px; line-height: 1.7; }
 .adm-tokstate { font-weight: 700; }
 
-/* the phone: each member a group of lines under a hairline */
-.adm:not(.adm-pc) .adm-mtable, .adm:not(.adm-pc) .adm-mtable tbody, .adm:not(.adm-pc) .adm-mtable tr, .adm:not(.adm-pc) .adm-mtable td { display: block; width: auto; }
-.adm:not(.adm-pc) .adm-mtable thead, .adm:not(.adm-pc) .adm-mtable colgroup { display: none; }
-.adm:not(.adm-pc) .adm-mtable tr { padding: 10px 0; border-bottom: 1px solid var(--line-2); }
-.adm:not(.adm-pc) .adm-mtable tr.adm-mx { border-top: 0; padding-top: 0; }
-.adm:not(.adm-pc) .adm-mtable td { padding: 1px 0; border: 0; }
-.adm:not(.adm-pc) .adm-mtable td:not(.adm-mname):not(.adm-mopscell)[data-l]::before { content: attr(data-l) "："; color: var(--ink-2); font-size: 13px; }
-/* (a cell of the row being edited that holds a field: the field has its own label) */
-.adm:not(.adm-pc) .adm-mtable td.adm-hasfield:not(.adm-mname):not(.adm-mopscell)[data-l]::before { content: none; }
-.adm:not(.adm-pc) .adm-mtable .adm-mname { font-size: 15px; }
-.adm:not(.adm-pc) .adm-mtable .adm-mopscell { padding-top: 8px; }
-.adm:not(.adm-pc) .adm-mops .btn { min-height: 44px; }
-.adm:not(.adm-pc) .adm-mx td { padding: 4px 0 8px; }
 
-@media (forced-colors: active) {
-  .adm-bootnote, .adm-locked, .adm-rotate, .adm-mbad, .adm-given { border-left-color: CanvasText; }
-}
 /* ======== the tools of a field that takes formatting (app.css .adm-fmtbar): a little lower on a PC (a mouse) */
 .adm-pc .adm-fmtbtn, .adm-pc .adm-palbtn { min-height: 34px; padding: 0 10px; font-size: 13px; }
 /* (the preview of a notice's whole body is beside the form on a PC: the one under each body is for a phone) */
@@ -4858,56 +4485,240 @@ svg.pict { fill: currentColor; stroke: none; }
 /* (a preview's search, with its label for screen readers only: a little room under the page title) */
 .adm-pfind > .vh:first-child + .adm-search { margin-top: 12px; }
 
-/* ======== the phone: the chips at the top are tabs (admin.js showTab). The chosen section alone shows, its chip filled
-   in Prussian blue as the PC's tabs; no hairline above it unless the GitHub copy's panel stands over it. */
-.adm:not(.adm-pc) .adm-main > .adm-sec.adm-off { display: none; }
-.adm:not(.adm-pc) .adm-main > .adm-sec ~ .adm-sec { border-top: 0; }
-.adm:not(.adm-pc) .adm-main > .agh-panel ~ .adm-sec { border-top: 1px solid var(--line-2); }
-.adm-toc .chip[aria-selected="true"] { background: var(--adm-key); border-color: var(--adm-key); color: var(--adm-on); }
-.adm-toc .chip[aria-selected="true"] .bd-badge::before { box-shadow: 0 0 0 1.5px var(--adm-on); }
+
+/* ======== 企画の状況・掲載内容の修正・企画の画像: the search and the filters in one row across the body; under it the
+   list (340 px; 360 px on a wider window) and the editor beside it. The list and the editor's fields each scroll in
+   their own pane; the editor's name stays at its top and its row of buttons at its foot (admin.js edRows) */
+.adm-body:has(> .adm-pick:not(.adm-off)) { overflow: hidden; padding-bottom: 0; }
+.adm-pc .adm-part.adm-pick {
+  display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  column-gap: 32px; height: 100%; min-height: 0;
+}
+@media (min-width: 1340px) { .adm-pc .adm-part.adm-pick { grid-template-columns: 360px minmax(0, 1fr); } }
+.adm-pc .adm-part.adm-pick > .adm-finder { display: contents; }
+.adm-pc .adm-part.adm-pick > .adm-finder > .adm-ptools {
+  grid-column: 1 / -1; grid-row: 1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  margin: 0 0 10px; padding: 0 0 10px; border-bottom: 1px solid var(--line-2);
+}
+.adm-pc .adm-part.adm-pick > .adm-finder > :not(.adm-ptools) { grid-column: 1; grid-row: 2; }
+.adm-pc .adm-part.adm-pick > .adm-finder > .adm-pcards, .adm-pc .adm-part.adm-pick > .adm-finder > .adm-hits {
+  min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  padding: 6px 6px 12px; margin: 0 -6px;
+}
+/* (the cards and the rows keep their height in the pane that scrolls) */
+.adm-pc .adm-part.adm-pick > .adm-finder > :is(.adm-pcards, .adm-hits) > * { flex-shrink: 0; }
+.adm-pc .adm-part.adm-pick > .adm-finder > .adm-hits { border-top: 0; }
+.adm-pc .adm-part.adm-pick > :not(.adm-finder) { grid-column: 2; grid-row: 2; min-height: 0; }
+.adm-pc .adm-part.adm-pick > .adm-editor:not([hidden]) ~ .adm-pickhint { display: none; }
+.adm-pc .adm-part.adm-pick > .adm-pickhint { display: block; }
+/* (the search gives room first, so that the count, 「条件をクリア」 and the order stay on the row when a filter is on) */
+.adm-pc .adm-ptools > .adm-pfind { flex: 1 1 180px; min-width: 150px; max-width: 340px; }
+.adm-pc .adm-ptools .adm-search { min-width: 0; height: 40px; }
+.adm-pc .adm-ptools .adm-search input { font-size: 15px; }
+.adm-pc .adm-ptools > .adm-pfind > .adm-label { padding-bottom: 4px; }
+.adm-pc .adm-pfind > .vh:first-child + .adm-search { margin-top: 0; }
+.adm-pc .adm-ptools > .adm-pflt { flex: none; }
+.adm-pc .adm-ptools .adm-fbtn { min-height: 38px; padding: 0 10px; }
+.adm-pc .adm-ptools .adm-fbtns { gap: 6px; }
+.adm-pc .adm-ptools > .adm-psels { flex: 0 1 auto; display: flex; gap: 8px; }
+.adm-pc .adm-ptools .adm-csel { width: auto; min-width: 8em; max-width: 14em; min-height: 38px; padding: 4px 8px; font-size: 14px; }
+.adm-pc .adm-ptools > .adm-cbar { flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; gap: 2px 14px; }
+.adm-pc .adm-ptools > .adm-cbar > .adm-ccount { white-space: nowrap; }
+.adm-pc .adm-ptools > .adm-cbar > .adm-csel { margin-left: 0; }
+.adm-pc .adm-ptools > .adm-cbar > .adm-cgone:not(:empty) { flex: 0 1 auto; }
+.adm-pc .adm-ptools .adm-cclear { min-height: 38px; }
+/* a long name in the list: one line, cut with 「…」 (the whole in the row's title, admin.js) */
+.adm-plist .adm-hit-t, .adm .adm-prow > .adm-row-main > .adm-row-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- an editor beside a list: its name, its fields (a pane that scrolls), its buttons */
+.adm-pc .adm-editor { padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.adm-pc .adm-editor.adm-side, .adm-pc .adm-newsform {
+  display: flex; flex-direction: column; gap: 0; min-height: 0; height: 100%; container-type: inline-size;
+}
+.adm-pc .adm-editor.adm-side[hidden], .adm-pc .adm-newsform[hidden] { display: none; }
+.adm-pc .adm-editor > .adm-ed-head, .adm-pc .adm-editor > .adm-form-head { flex: none; padding-bottom: 10px; border-bottom: 1px solid var(--line-2); }
+.adm-pc .adm-ed-head { grid-template-columns: 12px minmax(0, 1fr) 44px; align-items: center; }
+.adm-pc .adm-ed-head .adm-sw { margin-top: 0; }
+.adm-pc .adm-ed-head .adm-x { margin: 0 -6px 0 0; }
+.adm-pc h3.adm-ed-t, .adm-pc h3.adm-form-t { font-size: 17px; }
+.adm-pc .adm-ed-name { min-width: 0; }
+.adm-pc .adm-ed-t, .adm-pc .adm-ed-w { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-edbody {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 32px; row-gap: 0; align-items: start; align-content: start;
+  /* (room for the focus rings of the fields at its edges) */
+  margin: 0 -6px; padding: 4px 6px 16px;
+}
+.adm-edbody > * { grid-column: 1 / -1; margin-top: 16px; }
+.adm-edbody > :first-child { margin-top: 10px; }
+.adm-edfoot { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 0 12px; border-top: 1px solid var(--line-2); background: var(--canvas); }
+.adm-edfoot > .btn-row { margin: 0; padding: 0; position: static; background: none; box-shadow: none; border: 0; }
+.adm-edfoot > .adm-msg { flex: 1 1 14em; margin: 0; }
+.adm-edfoot > .adm-msg:empty { display: none; }
+.adm-pc .adm-prevbox > .adm-hint:first-child, .adm-pc .adm-pvbox > .adm-hint { font-weight: 700; color: var(--ink); }
+.adm-pc .adm-prevbox > .adm-hint:first-child { padding-bottom: 6px; border-bottom: 2px solid var(--adm-rule); font-size: 15px; }
+.adm-pc .adm-current { font-weight: 400; color: var(--ink-2); }
+
+/* 企画の状況: the choices in a row across the editor; under them 待ち時間 | 補足 | what visitors will see, and what shows
+   now under that (待ち時間 shows only for the choice 待ち時間: 補足 then takes its column). By the width of the editor's
+   pane, not of the window: three columns from 600 px, else two */
+#adm-status .adm-edbody { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+#adm-status .adm-edbody > .adm-wait, #adm-status .adm-edbody > .adm-memo { grid-column: auto; grid-row: 10; }
+#adm-status .adm-edbody > .adm-wait[hidden] + .adm-memo { grid-column: 1 / -1; }
+#adm-status .adm-edbody > .adm-prevbox { grid-row: 11; }
+#adm-status .adm-edbody > .adm-current { grid-row: 12; margin-top: 10px; font-size: 13px; }
+@container (min-width: 600px) {
+  #adm-status .adm-edbody { grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(0, .9fr); }
+  #adm-status .adm-edbody > .adm-wait[hidden] + .adm-memo { grid-column: 1 / 3; }
+  #adm-status .adm-edbody > .adm-prevbox { grid-column: 3; grid-row: 10; }
+  #adm-status .adm-edbody > .adm-current { grid-column: 3; grid-row: 11; }
+}
+.adm-pc #adm-status .adm-quick { padding: 0; gap: 8px; }
+.adm-pc #adm-status .adm-quick .chip { min-height: 36px; padding: 0 12px; }
+/* 待ち時間: the field and its hint side by side, the quick choices under them */
+.adm-pc #adm-status .adm-wait { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 14px; }
+.adm-pc #adm-status .adm-wait[hidden] { display: none; }
+.adm-pc #adm-status .adm-wait > .adm-label, .adm-pc #adm-status .adm-wait > .adm-quick { grid-column: 1 / -1; }
+.adm-pc #adm-status .adm-wait > .adm-hint { font-size: 12.5px; line-height: 1.5; }
+
+/* 掲載内容の修正: title | description | note, each over its printed text (narrower, never fewer columns) */
+#adm-edits .adm-edbody { grid-template-columns: minmax(0, .8fr) minmax(0, 1.1fr) minmax(0, 1.1fr); column-gap: 24px; }
+#adm-edits .adm-edbody > .adm-fix { grid-column: auto; }
+.adm-pc .adm-fix, .adm-pc .adm-fix:first-of-type { border-top: 0; padding-top: 0; }
+
+/* 企画の画像: the file, the picture now and its description at the left; the square and its controls at the right */
+#adm-images .adm-edbody { grid-template-columns: minmax(0, 1fr) minmax(260px, 40%); }
+#adm-images .adm-edbody > * { grid-column: 1; }
+#adm-images .adm-edbody > .adm-cropbox { grid-column: 2; grid-row: 1 / span 40; }
+.adm-pc .adm-cropper { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.adm-pc .adm-crop { align-self: start; width: min(100%, 320px); }
+.adm-pc .adm-nowimg { gap: 16px; }
+
+/* ======== ステージ: the performances of a day (56%) and the editor of the one chosen beside them */
+#adm-stage > .adm-body { display: grid; grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); grid-template-rows: minmax(0, 1fr); column-gap: 32px; overflow: hidden; padding-bottom: 0; }
+#adm-stage > .adm-body > .adm-part { grid-column: 1; grid-row: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 4px 12px 0; }
+#adm-stage > .adm-body > .adm-stdetail { grid-column: 2; grid-row: 1; min-height: 0; display: flex; flex-direction: column; }
+.adm-stdetail > .adm-pickhint { display: block; }
+.adm-stdetail > .adm-editor.adm-side { flex: 1 1 auto; }
+.adm-pc .adm-perf { grid-template-columns: minmax(0, 1fr) auto; }
+.adm-pc .adm-perf > .adm-row-main {
+  display: grid; grid-template-columns: 7.6em 4.2em minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: 12px; row-gap: 2px;
+}
+.adm-pc .adm-perf .adm-ptime { grid-column: 1; grid-row: 1; min-width: 0; }
+.adm-pc .adm-perf .adm-pst { grid-column: 2; grid-row: 1; justify-self: start; }
+.adm-pc .adm-perf .adm-row-t { grid-column: 3; grid-row: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-pc .adm-perf .adm-row-x { grid-column: 3; grid-row: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-pc .adm-perf:hover { background: var(--adm-wash); }
+.adm-pc .adm-perf.cur { background: var(--adm-wash); box-shadow: inset 5px 0 0 var(--adm-key); padding-left: 14px; }
+
+/* ======== お知らせ: the list across the body; the form in three columns (Japanese | English | what visitors will see),
+   its fields in one pane that scrolls, 保存 at its foot */
+#adm-news > .adm-body:has(> .adm-part[data-part="form"]:not(.adm-off)) { overflow: hidden; padding-bottom: 0; }
+#adm-news .adm-part[data-part="form"] { height: 100%; min-height: 0; }
+#adm-news .adm-newsform .adm-edbody { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; }
+#adm-news .adm-newsform .adm-edbody > * { grid-column: 1; }
+#adm-news .adm-newsform .adm-edbody > .adm-en { grid-column: 2; grid-row: 1 / span 40; margin-top: 10px; }
+#adm-news .adm-newsform .adm-edbody > .adm-pvbox { grid-column: 3; grid-row: 1 / span 40; margin-top: 10px; }
+.adm-pc .adm-en { gap: 16px; }
+.adm-pc .adm-nrow { grid-template-columns: minmax(0, 1fr) auto; }
+.adm-pc .adm-nrow:hover { background: var(--adm-wash); }
+
+/* ======== 雨天時プログラム: the switch and the projects that move at the left (420 px; their list scrolls), the map as
+   visitors see it at the right, as high as the body */
+#adm-rain > .adm-body {
+  display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto minmax(0, 1fr); column-gap: 48px; row-gap: 0; align-items: start;
+  overflow: hidden; padding-bottom: 12px;
+}
+#adm-rain > .adm-body > * { grid-column: 1; }
+#adm-rain > .adm-body > .adm-rain-h1 { grid-row: 1; }
+#adm-rain > .adm-body > .adm-current { grid-row: 2; margin-top: 14px; font-weight: 700; color: var(--ink); }
+#adm-rain > .adm-body > .adm-switch { grid-row: 3; margin-top: 10px; }
+#adm-rain > .adm-body > .adm-msg { grid-row: 4; margin-top: 8px; }
+#adm-rain > .adm-body > .adm-rain-h2 { grid-row: 5; margin-top: 28px; }
+#adm-rain > .adm-body > .adm-rain-x { grid-row: 6; align-self: stretch; min-height: 0; margin-top: 12px; overflow-y: auto; scrollbar-width: thin; }
+#adm-rain > .adm-body > .adm-rainmap { grid-column: 2; grid-row: 1 / -1; align-self: stretch; margin: 0; min-height: 0; }
+#adm-rain .adm-rainmap .adm-rm-stage, #adm-rain .adm-rainmap.is-whole .adm-rm-stage { flex: 1 1 auto; height: auto; min-height: 240px; }
+
+/* ======== 掲示板: the two sides as high as the body (admin-board.css) */
+#adm-board > .adm-body { overflow: hidden; padding: 12px 6px 0; display: flex; flex-direction: column; }
+#adm-board > .adm-body > .adm-part { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#adm-board > .adm-body > .adm-part > .bd-admin { overflow-y: auto; padding: 14px 0 12px; }
+.adm-shead > .bd-boards { flex-wrap: nowrap; gap: 8px; margin: 0; }
+
+/* ======== メンバー: the list (its notes above, the table in a pane under them with its header row kept in sight);
+   メンバーを追加 (the fields at the left, the password to hand at the right); the one-column forms */
+#adm-members > .adm-body:has(> .adm-part[data-part="list"]:not(.adm-off)) { overflow: hidden; padding-bottom: 0; }
+#adm-members .adm-part[data-part="list"] { display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; }
+#adm-members .adm-part[data-part="list"] > * { flex: none; margin: 0; }
+#adm-members .adm-part[data-part="list"] > .adm-mwrap { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding-bottom: 12px; }
+.adm-mtable thead th { position: sticky; top: 0; z-index: 1; background: var(--canvas); }
+.adm-maddrow { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 420px); column-gap: 48px; align-items: start; }
+.adm-maddrow > .adm-given { grid-column: 2; grid-row: 1; margin-top: 12px; }
+.adm-maddcol { min-width: 0; }
+
+/* ======== 表示される範囲: two columns of notes */
+.adm-pc .adm-about { display: block; max-width: none; column-count: 2; column-width: 30em; column-gap: 48px; margin-top: 4px; font-size: 14px; }
+.adm-pc .adm-about > li { break-inside: avoid; margin-bottom: 8px; }
+
+/* ======== the gate (checking, who cannot use it, the passwords and the token): one calm column in the middle */
+.adm-pc > .adm-gate {
+  align-self: start; justify-self: center; width: min(600px, calc(100% - 48px)); max-height: 100%; overflow-y: auto;
+  margin: 0; padding: 48px 0 24px; gap: 16px; background: none; border: 0; border-radius: 0;
+}
+
+/* ======== what reads the width of the window is read as the view's own (the view may be scaled: admin.js fitView) */
+.adm-pc .adm-fmtpal { max-width: 360px; }
+.adm-pc .adm-crop { width: min(100%, 320px); }
+.adm-dlg { width: 400px; max-width: calc(100% - 32px); }
+/* (scaled, in a frame: the browser draws the arrow of a select at its own size, not scaled with the view, and the
+   select grows by it (a row of the filters then breaks in two): the arrow is drawn here, in the view's pixels) */
+.adm.adm-zoomed select:not([multiple]) {
+  -webkit-appearance: none; appearance: none; padding-right: 26px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 14px center, right 9px center; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+}
+
+/* ---- forced colours: the chosen choice, tab and item of the menu are filled with the system's highlight (a filled
+   background would otherwise be taken away, leaving the chosen one like the others) */
 @media (forced-colors: active) {
-  .adm-toc .chip[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .adm-tabs [role="tab"][aria-selected="true"], .adm-subtabs [role="tab"][aria-selected="true"] {
+    forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight;
+  }
+  .adm-pc .adm-perf.cur { outline: 2px solid Highlight; outline-offset: -2px; }
+  .adm-tabs [role="tab"].adm-tab-gap::before { border-top-color: CanvasText; }
+  @supports selector(:has(*)) {
+    .adm.adm-pc .adm-radio:has(input:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  }
 }
 
 </style>
 <style>
 /* 文化祭ガイド Canvas: 管理画面の掲示板（admin-board.js）。admin-pc.css の決まりに合わせる: 主タブと副タブ、下線の見出し、
-   罫線の行。箱・カード・影は使わない（ボタン・入力欄・状態のしるしは自分の線を持つ）。PC は左に一覧、右にスレッド。
-   スマートフォンは1列で、一覧かスレッドのどちらか。 */
+   罫線の行。箱・カード・影は使わない（ボタン・入力欄・状態のしるしは自分の線を持つ）。左に一覧、右にスレッド
+   （PC 専用。スマートフォンでも同じ画面を縮小して表示: admin.js fitView）。 */
 
 /* ---- the unread mark: a round dot of madder and the number (掲示板 ●3) */
 .bd-badge { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-variant-numeric: tabular-nums; font-weight: 700; }
 .bd-badge::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--madder)); box-shadow: 0 0 0 1.5px var(--canvas); }
 
-/* ---- the boards: rounded tabs on a PC (admin-pc's .adm-subtabs), a row of choices on a phone */
-.adm .bd-boards { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
-.adm-pc #adm-board .bd-boards { justify-content: center; gap: 12px 16px; margin: 4px 0 14px; }
-.adm-pc #adm-board .bd-boards [role="tab"] { min-width: 230px; }
-.adm:not(.adm-pc) .bd-boards [role="tab"] {
-  flex: 1 1 auto; min-height: 44px; padding: 4px 10px; border: 1.5px solid var(--adm-key); border-radius: 999px;
-  background: var(--canvas); color: var(--adm-key); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
-}
-.adm:not(.adm-pc) .bd-boards [role="tab"][aria-selected="true"] { background: var(--adm-key); color: var(--adm-on); }
+/* ---- the boards: rounded tabs in the heading row of the section (admin-pc's .adm-subtabs) */
 .bd-boards [role="tab"][aria-selected="true"] .bd-badge::before { box-shadow: 0 0 0 1.5px var(--adm-on); }
 
-/* ---- the two sides on a PC; each scrolls on its own */
+/* ---- the two sides, as high as the section's body; each scrolls on its own */
 .adm-pc .bd-split {
-  display: grid; grid-template-columns: minmax(360px, 440px) minmax(0, 1fr); align-items: stretch;
-  height: calc(100vh - 360px); min-height: 420px;
+  display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); align-items: stretch;
+  flex: 1 1 auto; height: 100%; min-height: 0;
 }
 .adm-pc .bd-left { min-height: 0; overflow-y: auto; padding: 2px 24px 24px 2px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: thin; }
 .adm-pc .bd-right { min-height: 0; overflow-y: auto; border-left: 1px solid var(--line-2); padding: 2px 4px 40px 32px; scrollbar-width: thin; }
-.adm-pc .bd-back { display: none; }
-.adm-pc #adm-board.bd-proj .bd-split { margin-top: 12px; }
-.adm:not(.adm-pc) .bd-split { display: flex; flex-direction: column; gap: 12px; }
-.adm:not(.adm-pc) .bd-left { display: flex; flex-direction: column; gap: 12px; }
-.adm:not(.adm-pc) .bd-split.bd-open > .bd-left, .adm:not(.adm-pc) .bd-split:not(.bd-open) > .bd-right { display: none; }
 
 /* the tools over the list */
-.bd-tools { display: flex; align-items: center; gap: 12px; }
+/* (a long name of the button, 「代理で質問を記録する」: the search box goes under it, whole, rather than cut) */
+.bd-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
 .bd-tools .btn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; }
 .bd-tools .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.bd-tools .search { flex: 1 1 0; min-width: 0; width: auto; height: 44px; }
+.bd-tools .search { flex: 1 1 228px; min-width: 0; width: auto; height: 44px; }
 .bd-tools .search input { font-size: 15px; }
 .bd-flts { display: flex; flex-direction: column; gap: 8px; }
 .bd-flt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
@@ -4916,6 +4727,8 @@ svg.pict { fill: currentColor; stroke: none; }
 .bd-cbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .bd-count { flex: 1 1 auto; margin: 0; font-size: 13.5px; color: var(--ink-2); }
 .bd-cbar .btn { min-height: 38px; }
+/* 送信先: one choice with the number of each */
+.bd-flt > .bd-tosel { width: auto; min-width: 12em; max-width: 100%; min-height: 36px; padding: 4px 10px; font-size: 13.5px; }
 .bd-cbar .btn[aria-disabled="true"] { opacity: .5; cursor: default; }
 .bd-sound[aria-pressed="true"] { background: var(--adm-key); color: var(--adm-on); border-color: var(--adm-key); }
 .bd-newline { margin: 0; }
@@ -4947,7 +4760,6 @@ svg.pict { fill: currentColor; stroke: none; }
 .bd-row-x { grid-column: 2 / -1; font-size: 13px; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bd-row-m { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
 .bd-row.done .bd-row-t { color: var(--ink-2); }
-.adm:not(.adm-pc) .bd-row-x { white-space: normal; }
 
 /* ---- the marks: the state (in words; colour helps only), 公開, 回答あり, 固定, クラス / クラス以外 */
 .bd-st { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 4px; font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap; }
@@ -5010,6 +4822,13 @@ svg.pict { fill: currentColor; stroke: none; }
 .adm .bd-form-t { margin: 0; font-size: 20px; color: var(--ink); font-weight: 700; }
 .bd-form { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; max-width: 46em; }
 .bd-formwrap > .btn-row { margin-top: 16px; }
+/* (two columns: what it is about | the title and the words) */
+.bd-form.bd-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 14px 28px; max-width: none; }
+.bd-fcol { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+/* (a PC: a form in the right side as high as the side; its fields scroll, its buttons and their message stay in sight) */
+.adm-pc .bd-right > .bd-formwrap { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.adm-pc .bd-right > .bd-formwrap > .bd-form { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-left: -2px; padding: 2px 4px 4px 2px; scrollbar-width: thin; }
+.adm-pc .bd-right > .bd-formwrap > .bd-form-head, .adm-pc .bd-right > .bd-formwrap > .btn-row, .adm-pc .bd-right > .bd-formwrap > .adm-msg { flex: none; }
 .bd-timerow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-top: 10px; }
 .adm-pc .bd-timerow > .adm-label { border: 0; padding: 0; margin-right: 6px; }
 .bd-timerow input[type="time"] { width: 8em; font-variant-numeric: tabular-nums; }
@@ -5020,30 +4839,12 @@ svg.pict { fill: currentColor; stroke: none; }
 .bd-step .adm-input { width: 5em; text-align: center; font-variant-numeric: tabular-nums; }
 .bd-fixed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; margin: 0; font-size: 15px; }
 
-/* ---- 総務: 掲示板の書き出しと削除 */
-.bd-admin { display: flex; flex-direction: column; gap: 8px; margin-top: 28px; }
+/* ---- 総務: 掲示板の書き出しと削除 (技術セクションサブリーダー: 書き出し), a rounded tab of its own after the boards
+   (admin-board.js showTools), in the place of the list and the thread */
+.bd-admin { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; max-width: 46em; }
+.bd-admin[hidden], .bd-split[hidden] { display: none; }
 .bd-admin .btn-row .btn, .bd-delall .btn { min-height: 40px; }
 
-/* ---- the phone */
-.adm:not(.adm-pc) .bd-tools { flex-direction: column; align-items: stretch; gap: 10px; }
-.adm:not(.adm-pc) .bd-tools .search { flex: none; height: 46px; }
-.adm:not(.adm-pc) .bd-flt .adm-fbtn { min-height: 44px; padding: 0 10px; font-size: 13.5px; }
-.adm:not(.adm-pc) .bd-flt-l { flex-basis: 100%; }
-.adm:not(.adm-pc) .bd-back { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 44px; padding: 0 4px 0 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 700; color: var(--adm-key); cursor: pointer; }
-.adm:not(.adm-pc) .bd-th-head { grid-template-columns: minmax(0, 1fr); }
-.adm:not(.adm-pc) .bd-th-t { font-size: 19px; }
-.adm:not(.adm-pc) .bd-th-acts { grid-column: 1; grid-row: auto; justify-content: flex-start; margin-top: 6px; }
-.adm:not(.adm-pc) .bd-th-acts .btn { min-height: 46px; padding: 0 12px; font-size: 14px; }
-.adm:not(.adm-pc) .bd-facts { grid-template-columns: 4.6em minmax(0, 1fr); }
-.adm:not(.adm-pc) .bd-facts > dd.wide { grid-column: 2; }
-.adm:not(.adm-pc) .bd-facts > dd { padding-right: 0; }
-.adm:not(.adm-pc) .bd-body { font-size: 15px; }
-.adm:not(.adm-pc) .bd-formwrap > .btn-row .btn { flex: 1 1 100%; min-height: 48px; }
-/* (every control 44px high on a phone: the small buttons and the links of a thread too) */
-.adm:not(.adm-pc) .bd-cbar .btn, .adm:not(.adm-pc) .bd-menu .btn, .adm:not(.adm-pc) .bd-admin .btn-row .btn, .adm:not(.adm-pc) .bd-delall .btn { min-height: 44px; }
-.adm:not(.adm-pc) .bd-linkbtn, .adm:not(.adm-pc) .bd-rp-acts .bd-linkbtn { min-height: 44px; }
-.adm:not(.adm-pc) .bd-hist summary { display: flex; align-items: center; min-height: 44px; }
-.adm:not(.adm-pc) [data-k="toreply"] { align-self: flex-start; }
 
 @media (forced-colors: active) {
   .bd-un, .bd-badge::before { forced-color-adjust: none; background: CanvasText; }
@@ -5061,18 +4862,12 @@ svg.pict { fill: currentColor; stroke: none; }
 .bd-mapfl .adm-fbtn { min-height: 36px; padding: 0 12px; font-size: 13.5px; }
 .bd-mapstage { position: relative; height: 360px; overflow: hidden; background: var(--m-bg); border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
 .adm .bd-mapstage svg.mapcopy { pointer-events: auto; cursor: pointer; }
-.adm:not(.adm-pc) .bd-mapstage { height: 300px; }
-.adm:not(.adm-pc) .bd-mapwrap .btn, .adm:not(.adm-pc) .bd-mapfl .adm-fbtn { min-height: 44px; }
 
 /* ---- 続きのスレッド: the lines to the thread before and after, and the button on a full thread */
 .bd-chain { margin: 10px 0 0; font-size: 13.5px; color: var(--ink-2); }
 .bd-cont { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 18px; padding-top: 12px; border-top: 2px solid var(--adm-rule); }
 .bd-cont p { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
 .bd-cont .btn { min-height: 40px; }
-.adm:not(.adm-pc) .bd-cont .btn { min-height: 44px; }
-
-/* ---- a phone: the error right under the wrong field (as well as the summary under the buttons) */
-.bd-ferr { margin: 4px 0 0; font-size: 14px; font-weight: 700; }
 
 /* ---- the search box of the 全企画 list (どの企画の質問か) */
 .bd-pqrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0 8px; }
@@ -5080,7 +4875,6 @@ svg.pict { fill: currentColor; stroke: none; }
 .bd-pq { flex: 1 1 14em; max-width: 24em; min-height: 40px; }
 .bd-pqn { margin: 0; font-variant-numeric: tabular-nums; }
 .bd-pqn:empty { display: none; }
-.adm:not(.adm-pc) .bd-pq { min-height: 44px; max-width: none; }
 
 </style>
 </head>
@@ -10990,6 +10784,8 @@ window.MAP_EN = {
     if (TABS.indexOf(h) >= 0) return { tab: h };
     // one notice in full (topbar.js draws it)
     if (/^news-[a-z0-9-]+$/.test(h)) return { tab: 'news' };
+    // a section of the admin view: #admin-board, … (admin.js opens it, and puts #admin back in the address)
+    if (/^admin-[a-z]+$/.test(h)) return { tab: 'admin' };
     // a section of the ご案内 tab: #info-notes, #info-food, … (#panel-<part>, the section's own id, is what a link of
     // the page's index holds, should one be copied and opened)
     if ((m = /^(?:info|panel)-([a-z]+)$/.exec(h)) && INFO_PARTS.indexOf(m[1]) >= 0) return { tab: 'info', part: m[1] };
@@ -21550,7 +21346,7 @@ window.MAP_EN = {
   thread is written; a write in their name that does not match is shown as 確かめられない書き込み (DESIGN A-R11, §16).
 
   admin.js calls window.ADMIN_BOARD(kit) while it builds the view and gets the section back. kit: the view's own
-  helpers (el, section, part, run, say, msgBox, textField, radios, checkbox, firstProblem, ask, tabRow, selectIn, isWide,
+  helpers (el, section, part, run, say, msgBox, textField, radios, checkbox, firstProblem, ask, tabRow, selectIn,
   focusEl, ic, report, pname, dayText) and who ({ m, name, role }), mine(pid), myProjects(), badge(n), sandbox.
   The section gives admin.js: stop() (the view goes: every subscription ends), hasDraft(), shown() (its tab opened).
 */
@@ -21752,11 +21548,17 @@ window.MAP_EN = {
     /* ---------------------------------------------------------------- the section */
     var s = K.section('board', '掲示板', null);
     var LABEL = { msg: BOARDS.msg.label, help: BOARDS.help.label, qa: staff ? BOARDS.qa.label : '文実への質問' };
-    var boardRow = null;
+    var boardRow = null, toolsTab = null, toolsOn = false;
+    // (総務 writes out and removes the whole board; 技術セクションサブリーダー only writes out)
+    var TOOLS_TAB = boss ? '書き出しと削除' : '書き出し', TOOLS_HEAD = boss ? '掲示板の書き出しと削除' : '掲示板の書き出し';
     if (boards.length > 1) {
-      boardRow = K.tabRow('adm-subtabs bd-boards', '掲示板の種類', boards.map(function (b) {
+      // (総務 and 技術セクションサブリーダー: the export (総務: and the removal of the whole board) are a tab of their own after the boards)
+      var tabItems = boards.map(function (b) {
         return { key: b, id: K.nid('bdtab'), controls: 'adm-board-split', label: LABEL[b] };
-      }), function (k) { switchBoard(k); });
+      });
+      if (soumu) tabItems.push({ key: 'tools', id: K.nid('bdtab'), controls: 'adm-board-tools', label: TOOLS_TAB });
+      boardRow = K.tabRow('adm-subtabs bd-boards', '掲示板の種類', tabItems, function (k) { if (k === 'tools') showTools(); else switchBoard(k); });
+      if (soumu) toolsTab = tabItems[tabItems.length - 1].btn;
     }
     var newLine = el('p', { class: 'bd-newline', role: 'status' });
     var newBtn = el('button', { type: 'button', class: 'btn primary bd-new' }, [K.ic('plus'), el('span')]);
@@ -21771,11 +21573,14 @@ window.MAP_EN = {
     var left = el('div', { class: 'bd-left' }, [tools, flt, el('div', { class: 'bd-cbar' }, [countLine, soundBtn, allRead]), newLine, listMsg, list]);
     var right = el('div', { class: 'bd-right' });
     var split = el('div', { class: 'bd-split', id: 'adm-board-split' }, [left, right]);
-    if (soumu) left.appendChild(toolsPart());
+    var toolsBox = soumu ? toolsPart() : null;
     s.node.classList.add(staff ? 'bd-staff' : 'bd-proj');
     // (the board tabs control the two sides; a 企画責任者 has one board: its heading 文実への質問 instead)
     if (boardRow) split.setAttribute('role', 'tabpanel');
-    s.node.appendChild(K.part(s, 'board', '掲示板', [boardRow || el('h3', { class: 'adm-sub bd-head', text: LABEL.qa }), split]));
+    if (toolsBox && toolsTab) { toolsBox.id = 'adm-board-tools'; toolsBox.hidden = true; toolsBox.setAttribute('role', 'tabpanel'); toolsBox.setAttribute('aria-labelledby', toolsTab.id); }
+    // (the tabs of the boards stand in the heading row of the section, beside its name)
+    s.inHead = [boardRow || el('h3', { class: 'adm-sub bd-head', text: LABEL.qa })];
+    s.node.appendChild(K.part(s, 'board', '掲示板', [split, toolsBox]));
 
     newBtn.addEventListener('click', function () { openForm(); });
     var qTimer = 0;
@@ -22154,8 +21959,10 @@ window.MAP_EN = {
       b.addEventListener('click', fn);
       return b;
     }
+    var toSelId = K.nid('bdto');
     function drawFilters(c) {
       var keep = document.activeElement && flt.contains(document.activeElement) ? document.activeElement.textContent : null;
+      var keepSel = document.activeElement && flt.contains(document.activeElement) && document.activeElement.tagName === 'SELECT';
       K.clear(flt);
       var W = BOARDS[cur.b].st;
       var stItems = [['all', 'すべて', c.all]].concat(Object.keys(W).map(function (k) { return [k, W[k], c[k]]; }));
@@ -22163,10 +21970,15 @@ window.MAP_EN = {
         // 送信先: すべて, 全体, or one section (cur.to 'all' or 'to:' + the stored value)
         var tc = {};
         visibleIn('msg').forEach(function (th) { tc[th.to] = (tc[th.to] || 0) + 1; });
-        flt.appendChild(el('div', { class: 'bd-flt' }, [el('span', { class: 'bd-flt-l', text: '送信先' }), el('div', { class: 'adm-fbtns', role: 'group', 'aria-label': '送信先' },
+        // (one choice with the number of each: the buttons took three lines. A section's サブリーダー first has 全体と〇〇,
+        // their start, shown as two groups)
+        var toSel = el('select', { id: toSelId, class: 'adm-input adm-csel bd-tosel', 'aria-label': '送信先' },
           (mySec ? [[TO_MINE, '全体と' + mySec, (tc.all || 0) + (tc[mySec] || 0)]] : []).concat([['all', 'すべて', c.all], ['to:all', '全体', tc.all || 0]]).concat(SECTIONS.map(function (x) { return ['to:' + x, x, tc[x] || 0]; })).map(function (x) {
-            return fBtn(x[1], x[2], cur.to === x[0], function () { cur.to = x[0]; drawList(); });
-          }))]));
+            return el('option', { value: x[0], text: x[1] + '（' + x[2] + '）' });
+          }));
+        toSel.value = cur.to;
+        toSel.addEventListener('change', function () { cur.to = toSel.value; drawList(); });
+        flt.appendChild(el('div', { class: 'bd-flt' }, [el('label', { class: 'bd-flt-l', for: toSelId, text: '送信先' }), toSel]));
       }
       if (cur.b === 'qa') {
         flt.appendChild(el('div', { class: 'bd-flt' }, [el('span', { class: 'bd-flt-l', text: '種類' }), el('div', { class: 'adm-fbtns', role: 'group', 'aria-label': '種類' },
@@ -22176,7 +21988,8 @@ window.MAP_EN = {
       }
       flt.appendChild(el('div', { class: 'bd-flt' }, [el('span', { class: 'bd-flt-l', text: '状態' }), el('div', { class: 'adm-fbtns', role: 'group', 'aria-label': '状態' },
         stItems.map(function (x) { return fBtn(x[1], x[2], cur.st === x[0], function () { cur.st = x[0]; drawList(); }); }))]));
-      if (keep) $$('button', flt).forEach(function (b) { if (b.textContent === keep) K.focusEl(b); });
+      if (keepSel) K.focusEl(document.getElementById(toSelId));
+      else if (keep) $$('button', flt).forEach(function (b) { if (b.textContent === keep) K.focusEl(b); });
     }
     function $$(sel, r) { return Array.prototype.slice.call(r.querySelectorAll(sel)); }
     function row(th) {
@@ -22240,31 +22053,42 @@ window.MAP_EN = {
     function badge(n) {
       return el('span', { class: 'bd-badge' }, [el('span', { 'aria-hidden': 'true', text: n > 99 ? '99+' : String(n) }), el('span', { class: 'vh', text: '（未読 ' + n + '件）' })]);
     }
-    // on a PC the two sides fill the window below the tabs (each scrolls on its own; the view itself does not)
-    function fitSplit() {
-      if (!K.isWide() || !s.node.isConnected || s.node.classList.contains('adm-off')) { split.style.height = ''; return; }
-      var v = document.getElementById('v-admin'), top = split.getBoundingClientRect().top + (v ? v.scrollTop : 0) - (v ? v.getBoundingClientRect().top : 0);
-      split.style.height = Math.max(420, Math.floor((v ? v.clientHeight : window.innerHeight) - top - 12)) + 'px';
-    }
-    window.addEventListener('resize', function () { fitSplit(); });
     function drawAll() {
       newBtn.lastChild.textContent = cur.b === 'help' ? '新しく依頼する' : cur.b === 'qa' ? (staff ? '代理で質問を記録する' : '質問する') : '新しく連絡する';
       qIn.placeholder = cur.b === 'help' ? '題・行先・本文をさがす' : cur.b === 'qa' ? '題・企画名・本文をさがす' : '題・本文をさがす';
       drawList();
       drawTabs();
       drawRight();
-      fitSplit();
     }
 
     /* ---------------------------------------------------------------- switching */
     function shownNow() {
       var v = document.getElementById('v-admin');
       if (!v || v.hidden || !s.node.isConnected) return false;
-      if (K.isWide()) return !s.node.classList.contains('adm-off');
-      var r = s.node.getBoundingClientRect();
-      return r.bottom > 0 && r.top < window.innerHeight;
+      // (書き出しと削除 open: the list and the thread are hidden, so nothing new is read)
+      if (toolsOn) return false;
+      return !s.node.classList.contains('adm-off');
+    }
+    // 書き出しと削除 / 書き出し: its panel in the place of the list and the thread
+    function showTools() {
+      if (toolsOn) return;
+      saveSeen();
+      toolsOn = true;
+      split.hidden = true;
+      toolsBox.hidden = false;
+      K.selectIn(boardRow, toolsTab);
     }
     function switchBoard(b) {
+      if (toolsOn) {
+        toolsOn = false;
+        toolsBox.hidden = true;
+        split.hidden = false;
+        if (b === cur.b) {
+          $$('[role="tab"]', boardRow).forEach(function (x, i) { if (boards[i] === b) K.selectIn(boardRow, x); });
+          drawAll();
+          return;
+        }
+      }
       if (b === cur.b) return;
       saveSeen();
       cur.b = b; cur.tid = null; cur.mode = 'list'; cur.st = 'all'; cur.tag = 'all'; cur.to = toStart;
@@ -22280,32 +22104,24 @@ window.MAP_EN = {
       markRead(th);
       saveSeen();
       drawAll();
-      right.scrollTop = 0;   // (on a PC the right side scrolls on its own: a thread opens at its top)
+      right.scrollTop = 0;   // (the right side scrolls on its own: a thread opens at its top)
       var h = right.querySelector('.bd-th-t');
       if (h) K.focusEl(h);
-      if (!K.isWide()) s.node.scrollIntoView({ block: 'start' });
     }
-    // after a post or a reply: the board from its top (掲示板の最上段), on a phone and on a PC; the focus on the thread's
+    // after a post or a reply: the board from its top (掲示板の最上段); the focus on the thread's
     // title (what was sent is in it)
     function toTop() {
       left.scrollTop = 0; right.scrollTop = 0;
       var h = right.querySelector('.bd-th-t');
       if (h) K.focusEl(h);
-      try { s.node.scrollIntoView({ block: 'start' }); } catch (e) { s.node.scrollIntoView(true); }
     }
     function backToList() {
       var tid = cur.tid;
       cur.mode = 'list';
-      if (!K.isWide()) cur.tid = null;
       saveSeen();
       drawAll();
       var r = tid ? list.querySelector('[data-tid="' + tid + '"]') : null;
       K.focusEl(r || newBtn);
-    }
-    function backBtn() {
-      var b = el('button', { type: 'button', class: 'bd-back' }, [el('span', { 'aria-hidden': 'true', text: '←' }), el('span', { text: '一覧へ' })]);
-      b.addEventListener('click', backToList);
-      return b;
     }
 
     /* ---------------------------------------------------------------- the right side */
@@ -22325,7 +22141,7 @@ window.MAP_EN = {
         right.appendChild(el('p', { class: 'bd-hint', text: '左の一覧からスレッドを選ぶか、「' + newBtn.lastChild.textContent + '」を押してください。' }));
         return;
       }
-      var key = JSON.stringify(th) + ':' + (cur.menu || '') + ':' + K.isWide();
+      var key = JSON.stringify(th) + ':' + (cur.menu || '');
       if (key === drawnKey && right.querySelector('.bd-th')) return;
       drawnKey = key;
       var act = document.activeElement, actKey = act && right.contains(act) ? act.getAttribute('data-k') : null;
@@ -22405,19 +22221,17 @@ window.MAP_EN = {
       if (th.edAt) meta.push(el('span', { class: 'bd-edited', text: '編集済み ' + L.timeText(th.edAt) }));
       if (th.mod.pin) meta.push(el('span', { class: 'bd-pin', text: '固定' }));
       var out = [
-        K.isWide() ? null : backBtn(),
         el('div', { class: 'bd-th-head' }, [
           el('h3', { class: 'bd-th-t', id: 'bd-th-t', tabindex: '-1', text: th.title }),
           el('div', { class: 'bd-th-meta' }, meta),
           acts.length ? el('div', { class: 'bd-th-acts' }, acts) : null
         ]),
         menu && menu.items ? el('div', { class: 'bd-menu', id: 'bd-menu', role: 'group', 'aria-label': 'ほかの操作' }, menu.items) : null,
-        // (what an operation of the thread did: under its buttons, where it is seen, also on a phone)
+        // (what an operation of the thread did: under its buttons, where it is seen)
         thMsg
       ];
       if (th.prev) out.push(chainLine('前のスレッド: ', th.b, th.prev));
       if (th.next) out.push(chainLine('続きのスレッド: ', th.b, th.next));
-      if (!K.isWide() && canReply(th)) out.push(link('返信を書く', 'toreply', function () { var r = replies[th.id]; if (r) { r.field.input.scrollIntoView({ block: 'center' }); K.focusEl(r.field.input); } }));
       if (th.help) {
         var h = th.help;
         out.push(el('dl', { class: 'bd-facts' }, [
@@ -22573,7 +22387,6 @@ window.MAP_EN = {
       n = n || right.querySelector('.bd-th-t');
       if (!n) return;
       K.focusEl(n);
-      if (!K.isWide()) { try { n.scrollIntoView({ block: 'center' }); } catch (e) { n.scrollIntoView(); } }
     }
     function setState(th, v, btn) {
       var at = new Date().toISOString();
@@ -22686,6 +22499,11 @@ window.MAP_EN = {
     }
 
     /* ---------------------------------------------------------------- the forms: a new thread, and editing one's own */
+    function formBox(parts, nAbout) {
+      var about = parts.slice(0, nAbout), words = parts.slice(nAbout);
+      if (about.length < 2 || !words.length) return el('div', { class: 'bd-form' }, parts);
+      return el('div', { class: 'bd-form bd-two' }, [el('div', { class: 'bd-fcol' }, about), el('div', { class: 'bd-fcol' }, words)]);
+    }
     function openForm(cont) {
       var key = cont ? 'cont:' + cont.id : 'new:' + cur.b;
       if (!forms[key]) forms[key] = buildForm(cur.b, null, cont);
@@ -22693,7 +22511,6 @@ window.MAP_EN = {
       drawAll();
       right.scrollTop = 0;
       K.focusEl(forms[key].first());
-      if (!K.isWide()) s.node.scrollIntoView({ block: 'start' });
     }
     function openEdit(th) {
       var key = 'edit:' + th.id;
@@ -22780,7 +22597,6 @@ window.MAP_EN = {
           var pl0 = sel.value ? G.placeById[sel.value] : null;
           setFloor(pl0 && floors.indexOf(pl0.floor) >= 0 ? pl0.floor : floors.indexOf('1F') >= 0 ? '1F' : floors[0]);
           note.textContent = '場所を押すと、行先に入ります。';
-          if (!K.isWide()) { try { box.scrollIntoView({ block: 'nearest' }); } catch (e) { /* (an old browser) */ } }
         } else if (cp) { cp.dispose(); cp = null; }
       }
       btn.addEventListener('click', function () { open(box.hidden); });
@@ -22949,6 +22765,9 @@ window.MAP_EN = {
         title.set(t0);
         parts.unshift(el('p', { class: 'bd-fixed' }, [el('span', { text: '前のスレッド: ' }), el('b', { text: cont.title })]));
       }
+      // (what the post is about at the left, its title and words at the right: two columns, when there is more than one
+      // thing at the left)
+      var nAbout = parts.length;
       if (textOk) { parts.push(title.node, body.node); fields.push(title, body); }
       else if (th && own(th)) parts.push(el('p', { class: 'adm-hint', text: th.hid ? actorWord(th.hid.by) + 'が本文を非表示にしたため、題と本文は直せません。' : 'ほかの人の返信が付いたため、題と本文は直せません。返信で補ってください。' }));
       if (quiet) parts.push(quiet.node);
@@ -22957,18 +22776,11 @@ window.MAP_EN = {
       var cancel = el('button', { type: 'button', class: 'btn', text: editing ? 'やめる' : '閉じる' });
       var head = editing ? (b === 'msg' && !textOk ? '送信先を変える' : '編集する') : cont ? '続きのスレッドを立てる' : b === 'help' ? '新しく依頼する' : b === 'qa' ? (staff ? '企画団体の代わりに質問を記録する' : '文実に質問する') : '新しく連絡する';
       var h3 = el('h3', { class: 'bd-form-t', tabindex: '-1', text: head });
-      var node = el('div', { class: 'bd-formwrap' }, [K.isWide() ? null : backBtnForm(), el('div', { class: 'bd-form-head' }, [h3]),
-        el('div', { class: 'bd-form' }, parts), el('div', { class: 'btn-row' }, [send, cancel]), msg]);
-      function backBtnForm() {
-        var bb = el('button', { type: 'button', class: 'bd-back' }, [el('span', { 'aria-hidden': 'true', text: '←' }), el('span', { text: '一覧へ' })]);
-        bb.addEventListener('click', function () { closeForm(key); });
-        return bb;
-      }
+      var node = el('div', { class: 'bd-formwrap' }, [el('div', { class: 'bd-form-head' }, [h3]),
+        formBox(parts, nAbout), el('div', { class: 'btn-row' }, [send, cancel]), msg]);
       cancel.addEventListener('click', function () { closeForm(key); });
       msg.id = K.nid('bdfm');
       var flagged = null;
-      // on a phone the message also stands right under the wrong field (the summary under the buttons is far below it)
-      var ferr = el('p', { class: 'adm-msg err bd-ferr', id: K.nid('bdfe') });
       // the field that is wrong: marked (aria-invalid, and the message as its description), focused and scrolled to
       function flag(input, text) {
         unflag();
@@ -22976,21 +22788,11 @@ window.MAP_EN = {
         flagged = { input: input, desc: input.getAttribute('aria-describedby') };
         input.setAttribute('aria-invalid', 'true');
         var said = msg.id;
-        if (!K.isWide() && text) {
-          // (under the field itself; under its row where it shares one: 時間, 人数)
-          var at = input.parentNode && /\b(bd-timerow|bd-step)\b/.test(input.parentNode.className) ? input.parentNode : input;
-          ferr.textContent = text;
-          at.parentNode.insertBefore(ferr, at.nextSibling);
-          said = ferr.id;
-          input.addEventListener('input', unflag);
-          input.addEventListener('change', unflag);
-        }
         input.setAttribute('aria-describedby', (flagged.desc ? flagged.desc + ' ' : '') + said);
         K.focusEl(input);
         try { input.scrollIntoView({ block: 'center' }); } catch (e) { input.scrollIntoView(); }
       }
       function unflag() {
-        if (ferr.parentNode) ferr.parentNode.removeChild(ferr);
         if (!flagged) return;
         flagged.input.removeEventListener('input', unflag);
         flagged.input.removeEventListener('change', unflag);
@@ -23159,7 +22961,7 @@ window.MAP_EN = {
         });
       });
       s.syncNums = function () { nums.textContent = boards.map(function (b) { return LABEL[b] + ' ' + visibleIn(b).length + '件'; }).join('・'); };
-      return el('div', { class: 'bd-admin' }, [el('h3', { class: 'adm-sub', text: boss ? '掲示板の書き出しと削除' : '掲示板の書き出し' }), nums, el('div', { class: 'btn-row' }, [exp, delAll]), boss ? confirmBox : null, m]);
+      return el('div', { class: 'bd-admin' }, [el('h3', { class: 'adm-sub adm-dup', text: TOOLS_HEAD }), nums, el('div', { class: 'btn-row' }, [exp, delAll]), boss ? confirmBox : null, m]);
     }
     // a document as written out: a hidden body and deleted or hidden replies without their text (as on the screen)
     function exportDoc(d) {
@@ -23294,42 +23096,41 @@ window.MAP_EN = {
   function nid(p) { seq += 1; return 'adm-' + p + '-' + seq; }
   function append(node, kids) { kids.forEach(function (k) { if (k) node.appendChild(k); }); return node; }
   function focusEl(n) { if (!n) return; try { n.focus({ preventScroll: true }); } catch (e) { n.focus(); } }
-  // An editor that opens comes into view as scrollIntoView 'nearest' would bring it (below the sticky parts of the view:
-  // its scroll padding), and so does the control that has the focus: on a short screen the editor can be taller than
-  // the view, and that control must not stay under the tab bar.
+  // The page itself does not scroll: an editor's fields scroll in its own pane (.adm-edbody, between its name and its row
+  // of buttons, which stay in sight). An editor that opens shows its pane from the top, and the control that has the
+  // focus comes into the pane's sight.
+  function paneOf(n) { return n && n.closest ? n.closest('.adm-edbody') : null; }
+  // (the page's own pixels per pixel on the screen: the view may be scaled down to fit a narrow window, fitView)
+  function zk(n) { var h = n.getBoundingClientRect().height; return h > 0 ? n.offsetHeight / h : 1; }
   function reveal(box, target) {
-    // On a PC an editor of a tab's part opens with the top of the view in sight (the breadcrumb and the title stay on
-    // screen); the view scrolls only as far as its save row needs, when it does not fit
-    if (isWide() && !box.classList.contains('adm-inline')) {
-      // (an editor beside the list of every project stays at the top of the view while the list scrolls (admin-pc.css):
-      // the list keeps its place, and the editor shows from its top)
-      var side = box.classList.contains('adm-side');
-      if (side) box.scrollTop = 0; else view.scrollTop = 0;
-      var rows = $$('.btn-row', box).filter(function (r) { return r.getClientRects().length; });
-      var last = rows.length ? rows[rows.length - 1] : target;
-      if (!last) return;
-      // (an editor taller than the window scrolls inside itself)
-      if (side) { var bb = box.getBoundingClientRect().bottom, sb = last.getBoundingClientRect().bottom; if (sb > bb) box.scrollTop += sb - bb; }
-      var vb = view.getBoundingClientRect().bottom - (parseFloat(window.getComputedStyle(view).scrollPaddingBottom) || 0);
-      var lb = last.getBoundingClientRect().bottom;
-      if (lb > vb) view.scrollBy({ top: lb - vb, behavior: 'auto' });
-      return;
-    }
-    var cs = window.getComputedStyle(view), v = view.getBoundingClientRect(), b = box.getBoundingClientRect();
-    var top = v.top + (parseFloat(cs.scrollPaddingTop) || 0), bottom = v.bottom - (parseFloat(cs.scrollPaddingBottom) || 0);
-    var dy = b.top < top ? b.top - top : b.bottom > bottom ? Math.min(b.top - top, b.bottom - bottom) : 0;
-    if (target) { var t = target.getBoundingClientRect(); if (t.bottom - dy > bottom) dy = t.bottom - bottom; }
-    if (Math.abs(dy) >= 1) view.scrollBy({ top: dy, behavior: reduceMotion ? 'auto' : 'smooth' });
+    var pane = box.querySelector('.adm-edbody') || paneOf(box);
+    if (pane) pane.scrollTop = 0;
+    if (!target || !box.contains(target) || !target.getClientRects().length) return;
+    var p = paneOf(target);
+    if (!p) return;
+    var v = p.getBoundingClientRect(), t = target.getBoundingClientRect(), k = zk(p);
+    var dy = t.top < v.top ? t.top - v.top : t.bottom > v.bottom ? Math.min(t.top - v.top, t.bottom - v.bottom) : 0;
+    if (Math.abs(dy) >= 1) p.scrollTop += dy * k;
   }
-  // On a PC, what visitors will see stays in sight while a note is typed: when it grows past the bottom of the view, the
-  // view moves up as far as that needs, never so far that the field typed in (keep) goes under the sticky tabs
+  // what visitors will see stays in sight while a note is typed: when it grows past the bottom of its pane, the pane
+  // moves up as far as that needs, never so far that the field typed in (keep) goes out at the top
   function keepInSight(node, keep) {
-    if (!isWide()) return;
-    var cs = window.getComputedStyle(view), v = view.getBoundingClientRect();
-    var top = v.top + (parseFloat(cs.scrollPaddingTop) || 0), bottom = v.bottom - (parseFloat(cs.scrollPaddingBottom) || 0);
-    var dy = node.getBoundingClientRect().bottom - bottom;
-    if (keep) dy = Math.min(dy, keep.getBoundingClientRect().top - top);
-    if (dy >= 1) view.scrollBy({ top: dy, behavior: 'auto' });
+    var p = paneOf(node);
+    if (!p) return;
+    var v = p.getBoundingClientRect(), k = zk(p);
+    var dy = node.getBoundingClientRect().bottom - v.bottom;
+    if (keep) dy = Math.min(dy, keep.getBoundingClientRect().top - v.top);
+    if (dy >= 1) p.scrollTop += dy * k;
+  }
+  // An editor in three rows: its name (head) at the top, its fields in a pane that scrolls, its row of buttons and the
+  // words of the last save at the foot (the row of buttons that comes last among kids, and what follows it)
+  function edRows(box, head, kids) {
+    var last = -1;
+    kids.forEach(function (k, i) { if (k && k.classList && k.classList.contains('btn-row')) last = i; });
+    var body = el('div', { class: 'adm-edbody' }), foot = el('div', { class: 'adm-edfoot' });
+    kids.forEach(function (k, i) { if (k) (last >= 0 && i >= last ? foot : body).appendChild(k); });
+    append(box, [head, body, foot]);
+    return body;
   }
   // a few marks of this view only (the guide's own are GUIDE.icon)
   var SVGNS = 'http://www.w3.org/2000/svg';
@@ -24048,8 +23849,8 @@ window.MAP_EN = {
   // filters (the kinds of F.groups by their short names, the places of GUIDE.listAreas, tested on where a project is now: a
   // rain programme moves some), the page's own filter (すべて | 設定中 | the others), and on 企画の状況 the order. A project
   // found in its title or organisation comes first, as in the list of projects. An item is a button that opens the page's
-  // editor of its project: on a PC beside the list, on a phone under it. On a phone the list starts with its first items
-  // (「すべて表示」 shows the rest); the search and the filters always look at every project.
+  // editor of its project beside the list. The list shows every project, in a pane of its own that scrolls; the search
+  // and the filters always look at every project.
   // The same list stands in both tabs of these pages, each with its own search and filters: under 状況を設定 (修正する,
   // 画像を設定) an item is one button (the kind's mark, the name, the place, the setting at its end); under プレビュー
   // (its first tab) an item is the visitor's own card of the list of projects (o.card); before it, an item was a row as the list of the settings had it (the setting's tag, the name, the place, its note and
@@ -24085,9 +23886,6 @@ window.MAP_EN = {
     // (an item that leaves the list by a change made elsewhere while it has the focus: said here)
     var gone = el('p', { class: 'adm-hint adm-cgone', role: 'status' });
     var clr = el('button', { type: 'button', class: 'link-btn adm-cclear', text: '条件をクリア', hidden: true });
-    var PHONE_N = 8, more = false;
-    var moreBtn = el('button', { type: 'button', class: 'btn adm-cmore-b', 'aria-controls': lid });
-    var moreRow = el('p', { class: 'adm-cmore', hidden: true }, moreBtn);
     var flt = 'all', kind = '', area = '', order = o.order ? 'state' : 'book', tmr = 0, keep = null, sel = null, shown = [];
     var fBtns = o.flt.map(function (f) {
       var b = el('button', { type: 'button', class: 'adm-fbtn', 'aria-pressed': f[0] === flt ? 'true' : 'false', 'data-f': f[0] }, [el('span', { text: f[1] }), el('span', { class: 'adm-fn' })]);
@@ -24116,7 +23914,7 @@ window.MAP_EN = {
       el('div', { class: 'adm-psels' }, [kSel, aSel]),
       el('div', { class: 'adm-cbar' }, [count, clr, oSel, gone])
     ]);
-    var node = el('div', { class: 'adm-finder adm-plist' + (o.card ? ' adm-preview' : '') }, [tools, cardNote, list, moreRow]);
+    var node = el('div', { class: 'adm-finder adm-plist' + (o.card ? ' adm-preview' : '') }, [tools, cardNote, list]);
 
     input.addEventListener('input', function () { window.clearTimeout(tmr); tmr = window.setTimeout(refresh, 120); });
     input.addEventListener('keydown', function (e) {
@@ -24129,15 +23927,6 @@ window.MAP_EN = {
       if (first && tokens(input.value).length) o.pick(first.id, 'search');
     });
     clr.addEventListener('click', function () { clearAll(); });
-    moreBtn.addEventListener('click', function () {
-      more = !more;
-      var n0 = list.querySelectorAll('[data-key]').length;
-      refresh();
-      // shown: the focus to the first item that was not there; fewer: it stays on the button
-      var next = more ? list.querySelectorAll('[data-key] [data-act]')[n0] : null;
-      if (next) focusEl(next); else focusEl(moreBtn);
-    });
-    if (pcQuery) { var onW = function () { refresh(); }; if (pcQuery.addEventListener) pcQuery.addEventListener('change', onW); else if (pcQuery.addListener) pcQuery.addListener(onW); }
     function clearAll() {
       input.value = ''; flt = 'all'; kind = ''; area = ''; kSel.value = ''; aSel.value = '';
       refresh();
@@ -24180,28 +23969,16 @@ window.MAP_EN = {
       });
       shown = ps;
       syncAreas();
-      var lim = ps.length;
-      if (!isWide() && !more && ps.length > PHONE_N + 2) {
-        lim = PHONE_N;
-        // (the item that has the focus, or that the editor was opened from, stays in the list)
-        var ki = -1;
-        ps.forEach(function (p, i) { if (p.id === keep) ki = i; });
-        if (ki >= lim) lim = ki + 1;
-      }
       var all = ps.length === myProjects().length;
       var t = all ? '全' + ps.length + '件' : ps.length + '件を表示（全' + myProjects().length + '件）';
-      if (lim < ps.length) t = (all ? '全' + ps.length + '件' : ps.length + '件（全' + myProjects().length + '件）') + 'のうち' + lim + '件を表示';
       if (count.textContent !== t) count.textContent = t;
       clr.hidden = !(input.value || flt !== 'all' || kind || area);
-      moreRow.hidden = !(lim < ps.length || (more && !isWide() && ps.length > PHONE_N + 2));
-      var mt = lim < ps.length ? 'すべて表示（あと' + (ps.length - lim) + '件）' : 'はじめの' + PHONE_N + '件だけ表示';
-      if (moreBtn.textContent !== mt) moreBtn.textContent = mt;
       if (!ps.length) {
         var none = o.none && flt === 'set' && !n.set && !toks.length && !kind && !area;
         box.appendChild(el(o.card ? 'p' : 'li', { class: 'adm-empty', text: none ? o.none : '条件に合う企画はありません。' }));
         return;
       }
-      ps.slice(0, lim).forEach(function (p) { box.appendChild(o.card ? card(p) : o.row ? row(p) : item(p)); });
+      ps.forEach(function (p) { box.appendChild(o.card ? card(p) : o.row ? row(p) : item(p)); });
     }
     // a row of the tab 設定中: what is set (or not), the name, where it is, the note and the time; its button opens the
     // editor, and so does a click on the rest of the row (the button is the way of the keyboard)
@@ -24288,13 +24065,13 @@ window.MAP_EN = {
           if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
         });
       },
-      // an item, drawn into the list if needed (a phone's short list): its button, or null when it is not in the list
+      // an item (the list drawn again): its button, or null when it is not in the list
       item: function (pid) { repaint(pid, false); return list.querySelector('[data-key="' + pid + '"] [data-act]'); }
     };
   }
   // A project chosen in one of the two lists of a page (both tabs have one: lists, [{ key: the part's key, pl, node: the
   // part, hint }]), from an item ('hit') or by Enter in its search ('search'): the page's one editor moves to that tab,
-  // beside its list on a PC and under it on a phone, and opens there (another project's editor with something typed and
+  // beside its list, and opens there (another project's editor with something typed and
   // not saved asks first: leave()); closing it goes back to the item or the search it was opened from.
   function chooser(s, lists, edBox, o) {
     var from = null, at = lists[lists.length - 1];
@@ -24308,7 +24085,7 @@ window.MAP_EN = {
     }
     function openFrom(pid, src, key) {
       var x = listOf(key), c = o.cur();
-      var top = view.scrollTop;
+      var top = x.pl.list.scrollTop;
       function go() {
         from = { src: src, x: x, top: src === 'hit' ? top : null };
         moveTo(x);
@@ -24329,8 +24106,8 @@ window.MAP_EN = {
         o.open(pid);
       });
     }
-    function nearest(b) {
-      var r = b.getBoundingClientRect(), v = view.getBoundingClientRect();
+    function nearest(b, pane) {
+      var r = b.getBoundingClientRect(), v = pane.getBoundingClientRect();
       if ((r.top < v.top || r.bottom > v.bottom) && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' });
     }
     // the editor has closed: back to the item or the search it was opened from
@@ -24340,9 +24117,9 @@ window.MAP_EN = {
       selectAll(null);
       if (f.src === 'hit') {
         var b = f.x.pl.item(pid);
-        // (the list scrolled back to where it was when the item was pressed; the item then brought into view if it moved)
-        if (f.top !== null) view.scrollTop = f.top;
-        if (b) { focusEl(b); nearest(b); } else focusEl(f.x.pl.input);
+        // (the list's pane scrolled back to where it was when the item was pressed; the item then brought into view if it moved)
+        if (f.top !== null) f.x.pl.list.scrollTop = f.top;
+        if (b) { focusEl(b); nearest(b, f.x.pl.list); } else focusEl(f.x.pl.input);
         return;
       }
       focusEl(f.x.pl.input);
@@ -24443,8 +24220,6 @@ window.MAP_EN = {
     bar.querySelector('.adm-bar-t').textContent = t;
     bar.querySelector('.adm-bar-s').textContent = pending ? '保存しています…' : lastSave ? (lastSave.ok ? '保存しました ' : '保存できませんでした ') + hm(lastSave.at) : '';
     syncHead();
-    // its words can take a second line
-    if (main && !main.hidden) stickH();
   }
 
   /* ================================================================ 企画の状況 */
@@ -24503,7 +24278,7 @@ window.MAP_EN = {
       var save = actBtn('保存', 'primary', doSave);
       var reset = actBtn('通常に戻す', '', doReset);
       save.setAttribute('data-act', 'save');
-      append(edBox, [projectHead(p, close), current, note, rg.node, wait.node, memo.node,
+      edRows(edBox, projectHead(p, close), [current, note, rg.node, wait.node, memo.node,
         el('div', { class: 'adm-prevbox' }, [el('p', { class: 'adm-hint', text: '訪問者に見える表示' }), prev]),
         el('div', { class: 'btn-row' }, [save, reset]), msg]);
       var tr = tracker(function (st) {
@@ -24586,6 +24361,9 @@ window.MAP_EN = {
     });
     var rows = {};
     s.empty = !perfs.length;
+    // the list of a day at the left, the changes of the performance opened at the right (one at a time)
+    var hint = pickHint('左の一覧の「変更」を押すと、ここで遅れや中止を設定できます。');
+    var detail = el('div', { class: 'adm-stdetail' }, [hint]);
     dayOrder.forEach(function (day) {
       // (a 企画責任者 sees the days of their own performances only)
       if (!perfs.some(function (pf) { return pf.day === day; })) return;
@@ -24595,16 +24373,17 @@ window.MAP_EN = {
         var edId = nid('pe');
         var badge = el('span', { class: 'adm-pst' });
         var b = el('button', { type: 'button', class: 'btn adm-small', 'aria-expanded': 'false', 'aria-controls': edId }, '変更');
-        var ed = el('div', { class: 'adm-editor adm-inline', id: edId, hidden: true });
+        var ed = el('div', { class: 'adm-editor adm-side', id: edId, hidden: true });
         var li = el('li', { class: 'adm-row adm-perf', 'data-perf': pf.key }, [
           el('div', { class: 'adm-row-main' }, [
             el('span', { class: 'adm-ptime', text: pf.start + '〜' + pf.end }),
+            badge,
             el('b', { class: 'adm-row-t', text: pname(p) }),
-            el('span', { class: 'adm-row-x', text: where(G.placeById[pf.place]) }),
-            badge
+            el('span', { class: 'adm-row-x', text: where(G.placeById[pf.place]) })
           ]),
-          b, ed
+          b
         ]);
+        detail.appendChild(ed);
         rows[pf.key] = { pf: pf, p: p, li: li, badge: badge, btn: b, ed: ed, form: null };
         nameBtn(rows[pf.key]);
         b.addEventListener('click', function () { toggle(pf.key); });
@@ -24612,6 +24391,7 @@ window.MAP_EN = {
       });
       append(s.node, [part(s, day, dayText(day), [el('h3', { class: 'adm-sub', text: dayText(day) }), list])]);
     });
+    s.node.appendChild(detail);
 
     function badgeOf(r) {
       var sg = L.stage(r.pf.key);
@@ -24630,20 +24410,38 @@ window.MAP_EN = {
       // one performance at a time
       for (var k in rows) if (!rows[k].ed.hidden) shut(rows[k]);
       r.ed.hidden = false;
+      daySync(s.sub);
+      r.li.classList.add('cur');
+      r.li.setAttribute('aria-current', 'true');
       r.btn.setAttribute('aria-expanded', 'true');
       nameBtn(r);
       if (!r.form) r.form = form(r);
       r.form.tr.load(L.stage(key));
       syncActs();
-      // a row low on the screen: its form comes up into view (its top first when it is taller than the screen)
       r.form.rg.focus();
-      reveal(r.li, doc.activeElement);
+      reveal(r.ed, doc.activeElement);
     }
     function shut(r) {
       r.ed.hidden = true;
+      r.li.classList.remove('cur');
+      r.li.removeAttribute('aria-current');
       r.btn.setAttribute('aria-expanded', 'false');
       nameBtn(r);
+      daySync(s.sub);
     }
+    // The pane at the right shows the performance opened on the day of the tab shown (a performance opened on another day
+    // waits, as it was, for its day's tab: its form is not left beside the list of another day, where its 保存 would read
+    // as about that day's rows).
+    function daySync(day) {
+      var any = false;
+      for (var k in rows) {
+        var r = rows[k], here = r.pf.day === day;
+        r.ed.classList.toggle('adm-dayoff', !here);
+        if (here && !r.ed.hidden) any = true;
+      }
+      hint.hidden = any;
+    }
+    s.onSub = daySync;
     function form(r) {
       var key = r.pf.key, msg = msgBox(), note = noteBox();
       var prev = el('p', { class: 'adm-prev adm-prev-l' });
@@ -24653,7 +24451,16 @@ window.MAP_EN = {
       delay.input.addEventListener('input', sync);
       var save = actBtn('保存', 'primary', doSave);
       save.setAttribute('data-act', 'save');
-      append(r.ed, [note, rg.node, delay.node, memo.node,
+      // (its name, the day, the time and the place at the top; the close button closes it as the row's button does)
+      var head = el('div', { class: 'adm-ed-head ' + G.gclass(r.p) }, [
+        el('span', { class: 'adm-sw', 'aria-hidden': 'true' }),
+        el('div', { class: 'adm-ed-name' }, [
+          el('h3', { class: 'adm-ed-t', text: pname(r.p) }),
+          el('p', { class: 'adm-ed-w', text: dayText(r.pf.day) + ' ' + r.pf.start + '〜' + r.pf.end + '・' + where(G.placeById[r.pf.place]) })
+        ]),
+        closeBtn(dayText(r.pf.day) + ' ' + r.pf.start + '「' + pname(r.p) + '」の変更を閉じる', function () { shut(r); focusEl(r.btn); })
+      ]);
+      edRows(r.ed, head, [note, rg.node, delay.node, memo.node,
         el('div', { class: 'adm-prevbox' }, [el('p', { class: 'adm-hint', text: '訪問者に見える表示' }), prev]),
         el('div', { class: 'btn-row' }, [save]), msg]);
       var tr = tracker(function (sg) {
@@ -24704,7 +24511,7 @@ window.MAP_EN = {
       for (var k in rows) {
         var r = rows[k];
         badgeOf(r);
-        if (ev && ev.type === 'edits') { r.li.querySelector('.adm-row-t').textContent = pname(r.p); nameBtn(r); }
+        if (ev && ev.type === 'edits') { r.li.querySelector('.adm-row-t').textContent = pname(r.p); if (r.form) r.ed.querySelector('.adm-ed-t').textContent = pname(r.p); nameBtn(r); }
         if (ev && ev.type === 'stage' && r.form && !r.ed.hidden && ev.ids.indexOf(k) >= 0) { var sg = L.stage(k); r.form.tr.changed(sg, sg ? sg.at : null); }
       }
     };
@@ -24718,12 +24525,12 @@ window.MAP_EN = {
     var add = el('button', { type: 'button', class: 'btn primary adm-new', 'data-act': 'new' }, [ic('plus'), '新しいお知らせを作る']);
     var formBox = el('div', { class: 'adm-editor adm-newsform', hidden: true });
     var list = el('ul', { class: 'adm-rows adm-news' });
-    // (the list's tab comes first; the form's tab shows while a notice is open in it)
-    // (the list's message stays the section's own child, above the list: what a hide or a delete did is read there)
-    // (and under the list's heading, as on the phone before: the heading is the section's child too, and on a PC it
-    // shows with the list's part only: admin-pc.css)
-    var listPart = part(s, 'list', 'お知らせの一覧', [list]);
-    append(s.node, [add, part(s, 'form', '編集中のお知らせ', [formBox]), el('h3', { class: 'adm-sub adm-news-h', text: 'お知らせの一覧' }), listMsg, listPart]);
+    // (the list's tab comes first; the form's tab shows while a notice is open in it; 「新しいお知らせを作る」 at the right
+    // of the section's heading row)
+    // (the list's message stays above the list: what a hide or a delete did is read there)
+    var listPart = part(s, 'list', 'お知らせの一覧', [el('h3', { class: 'adm-sub adm-news-h', text: 'お知らせの一覧' }), listMsg, list]);
+    s.inHead = [add];
+    append(s.node, [part(s, 'form', '編集中のお知らせ', [formBox]), listPart]);
     s.subHidden('form', true);
     add.addEventListener('click', function () { leaveForm().then(function (ok) { if (ok) openForm(null); }); });
     var form = null, removing = null;
@@ -24821,7 +24628,7 @@ window.MAP_EN = {
       // (the trial: no 英訳を作成; said where its button would be)
       var tsbx = SB ? el('p', { class: 'adm-hint adm-trsbx', text: 'お試し版では「英訳を作成」は使えません。英語の欄に直接入力してください。' }) : null;
       var pvJa = el('div', { class: 'adm-pv' }), pvEn = el('div', { class: 'adm-pv', lang: 'en' });
-      // (on a phone the preview of the whole notice is far below: each body has its own under it, as visitors read it)
+      // (the preview of each body under it: not shown, the preview of the whole notice is beside the form, admin-pc.css)
       function bodyPv(lang) {
         var box = el('div', { class: 'adm-fmtpv-v' });
         return { box: box, node: el('div', { class: 'adm-fmtpv adm-fmtpv-narrow', 'aria-hidden': 'true' }, [el('p', { class: 'adm-hint adm-fmtpv-h', text: '訪問者に見える表示' }), box]), lang: lang };
@@ -24832,8 +24639,7 @@ window.MAP_EN = {
         bp.node.hidden = !v;
         if (v) bp.box.appendChild(el('div', { class: 'nw-dbody', lang: bp.lang }, G.fmt.nodes(v)));
       }
-      append(formBox, [
-        el('div', { class: 'adm-form-head' }, [title, closeBtn('お知らせの編集を閉じる', function () { leaveForm().then(function (ok) { if (ok) closeForm(); }); })]),
+      edRows(formBox, el('div', { class: 'adm-form-head' }, [title, closeBtn('お知らせの編集を閉じる', function () { leaveForm().then(function (ok) { if (ok) closeForm(); }); })]), [
         note, cat.node, ti.node, bo.node, bpJa.node, pk.node,
         el('fieldset', { class: 'adm-en' }, [
           el('legend', { class: 'adm-label', text: '英語（任意）' }),
@@ -24971,7 +24777,6 @@ window.MAP_EN = {
 
       tr.load(editing);
       syncActs();
-      if (!isWide()) formBox.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
       focusEl(title);
     }
 
@@ -25168,7 +24973,7 @@ window.MAP_EN = {
     };
     return s;
   }
-  /* The map as visitors see it, at the right of the switch (PC) or under it (phone). It is drawn by the guide's own map
+  /* The map as visitors see it, at the right of the switch. It is drawn by the guide's own map
      code (G.map.copy, app.js) in a picture of its own: with the rain programme as it is now, or, as a preview that saves
      nothing, as it will be once switched. It starts at the places that change (the old places and the rain venues of the
      projects that move: the lawn of 4A and 4B and 第1体育館), or shows the whole floor, and follows the switch, from this
@@ -25206,8 +25011,7 @@ window.MAP_EN = {
     function setPreview(v) { if (preview === v) return; preview = v; dirty = true; words(); later(); }
     function setWhole(v) { if (whole === v) return; whole = v; dirty = true; words(); later(); }
     function shortName(id) { var pl = G.placeById[id]; return pl ? pl.short || pl.name : ''; }
-    /* The line above the map: what it shows, and how that stands to what visitors see (admin-pc.css: after it on a PC,
-       on a line of its own on a phone, so that the map does not move when the preview is turned on or off). */
+    /* The line above the map: what it shows, and how that stands to what visitors see (admin-pc.css: after it). */
     function words() {
       var r = on(), shown = preview ? !r : r, label = shown ? '雨天時' : '晴天時';
       clear(state);
@@ -25364,7 +25168,7 @@ window.MAP_EN = {
       var save = actBtn('保存', 'primary', doSave);
       var reset = actBtn('もとの掲載内容に戻す', '', doReset);
       save.setAttribute('data-act', 'save');
-      append(edBox, [projectHead(p, function () { leave().then(function (ok) { if (ok) close(); }); }), note].concat(fields.map(function (f) { return f.box; })).concat([el('div', { class: 'btn-row' }, [save, reset]), msg]));
+      edRows(edBox, projectHead(p, function () { leave().then(function (ok) { if (ok) close(); }); }), [note].concat(fields.map(function (f) { return f.box; })).concat([el('div', { class: 'btn-row' }, [save, reset]), msg]));
       // the printed words written again are no correction (they are saved as an empty field): so they count here too
       // (the printed words as they are: no correction; with formatting also as GUIDE.fmt.escape writes them)
       function fixOf(f, v) { var p0 = pr[f.key] || ''; return v === p0 || (f.fmt && v === G.fmt.escape(p0)) ? '' : v; }
@@ -25487,7 +25291,7 @@ window.MAP_EN = {
       save.setAttribute('data-act', 'save');
       var drop = el('button', { type: 'button', class: 'btn', hidden: true, text: '選んだ画像をやめる' });
       var remove = actBtn('画像を外す', 'adm-danger-t', doRemove);
-      append(edBox, [projectHead(p, function () { leave().then(function (ok) { if (ok) close(); }); }), note, nowFig,
+      edRows(edBox, projectHead(p, function () { leave().then(function (ok) { if (ok) close(); }); }), [note, nowFig,
         el('div', { class: 'adm-filerow' }, [file, pickBtn, el('p', { class: 'adm-hint', text: 'スマートフォンでは、写真の一覧かカメラから選べます。保存するときに、600×600ピクセルの正方形に縮小し、撮影場所などの情報は取り除きます。' })]),
         cropBox, alt.node, el('div', { class: 'btn-row' }, [save, drop, remove]), msg]);
       var crop = null, srcUrl = null, uploaded = null, saving = false, removing = false;
@@ -25690,13 +25494,12 @@ window.MAP_EN = {
       // (a view built again since: this one is gone)
       if (sections.indexOf(s) < 0) return;
       s.node.hidden = !a;
-      if (s.chip) s.chip.hidden = !a;
       if (s.tab) s.tab.hidden = !a;
+      syncGaps();
       // (the tab of a section that goes away gives way to the first one)
       if (!a && curTab === s.key) showTab(firstTab());
       // (the tab asked for before the images were known: 企画の画像 kept from before a reload)
       if (a && wantTab === s.key) showTab(s.key);
-      chipNow();
     };
     return s;
   }
@@ -25785,7 +25588,8 @@ window.MAP_EN = {
       if (!q) return;
       var ids = Object.keys(ptrs);
       if (ids.length === 1) {
-        var per = side() / (frame.clientWidth || 1);
+        // (the pointer's move on the screen, against the square as it shows: the view may be scaled down, fitView)
+        var per = side() / (frame.getBoundingClientRect().width || frame.clientWidth || 1);
         st.cx -= (e.clientX - q.x) * per;
         st.cy -= (e.clientY - q.y) * per;
       } else if (ids.length === 2) {
@@ -25861,16 +25665,15 @@ window.MAP_EN = {
   }
   function aboutSection() {
     var s = section('about', '表示される範囲', null);
-    // the GitHub copy: on a wide screen, the box that says where it saves stands in a tab of its own here (moved in by
-    // placeAll); on a phone it stays at the top of the view as before
+    // the GitHub copy: the box that says where it saves stands in a tab of its own here (moved in by arrange)
     if (GH) s.node.appendChild(part(s, 'gh', '保存先（GitHub）', []));
     s.node.appendChild(part(s, 'about', '表示される範囲', [el('h3', { class: 'adm-sub adm-wideonly', text: '表示される範囲' }), el('ul', { class: 'note-list adm-about' }, (GH ? GH.about() : (SB ? [
       'お試し版です。ここで保存した内容は、このブラウザの中にだけ保存され、このブラウザで開いたガイドの画面（同じブラウザのほかのタブも）にだけ表示されます。',
       '本番のガイド（claude.ai で公開しているガイドと GitHub Pages のコピー）には、何も保存されず、何も反映されません。ほかの人の端末にも表示されません。',
       '画像は1枚300KBまで、お試しの変更は全部で約400万文字分まで保存できます（ブラウザによっては、もっと少なくなります）。いっぱいになったときは、何も保存せずにそのことをお知らせします。',
       'お試し版では「英訳を作成」は使えません。英語の欄には直接入力できます。',
-      '上の「役割を試す」で、総務・各セクションのサブリーダー・企画責任者のそれぞれに見える管理画面を試せます。お試し版にはログインがないため、メンバーの登録とパスワードの変更は試せません。',
-      '上の「お試しの変更をすべて消す」で、お試しで保存した内容をすべて消して、パンフレットのとおりの表示に戻せます。'
+      '左下の「役割を試す」で、総務・各セクションのサブリーダー・企画責任者のそれぞれに見える管理画面を試せます。お試し版にはログインがないため、メンバーの登録とパスワードの変更は試せません。',
+      '左下の「お試しの変更をすべて消す」で、お試しで保存した内容をすべて消して、パンフレットのとおりの表示に戻せます。'
     ] : [
       'ここで保存した内容は、claude.ai にログインしてこのガイドを開いている方に、すぐに表示されます。',
       'ログインしていない方や、claude.ai の外で開いたガイド（1つのファイルにまとめたものなど）には、パンフレットの内容だけが表示されます。',
@@ -25906,10 +25709,7 @@ window.MAP_EN = {
   var BOARD_IDLE_MS = TEST.boardIdleMs > 0 ? TEST.boardIdleMs : 2 * 60 * 60000;
   var boardSec = null;
   function boardShowing() {
-    if (!boardSec || !boardSec.node.isConnected) return false;
-    if (isWide()) return curTab === 'board';
-    var r = boardSec.node.getBoundingClientRect();
-    return r.bottom > 0 && r.top < window.innerHeight;
+    return !!boardSec && boardSec.node.isConnected && curTab === 'board';
   }
   var viewWho = null;          // the member this view was built for (null: no members yet, or no members' list)
   var imgPid = null;           // the project whose image editor is open (LIVE.limitTo's question for the files)
@@ -26056,25 +25856,21 @@ window.MAP_EN = {
     return {
       el: el, ic: ic, clear: clear, nid: nid, focusEl: focusEl, report: report, pname: pname, dayText: dayText,
       section: section, part: part, run: run, say: say, msgBox: msgBox, textField: textField, radios: radios, checkbox: checkbox,
-      firstProblem: firstProblem, ask: ask, tabRow: tabRow, selectIn: selectIn, isWide: isWide,
+      firstProblem: firstProblem, ask: ask, tabRow: tabRow, selectIn: selectIn,
       who: boardWho(), mine: mine, myProjects: myProjects, sandbox: SB, badge: function (n) { boardBadge(n); }
     };
   }
-  // the number of unread threads: after 掲示板 in its tab and its chip (●3), and at the start of the page's title
+  // the number of unread threads: after 掲示板 in its item of the menu (●3), and at the start of the page's title
   var boardUnread = 0, baseTitle = null;
   function boardBadge(n) {
     boardUnread = n;
     if (baseTitle === null) baseTitle = doc.title.replace(/^\(\d+\+?\) /, '');
     doc.title = (n ? '(' + (n > 99 ? '99+' : n) + ') ' : '') + baseTitle;
-    if (!boardSec) return;
-    [boardSec.tab, boardSec.chip].forEach(function (b) {
-      if (!b) return;
-      var label = b === boardSec.tab ? boardSec.tabLabel || '掲示板' : '掲示板';
-      clear(b);
-      b.appendChild(doc.createTextNode(label));
-      if (n) b.appendChild(el('span', { class: 'bd-badge' }, [el('span', { 'aria-hidden': 'true', text: n > 99 ? '99+' : String(n) }), el('span', { class: 'vh', text: '（未読 ' + n + '件）' })]));
-    });
-    chipNow();
+    var b = boardSec ? boardSec.tab : null;
+    if (!b) return;
+    clear(b);
+    b.appendChild(doc.createTextNode(boardSec.tabLabel || '掲示板'));
+    if (n) b.appendChild(el('span', { class: 'bd-badge' }, [el('span', { 'aria-hidden': 'true', text: n > 99 ? '99+' : String(n) }), el('span', { class: 'vh', text: '（未読 ' + n + '件）' })]));
   }
   // a member who is not 総務 writes their own document only, and in it only the password (pw, mustChange, pwAt, at):
   // never their name, 所属, 権限 or projects, and never its removal
@@ -26496,7 +26292,8 @@ window.MAP_EN = {
     var form = el('form', { class: 'agh-form adm-ownform', method: 'post', action: '#admin', novalidate: true }, [user, cur.node, a.node, b.node, el('div', { class: 'btn-row' }, [go]), msg]);
     form.addEventListener('submit', function (e) { e.preventDefault(); go.click(); });
     enterSends(form, go);
-    return part(s, 'own', '自分のパスワード', [el('h3', { class: 'adm-sub', text: '自分のパスワードを変更' }), form]);
+    // (its heading says again the name of the item or of the rounded tab, 自分のパスワード: for screen readers only)
+    return part(s, 'own', '自分のパスワード', [el('h3', { class: 'adm-sub adm-dup', text: '自分のパスワードを変更' }), form]);
   }
   function ownSection() {
     var s = section('own', '自分のパスワード', 'ログインに使うパスワードを変更します。パスワードはどこにも保存されません。再設定が必要な場合は総務までお問い合わせください。');
@@ -26655,17 +26452,18 @@ window.MAP_EN = {
     // words of an earlier try go once something is typed again
     addForm.addEventListener('input', function () { if (/\berr\b/.test(addMsg.className)) say(addMsg, ''); });
 
-    append(s.node, [
-      part(s, 'list', 'メンバーの一覧', [el('h3', { id: cid, class: 'adm-sub', tabindex: '-1', text: 'メンバーの一覧' }), warn, soft, badLine, pendLine, listMsg, el('div', { class: 'adm-mwrap' }, table), given,
-        el('h3', { class: 'adm-sub adm-madd-h', text: 'メンバーを追加' }), addForm, addMsg]),
-      ownPart(s)
-    ]);
+    // (the list and the row that adds a member are tabs of their own: the table scrolls in its own pane. The password
+    // given to a member shows in the tab where it was made: under the table after a reset, beside the row after an add)
+    var listPart = part(s, 'list', 'メンバーの一覧', [el('h3', { id: cid, class: 'adm-sub', tabindex: '-1', text: 'メンバーの一覧' }), warn, soft, badLine, pendLine, listMsg, el('div', { class: 'adm-mwrap' }, table)]);
+    var addPart = part(s, 'add', 'メンバーを追加', [el('h3', { class: 'adm-sub adm-madd-h', text: 'メンバーを追加' }), el('div', { class: 'adm-maddrow' }, [el('div', { class: 'adm-maddcol' }, [addForm, addMsg])])]);
+    append(s.node, [listPart, addPart, ownPart(s)]);
     var tok = null;
     if (M.token) { tok = tokenPart(s); s.node.appendChild(tok.node); }
 
     // the password given to a new member (or set again): shown once, in a field of its own, until the admin leaves
     function showGiven(who, pw, words, reset) {
       clear(given);
+      if (reset) listPart.appendChild(given); else addPart.querySelector('.adm-maddrow').appendChild(given);
       var id = nid('given');
       var f = el('input', { id: id, class: 'adm-input adm-given-pw', type: 'text', readonly: true, autocomplete: 'off', spellcheck: 'false' });
       f.value = pw;
@@ -26898,15 +26696,16 @@ window.MAP_EN = {
   }
 
   /* ---------------------------------------------------------------- sections and the view */
-  // A section has a heading, its lead and its parts. One section shows at a time (showTab): on a phone the one of the
-  // chosen chip at the top, every part of it one under the other; on a PC (PC_Q: a wide and tall enough window) the one
-  // of the bar of tabs, and the row of rounded tabs under the breadcrumb one part of it (showSub); the parts lay their
-  // contents out side by side.
+  // The view is for a PC only, and shows as on a PC also on a phone (fitView): one screen, the page itself does not
+  // scroll. At the left the menu: the guide's logo, the name of the system and the state of the store; the sections as a
+  // column of tabs (only the ones of the role, as build() chooses them); at its foot the trial's line, who is working,
+  // where it saves, 「ロック」 and 「ガイドに戻る」. At the right the chosen section alone (showTab): its heading row (its
+  // name, its rounded tabs, its own buttons) and its body, whose lists and editors scroll in their own panes.
   function section(key, title, lead) {
     var hid = 'adm-' + key + '-h';
     var h = el('h2', { id: hid, class: 'adm-h', tabindex: '-1', text: title });
     var node = el('section', { class: 'panel adm-sec', id: 'adm-' + key, 'aria-labelledby': hid }, [h, lead ? el('p', { class: 'adm-lead', text: lead }) : null]);
-    var s = { key: key, label: title, node: node, head: h, draw: null, chip: null, tab: null, parts: [], sub: null, subRow: null };
+    var s = { key: key, label: title, node: node, head: h, draw: null, tab: null, parts: [], sub: null, subRow: null, inHead: null, body: null };
     // the number of rows of a list, in the name of its tab: いま表示している状況（3）
     s.count = function (pk, n) {
       var pt = partOf(s, pk);
@@ -26928,33 +26727,34 @@ window.MAP_EN = {
     return node;
   }
   function partOf(s, key) { for (var i = 0; i < s.parts.length; i++) if (s.parts[i].key === key) return s.parts[i]; return null; }
-  // on a PC, the empty place of an editor before a project is chosen says what to do (CSS shows it there only)
+  // the empty place of an editor before a project is chosen says what to do
   function pickHint(t) { return el('p', { class: 'adm-pickhint', text: t }); }
 
-  var PC_Q = '(min-width: 900px) and (min-height: 540px)';
-  var pcQuery = window.matchMedia ? window.matchMedia(PC_Q) : null;
-  function isWide() { return !!(pcQuery && pcQuery.matches); }
-  var tabs = null, crumbs = null, pchead = null, ghPanel = null, curTab = null, wideNow = null, wantTab = null;
-  var TAB_KEY = 'sfcfes35.admTab';
+  var tabs = null, side = null, ghPanel = null, curTab = null, wantTab = null;
+  // (the section and the rounded tab chosen last, for this tab of the browser: the view built again opens there)
+  var TAB_KEY = 'sfcfes35.admTab', SUB_KEY = 'sfcfes35.admSub';
+  // the groups of the menu, a hairline between them: the projects | the day's notices | the board | who and what
+  var GROUP = { status: 1, edits: 1, images: 1, stage: 2, news: 2, rain: 2, board: 3, members: 4, own: 4, about: 4 };
   function setRole(n, role, label) {
     if (role) { n.setAttribute('role', role); if (label) n.setAttribute('aria-labelledby', label); }
     else { n.removeAttribute('role'); n.removeAttribute('aria-labelledby'); }
   }
-  // A row of tabs (role tablist): the arrow keys, Home and End move along it and open the tab they reach (the others
-  // are out of the Tab order: tabindex -1).
-  function tabRow(cls, label, items, onPick) {
-    var row = el('div', { class: cls, role: 'tablist', 'aria-label': label });
+  // A row of tabs (role tablist): the arrow keys (up and down in the menu, which is a column), Home and End move along
+  // it and open the tab they reach (the others are out of the Tab order: tabindex -1).
+  function tabRow(cls, label, items, onPick, column) {
+    var row = el('div', { class: cls, role: 'tablist', 'aria-label': label, 'aria-orientation': column ? 'vertical' : null });
     items.forEach(function (it) {
       var b = el('button', { type: 'button', role: 'tab', id: it.id, 'aria-controls': it.controls, 'aria-selected': 'false', tabindex: '-1', class: it.cls || null, text: it.label });
       b.addEventListener('click', function () { onPick(it.key, b); });
       it.btn = b;
       row.appendChild(b);
     });
+    var next = column ? 'ArrowDown' : 'ArrowRight', prev = column ? 'ArrowUp' : 'ArrowLeft';
     row.addEventListener('keydown', function (e) {
       var all = $$('[role="tab"]', row).filter(function (b) { return !b.hidden; });
       var i = all.indexOf(doc.activeElement);
       if (i < 0) return;
-      var j = e.key === 'ArrowRight' ? (i + 1) % all.length : e.key === 'ArrowLeft' ? (i - 1 + all.length) % all.length
+      var j = e.key === next ? (i + 1) % all.length : e.key === prev ? (i - 1 + all.length) % all.length
         : e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : -1;
       if (j < 0) return;
       e.preventDefault();
@@ -26970,12 +26770,14 @@ window.MAP_EN = {
       b.tabIndex = on ? 0 : -1;
     });
   }
-  // the section of a tab of the top bar (focus: the tab keeps the focus when it was used by the keyboard)
+  function secOf(key) { for (var i = 0; i < sections.length; i++) if (sections[i].key === key) return sections[i]; return null; }
+  // the section shown first: the first of the menu (企画の状況)
+  function firstTab() { return sections[0].key; }
+  // the section of an item of the menu (the item keeps the focus when it was used by the keyboard)
   function showTab(key) {
-    var s = null;
-    sections.forEach(function (x) { if (x.key === key) s = x; });
-    // (a tab that is not there yet, 企画の画像 before the images are known, gives way to the first one: the one asked for
-    // is kept, and opens when it comes: s.assets)
+    var s = secOf(key);
+    // (an item that is not there yet, 企画の画像 before the images are known, gives way to the first one: the one asked
+    // for is kept, and opens when it comes: s.assets)
     if (!s || (s.tab && s.tab.hidden)) { wantTab = key; s = secOf(firstTab()); }
     else {
       wantTab = null;
@@ -26985,136 +26787,119 @@ window.MAP_EN = {
     curTab = s.key;
     sections.forEach(function (x) { x.node.classList.toggle('adm-off', x !== s); });
     if (tabs) selectIn(tabs, s.tab);
-    if (toc) selectIn(toc, s.chip);
-    if (!s.sub) showSub(s, firstSub(s)); else syncCrumbs();
-    if (isWide() && view.scrollTop > 0) view.scrollTop = 0;
-    if (!isWide()) phoneTop(s);
+    if (!s.sub) showSub(s, keptSub(s) || firstSub(s));
     if (s.shown) { try { s.shown(); } catch (e) { report(e); } }
     poke();
   }
-  function secOf(key) { for (var i = 0; i < sections.length; i++) if (sections[i].key === key) return sections[i]; return null; }
-  // the section shown first: on a phone the board (the user's choice), on a PC the first tab
-  function firstTab() { return !isWide() && boardSec && sections.indexOf(boardSec) >= 0 ? boardSec.key : sections[0].key; }
-  // On a phone the chips at the top are tabs too: the chosen section alone shows. When the view was scrolled down into
-  // the one before, it goes back to the top of the new one (under the bar and the chips), and its chip comes into the
-  // row's sight.
-  function phoneTop(s) {
-    if (!main || main.hidden || view.hidden) return;
-    var vr = view.getBoundingClientRect(), pad = parseFloat(window.getComputedStyle(view).scrollPaddingTop) || 0;
-    var dy = s.node.getBoundingClientRect().top - vr.top - pad;
-    if (dy < -1) view.scrollBy({ top: dy, behavior: 'auto' });
-    chipInSight(s.chip);
-  }
-  // (the chosen chip back in the row's sight after the row changed: a chip shown or hidden, a badge before it)
-  function chipNow() { if (toc && curTab && !isWide() && secOf(curTab)) chipInSight(secOf(curTab).chip); }
-  function chipInSight(c) {
-    if (!toc || !c || toc.scrollWidth <= toc.clientWidth) return;
-    var tr = toc.getBoundingClientRect(), cr = c.getBoundingClientRect();
-    if (cr.left < tr.left + 16) toc.scrollLeft += cr.left - tr.left - 16;
-    else if (cr.right > tr.right - 16) toc.scrollLeft += cr.right - tr.right + 16;
-  }
-  // a way to another section (a link, a note): its tab or chip opens it. The focus goes to its tab on a PC, and on a
-  // phone to its heading (the start of what was asked for)
-  function goSec(key) {
-    var s = secOf(key);
-    if (!s) return;
-    showTab(key);
-    focusEl(isWide() ? s.tab : s.head);
-  }
-  // (a chip chosen on a phone keeps the focus while it is in sight; on a short screen the row scrolls away with the page,
-  // and the focus goes to the section's heading)
-  function chipGone(c) {
-    var r = c.getBoundingClientRect(), v = view.getBoundingClientRect();
-    return r.bottom <= v.top + (bar ? bar.offsetHeight : 0) || r.top >= v.bottom;
-  }
   function firstSub(s) { for (var i = 0; i < s.parts.length; i++) if (!s.parts[i].off) return s.parts[i].key; return null; }
+  function subsKept() { try { return JSON.parse(window.sessionStorage.getItem(SUB_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function keptSub(s) { var k = subsKept()[s.key], pt = k ? partOf(s, k) : null; return pt && !pt.off ? k : null; }
   function showSub(s, key) {
     var pt = partOf(s, key) || partOf(s, firstSub(s));
-    if (!pt) { s.sub = null; syncCrumbs(); return; }
+    if (!pt) { s.sub = null; return; }
     s.sub = pt.key;
     s.parts.forEach(function (x) { x.node.classList.toggle('adm-off', x !== pt); });
     if (s.subRow) selectIn(s.subRow, pt.tab);
-    syncCrumbs();
+    if (s.onSub) s.onSub(pt.key);
+    if (s.parts.length > 1) {
+      var kept = subsKept();
+      kept[s.key] = pt.key;
+      try { window.sessionStorage.setItem(SUB_KEY, JSON.stringify(kept)); } catch (e) { /* this visit only */ }
+    }
   }
-  // 管理画面 › 企画の状況 › 状況を設定
-  function syncCrumbs() {
-    if (!crumbs || !curTab) return;
-    var s = null;
-    sections.forEach(function (x) { if (x.key === curTab) s = x; });
-    var pt = s && s.sub && s.parts.length > 1 ? partOf(s, s.sub) : null;
-    var ol = crumbs.firstChild;
-    clear(ol);
-    // (it starts at the admin's own top: the way out to the guide is 「ガイドに戻る」 in the header, not a link here,
-    // so the next stop of the Tab key after the bar of tabs is the row of rounded tabs)
-    var items = [el('span', { text: '管理画面' }), el('span', { text: s ? s.tabLabel || s.label : '' })];
-    if (pt) items.push(el('span', { text: pt.label }));
-    items.forEach(function (n, i) {
-      if (i === items.length - 1) n.setAttribute('aria-current', 'page');
-      ol.appendChild(el('li', null, n));
+  // the separators of the menu: a hairline above the first item of each group after the first (the items shown)
+  function syncGaps() {
+    if (!tabs) return;
+    var last = 0;
+    sections.forEach(function (s) {
+      if (!s.tab) return;
+      var g = GROUP[s.key] || 9;
+      s.tab.classList.toggle('adm-tab-gap', !s.tab.hidden && last > 0 && g !== last);
+      if (!s.tab.hidden) last = g;
     });
   }
-  // the parts that live in two places: the bar (on a phone at the top of the view, on a PC in the header's right
-  // column) and, on the GitHub copy, the box that says where it saves (on a phone at the top of the view, on a PC in
-  // the tab 表示される範囲). The roles of the tabs' panels are set only where the tabs show.
+  // the roles of the tabs' panels, and on the GitHub copy the box that says where it saves (in the tab of its own of
+  // 保存先と表示範囲)
+  function arrange() {
+    sections.forEach(function (s) {
+      setRole(s.node, 'tabpanel', 'adm-tab-' + s.key);
+      s.parts.forEach(function (pt) { setRole(pt.node, s.parts.length > 1 && pt.tab ? 'tabpanel' : null, s.parts.length > 1 && pt.tab ? pt.tab.id : null); });
+    });
+    if (ghPanel) {
+      var about = null;
+      sections.forEach(function (x) { if (x.key === 'about') about = partOf(x, 'gh'); });
+      if (about) about.node.appendChild(ghPanel);
+    }
+  }
   function placeAll() {
     if (!root) return;
-    var w = isWide();
-    if (w !== wideNow) {
-      wideNow = w;
-      root.classList.toggle('adm-pc', w);
-      if (bar && pchead) {
-        if (w) pchead.querySelector('.adm-ph-col').insertBefore(bar, pchead.querySelector('.adm-ph-col').firstChild);
-        else root.insertBefore(bar, root.firstChild);
-      }
-      sections.forEach(function (s) {
-        // (on a phone the panel of a chip, named by its heading)
-        setRole(s.node, 'tabpanel', w ? 'adm-tab-' + s.key : 'adm-' + s.key + '-h');
-        s.parts.forEach(function (pt) { setRole(pt.node, w && s.parts.length > 1 ? 'tabpanel' : null, w && s.parts.length > 1 ? pt.tab.id : null); });
-      });
-      // the board: first on a phone (the user's choice); on a PC its tab stays in the order of the tabs
-      if (boardSec && main && toc) {
-        var bi = sections.indexOf(boardSec), next = w ? sections[bi + 1] : sections[0];
-        if (next && next !== boardSec) { main.insertBefore(boardSec.node, next.node); toc.insertBefore(boardSec.chip, next.chip); }
-      }
-      // (the chosen chip in the row's sight, the row in its new order)
-      if (!w && toc && curTab) { toc.scrollLeft = 0; chipNow(); }
-      if (ghPanel && main) {
-        var about = null;
-        sections.forEach(function (x) { if (x.key === 'about') about = partOf(x, 'gh'); });
-        if (w && about) about.node.appendChild(ghPanel);
-        else main.insertBefore(ghPanel, main.firstChild);
-      }
-    }
-    doc.documentElement.classList.toggle('adm-pc-on', w && G.tab() === 'admin');
     syncHead();
-    stickH();
+    fitView();
   }
-  // The bar (and, where the screen is tall enough, the row of sections under it) stays at the top of the view: what is
-  // scrolled into view or focused lands below them (scroll-padding of the view, from their height). On a PC the bar of
-  // tabs does.
-  var toc = null;
-  function stickH() {
-    // (a hidden view measures nothing: it is measured again when it shows)
-    if (view.hidden) return;
-    if (isWide()) {
-      var th = tabs && main && !main.hidden ? tabs.offsetHeight : 0;
-      view.style.setProperty('--adm-bar-h', '0px');
-      view.style.setProperty('--adm-stick-h', th + 'px');
-      return;
+
+  /* ---------------------------------------------------------------- the size of a PC, also on a phone */
+  // The view is laid out for a PC window 1280 px wide (wider: its panes grow). On a phone (or in any narrower window) the
+  // same layout shows, not one made for the phone:
+  // - where the page is the whole tab of the browser, its viewport is set to that width while the view is open (the
+  //   phone shows the PC's page, smaller, and fingers can zoom it), and given back as it was to the guide when the view
+  //   is left (the guide stays as it is for visitors);
+  // - in a frame, where the viewport cannot be set (the viewer of the trial), or where a window stays narrower, the
+  //   view is drawn at 1280 px and scaled to the width it has (CSS zoom). The height it is given is the window's,
+  //   counted in the view's own scaled pixels, so that it fills the window (at least 560 px).
+  var PC_W = 1280, PC_MIN_H = 560;
+  var vpMeta = doc.querySelector('meta[name="viewport"]');
+  // (the guide's own: index.html may have set the PC's width before this ran, for an address of the view, and keeps
+  // the guide's own in admVp)
+  var vpGuide = doc.documentElement.admVp || (vpMeta ? vpMeta.getAttribute('content') : null);
+  function pcViewport(on) {
+    if (!vpMeta || !vpGuide) return;
+    var pc = 'width=' + PC_W, now = vpMeta.getAttribute('content');
+    if (on) { if (now !== pc) vpMeta.setAttribute('content', pc); return; }
+    if (now === vpGuide) return;
+    vpMeta.setAttribute('content', vpGuide);
+    // (a browser that keeps the PC's scale for the guide: once at the scale of 1, then free again)
+    var vv = window.visualViewport;
+    if (vv && Math.abs(vv.scale - 1) > 0.01) {
+      vpMeta.setAttribute('content', vpGuide + ', maximum-scale=1');
+      window.setTimeout(function () { if (vpMeta.getAttribute('content') === vpGuide + ', maximum-scale=1') vpMeta.setAttribute('content', vpGuide); }, 60);
     }
-    if (!bar || !bar.offsetHeight) return;
-    var h = bar.offsetHeight, t = toc && window.getComputedStyle(toc).position === 'sticky' ? toc.offsetHeight : 0;
-    view.style.setProperty('--adm-bar-h', h + 'px');
-    view.style.setProperty('--adm-stick-h', h + t + 'px');
   }
-  window.addEventListener('resize', function () { if (root) placeAll(); });
-  if (pcQuery) {
-    var onQ = function () { if (root) placeAll(); };
-    if (pcQuery.addEventListener) pcQuery.addEventListener('change', onQ); else if (pcQuery.addListener) pcQuery.addListener(onQ);
+  function fitView() {
+    if (!root) return;
+    var on = G.tab() === 'admin';
+    // the guide's bars step aside while the view shows (app.css and admin-pc.css, html.adm-pc-on)
+    doc.documentElement.classList.toggle('adm-pc-on', on);
+    if (!on || view.hidden) return;
+    var w = doc.documentElement.clientWidth || window.innerWidth || PC_W;
+    var cs = window.getComputedStyle(view);
+    var h = view.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+    var z = w < PC_W ? Math.floor(w / PC_W * 10000) / 10000 : 1;
+    root.style.zoom = z < 1 ? String(z) : '';
+    root.style.width = z < 1 ? PC_W + 'px' : '';
+    root.style.setProperty('--adm-h', Math.max(PC_MIN_H, Math.floor(h / z)) + 'px');
+    root.classList.toggle('adm-zoomed', z < 1);
   }
-  // the PC header: the guide's logo, the title, and at the right the state of the store, where it saves and who is
-  // working, and the way back to the guide (and, on the GitHub copy, 「ロック」)
-  function headPC() {
+  window.addEventListener('resize', function () { if (root) fitView(); });
+  // An address of a section, #admin-<key> (as #admin-board): the view opens there. The address then becomes #admin
+  // again (the sections are not addresses of the guide: changing them does not write the address)
+  function hashKey() {
+    var m = /^#admin-([a-z]+)$/.exec(location.hash || '');
+    if (!m) return null;
+    try { window.history.replaceState(window.history.state, '', '#admin'); } catch (e) { /* the address stays */ }
+    return m[1];
+  }
+  var askedTab = null;
+  function takeHash() {
+    var k = hashKey();
+    if (!k) return;
+    if (main && secOf(k)) showTab(k);
+    else askedTab = k;
+  }
+  window.addEventListener('hashchange', function () { if (G.tab() === 'admin') takeHash(); });
+
+  // the column at the left: the guide's logo, the name of the system (the state of the store comes under it once the
+  // view is built), the menu, and at its foot who is working, where it saves, 「ロック」 and the way back to the guide
+  function sideMenu() {
     var back = el('button', { type: 'button', class: 'adm-ph-act' }, [ic('exit'), el('span', { text: 'ガイドに戻る' })]);
     back.addEventListener('click', function () { G.go('home'); });
     var lock = null;
@@ -27127,21 +26912,24 @@ window.MAP_EN = {
         if (b) b.click();
       });
     }
-    return el('header', { class: 'adm-ph' }, [
-      el('a', { class: 'adm-ph-logo', href: '#home', 'aria-label': '文化祭ガイド Canvas のホームへ' }, el('img', { src: 'img/canvas-logo.svg', width: '671', height: '451', alt: '' })),
-      el('div', { class: 'adm-ph-title' }, [
-        el('h1', { class: 'adm-ph-h' }, el('span', { class: 'adm-ph-sub', text: 'SFC文化祭基幹管理システム' }))
+    return el('div', { class: 'adm-ph' }, [
+      el('header', { class: 'adm-ph-head' }, [
+        el('a', { class: 'adm-ph-logo', href: '#home', 'aria-label': '文化祭ガイド Canvas のホームへ' }, el('img', { src: 'img/canvas-logo.svg', width: '671', height: '451', alt: '' })),
+        el('div', { class: 'adm-ph-title' }, [
+          el('h1', { class: 'adm-ph-h' }, el('span', { class: 'adm-ph-sub', text: 'SFC文化祭基幹管理システム' }))
+        ])
       ]),
-      el('div', { class: 'adm-ph-col' }, [
-        el('p', { class: 'adm-ph-line adm-ph-where' }, [ic('store'), el('span')]),
+      el('div', { class: 'adm-nav' }),
+      el('div', { class: 'adm-ph-foot' }, [
         el('p', { class: 'adm-ph-line adm-ph-who' }, [ic('user'), el('span')]),
-        el('div', { class: 'adm-ph-acts' }, [back, lock])
+        el('p', { class: 'adm-ph-line adm-ph-where' }, [ic('store'), el('span')]),
+        el('div', { class: 'adm-ph-acts' }, [lock, back])
       ])
     ]);
   }
   function whoText(m) { return m.name + '（' + roleWord(m.role) + '）' + (m.role === 'proj' ? '・担当: ' + projNames(m.projects, 1) : ''); }
   function syncHead() {
-    if (!pchead) return;
+    if (!side) return;
     var gh = GH && L.github ? L.github : null, open = access === 'admin';
     var where = gh ? 'GitHub に保存' + (gh.repo && gh.repo().name ? '（' + gh.repo().name + '）' : '') : SB ? 'このブラウザにだけ保存（お試し版）' : 'claude.ai のガイドに保存';
     var who = !open ? (gh ? 'パスワードとトークンで入ります' : '確認しています') : gh ? ((gh.login && gh.login()) ? gh.login() + ' のトークン' : 'トークン確認済み') : SB ? 'お試し（ログインなし）・' + sbWhoText() : 'このガイドの編集者';
@@ -27151,27 +26939,28 @@ window.MAP_EN = {
     if (m) who = whoText(m);
     else if (M && M.loggedIn() && M.mustChange() && M.me()) who = M.me().name + '（新しいパスワードを決めています）';
     else if (open && M && M.mode() === 'legacy') who += '（メンバー未登録）';
-    pchead.querySelector('.adm-ph-where span').textContent = where;
-    pchead.querySelector('.adm-ph-who span').textContent = who;
-    var lk = pchead.querySelector('.adm-ph-lock');
+    var ws = side.querySelector('.adm-ph-where span'), hs = side.querySelector('.adm-ph-who span');
+    ws.textContent = where;
+    hs.textContent = who;
+    // (the whole, where the narrow column cuts it with 「…」: admin-pc.css)
+    ws.title = where;
+    hs.title = who;
+    var lk = side.querySelector('.adm-ph-lock');
     if (lk) lk.hidden = !open || (!GH && !m);
-    if (whoRow) whoRow.querySelector('.adm-who-t').textContent = m ? 'ログイン中: ' + whoText(m) : '';
   }
-  var whoRow = null, bootNote = null;
   function build() {
     if (main) return;
     // who this view is for: it is built again when that changes (a lock, another member, a new 権限)
     viewWho = M && M.loggedIn() ? M.me() : sbWho();
     perfPid = null;
     L.limitTo(allowedPath);
-    // on a short screen the row of sections does not stay at the top: this takes the admin to it
-    var jump = el('button', { type: 'button', class: 'adm-jump', 'aria-label': '管理画面の項目へ移動' }, '項目');
-    bar = el('div', { class: 'adm-bar' }, [el('span', { class: 'adm-dot', 'aria-hidden': 'true' }), el('span', { class: 'adm-bar-t' }), el('span', { class: 'adm-bar-s' }), jump]);
-    root.insertBefore(bar, root.firstChild);
+    // the state of the store and of the last save, under the name of the system
+    bar = el('div', { class: 'adm-bar' }, [el('span', { class: 'adm-dot', 'aria-hidden': 'true' }), el('span', { class: 'adm-bar-t' }), el('span', { class: 'adm-bar-s' })]);
+    side.querySelector('.adm-ph-head').appendChild(bar);
     main = el('div', { class: 'adm-main' });
     var img = imagesSection();
     var stage = stageSection(), st0 = statusSection(), ed0 = editsSection();
-    // (the order of the tabs, and of the sections on a phone: the user's choice)
+    // (the order of the menu: the user's choice)
     // 企画責任者: their projects' status, corrections, images and performances (if any); 総務 and the サブリーダー: everything,
     // and 総務 (and 技術セクションサブリーダー) the members too (before the first 総務 is registered, everyone who gets in may register one)
     sections = [st0, ed0, img].concat(stage.empty ? [] : [stage]).concat(full() ? [newsSection(), rainSection()] : []);
@@ -27184,79 +26973,51 @@ window.MAP_EN = {
     if (M && (RL.soumuLike(myRole()) || (myRole() === 'legacy' && !membersOn()))) sections.push(membersSection());
     else if (viewWho && M) sections.push(ownSection());
     sections.push(aboutSection());
-    var SHORT = { status: '状況', stage: 'ステージ', news: 'お知らせ', rain: '雨天', edits: '修正', images: '画像', board: '掲示板', members: 'メンバー', own: 'パスワード', about: '表示範囲' };
-    // the phone's row of chips: one chip per section, the chosen section alone shows (a row of tabs, as on a PC)
-    var chips = sections.map(function (s) { return { key: s.key, id: 'adm-chip-' + s.key, controls: 'adm-' + s.key, label: SHORT[s.key], cls: 'chip' }; });
-    toc = tabRow('chip-row adm-toc', '管理画面の項目', chips, function (k, c) {
-      showTab(k);
-      if (chipGone(c)) focusEl(secOf(k).head);
-    });
-    jump.addEventListener('click', function () {
-      toc.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
-      var on = $$('.chip', toc).filter(function (c) { return !c.hidden && c.getAttribute('aria-selected') === 'true'; })[0];
-      focusEl(on || $$('.chip', toc).filter(function (c) { return !c.hidden; })[0]);
-    });
-    sections.forEach(function (s, i) {
-      s.chip = chips[i].btn;
-      main.appendChild(s.node);
-    });
-    img.chip.hidden = true;
-    // the bar of tabs (PC): one tab per section, the same width each
+    sections.forEach(function (s) { main.appendChild(s.node); });
     var TABL = { about: GH ? '保存先と表示範囲' : '表示される範囲' };
     // (a 企画責任者 with one project: its editors are open from the start)
     if (viewWho && viewWho.role === 'proj' && viewWho.projects.length === 1) {
       var only = viewWho.projects[0];
       [st0, ed0, img].forEach(function (x) { try { x.openFor(only, true); } catch (e) { report(e); } });
     }
+    // the menu: one item per section
     var items = sections.map(function (s) { return { key: s.key, id: 'adm-tab-' + s.key, controls: 'adm-' + s.key, label: TABL[s.key] || s.label }; });
-    tabs = tabRow('adm-tabs', '管理画面の項目', items, function (k) { showTab(k); });
+    tabs = tabRow('adm-tabs', '管理画面の項目', items, function (k) { showTab(k); }, true);
     items.forEach(function (it, i) { sections[i].tab = it.btn; sections[i].tabLabel = it.label; });
     if (boardSec) boardBadge(boardUnread);
     img.tab.hidden = true;
-    crumbs = el('nav', { class: 'adm-crumbs', 'aria-label': '現在の位置' }, el('ol'));
-    // the rounded tabs of each section's parts (none where a section has one part)
     sections.forEach(function (s) {
-      if (s.parts.length < 2) return;
-      var its = s.parts.map(function (pt) { return { key: pt.key, id: 'adm-st-' + s.key + '-' + pt.key, controls: pt.node.id, label: pt.label }; });
-      s.subRow = tabRow('adm-subtabs', s.label + 'の項目', its, function (k) { showSub(s, k); });
-      its.forEach(function (it) { var pt = partOf(s, it.key); pt.tab = it.btn; it.btn.hidden = pt.off; if (pt.n !== null) s.count(pt.key, pt.n); });
-      // (a row has its chosen tab from the start, before its section is first shown)
-      selectIn(s.subRow, partOf(s, s.sub || firstSub(s)).tab);
-      var first = $$('.adm-part', s.node)[0];
-      // (before the first part, or before what stands above the parts: お知らせ's button, 企画の画像's line)
-      var before = s.key === 'news' || s.key === 'images' ? first.previousSibling : first;
-      s.node.insertBefore(s.subRow, before);
+      // the rounded tabs of each section's parts (none where a section has one part)
+      if (s.parts.length > 1) {
+        var its = s.parts.map(function (pt) { return { key: pt.key, id: 'adm-st-' + s.key + '-' + pt.key, controls: pt.node.id, label: pt.label }; });
+        s.subRow = tabRow('adm-subtabs', s.label + 'の項目', its, function (k) { showSub(s, k); });
+        its.forEach(function (it) { var pt = partOf(s, it.key); pt.tab = it.btn; it.btn.hidden = pt.off; if (pt.n !== null) s.count(pt.key, pt.n); });
+        // (a row has its chosen tab from the start, before its section is first shown)
+        selectIn(s.subRow, partOf(s, s.sub || firstSub(s)).tab);
+      }
+      // the heading row (the name, the rounded tabs, the section's own buttons) over the body
+      var body = el('div', { class: 'adm-body' });
+      $$(':scope > *', s.node).forEach(function (n) { if (n !== s.head) body.appendChild(n); });
+      s.node.appendChild(el('div', { class: 'adm-shead' }, [s.head, s.subRow].concat(s.inHead || [])));
+      s.node.appendChild(body);
+      s.body = body;
+      // (a heading that only says again the name of its item or of its rounded tab: for screen readers only, admin-pc.css)
+      var names = [s.label, s.tabLabel].concat(s.parts.length > 1 || s.key === 'about' ? s.parts.map(function (pt) { return pt.label; }) : []);
+      $$('h3.adm-sub', body).forEach(function (h) { if (names.indexOf(h.textContent) >= 0) h.classList.add('adm-dup'); });
     });
-    main.insertBefore(crumbs, main.firstChild);
-    main.insertBefore(tabs, main.firstChild);
-    main.insertBefore(toc, crumbs.nextSibling);
-    // who is logged in, and 「ロック」 (on a PC: the header's right column)
-    if (viewWho && M) {
-      var lk = null;
-      if (!GH) { lk = el('button', { type: 'button', class: 'btn adm-small adm-who-lock', text: 'ロック' }); lk.addEventListener('click', function () { lockAsk(); }); }
-      whoRow = el('div', { class: 'adm-who' }, [el('span', { class: 'adm-who-t' }), lk]);
-      main.insertBefore(whoRow, toc.nextSibling);
-    }
-    // before the first 総務: a line that says so, and the way to the registration
-    if (M && !viewWho && !membersOn()) {
-      var goB = el('button', { type: 'button', class: 'link-btn', text: '最初の総務を登録する' });
-      goB.addEventListener('click', function () {
-        goSec('members');
-      });
-      bootNote = el('p', { class: 'adm-bootnote' }, [el('span', { text: 'メンバーがまだ登録されていません。' }), goB]);
-      main.insertBefore(bootNote, (whoRow || toc).nextSibling);
-    }
-    // the GitHub copy: where the view saves, and its lock, above everything (on a PC: in its tab)
-    if (GH) { ghPanel = GH.panel(function () { setAccess('github'); }); main.insertBefore(ghPanel, main.firstChild); }
+    side.querySelector('.adm-nav').appendChild(tabs);
+    syncGaps();
+    // the GitHub copy: where the view saves, and its lock, in the tab 保存先（GitHub）
+    if (GH) ghPanel = GH.panel(function () { setAccess('github'); });
     root.appendChild(main);
-    var start = null;
-    try { start = window.sessionStorage.getItem(TAB_KEY); } catch (e) { start = null; }
+    arrange();
+    var start = askedTab;
+    askedTab = null;
+    if (!start) { try { start = window.sessionStorage.getItem(TAB_KEY); } catch (e) { start = null; } }
     showTab(start || firstTab());
-    // (the bar and the GitHub box are new: they are put in their place for the layout of now)
-    wideNow = null;
     placeAll();
     // (the GitHub copy keeps its images as files in the repository: always there)
-    (GH || SB ? Promise.resolve(true) : L.use('assets')).then(function (a) { img.assets(a); stickH(); });
+    (GH || SB ? Promise.resolve(true) : L.use('assets')).then(function (a) { img.assets(a); });
     drawAll(null);
   }
   function drawAll(ev) {
@@ -27273,10 +27034,10 @@ window.MAP_EN = {
     sections.forEach(function (x) { if (x.stop) { try { x.stop(); } catch (e) { report(e); } } });
     boardSec = null;
     boardBadge(0);
-    [main, bar].forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); });
-    main = bar = tabs = crumbs = toc = ghPanel = whoRow = bootNote = null;
+    [main, bar, tabs].forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); });
+    main = bar = tabs = ghPanel = null;
     sections = [];
-    curTab = null; wantTab = null; wideNow = null; imgPid = null; viewWho = null;
+    curTab = null; wantTab = null; imgPid = null; viewWho = null;
     if (root) placeAll();
   }
   // the members' list changed (this page or another): the view follows
@@ -27459,7 +27220,7 @@ window.MAP_EN = {
       build();
       main.hidden = false;
       drawAll(null);
-      stickH();
+      fitView();
       poke();
       if (flash && M && M.loggedIn()) {
         var fl = flash;
@@ -27493,22 +27254,23 @@ window.MAP_EN = {
     }).then(setAccess, function (e) { report(e); setAccess('absent'); });
   }
   function onShow() {
-    if (main && !main.hidden) stickH();
+    pcViewport(true);
     if (!root) {
-      pchead = headPC();
-      // (the phone's header first: on a PC it is not shown, and the PC header takes the top)
-      root = el('div', { class: 'view-pad adm', lang: 'ja' }, [
-        el('header', { class: 'adm-head' }, [el('h1', { class: 'sec-title', text: '管理画面' }), el('p', { class: 'adm-lead', text: '掲示板、お知らせ、企画の状況、ステージの遅れと中止、雨天時プログラム、掲載内容の修正、企画の画像' })]),
-        pchead
-      ]);
+      side = sideMenu();
+      // the menu at the left; the gate (or the chosen section) at the right
+      root = el('div', { class: 'view-pad adm adm-pc', lang: 'ja' }, [side]);
       gate = el('div', { class: 'adm-gate', hidden: true });
-      // the trial: one line above everything, that it saves in this browser only, with the way to clear it
-      if (SB) { SB.addNoticeTool(roleTool); root.appendChild(SB.notice({ ask: ask })); }
+      // the trial: at the foot of the menu, that it saves in this browser only, with the way to clear it
+      if (SB) { SB.addNoticeTool(roleTool); var foot = side.querySelector('.adm-ph-foot'); foot.insertBefore(SB.notice({ ask: ask }), foot.firstChild); }
       root.appendChild(gate);
       view.appendChild(root);
+      takeHash();
       placeAll();
       checkAccess();
+      return;
     }
+    takeHash();
+    placeAll();
   }
 
   // the trial: 「役割を試す」, the role the view is built for (総務, a section's サブリーダー, or 企画責任者 of one project)
@@ -27633,11 +27395,13 @@ window.MAP_EN = {
   }
   G.onTab(function (tab) {
     plainLook(tab === 'admin');
-    // on a PC the view takes the whole window: the guide's bars step aside while it shows (app.css, html.adm-pc-on)
-    doc.documentElement.classList.toggle('adm-pc-on', tab === 'admin' && !!root && isWide());
-    if (tab === 'admin') onShow();
+    // the view takes the whole window at the width of a PC: the guide's bars step aside while it shows (app.css,
+    // html.adm-pc-on), and the guide gets its own width back when it is left
+    if (tab === 'admin') { onShow(); return; }
+    doc.documentElement.classList.remove('adm-pc-on');
+    pcViewport(false);
     // a dialog left open would keep the whole page out of reach (modal) while its view is hidden: it is cancelled
-    else if (asking) asking.cancel();
+    if (asking) asking.cancel();
   });
   if (G.tab() === 'admin') { plainLook(true); onShow(); }
 

@@ -869,6 +869,9 @@
       el('div', { class: 'adm-cbar' }, [count, clr, oSel, gone])
     ]);
     var node = el('div', { class: 'adm-finder adm-plist' + (o.card ? ' adm-preview' : '') }, [tools, cardNote, list, moreRow]);
+    // (on a PC the row stays under the bar of tabs and the editor under it: a row that grows or shrinks, as when the count
+    // or a line on a project gone from the list wraps, is measured again; without ResizeObserver, after each drawing)
+    if (window.ResizeObserver) new window.ResizeObserver(function () { if (isWide()) stickH(); }).observe(tools);
 
     input.addEventListener('input', function () { window.clearTimeout(tmr); tmr = window.setTimeout(refresh, 120); });
     input.addEventListener('keydown', function (e) {
@@ -1024,6 +1027,7 @@
         var gp = G.projById[had];
         gone.textContent = '「' + (gp ? pname(gp) : had) + '」は、ほかの端末での変更で、いまの条件に合わなくなりました。';
       }
+      if (!window.ResizeObserver && isWide()) stickH();
     }
     function refresh() { repaint(null, false); }
     return {
@@ -3677,6 +3681,7 @@
     if (toc) selectIn(toc, s.chip);
     if (!s.sub) showSub(s, firstSub(s)); else syncCrumbs();
     if (isWide() && view.scrollTop > 0) view.scrollTop = 0;
+    if (isWide()) stickH();
     if (!isWide()) phoneTop(s);
     if (s.shown) { try { s.shown(); } catch (e) { report(e); } }
     poke();
@@ -3775,6 +3780,7 @@
       }
     }
     doc.documentElement.classList.toggle('adm-pc-on', w && G.tab() === 'admin');
+    doc.documentElement.classList.toggle('adm-on', G.tab() === 'admin');
     syncHead();
     stickH();
   }
@@ -3787,10 +3793,14 @@
     if (view.hidden) return;
     if (isWide()) {
       var th = tabs && main && !main.hidden ? tabs.offsetHeight : 0;
+      // (the row of the search and the filters of the part shown, which stays under the bar of tabs: admin-pc.css)
+      var pt = main ? $$('.adm-part.adm-pick > .adm-finder > .adm-ptools', main).filter(function (x) { return x.getClientRects().length; })[0] : null;
       view.style.setProperty('--adm-bar-h', '0px');
       view.style.setProperty('--adm-stick-h', th + 'px');
+      view.style.setProperty('--adm-tools-h', (pt ? pt.offsetHeight : 0) + 'px');
       return;
     }
+    view.style.setProperty('--adm-tools-h', '0px');
     if (!bar || !bar.offsetHeight) return;
     var h = bar.offsetHeight, t = toc && window.getComputedStyle(toc).position === 'sticky' ? toc.offsetHeight : 0;
     view.style.setProperty('--adm-bar-h', h + 'px');
@@ -3842,6 +3852,9 @@
     else if (open && M && M.mode() === 'legacy') who += '（メンバー未登録）';
     pchead.querySelector('.adm-ph-where span').textContent = where;
     pchead.querySelector('.adm-ph-who span').textContent = who;
+    // (the whole, where a narrow window cuts it with 「…」: admin-pc.css)
+    pchead.querySelector('.adm-ph-where span').title = where;
+    pchead.querySelector('.adm-ph-who span').title = who;
     var lk = pchead.querySelector('.adm-ph-lock');
     if (lk) lk.hidden = !open || (!GH && !m);
     if (whoRow) whoRow.querySelector('.adm-who-t').textContent = m ? 'ログイン中: ' + whoText(m) : '';
@@ -3915,6 +3928,11 @@
       // (before the first part, or before what stands above the parts: お知らせ's button, 企画の画像's line)
       var before = s.key === 'news' || s.key === 'images' ? first.previousSibling : first;
       s.node.insertBefore(s.subRow, before);
+    });
+    // (a heading that only says again the name of its tab or rounded tab: on a PC for screen readers only, admin-pc.css)
+    sections.forEach(function (s) {
+      var names = [s.label, s.tabLabel].concat(s.parts.length > 1 || s.key === 'about' ? s.parts.map(function (pt) { return pt.label; }) : []);
+      $$('h3.adm-sub', s.node).forEach(function (h) { if (names.indexOf(h.textContent) >= 0) h.classList.add('adm-dup'); });
     });
     main.insertBefore(crumbs, main.firstChild);
     main.insertBefore(tabs, main.firstChild);
@@ -4247,6 +4265,8 @@
   G.onTab(function (tab) {
     // on a PC the view takes the whole window: the guide's bars step aside while it shows (app.css, html.adm-pc-on)
     doc.documentElement.classList.toggle('adm-pc-on', tab === 'admin' && !!root && isWide());
+    // (on a phone too, the visitors' tab bar steps aside while the admin view shows: app.css, html.adm-on)
+    doc.documentElement.classList.toggle('adm-on', tab === 'admin' && !!root);
     if (tab === 'admin') onShow();
     // a dialog left open would keep the whole page out of reach (modal) while its view is hidden: it is cancelled
     else if (asking) asking.cancel();

@@ -208,3 +208,13 @@
 .bd-pqn { margin: 0; font-variant-numeric: tabular-nums; }
 .bd-pqn:empty { display: none; }
 .adm:not(.adm-pc) .bd-pq { min-height: 44px; max-width: none; }
+
+/* レイアウト案（試作）: 送信先 is one choice with the number of each (it was a row of buttons over three lines); the 総務's
+   export and removal stand in a tab of their own after the boards (admin-board.js showTools), not under the list */
+.bd-flt > .bd-tosel { width: auto; min-width: 12em; max-width: 100%; }
+.adm-pc .bd-flt > .bd-tosel { min-height: 36px; padding: 4px 10px; font-size: 13.5px; }
+.bd-admin[hidden], .bd-split[hidden] { display: none; }
+.bd-admin[role="tabpanel"] { margin-top: 4px; max-width: 46em; }
+.adm-pc #adm-board .bd-boards [role="tab"] { min-width: 200px; }
+/* (on a phone the four tabs of a 総務 two by two: no more lines than the three boards took) */
+.adm:not(.adm-pc) .bd-boards:has(> :nth-child(4):not([hidden])) [role="tab"] { flex: 1 1 calc(50% - 4px); min-width: 0; }

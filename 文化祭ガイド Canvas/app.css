@@ -2071,6 +2071,11 @@ textarea.adm-input { resize: vertical; min-height: 5.5em; }
   #adm-status .adm-editor > .btn-row { bottom: var(--bar-clear, 0px); }
   #v-admin { scroll-padding-bottom: calc(64px + var(--bar-clear, 0px)); }
 }
+/* レイアウト案（試作）: while the admin view shows, the visitors' tab bar steps aside on a phone too (on a PC it already did:
+   admin-pc.css, html.adm-pc-on); the top bar stays. Nothing has to keep clear of it then: only the phone's home
+   indicator at the foot (admin.js sets html.adm-on) */
+html.adm-on .tabbar { display: none; }
+html.adm-on { --bar-clear: env(safe-area-inset-bottom, 0px); }
 
 /* ------------------------------------------------------------ home hero: theme logo and painted ground
    The theme is shown as the festival's own brush logo, img/canvas-logo.svg: the outline of the paint traced into

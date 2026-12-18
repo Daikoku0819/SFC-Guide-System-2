@@ -747,3 +747,102 @@
 @media (forced-colors: active) {
   .adm-toc .chip[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
 }
+
+/* ======== レイアウト案（試作）: more of the list in sight on a PC (the user's spec, items 1, 2 and 5). These rules come
+   last and set again properties of rules earlier in this file; colours, words and the rules of no boxes stay. */
+
+/* ---- 2. the header on one line (two where the window is too narrow): the logo and the title at the left; at the right,
+   side by side, the state of the store, where it saves, who is working, 「ガイドに戻る」 and 「ロック」 */
+.adm-pc .adm-ph { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; padding: 5px 0; }
+/* (the bar of tabs a little closer to what it opens) */
+.adm-pc .adm-tabs { padding-bottom: 8px; }
+.adm-pc .adm-ph-logo img { height: 40px; }
+.adm-pc .adm-ph-title { flex: none; text-align: left; }
+.adm-pc .adm-ph-h { flex-direction: row; align-items: baseline; }
+.adm-pc .adm-ph-sub { font-size: 20px; white-space: nowrap; }
+.adm-pc .adm-ph-col {
+  flex: 1 1 0; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 2px 14px;
+  min-width: min(100%, 420px);
+}
+.adm-pc .adm-ph-col > .adm-bar { flex: none; }
+.adm-pc .adm-ph-acts { flex: none; }
+/* (in a wide window the right side stays on one line: a long place or name, such as 「…・ステージセクションサブリーダー」
+   with the time of the last save, is cut with 「…」 rather than putting 「ガイドに戻る」 on a second line; the whole in title) */
+@media (min-width: 1281px) {
+  .adm-pc .adm-ph-col { flex-wrap: nowrap; }
+  .adm-pc .adm-ph-where, .adm-pc .adm-ph-who { flex: 0 1 auto; min-width: 9em; }
+  .adm-pc .adm-ph-where { flex-shrink: 2; }
+  .adm-pc .adm-ph-where > span, .adm-pc .adm-ph-who > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+/* (in a narrow window a long name or place is cut with 「…」, so that the header stays in two lines: the whole in title) */
+@media (max-width: 1180px) {
+  .adm-pc .adm-ph-where > span, .adm-pc .adm-ph-who > span {
+    display: inline-block; max-width: 16em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom;
+  }
+  .adm-pc .adm-ph-who > span { max-width: 13em; }
+  .adm-pc .adm-ph-col { column-gap: 10px; }
+}
+/* the breadcrumb and the headings that only say again the name of the chosen tab or rounded tab: for screen readers
+   only (a heading that takes the focus, as the way back of a section, shows while it has it) */
+.adm-pc .adm-crumbs, .adm-pc .adm-sec > .adm-h:not(:focus), .adm-pc .adm-dup:not(:focus) {
+  display: block; position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+/* (the room under the bar of tabs that the breadcrumb and the title gave) */
+.adm-pc .adm-sec > .adm-h:not(:focus) + .adm-lead { margin-top: 12px; }
+.adm-pc .adm-sec:not(:has(.adm-subtabs)) > .adm-h:not(:focus) + .adm-part { padding-top: 0; }
+.adm-pc .adm-subtabs { margin-top: 12px; }
+.adm-pc #adm-rain > .adm-h:not(:focus) { margin-bottom: 0; }
+.adm-pc #adm-rain > .adm-rain-h1 { margin-top: 14px; }
+.adm-pc #adm-about:not(:has(.adm-subtabs)) .adm-part { margin-top: 0; }
+.adm-pc .adm-sec:not(:has(.adm-subtabs)) > .adm-lead { margin-bottom: 20px; }
+
+/* ---- 1. the search and the filters of a list of every project (企画の状況, 掲載内容の修正, 企画の画像): one row across
+   the page over the list and the editor (two rows where the window is too narrow), still at the top of the view under
+   the bar of tabs. The list of cards stays at the left, the editor and what visitors will see at the right */
+.adm-pc .adm-part.adm-pick > .adm-finder { display: contents; }
+.adm-pc .adm-part.adm-pick > .adm-finder > .adm-ptools {
+  grid-column: 1 / -1; grid-row: 1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  margin: 0 0 8px; padding: 8px 0 8px; border-bottom: 1px solid var(--line-2);
+}
+.adm-pc .adm-part.adm-pick > .adm-finder > :not(.adm-ptools) { grid-column: 1; }
+.adm-pc .adm-part.adm-pick > .adm-finder > .adm-pcards, .adm-pc .adm-part.adm-pick > .adm-finder > .adm-hits { grid-row: 2; padding-top: 0; }
+.adm-pc .adm-part.adm-pick > .adm-finder > .adm-cmore { grid-row: 3; }
+.adm-pc .adm-part.adm-pick > :not(.adm-finder) { grid-column: 2; grid-row: 2 / span 2; }
+/* (the search gives room first, so that the count, 「条件をクリア」 and the order stay on the row when a filter is on) */
+.adm-pc .adm-ptools > .adm-pfind { flex: 1 1 180px; min-width: 150px; max-width: 360px; }
+.adm-pc .adm-ptools .adm-search { min-width: 0; }
+.adm-pc .adm-ptools > .adm-pfind > .adm-label { padding-bottom: 4px; }
+.adm-pc .adm-pfind > .vh:first-child + .adm-search { margin-top: 0; }
+.adm-pc .adm-ptools > .adm-pflt { flex: none; }
+.adm-pc .adm-ptools > .adm-psels { flex: 0 1 auto; display: flex; gap: 8px 10px; }
+.adm-pc .adm-ptools > .adm-psels > .adm-csel { width: auto; min-width: 9em; max-width: 15em; }
+.adm-pc .adm-ptools > .adm-cbar { flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; gap: 2px 14px; }
+.adm-pc .adm-ptools > .adm-cbar > .adm-ccount { white-space: nowrap; }
+.adm-pc .adm-ptools > .adm-cbar > .adm-csel { margin-left: 0; }
+.adm-pc .adm-ptools > .adm-cbar > .adm-cgone:not(:empty) { flex: 0 1 auto; }
+/* (a window not much wider than a PC's narrowest: the search and the menus a little narrower, so that the row stays one) */
+@media (max-width: 1180px) {
+  .adm-pc .adm-part.adm-pick > .adm-finder > .adm-ptools { column-gap: 10px; }
+  .adm-pc .adm-ptools > .adm-pfind { min-width: 140px; max-width: 240px; }
+  .adm-pc .adm-ptools > .adm-psels { column-gap: 8px; }
+  .adm-pc .adm-ptools > .adm-psels > .adm-csel { min-width: 0; }
+}
+/* (the editor beside the list stays in sight under the row: admin.js measures the row, --adm-tools-h) */
+.adm-pc .adm-part.adm-pick > .adm-editor.adm-side, .adm-pc .adm-part.adm-pick > .adm-pickhint {
+  top: calc(var(--adm-stick-h, 66px) + var(--adm-tools-h, 0px) + 4px);
+}
+.adm-pc .adm-part.adm-pick > .adm-editor.adm-side { max-height: calc(100vh - var(--adm-stick-h, 66px) - var(--adm-tools-h, 0px) - 16px); }
+.adm-pc .adm-part.adm-pick > .adm-pickhint { border-top: 0; padding-top: 0; }
+html.adm-pc-on #v-admin { scroll-padding-top: calc(var(--adm-stick-h, 66px) + var(--adm-tools-h, 0px) + 8px); }
+
+/* ---- 5. the performances: the state's tag right after the time (as on a phone), the name and the place in their own
+   columns; a row washes under the mouse, as the rows of the other lists */
+.adm-pc .adm-perf > .adm-row-main {
+  display: grid; grid-template-columns: max-content 144px minmax(0, 22em) minmax(0, 1fr); align-items: center; column-gap: 12px;
+}
+.adm-pc .adm-perf .adm-ptime { min-width: 0; }
+.adm-pc .adm-perf .adm-pst { order: 1; justify-self: start; }
+.adm-pc .adm-perf .adm-row-t { order: 3; }
+.adm-pc .adm-perf .adm-row-x { order: 4; }
+.adm-pc .adm-perf:hover { background: var(--adm-wash); }

@@ -47,8 +47,8 @@
 | `ops-csv.js` | `OPS.csv`: CSV の読み方、確認の表、取り込み、書き出し |
 | `ops-mod-work.js` | 部品「作業」（要望 1・2・4）: 記録の読み方、書き込みの検査、`OPS.work`。画面は `ops-work-ui.js` と `ops-work.css`（ログインの後に読み込みます） |
 | `ops-mod-lend.js` | 部品「貸出」（要望 3・5）の枠 |
-| `ops-mod-shift.js` | 部品「シフト」（要望 7・8）の枠 |
-| `ops-mod-board.js` | 部品「掲示板」（要望 6）の枠 |
+| `ops-mod-shift.js` | 部品「シフト」（要望 7・8）: シフト（0日目〜片付け日）、本部の待機、ヘルプの申請と送り出し、書き込みの検査、`OPS.shift`。画面は `ops-shift-ui.js`（いま・シフト・CSV）と `ops-shift-hq.js`（本部・ヘルプ）、見た目は `ops-shift.css` |
+| `ops-mod-board.js` | 部品「掲示板」（要望 6）: 管理画面の掲示板（`../admin-board.js`・`../admin-board.css`。変えずに読みます）を、このページで使います。つなぎは `ops-board.js` と `ops-board.css`（ログインの後に読み込みます） |
 | `ops-setup.js` | 部品「設定」: 団体・委員の名簿、パスワードの発行、期間、データ |
 | `ops-shell.js` | 骨組み: 見出し、タブ、画面の切り替え、ログインの画面、アカウント、メニュー |
 | `ops-trial.js` | お試し版だけ: 日時の切り替え、役割を試す、サンプルデータを入れる |

@@ -1,0 +1,99 @@
+/* 文化祭ガイド Canvas 運営システム: 部品「シフト」の見た目（いま・シフト・本部・ヘルプ）。 */
+/* Under .ops, with the tokens of ops.css. No boxes with shadows; a state is always words with its mark (never the
+   colour alone); a control is 44 px high or more. */
+
+.ops-wait { margin: 12px 0; color: var(--ink-2); }
+.ops-shift-time { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+
+/* ---- the line under the header: a sending out, a change of the shift, a new request */
+.ops-shift-top { display: flex; flex-direction: column; gap: 6px; }
+.ops-shift-line { margin-top: 10px !important; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 6px 12px; border-left: 4px solid var(--ops-go); background: var(--ops-go-w); font-size: 15px; line-height: 1.6; font-weight: 700; }
+.ops-shift-line.alert { border-left-color: var(--ops-err); background: var(--ops-err-w); }
+.ops-shift-line-t { flex: 1 1 220px; min-width: 0; }
+.ops .ops-shift-go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-weight: 700; white-space: nowrap; }
+/* (on the tinted line the link takes the ink, underlined: the key colour on the tint falls just short of 4.5:1 in the dark look) */
+.ops .ops-shift-line .ops-shift-go { color: var(--ink); text-decoration: underline; }
+
+/* ---- #now */
+.ops-now-head { font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ops-now-part { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ops-now-part:empty { display: none; }
+.ops-now-cur, .ops-now-out { display: flex; flex-direction: column; gap: 6px; padding: 12px 0 14px; border-top: 3px solid var(--adm-key); border-bottom: 1px solid var(--line-2); min-width: 0; }
+.ops-now-out { border-top-color: var(--ops-err); padding: 12px 14px 14px; background: var(--ops-err-w); border-bottom: 0; gap: 10px; }
+.ops-now-cur.none { border-top-color: var(--line-2); }
+.ops-now-cur.under { border-top: 1px solid var(--line-2); }
+.ops-now-cur.under .ops-now-big { font-size: 18px; }
+.ops .ops-now-k { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 15px; font-weight: 700; color: var(--ink-2); line-height: 1.5; }
+.ops-now-out .ops-now-k { color: var(--ops-err); font-size: 16px; }
+.ops-now-big { font-size: 24px; line-height: 1.4; font-weight: 700; }
+.ops-now-cur.none .ops-now-big { font-size: 18px; }
+.ops-now-place { font-size: 16px; }
+.ops-now-memo { font-size: 15px; padding: 4px 10px; border-left: 4px solid var(--ops-warn); background: var(--ops-warn-w); }
+.ops-now-map:empty { display: none; }
+.ops-now-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 16px; }
+.ops-now-chg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.ops-now-out .ops-dl { border-top-color: var(--line-2); }
+
+/* ---- the rows of a person's day */
+.ops-shift-list .ops-row { align-items: baseline; }
+.ops-shift-list .ops-row.cur { background: var(--ops-go-w); box-shadow: inset 4px 0 0 var(--ops-go); padding-left: 10px; }
+/* (on the tinted row the word of the state takes the ink: the blue on the tint falls just short of 4.5:1 in the dark look) */
+.ops-shift-list .ops-row.cur .ops-st { color: var(--ink); }
+.ops-shift-list .ops-row.past .ops-row-t, .ops-shift-list .ops-row.past .ops-shift-time { font-weight: 400; color: var(--ink-2); }
+.ops-shift-list .ops-row-btns { margin-left: auto; }
+.ops-shift-n { font-weight: 400; color: var(--ink-2); font-size: 14px; }
+
+/* ---- #shift */
+.ops-shift-tools { max-width: 720px; }
+.ops-shift-tools[hidden] { display: none; }
+.ops-shift-sum:empty, .ops-shift-warn:empty, .ops-shift-person:empty, .ops-shift-edit:empty { display: none; }
+.ops-shift-warn { display: flex; flex-direction: column; gap: 8px; }
+.ops .ops-shift-ov { list-style: disc; padding-left: 1.4em; font-size: 14.5px; }
+.ops-shift-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ops-shift-person, .ops-shift-edit { padding-top: 4px; }
+.ops-shift-table th[scope="row"] { position: sticky; left: 0; background: var(--canvas); z-index: 1; padding: 2px 10px 2px 6px; white-space: nowrap; }
+.ops-shift-table thead th:first-child { left: 0; z-index: 2; }
+.ops-shift-table td { font-size: 13.5px; }
+.ops-shift-table td.k-stby { background: var(--ops-go-w); }
+.ops-shift-table td.k-brk { color: var(--ink-2); }
+.ops-shift-table tr.cur th[scope="row"] { box-shadow: inset 4px 0 0 var(--ops-go); }
+.ops .ops-shift-who { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--adm-key); font: inherit; font-size: 14.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+.ops-shift-none { color: var(--ink-2); }
+.ops-shift-gone > summary, .ops-hq-done > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 700; color: var(--ink-2); }
+.ops-shift-days:empty { display: none; }
+
+/* ---- #hq */
+.ops-hq-part { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ops-hq-part:empty { display: none; }
+.ops-hq-part:focus { outline: none; }
+.ops-hq-at { color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; }
+.ops-hq-until { font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+.ops-hq-form { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 12px; border-bottom: 1px solid var(--line-2); }
+.ops .ops-hq-want, .ops .ops-hq-pick { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 0 12px; }
+.ops .ops-hq-want > .adm-hint, .ops .ops-hq-pick > .adm-hint, .ops .ops-hq-pick > .adm-field { grid-column: 1 / -1; }
+.ops .ops-hq-pick > .adm-field { max-width: 460px; margin-top: 6px; }
+.ops .ops-hq-cards { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--line-2); }
+.ops-hq-card { display: flex; flex-direction: column; gap: 8px; padding: 12px 0 14px 12px; border-bottom: 1px solid var(--line-2); border-left: 4px solid var(--line-2); min-width: 0; }
+.ops-hq-card[data-state="new"] { border-left-color: var(--ops-warn); background: var(--ops-warn-w); padding-right: 12px; }
+.ops-hq-card[data-state="ng"] { border-left-color: var(--ops-err); }
+.ops-hq-card[data-state="sent"], .ops-hq-card[data-state="arr"] { border-left-color: var(--ops-go); }
+.ops-hq-req-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.ops .ops-hq-sent { display: flex; flex-direction: column; gap: 6px; }
+.ops-hq-sent > li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 15px; }
+.ops-hq-ng { max-width: 620px; }
+.ops-hq-req .ops-row-main { gap: 2px; }
+/* (the state of a request can be a sentence, 今は出せません（…）: it wraps on a narrow phone) */
+.ops-hq-req .ops-st, .ops-hq-req-h .ops-st, .ops-now-out .ops-st { white-space: normal; }
+
+@media (min-width: 900px) and (min-height: 540px) {
+  .ops-now-big { font-size: 28px; }
+  .ops-now-cur, .ops-now-out { max-width: 860px; }
+}
+@media (forced-colors: active) {
+  .ops-shift-line, .ops-now-out, .ops-hq-card, .ops-now-memo { border-left: 4px solid CanvasText; }
+  .ops-shift-list .ops-row.cur { box-shadow: none; border-left: 4px solid Highlight; }
+}
+@media print {
+  .ops-shift-top, .ops-hq-form { display: none !important; }
+  .ops-scroll { overflow: visible; }
+}

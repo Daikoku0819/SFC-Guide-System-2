@@ -1,0 +1,75 @@
+/* 文化祭ガイド Canvas 運営システム: 掲示板の見た目のうち、このページに無いもの（掲示板そのものは ../admin-board.css）。 */
+/* The board's own looks come with its file. These are the few looks it borrows from the guide and the admin view,
+   given here with the same values, and the frame that holds the board in this page. */
+
+.ops-board { --fmt-red: #c0174a; --fmt-orange: #9a5200; --fmt-green: #08705a; --fmt-blue: #1d5fc0; display: block; margin-top: 4px; }
+@media (prefers-color-scheme: dark) {
+  .ops-board { --fmt-red: #ffa0a8; --fmt-orange: #e6a640; --fmt-green: #3cb985; --fmt-blue: #82b0ff; }
+}
+/* the frame: a phone lets the page scroll; on a PC the board fills the window and its two sides scroll */
+.ops-board.adm-pc { overflow-y: auto; scrollbar-width: thin; }
+.ops-board > .adm-sec { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; display: flex; flex-direction: column; gap: 12px; }
+.ops-board .adm-part { display: contents; }
+.ops-board .adm-off { display: none; }
+
+.ops-board .vh, .ops-tab .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ops-board .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ops-board .btn-row .btn { flex: 1 1 auto; }
+.ops-board .search {
+  display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px;
+  background: var(--canvas); border: 1.5px solid var(--ink); border-radius: var(--r-s);
+}
+.ops-board .search svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ops-board .search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: inherit; font: inherit; font-size: 16px; outline-offset: 4px; }
+.ops-board .btn svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ops-board .link-btn {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0; border: 0; background: none;
+  color: var(--accent-ink); font: inherit; font-weight: 700; font-size: 13px; position: relative; cursor: pointer; text-decoration: underline;
+}
+.ops-board .adm-select { min-height: 44px; }
+.ops-board .adm-fbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.ops-board .adm-fbtn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+  border: 1.5px solid var(--adm-ckey); border-radius: 4px; background: var(--canvas); color: var(--adm-ckey);
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.ops-board .adm-fbtn[aria-pressed="true"] { background: var(--adm-ckey); color: var(--canvas); }
+.ops-board .adm-fbtn .adm-fn { margin-left: 6px; }
+.ops-board .adm-subtabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.ops-board .adm-subtabs [role="tab"] {
+  min-height: 44px; padding: 4px 20px; border: 1.5px solid var(--adm-key); border-radius: 999px;
+  background: var(--canvas); color: var(--adm-key); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.ops-board.adm-pc .adm-subtabs [role="tab"] { min-width: 200px; padding: 4px 28px; }
+.ops-board .adm-subtabs [role="tab"][aria-selected="true"] { background: var(--adm-key); color: var(--adm-on); }
+.ops-board .adm-fmtwarn { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--accent-ink); font-weight: 700; }
+.ops-board .adm-area { min-height: 96px; resize: vertical; }
+
+/* in this page every control is at least 44px, on a PC too (the admin view's own PC look is tighter; this page is
+   also used on a tablet held sideways) */
+#v-admin.ops-board .btn { min-width: 44px; min-height: 44px; }
+#v-admin.ops-board .adm-fbtn { min-height: 44px; }
+#v-admin.ops-board .bd-linkbtn { display: inline-flex; align-items: center; min-height: 44px; }
+/* the open thread's title in the list while the pointer is on it: the key colour on the wash falls just short of
+   4.5:1 in the dark look, so the title takes the ink (the bar at the left still marks the row) */
+#v-admin.ops-board .bd-row[aria-current="true"]:hover .bd-row-t { color: var(--ink); }
+
+/* the staff's formatting, as the guide shows it */
+.ops-board .fmt-b { font-weight: 700; }
+.ops-board .fmt-i { font-style: italic; }
+.ops-board .fmt-red { color: var(--fmt-red); }
+.ops-board .fmt-orange { color: var(--fmt-orange); }
+.ops-board .fmt-green { color: var(--fmt-green); }
+.ops-board .fmt-blue { color: var(--fmt-blue); }
+/* the bar of a field that takes formatting */
+.ops-fmtbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
+.ops-fmtbtn {
+  min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 4px;
+  background: var(--canvas); color: var(--ink); font: inherit; font-size: 13.5px; cursor: pointer;
+}
+.ops-fmtbtn.fmt-c { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; font-weight: 700; }
+.ops-fmtbtn:hover { background: var(--adm-wash); }
+
+/* the number of unread threads beside 掲示板 in the tabs (the mark itself is the board's .bd-badge) */
+.ops-tab .bd-badge { margin-left: 4px; }
+.ops-wait { margin: 12px 0; color: var(--ink-2); }

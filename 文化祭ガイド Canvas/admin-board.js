@@ -2,9 +2,9 @@
 /*
   The board of the admin view (S/work/board/DESIGN.md; the claude.ai copy and the trial only: the GitHub copy has no
   board). Three boards, one thread per document, read and written through LIVE.board (live.js):
-    msg  文実業務連絡   総務 and サブリーダー         states 未対応 / 対応中 / 完了
-    help 文実ヘルプ依頼 総務 and サブリーダー         states 未解決 / 対応中 / 派遣済み / 到着済み; where, when, how many people
-    qa   企画団体       総務, サブリーダー and 企画責任者 states 未解決 / 解決済み; a question of one project, クラス or
+    msg  文実業務連絡   総務 and the サブリーダー     states 未対応 / 対応中 / 完了
+    help 文実ヘルプ依頼 総務 and the サブリーダー     states 未解決 / 対応中 / 派遣済み / 到着済み; where, when, how many people
+    qa   企画団体       総務, サブリーダー, 企画責任者    states 未解決 / 解決済み; a question of one project, クラス or
                        クラス以外, seen by that project's 企画責任者 (and by every 企画責任者 when 「全体公開」)
   Who sees what is kept by this view (and by LIVE.limitTo, asked before every write): the store itself cannot tell
   members apart. What each member has read is kept per member (bdseen/<member>, bdqseen/<member>) and written only on
@@ -22,7 +22,9 @@
   var G = window.GUIDE, L = window.LIVE, F = window.FESTIVAL;
   if (!G || !L || !F) return;
 
-  var ROLE_WORD = { soumu: '総務', sub: 'サブリーダー', proj: '企画責任者' };
+  // the 権限 (LIVE.roles): 総務 and 技術セクションサブリーダー have the same (soumuLike); a section's サブリーダー writes
+  // help requests from their own section (依頼元 fixed)
+  var RL = L.roles;
   var MARGIN = 15 * 60000;
   var MAX_SEEN = 1000, MAX_REPLIES = 100, MAX_HIST = 50;
   // a thread near the store's limit (LIVE.board refuses a write past 200 KiB): 「続きのスレッドを立てる」 is offered
@@ -44,10 +46,16 @@
   function person(p, withRole) {
     if (!isObj(p) || typeof p.m !== 'string' || !p.m || typeof p.name !== 'string') return null;
     var o = { m: p.m.slice(0, 64), name: p.name.slice(0, 40) };
-    if (withRole) o.role = ROLE_WORD[p.role] ? p.role : 'proj';
+    if (withRole) o.role = RL.ok(p.role) ? p.role : 'proj';
     return o;
   }
   function stamp(p) { return p ? { m: p.m, name: p.name } : null; }
+  // who did something to a post (hid, a reply's del, a thread's del): with their 権限 when it was written (older records
+  // have none: then the words say 「運営」)
+  function actor(p) { var o = person(p); if (o && isObj(p) && RL.ok(p.role)) o.role = p.role; return o; }
+  function actorStamp(p) { return p ? { m: p.m, name: p.name, role: p.role } : null; }
+  function roleWord(r) { return r === 'sub' ? 'サブリーダー' : RL.word(r); }
+  function actorWord(p) { return p && p.role ? roleWord(p.role) : '運営'; }
 
   /* ---------------------------------------------------------------- what a reader keeps of a thread */
   var TID = /^t[a-z0-9]{6,20}$/;
@@ -60,7 +68,9 @@
       id: id, b: b, title: str(d.title, 400), body: str(d.body, 6000), by: by, at: at, edAt: iso(d.edAt),
       n: typeof d.n === 'number' && d.n >= 1 ? Math.floor(d.n) : 1, last: iso(d.last) || at,
       st: st, hist: [], mod: { pin: !!(isObj(d.mod) && d.mod.pin), lock: !!(isObj(d.mod) && d.mod.lock) },
-      hid: isObj(d.hid) ? { by: person(d.hid.by), at: iso(d.hid.at) } : null, replies: [], help: null, qa: null, vis: null, qpid: null,
+      hid: isObj(d.hid) ? { by: actor(d.hid.by), at: iso(d.hid.at) } : null, replies: [], help: null, qa: null, vis: null, qpid: null,
+      // deleted: kept as a record (not shown on the board; written out by 書き出す)
+      del: isObj(d.del) ? { by: actor(d.del.by), at: iso(d.del.at), all: d.del.all === true } : null,
       to: b === 'msg' ? (SECTIONS.indexOf(d.to) >= 0 ? d.to : 'all') : null,
       // the thread this one goes on from, and the one that goes on from it (「続きのスレッドを立てる」)
       prev: TID.test(d.prev) ? d.prev : null, next: TID.test(d.next) ? d.next : null
@@ -72,7 +82,7 @@
       var r = d.replies[rid], rb = isObj(r) ? person(r.by, true) : null;
       if (!rb || !/^r[a-z0-9]{6,20}$/.test(rid) || !iso(r.at)) return;
       th.replies.push({ id: rid, by: rb, at: r.at, body: str(r.body, 6000), edAt: iso(r.edAt),
-        del: isObj(r.del) ? { by: person(r.del.by), at: iso(r.del.at), hid: !!r.del.hid } : null });
+        del: isObj(r.del) ? { by: actor(r.del.by), at: iso(r.del.at), hid: !!r.del.hid } : null });
     });
     // (a hidden body, or a deleted or hidden reply, stays hidden even if its text was written back into the document)
     if (th.hid) th.body = '';
@@ -93,7 +103,7 @@
       if (typeof q.pid !== 'string') return null;
       th.qa = { pid: q.pid, tag: q.tag === 'class' || q.tag === 'other' ? q.tag : autoTag(q.pid), tagBy: person(q.tagBy), tagAt: iso(q.tagAt),
         // (a record made for a project is a 総務's or a サブリーダー's: any other is not shown as one)
-        proxy: isObj(q.proxy) && (by.role === 'soumu' || by.role === 'sub') ? { from: str(q.proxy.from, 40) } : null };
+        proxy: isObj(q.proxy) && RL.staff(by.role) ? { from: str(q.proxy.from, 40) } : null };
       th.qpid = q.pid;
       th.vis = d.vis === 'all' ? 'all' : 'group';
       th.visBy = person(d.visBy);
@@ -159,7 +169,13 @@
   }
 
   window.ADMIN_BOARD = function (K) {
-    var el = K.el, who = K.who, staff = who.role !== 'proj', soumu = who.role === 'soumu';
+    var el = K.el, who = K.who, staff = who.role !== 'proj', soumu = RL.soumuLike(who.role), mySec = RL.section(who.role);
+    // 総務 itself: 「掲示板をすべて削除」 and the deletion of another member's thread (技術セクションサブリーダー has the
+    // rest of the 総務 tools)
+    var boss = who.role === 'soumu';
+    // the 業務連絡 of a section's サブリーダー (not 技術): sent to 全体 or their own section; the list starts with those
+    // two, as two groups (TO_MINE)
+    var TO_MINE = 'mine', toStart = mySec ? TO_MINE : 'all';
     var LB = L.board;
     var boards = staff ? ['msg', 'help', 'qa'] : ['qa'];
     var store = { msg: {}, help: {}, qa: {} };          // board -> tid -> thread
@@ -186,7 +202,7 @@
     // set), and only an entry it wrote itself whose text is still the thread's (DESIGN §4.3)
     var okMine = {}, healing = {};
     var ready = false, known = null, fresh = 0, loadErr = '';
-    var cur = { b: boards[0], tid: null, mode: 'list', st: 'all', tag: 'all', to: 'all', q: '', fkey: null };
+    var cur = { b: boards[0], tid: null, mode: 'list', st: 'all', tag: 'all', to: toStart, q: '', fkey: null };
     var full = {};                                      // tid -> a write was refused as too large
     var forms = {}, replies = {};
     var sound = soundPref();
@@ -245,14 +261,16 @@
 
     /* ---------------------------------------------------------------- who sees what */
     function mine(pid) { return K.mine(pid); }
-    function visible(th) { return staff || (th.b === 'qa' && (mine(th.qa.pid) || th.vis === 'all')); }
+    function visible(th) { return !th.del && (staff || (th.b === 'qa' && (mine(th.qa.pid) || th.vis === 'all'))); }
+    // a thread on the board (not deleted)
+    function liveTh(b, tid) { var t = tid ? store[b][tid] : null; return t && !t.del ? t : null; }
     function visibleIn(b) {
       var out = [];
       for (var id in store[b]) if (visible(store[b][id])) out.push(store[b][id]);
       return out;
     }
     function own(x) { return x.by.m === who.m; }
-    function isStaffBy(p) { return p.role === 'soumu' || p.role === 'sub'; }
+    function isStaffBy(p) { return RL.staff(p.role); }
     // 【A-R11】a 企画団体 thread against its bdqok record: th.bad (the thread in a 総務's or サブリーダー's name does not
     // match), r.bad (the same for a reply), th.qa.proxyBad; and what a 総務 hid stays hidden (x), even if the text was
     // written back. Once per thread object and record (cleanThread makes a new object on every read)
@@ -293,7 +311,7 @@
       if (!staff || !okIn) return;
       Object.keys(okMine).forEach(function (tid) {
         var th = store.qa[tid], mineR = okMine[tid], rec = isObj(okDocs[tid]) ? okDocs[tid] : null;
-        if (!th || healing[tid]) return;
+        if (!th || th.del || healing[tid]) return;
         var miss = {}, n = 0, rr = rec && isObj(rec.r) ? rec.r : {}, rx = rec && isObj(rec.x) ? rec.x : {};
         var same = function (a, b) { return isObj(a) && isObj(b) && a.m === b.m && a.h === b.h; };
         if (isObj(mineR.t) && !same(rec && rec.t, mineR.t) && th.by.m === who.m && !th.hid && thHash(th.title, th.body) === mineR.t.h) { miss.t = mineR.t; n++; }
@@ -318,7 +336,7 @@
     function canVis(th) {
       if (th.b !== 'qa') return false;
       if (soumu) return true;
-      if (who.role === 'sub') return !!th.qa.proxy && own(th);
+      if (staff) return !!th.qa.proxy && own(th);
       return mine(th.qa.pid) && (own(th) || !!th.qa.proxy);
     }
     function othersReplied(th) { return th.replies.some(function (r) { return r.by.m !== th.by.m; }); }
@@ -326,7 +344,8 @@
     function canEditHelp(th) { return th.b === 'help' && own(th) && !th.hid; }
     // 送信先 of a 業務連絡: who posted it, and a 総務, change it at any time (also after replies: it is not the text)
     function canTo(th) { return th.b === 'msg' && (own(th) || soumu); }
-    function canDelete(th) { return soumu || (own(th) && !th.replies.length); }
+    // a thread: who posted it (while it has no reply) and 総務 (not 技術セクションサブリーダー: LIVE.limitTo refuses it too)
+    function canDelete(th) { return boss || (own(th) && !th.replies.length); }
     function canReply(th) { return !th.mod.lock && visible(th); }
 
     /* ---------------------------------------------------------------- unread */
@@ -481,7 +500,7 @@
         }
       }
       // what came while it was open is read (written on the next action)
-      var th = cur.tid ? store[cur.b][cur.tid] : null;
+      var th = liveTh(cur.b, cur.tid);
       if (th && cur.mode === 'thread' && shownNow()) markRead(th);
       if (cur.tid && !th && cur.mode === 'thread') {
         // (deleted, or out of sight now)
@@ -529,7 +548,8 @@
     /* ---------------------------------------------------------------- words */
     function whoText(p) {
       if (!p) return '';
-      var r = ROLE_WORD[p.role];
+      // (the サブリーダー of before the sections: as their posts said then)
+      var r = p.role === 'sub' ? 'サブリーダー' : RL.word(p.role);
       return p.name + (r && p.name.indexOf(r) < 0 ? '（' + r + '）' : '');
     }
     function placeName(id) { var pl = id ? G.placeById[id] : null; return pl ? pl.name : id ? '（見つからない場所）' : ''; }
@@ -582,7 +602,8 @@
       return sortList(cur.b, visibleIn(cur.b).filter(function (th) {
         if (cur.st !== 'all' && th.st.v !== cur.st) return false;
         if (cur.b === 'qa' && cur.tag !== 'all' && th.qa.tag !== cur.tag) return false;
-        if (cur.b === 'msg' && cur.to !== 'all' && th.to !== cur.to.slice(3)) return false;
+        if (cur.b === 'msg' && cur.to === TO_MINE) { if (th.to !== 'all' && th.to !== mySec) return false; }
+        else if (cur.b === 'msg' && cur.to !== 'all' && th.to !== cur.to.slice(3)) return false;
         return !toks.length || G.hasAll(hay(th), toks);
       }));
     }
@@ -598,10 +619,10 @@
       var stItems = [['all', 'すべて', c.all]].concat(Object.keys(W).map(function (k) { return [k, W[k], c[k]]; }));
       if (cur.b === 'msg') {
         // 送信先: すべて, 全体, or one section (cur.to 'all' or 'to:' + the stored value)
-        var tc = { all: 0 };
+        var tc = {};
         visibleIn('msg').forEach(function (th) { tc[th.to] = (tc[th.to] || 0) + 1; });
         flt.appendChild(el('div', { class: 'bd-flt' }, [el('span', { class: 'bd-flt-l', text: '送信先' }), el('div', { class: 'adm-fbtns', role: 'group', 'aria-label': '送信先' },
-          [['all', 'すべて', c.all], ['to:all', '全体', tc.all]].concat(SECTIONS.map(function (x) { return ['to:' + x, x, tc[x] || 0]; })).map(function (x) {
+          (mySec ? [[TO_MINE, '全体と' + mySec, (tc.all || 0) + (tc[mySec] || 0)]] : []).concat([['all', 'すべて', c.all], ['to:all', '全体', tc.all || 0]]).concat(SECTIONS.map(function (x) { return ['to:' + x, x, tc[x] || 0]; })).map(function (x) {
             return fBtn(x[1], x[2], cur.to === x[0], function () { cur.to = x[0]; drawList(); });
           }))]));
       }
@@ -642,10 +663,20 @@
       drawFilters(c);
       var focusTid = document.activeElement && list.contains(document.activeElement) ? document.activeElement.getAttribute('data-tid') : null;
       K.clear(list);
-      items.forEach(function (th) { list.appendChild(row(th)); });
+      if (cur.b === 'msg' && cur.to === TO_MINE) {
+        // (a section's サブリーダー: 全体あて, then their own section's, each under its heading with its number)
+        [['all', '全体あて'], [mySec, mySec + 'あて']].forEach(function (g) {
+          var its = items.filter(function (th) { return th.to === g[0]; });
+          list.appendChild(el('li', { class: 'bd-grp' }, el('h4', { class: 'bd-grp-h' }, [el('span', { text: g[1] }), el('span', { class: 'bd-grp-n', text: ready ? its.length + '件' : '' })])));
+          its.forEach(function (th) { list.appendChild(row(th)); });
+          if (ready && !its.length) list.appendChild(el('li', { class: 'bd-none bd-grp-none', text: 'ありません。' }));
+        });
+      } else items.forEach(function (th) { list.appendChild(row(th)); });
       if (focusTid) { var f = list.querySelector('[data-tid="' + focusTid + '"]'); if (f) K.focusEl(f); }
-      countLine.textContent = !ready ? '読み込んでいます…' : items.length + '件' + (c.un ? '（未読 ' + c.un + '）' : '');
-      if (ready && !items.length) list.appendChild(el('li', { class: 'bd-none', text: c.all ? '条件に合うスレッドはありません。' : 'まだ投稿はありません。' }));
+      // (the unread among the threads listed, as their number)
+      var un = items.filter(unread).length;
+      countLine.textContent = !ready ? '読み込んでいます…' : items.length + '件' + (un ? '（未読 ' + un + '）' : '');
+      if (ready && !items.length && !(cur.b === 'msg' && cur.to === TO_MINE)) list.appendChild(el('li', { class: 'bd-none', text: c.all ? '条件に合うスレッドはありません。' : 'まだ投稿はありません。' }));
       if (c.un && ready) allRead.removeAttribute('aria-disabled'); else allRead.setAttribute('aria-disabled', 'true');
       if (loadErr && !ready) listMsg.textContent = loadErr;
     }
@@ -694,13 +725,13 @@
     function switchBoard(b) {
       if (b === cur.b) return;
       saveSeen();
-      cur.b = b; cur.tid = null; cur.mode = 'list'; cur.st = 'all'; cur.tag = 'all'; cur.to = 'all';
+      cur.b = b; cur.tid = null; cur.mode = 'list'; cur.st = 'all'; cur.tag = 'all'; cur.to = toStart;
       fresh = 0; newLine.textContent = '';
       if (boardRow) $$('[role="tab"]', boardRow).forEach(function (x, i) { if (boards[i] === b) { K.selectIn(boardRow, x); split.setAttribute('aria-labelledby', x.id); } });
       drawAll();
     }
     function openThread(tid) {
-      var th = store[cur.b][tid];
+      var th = liveTh(cur.b, tid);
       if (!th) return;
       cur.tid = tid; cur.mode = 'thread'; cur.menu = null;
       thMsg.textContent = '';
@@ -711,6 +742,14 @@
       var h = right.querySelector('.bd-th-t');
       if (h) K.focusEl(h);
       if (!K.isWide()) s.node.scrollIntoView({ block: 'start' });
+    }
+    // after a post or a reply: the board from its top (掲示板の最上段), on a phone and on a PC; the focus on the thread's
+    // title (what was sent is in it)
+    function toTop() {
+      left.scrollTop = 0; right.scrollTop = 0;
+      var h = right.querySelector('.bd-th-t');
+      if (h) K.focusEl(h);
+      try { s.node.scrollIntoView({ block: 'start' }); } catch (e) { s.node.scrollIntoView(true); }
     }
     function backToList() {
       var tid = cur.tid;
@@ -737,7 +776,7 @@
         drawnKey = null;
         return;
       }
-      var th = cur.tid ? store[cur.b][cur.tid] : null;
+      var th = liveTh(cur.b, cur.tid);
       if (!th) {
         drawnKey = null;
         K.clear(right);
@@ -753,8 +792,10 @@
       if (rep && rep.editing && !th.replies.some(function (r) { return r.id === rep.editing && !r.del; })) {
         // the reply being edited was deleted or hidden meanwhile: no longer an edit, and its text leaves the field (a
         // press of 返信する would post it again as a new reply)
+        var gr = null;
+        th.replies.forEach(function (r) { if (r.id === rep.editing) gr = r; });
         endReplyEdit(rep);
-        K.say(rep.msg, '編集していた返信は削除されたか、総務が非表示にしました。', 'err');
+        K.say(rep.msg, gr && gr.del && gr.del.hid ? '編集していた返信は、' + actorWord(gr.del.by) + 'が非表示にしました。' : '編集していた返信は削除されました。', 'err');
       }
       var content = threadContent(th);
       if (!view || view.getAttribute('data-tid') !== th.id) {
@@ -855,11 +896,11 @@
           q.proxy ? el('dd', { class: 'wide', text: proxyText(th) + (q.proxy.from ? '・' + q.proxy.from : '') }) : null
         ]));
       }
-      out.push(th.hid ? el('p', { class: 'bd-body bd-gone', text: '総務が本文を非表示にしました。' }) : th.body ? el('div', { class: 'bd-body' }, rich(th.body)) : null);
+      out.push(th.hid ? el('p', { class: 'bd-body bd-gone', text: actorWord(th.hid.by) + 'が本文を非表示にしました。' }) : th.body ? el('div', { class: 'bd-body' }, rich(th.body)) : null);
       var mine2 = [];
       if (own(th) && (canEditText(th) || canEditHelp(th))) mine2.push(link('編集', 'edit', function () { openEdit(th); }));
       else if (canTo(th)) mine2.push(link('送信先を変える', 'edit', function () { openEdit(th); }));
-      if (own(th) && canDelete(th) && !soumu) mine2.push(link('削除', 'del', function (b) { removeThread(th, b); }));
+      if (own(th) && canDelete(th) && !boss) mine2.push(link('削除', 'del', function (b) { removeThread(th, b); }));
       if (mine2.length) out.push(el('div', { class: 'bd-rp-acts bd-own-acts' }, mine2));
       if (th.hist.length) {
         out.push(el('details', { class: 'bd-hist' }, [el('summary', { text: '状態の記録（' + th.hist.length + '件）' }),
@@ -881,7 +922,7 @@
     function canCont(th) { return staff || (th.b === 'qa' && mine(th.qa.pid)); }
     // a line that opens the thread before or after this one
     function chainLine(label, b, tid) {
-      var t = store[b][tid];
+      var t = liveTh(b, tid);
       return el('p', { class: 'bd-chain' }, [document.createTextNode(label), t ? link('「' + t.title + '」', 'chain-' + tid, function () { openThread(tid); }) : el('span', { text: '（見つからないスレッド）' })]);
     }
     function replyItem(th, r, isLast) {
@@ -892,7 +933,7 @@
       return el('li', { 'data-rid': r.id }, [
         el('span', { class: 'bd-rp-who' }, [document.createTextNode(whoText(r.by) + (r.bad ? BAD : '')), own(r) ? el('span', { class: 'r', text: '（自分）' }) : null]),
         el('time', { class: 'bd-rp-at', datetime: r.at, text: L.timeText(r.at) }),
-        r.del ? el('p', { class: 'bd-rp-b bd-gone', text: r.del.hid ? '総務が非表示にしました。' : 'この返信は削除されました。' })
+        r.del ? el('p', { class: 'bd-rp-b bd-gone', text: r.del.hid ? actorWord(r.del.by) + 'が非表示にしました。' : 'この返信は削除されました。' })
           : el('div', { class: 'bd-rp-b' }, rich(r.body).concat(r.edAt ? [el('span', { class: 'bd-edited', text: '（編集済み）' })] : [])),
         acts.length ? el('div', { class: 'bd-rp-acts' }, acts) : null
       ]);
@@ -914,7 +955,7 @@
         items.push(kbtn('タグを自動に戻す', 'm-ta', 'adm-small', function (x) { setTag(th, null, x); }));
       }
       if (!th.hid && !own(th)) items.push(kbtn('本文を隠す', 'm-hide', 'adm-small', function (x) { hideBody(th, x); }));
-      items.push(kbtn('スレッドを削除', 'm-del', 'adm-small adm-danger', function (x) { removeThread(th, x); }));
+      if (boss) items.push(kbtn('スレッドを削除', 'm-del', 'adm-small adm-danger', function (x) { removeThread(th, x); }));
       return { btn: b, items: items };
     }
 
@@ -931,7 +972,7 @@
       var send = el('button', { type: 'button', class: 'btn primary', 'data-k': 'send', text: '返信する' });
       var box = { node: el('div', { class: 'bd-reply' }, [f.node, el('div', { class: 'btn-row' }, [send]), m]), field: f, msg: m, editing: null };
       send.addEventListener('click', function () {
-        var t = store[cur.b][th.id];
+        var t = liveTh(cur.b, th.id);
         if (!t) return;
         var p = f.problem();
         if (!f.get()) p = '返信を入力してください。';
@@ -953,9 +994,11 @@
     function change(th, fields, o) {
       o = o || {};
       var base = raw[path(th)];
+      // (deleted meanwhile: kept as a record, not written again)
+      if (isObj(base) && isObj(base.del)) return Promise.reject({ outcome: 'gone', code: 'gone', message: 'このスレッドは削除されました。' });
       if (o.bump) { fields.n = nOf(th) + 1; fields.last = nextLast(th); }
       var whole = LB.merge(base, fields);
-      return LB.update(path(th), fields, whole, o.slack ? { slack: true } : null).then(function (res) {
+      return LB.update(path(th), fields, whole, { slack: !!o.slack, was: base }).then(function (res) {
         // (another member's write may have come in while this one was on its way: what is kept is the newest copy with
         // these fields merged in, as the store does, so their reply is not taken off the screen)
         var now0 = raw[path(th)];
@@ -971,7 +1014,7 @@
     // a write found the thread deleted (before its snapshot came): back to the list, which says so
     function gone(e) {
       if (!e || e.outcome !== 'gone') return;
-      if (cur.tid && store[cur.b][cur.tid]) delete store[cur.b][cur.tid];
+      if (cur.tid && store[cur.b][cur.tid] && !store[cur.b][cur.tid].del) delete store[cur.b][cur.tid];
       cur.tid = null; cur.mode = 'list';
       say(listMsg, e.message);
     }
@@ -1024,23 +1067,18 @@
       cur.menu = null;
       K.ask({ title: 'この本文を隠しますか？', text: '本文は消え、元に戻せません。', yes: '隠す', danger: true }).then(function (yes) {
         if (!yes) return;
-        K.run(btn, thMsg, function () { return okThen(th, { x: { _t: true } }, function () { return change(th, { body: '', hid: { by: stamp(who0()), at: new Date().toISOString() } }, { bump: true }); }); },
+        K.run(btn, thMsg, function () { return okThen(th, { x: { _t: true } }, function () { return change(th, { body: '', hid: { by: actorStamp(who0()), at: new Date().toISOString() } }, { bump: true }); }); },
           { done: '本文を隠しました。', plain: true, onFail: gone }).then(function () { done(); refocus(['more']); });
       });
     }
     function removeThread(th, btn) {
       cur.menu = null;
-      K.ask({ title: '「' + th.title + '」を削除しますか？', text: '返信も含めて元に戻せません。', yes: '削除する', danger: true }).then(function (yes) {
+      K.ask({ title: '「' + th.title + '」を削除しますか？', text: '返信も含めて掲示板から消え、元に戻せません。削除した記録（だれがいつ削除したか）は残り、書き出しに含まれます。', yes: '削除する', danger: true }).then(function (yes) {
         if (!yes) return;
-        K.run(btn, thMsg, function () {
-          return LB.remove(path(th), raw[path(th)]).then(function (res) {
-            // (its record goes too; a record left behind does no harm)
-            if (staff && th.b === 'qa' && okDocs[th.id]) return LB.remove('bdqok/' + th.id, okDocs[th.id]).then(function () { delete okDocs[th.id]; return res; }, function () { return res; });
-            return res;
-          });
-        }, { done: '削除しました。', plain: true }).then(function (r) {
+        // (kept as a record: del, who and when; its bdqok record stays with it)
+        K.run(btn, thMsg, function () { return change(th, { del: { by: actorStamp(who0()), at: new Date().toISOString() } }, { slack: true }); },
+          { done: '削除しました。', plain: true, onFail: gone }).then(function (r) {
           if (!r) return;
-          delete store[th.b][th.id];
           cur.tid = null; cur.mode = 'list';
           say(listMsg, '「' + th.title + '」を削除しました。');
           done();
@@ -1055,7 +1093,7 @@
       var okf = { r: {} };
       okf.r[rid] = okMe(textHash(body));
       return K.run(btn, msg, function () { return okThen(th, okf, function () { return change(th, { replies: r }, { bump: true }); }); }, { done: '返信しました。', busy: '送っています…', plain: true, onFail: failed(th) })
-        .then(function (res) { done(); return !!res; });
+        .then(function (res) { done(); if (res) { K.say(msg, ''); K.say(thMsg, '返信しました。', 'ok'); toTop(); } return !!res; });
     }
     function editReply(th, r) {
       var box = replies[th.id];
@@ -1082,19 +1120,22 @@
       var rid = box.editing, prev = (raw[path(th)].replies || {})[rid], r = {};
       var later = th.replies.length && th.replies[th.replies.length - 1].id !== rid;
       // (deleted on another device, or hidden by a 総務, while it was being edited: the text stays out of the store)
-      if (!prev || (isObj(prev) && prev.del)) { K.say(box.msg, 'この返信は削除されたか、総務が非表示にしたため、直せません。', 'err'); endReplyEdit(box); return; }
+      if (!prev || (isObj(prev) && prev.del)) {
+        var pd = isObj(prev) && isObj(prev.del) && prev.del.hid ? actor(prev.del.by) || {} : null;
+        K.say(box.msg, pd ? 'この返信は、' + actorWord(pd) + 'が非表示にしたため、直せません。' : 'この返信は削除されたため、直せません。', 'err'); endReplyEdit(box); return;
+      }
       if (later) { K.say(box.msg, 'この後に返信が付いたため、編集できません。', 'err'); endReplyEdit(box); return; }
       r[rid] = LB.merge(prev, { body: box.field.get(), edAt: new Date().toISOString() });
       var okf = { r: {} };
       okf.r[rid] = okMe(textHash(r[rid].body));
       K.run(btn, box.msg, function () { return okThen(th, okf, function () { return change(th, { replies: r }, { bump: true }); }); }, { done: '返信を直しました。', plain: true, onFail: failed(th) })
-        .then(function (res) { if (res) endReplyEdit(box); done(); });
+        .then(function (res) { if (res) endReplyEdit(box); done(); if (res) { K.say(box.msg, ''); K.say(thMsg, '返信を直しました。', 'ok'); toTop(); } });
     }
     function delReply(th, r, hide, btn) {
       K.ask({ title: hide ? 'この返信を隠しますか？' : 'この返信を削除しますか？', text: '元に戻せません。', yes: hide ? '隠す' : '削除する', danger: true }).then(function (yes) {
         if (!yes) return;
         var prev = raw[path(th)].replies[r.id], x = {};
-        x[r.id] = LB.merge(prev, { body: '', del: { by: stamp(who0()), at: new Date().toISOString(), hid: hide } });
+        x[r.id] = LB.merge(prev, { body: '', del: { by: actorStamp(who0()), at: new Date().toISOString(), hid: hide } });
         // (an operation as the others, DESIGN §2.6: n and last move on, so who read the thread sees it again)
         var okx = { x: {} };
         okx.x[r.id] = true;
@@ -1291,6 +1332,8 @@
             whoF.input.value = cont.help.who;
           }
         }
+        // (a section's サブリーダー: their own section, not to be changed)
+        if (mySec) { whoF.input.value = mySec; whoF.input.disabled = true; }
         syncNow();
         var mp = mapPick(place.input);
         if (mp) place.node.appendChild(mp.node);
@@ -1313,7 +1356,7 @@
           get: function () {
             var nw = now.input.checked;
             return { place: { id: place.input.value || null, text: ptext.get() }, day: nw ? null : day.get() || null, from: nw ? null : from.value || null,
-              to: nw ? null : to.value || null, now: nw, people: parseInt(people.value, 10), who: whoF.input.value };
+              to: nw ? null : to.value || null, now: nw, people: parseInt(people.value, 10), who: mySec || whoF.input.value };
           }
         };
       }
@@ -1324,7 +1367,7 @@
         var vis = K.radios('公開範囲', [{ value: 'group', label: '限定公開' }, { value: 'all', label: '全体公開' }]);
         vis.set(cont && cont.vis === 'all' ? 'all' : 'group');
         if (pick && cont && cont.qa) pick.input.value = cont.qa.pid;
-        var visHint = el('p', { class: 'adm-hint', text: '全体公開にすると、すべての企画責任者が読めます。限定公開にすると、その企画の企画責任者だけが読めます。総務とサブリーダーは、どちらでも読めます。' });
+        var visHint = el('p', { class: 'adm-hint', text: '全体公開にすると、すべての企画責任者が読めます。限定公開にすると、その企画の企画責任者だけが読めます。総務と各セクションのサブリーダーは、どちらでも読めます。' });
         if (staff) parts.push(el('p', { class: 'adm-hint', text: 'この質問は、選んだ企画の質問として、その企画の企画責任者にも表示されます。記録した人として、あなたの名前が表示されます。' }));
         var pq = pick && staff ? projSearch(pick, ps) : null;
         if (pick) parts.push(pick.node); else if (ps[0]) parts.push(el('p', { class: 'bd-fixed' }, [el('span', { text: '企画: ' }), el('b', { text: K.pname(ps[0]) })]));
@@ -1343,8 +1386,16 @@
       }
       var toF = null;
       if (b === 'msg') {
-        toF = selectField('送信先', [el('option', { value: 'all', text: '全体' })].concat(SECTIONS.map(function (w) { return el('option', { value: w, text: w }); })));
-        toF.input.value = th && th.to ? th.to : cont && cont.to ? cont.to : 'all';
+        // (a section's サブリーダー: 全体 and their own section only, also in 「送信先を変える」; a new post starts with
+        // their section)
+        var tos = mySec ? [mySec] : SECTIONS.slice();
+        // (a thread of theirs sent to another section before, kept as it is unless they choose otherwise)
+        var keepTo = th && th.to && th.to !== 'all' && tos.indexOf(th.to) < 0 ? th.to : null;
+        toF = selectField('送信先', [el('option', { value: 'all', text: '全体' })].concat(tos.map(function (w) { return el('option', { value: w, text: w }); }))
+          .concat(keepTo ? [el('option', { value: keepTo, text: keepTo + '（いまの送信先）' })] : []));
+        if (keepTo) tos = tos.concat([keepTo]);
+        var to0 = th && th.to ? th.to : cont && cont.to ? cont.to : mySec || 'all';
+        toF.input.value = to0 === 'all' || tos.indexOf(to0) >= 0 ? to0 : mySec || 'all';
         parts.push(toF.node);
       }
       if (b === 'msg' && !editing) {
@@ -1357,7 +1408,7 @@
         parts.unshift(el('p', { class: 'bd-fixed' }, [el('span', { text: '前のスレッド: ' }), el('b', { text: cont.title })]));
       }
       if (textOk) { parts.push(title.node, body.node); fields.push(title, body); }
-      else if (th && own(th)) parts.push(el('p', { class: 'adm-hint', text: th.hid ? '総務が本文を非表示にしたため、題と本文は直せません。' : 'ほかの人の返信が付いたため、題と本文は直せません。返信で補ってください。' }));
+      else if (th && own(th)) parts.push(el('p', { class: 'adm-hint', text: th.hid ? actorWord(th.hid.by) + 'が本文を非表示にしたため、題と本文は直せません。' : 'ほかの人の返信が付いたため、題と本文は直せません。返信で補ってください。' }));
       if (quiet) parts.push(quiet.node);
       var sendLabel = editing ? '保存する' : b === 'help' ? '依頼する' : b === 'qa' ? (staff ? '代理で記録する' : '質問を送る') : '投稿する';
       var send = el('button', { type: 'button', class: 'btn primary', text: sendLabel });
@@ -1428,6 +1479,7 @@
     function create(b, title, body, hf, qf, quiet, btn, msg, key, to, cont) {
       var at = new Date().toISOString(), tid = 't' + rnd(14), me = who0();
       var help = hf ? hf.get() : null, q = qf ? qf.get() : null;
+      if (help && mySec) help.who = mySec;
       var t = title.get();
       if (b === 'help' && !t) {
         var nm = placeName(help.place.id) || help.place.text.slice(0, 20);
@@ -1444,17 +1496,21 @@
       if (b === 'msg') th.to = to || 'all';
       if (cont) th.prev = cont.id;
       var write = function () { return LB.set(BOARDS[b].col + '/' + tid, th); };
+      var doneText = b === 'qa' ? (staff ? '記録しました。' : '質問を送りました。') : b === 'help' ? '依頼しました。' : '投稿しました。';
       K.run(btn, msg, function () {
         if (b !== 'qa' || !staff) return write();
         return okPut(tid, q.pid, { t: { m: me.m, name: me.name, role: me.role, h: thHash(t, th.body), proxy: true } }).then(write);
-      }, { done: b === 'qa' ? (staff ? '記録しました。' : '質問を送りました。') : b === 'help' ? '依頼しました。' : '投稿しました。', plain: true })
+      }, { done: doneText, plain: true })
         .then(function (res) {
           if (!res) return;
           raw[BOARDS[b].col + '/' + tid] = th;
           var c = cleanThread(tid, th, b);
           if (c && !store[b][tid]) store[b][tid] = c;
           seen.t[tid] = 1; seenDirty = true;
+          thMsg.textContent = '';
           closeForm(key, tid);
+          K.say(thMsg, doneText, 'ok');
+          toTop();
           saveSeen();
           // the thread it goes on from points to it (a small write: allowed a little past the limit)
           var old = cont ? store[cont.b][cont.id] : null;
@@ -1462,17 +1518,18 @@
         });
     }
     function saveEdit(th0, title, body, hf, textOk, btn, msg, key, to) {
-      var f = {}, at = new Date().toISOString(), th = store[th0.b][th0.id];
+      var f = {}, at = new Date().toISOString(), th = liveTh(th0.b, th0.id);
       if (!th) { gone({ outcome: 'gone', message: 'このスレッドは削除されました。' }); closeForm(key); return; }
       // the form was made earlier: a 総務 may have hidden the body, or someone else replied, since. Then the title and
       // the body (and, once hidden, a help request's facts) are not written (DESIGN §7)
       var textNow = textOk && canEditText(th), helpNow = !!hf && canEditHelp(th);
       var dropped = (textOk && !textNow) || (!!hf && !helpNow);
-      var why = th.hid ? '総務が本文を非表示にしたため、題と本文は直せません。' : 'ほかの人の返信が付いたため、題と本文は直せません。';
+      var why = th.hid ? actorWord(th.hid.by) + 'が本文を非表示にしたため、題と本文は直せません。' : 'ほかの人の返信が付いたため、題と本文は直せません。';
       if (to && th.b === 'msg' && to !== th.to) f.to = to;
       if (textNow) { f.title = title.get() || th.title; f.body = body.get(); }
       if (helpNow) {
         f.help = hf.get();
+        if (mySec) f.help.who = mySec;
         if (JSON.stringify(f.help) !== JSON.stringify(raw[path(th)].help)) f.hist = (raw[path(th)].hist || []).concat([{ v: 'edit', by: stamp(who0()), at: at }]).slice(-MAX_HIST);
       }
       if (dropped && !f.to && !f.hist && !textNow) { K.say(msg, why, 'err'); return; }
@@ -1492,7 +1549,8 @@
     function toolsPart() {
       var m = K.msgBox();
       var exp = el('button', { type: 'button', class: 'btn adm-small', text: '書き出す' });
-      var delAll = el('button', { type: 'button', class: 'btn adm-small adm-danger', text: '掲示板をすべて削除' });
+      // (「掲示板をすべて削除」: 総務 only, not 技術セクションサブリーダー)
+      var delAll = boss ? el('button', { type: 'button', class: 'btn adm-small adm-danger', text: '掲示板をすべて削除' }) : null;
       var nums = el('p', { class: 'adm-hint bd-nums' });
       var confirmBox = el('div', { class: 'bd-delall', hidden: true });
       var cf = K.textField({ label: '確認のため「削除」と入力', max: 2 });
@@ -1502,9 +1560,13 @@
         var all = [], txt = [];
         boards.forEach(function (b) {
           txt.push('■ ' + LABEL[b]);
-          sortList(b, visibleIn(b)).forEach(function (th) {
+          // (the deleted threads too, after the others: marked 削除済み, with who deleted them and when)
+          var gone0 = [];
+          for (var id in store[b]) if (store[b][id].del) gone0.push(store[b][id]);
+          sortList(b, visibleIn(b)).concat(sortList(b, gone0)).forEach(function (th) {
             all.push(exportDoc(raw[path(th)]));
-            txt.push('', '「' + th.title + '」 ' + stWord(th) + ' ' + byText(th) + ' ' + L.timeText(th.at));
+            txt.push('', (th.del ? '【削除済み】' : '') + '「' + th.title + '」 ' + stWord(th) + ' ' + byText(th) + ' ' + L.timeText(th.at));
+            if (th.del) txt.push('削除: ' + (th.del.by ? whoText(th.del.by) : '（不明）') + (th.del.at ? '・' + L.timeText(th.del.at) : '') + (th.del.all ? '（掲示板をすべて削除）' : ''));
             if (th.help) txt.push('行先: ' + whereText(th.help) + ' / 日時: ' + whenText(th.help) + ' / 人数: ' + th.help.people + '人' + (th.help.who ? ' / 依頼元: ' + th.help.who : ''));
             if (th.to) txt.push('送信先: ' + toWord(th.to));
             if (th.qa) txt.push('企画: ' + projName(th.qa.pid) + (th.qa.proxy ? ' / ' + (th.qa.proxyBad ? '代理で記録（記録した人を確かめられません）' : '代理で記録') : '') + ' / ' + (th.vis === 'all' ? '全体公開' : '限定公開'));
@@ -1518,38 +1580,44 @@
         download('keijiban-' + stampS + '.txt', txt.join('\n'), 'text/plain');
         K.say(m, '書き出しました。ファイルはこの端末に残ります。扱いに注意してください。', 'ok');
       });
-      delAll.addEventListener('click', function () { confirmBox.hidden = !confirmBox.hidden; if (!confirmBox.hidden) K.focusEl(cf.input); });
+      if (delAll) delAll.addEventListener('click', function () { confirmBox.hidden = !confirmBox.hidden; if (!confirmBox.hidden) K.focusEl(cf.input); });
       go.addEventListener('click', function () {
+        if (!boss) return;
         if (cf.get() !== '削除') { K.say(m, '「削除」と入力してください。', 'err'); K.focusEl(cf.input); return; }
-        var paths = [];
-        boards.forEach(function (b) { for (var id in store[b]) paths.push(BOARDS[b].col + '/' + id); });
-        for (var oid in okDocs) paths.push('bdqok/' + oid);
-        paths.push(seenPath);
-        var i = 0;
+        // every thread is kept as a record (del: who, when, all), as one deleted alone; the records of 企画団体 (bdqok)
+        // stay with them. The marks of what was read go (every member's, as many as can be read)
+        var ths = [], paths = [seenPath], at = new Date().toISOString(), by = actorStamp(who0());
+        boards.forEach(function (b) { visibleIn(b).forEach(function (th) { ths.push(th); }); });
+        var i = 0, total = 0;
         K.run(go, m, function () {
-          // (every member's marks too, as many as can be read: bdseen and bdqseen)
           var marks = function (col) {
             return window.ADMIN_BOARD.onceIds(col).then(function (ids) {
               ids.forEach(function (id) { if (paths.indexOf(col + '/' + id) < 0) paths.push(col + '/' + id); });
             }, function () { /* not read: those stay */ });
           };
           var next = function () {
-            if (i >= paths.length) return Promise.resolve({ ok: true });
-            K.say(m, '削除しています…（' + i + ' / ' + paths.length + '）', 'busy');
-            var pth = paths[i++];
+            if (i >= total) return Promise.resolve({ ok: true });
+            K.say(m, '削除しています…（' + i + ' / ' + total + '）', 'busy');
+            var k = i++;
+            if (k < ths.length) {
+              var th = ths[k];
+              // (deleted meanwhile, alone: kept as it is)
+              return change(th, { del: { by: by, at: at, all: true } }, { slack: true }).then(next, function (e) { if (e && e.outcome === 'gone') return next(); throw e; });
+            }
+            var pth = paths[k - ths.length];
             return LB.remove(pth, raw[pth] || null).then(next);
           };
-          return marks('bdseen').then(function () { return marks('bdqseen'); }).then(next);
+          return marks('bdseen').then(function () { return marks('bdqseen'); }).then(function () { total = ths.length + paths.length; return next(); });
         }, { done: '掲示板をすべて削除しました。', plain: true }).then(function (r) {
           if (!r) return;
           cf.set(''); confirmBox.hidden = true;
-          store = { msg: {}, help: {}, qa: {} }; okDocs = {}; okV++; seen = { v: 1, base: new Date(0).toISOString(), t: {}, at: null };
+          seen = { v: 1, base: new Date(0).toISOString(), t: {}, at: null };
           cur.tid = null; cur.mode = 'list';
           drawAll();
         });
       });
-      s.syncNums = function () { nums.textContent = boards.map(function (b) { return LABEL[b] + ' ' + Object.keys(store[b]).length + '件'; }).join('・'); };
-      return el('div', { class: 'bd-admin' }, [el('h3', { class: 'adm-sub', text: '掲示板の書き出しと削除' }), nums, el('div', { class: 'btn-row' }, [exp, delAll]), confirmBox, m]);
+      s.syncNums = function () { nums.textContent = boards.map(function (b) { return LABEL[b] + ' ' + visibleIn(b).length + '件'; }).join('・'); };
+      return el('div', { class: 'bd-admin' }, [el('h3', { class: 'adm-sub', text: boss ? '掲示板の書き出しと削除' : '掲示板の書き出し' }), nums, el('div', { class: 'btn-row' }, [exp, delAll]), boss ? confirmBox : null, m]);
     }
     // a document as written out: a hidden body and deleted or hidden replies without their text (as on the screen)
     function exportDoc(d) {

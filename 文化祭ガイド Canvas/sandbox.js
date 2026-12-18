@@ -50,10 +50,12 @@
     listen(fn) -> off()    fn({ type: 'set'|'remove'|'clear'|'role', key, value, role, local }) after each change of an
                            x: key or of the role, from this page (local: true, called just after, never inside set) or
                            from another tab of this browser (local: false); 'clear': everything was cleared
-    role()                 { role: '総務'|'サブリーダー'|'企画責任者', projectId: <project id>|null }; default 総務
+    role()                 { role: one of ROLES, projectId: <project id>|null }; default 総務
     setRole({ role, projectId })   { ok: true, role } or { ok: false, outcome: 'invalid', message }. 企画責任者 needs a
                            projectId the guide knows; the others keep projectId null
-    ROLES                  ['総務', 'サブリーダー', '企画責任者']
+    ROLES                  ['総務', '一般セクションサブリーダー', …, '技術セクションサブリーダー', '企画責任者']
+                           (the words of LIVE.roles). role() and setRole also take 'サブリーダー（セクション未設定）'
+                           (the サブリーダー of before the sections, not in ROLES; a kept 'サブリーダー' reads as it)
     usage()                { used, max } in characters
     clear()                removes every key under the prefix (no question asked; the admin view's button asks first)
     notice({ ask })        the line at the top of the admin view (admin.js calls it once). ask(o) -> Promise<boolean>:
@@ -78,7 +80,10 @@
   var X_KEY = /^[A-Za-z0-9_.:\/-]{1,128}$/;
   var DATA_URL = /^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/;
   var EXT = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
-  var ROLES = ['総務', 'サブリーダー', '企画責任者'];
+  // (the words of LIVE.roles, in its order. The サブリーダー of before the sections: SUB, not offered; a role kept from
+  // then (サブリーダー) reads as SUB, never as 総務)
+  var ROLES = ['総務', '一般セクションサブリーダー', '施設セクションサブリーダー', 'ステージセクションサブリーダー', 'メディアセクションサブリーダー', '技術セクションサブリーダー', '企画責任者'];
+  var SUB = 'サブリーダー（セクション未設定）', OLD_SUB = 'サブリーダー';
   var FULL = 'このブラウザに保存できる量の上限に達したため、保存できませんでした。使っていない画像やお知らせを削除するか、「お試しの変更をすべて消す」で消してから、もう一度お試しください。';
   var NOTE = 'お試し版: 変更はこのブラウザにだけ保存されます。本番のガイドには反映されません。';
 
@@ -258,12 +263,13 @@
   function tellSoon(ev) { later(function () { tell(ev); }); }
   function xkey(key) { return typeof key === 'string' && X_KEY.test(key) ? X + key : null; }
   function get(key) { var k = xkey(key); return k ? parse(sget(k)) : null; }
-  function set(key, value) {
+  // over: characters the value may pass MAX_VALUE by (live.js: the small record of a long thread's deletion)
+  function set(key, value, over) {
     var k = xkey(key), t;
     if (!k) return { ok: false, outcome: 'invalid', message: '保存する名前を確認してください。' };
     try { t = JSON.stringify(value); } catch (e) { t = undefined; }
     if (typeof t !== 'string') return { ok: false, outcome: 'invalid', message: '入力内容を確認してください。' };
-    if (t.length > MAX_VALUE) return { ok: false, outcome: 'too_large', message: 'お試し版で一度に保存できる量を超えています。内容を短くしてから、もう一度お試しください。' };
+    if (t.length > MAX_VALUE + (over > 0 ? over : 0)) return { ok: false, outcome: 'too_large', message: 'お試し版で一度に保存できる量を超えています。内容を短くしてから、もう一度お試しください。' };
     try { sset(k, t); } catch (e) { var f = fail(e, '保存'); return { ok: false, outcome: f.outcome, message: f.message }; }
     tellSoon({ type: 'set', key: key, value: parse(t), local: true });
     return { ok: true };
@@ -280,6 +286,7 @@
     return skeys().filter(function (k) { return k.indexOf(pre) === 0; }).map(function (k) { return { key: k.slice(X.length), value: parse(sget(k)) }; });
   }
   function cleanRole(r) {
+    if (isObj(r) && (r.role === SUB || r.role === OLD_SUB)) return { role: SUB, projectId: null };
     if (!isObj(r) || ROLES.indexOf(r.role) < 0) return null;
     if (r.role !== '企画責任者') return { role: r.role, projectId: null };
     return typeof r.projectId === 'string' && G.projById[r.projectId] ? { role: r.role, projectId: r.projectId } : null;

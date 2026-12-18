@@ -1100,6 +1100,8 @@
     }
     // opened by the view itself (a 企画責任者 with one project: from the start), in the tab the editor is in, marked there
     function openNow(pid, quiet) {
+      // (the editor in its place first: with one list it is not in the page until a project is chosen)
+      moveTo(at);
       o.open(pid, quiet);
       var c = o.cur();
       if (c && c.pid === pid) selectAll(pid);
@@ -2442,9 +2444,10 @@
       if (s.chip) s.chip.hidden = !a;
       if (s.tab) s.tab.hidden = !a;
       // (the tab of a section that goes away gives way to the first one)
-      if (!a && curTab === s.key) showTab(sections[0].key);
+      if (!a && curTab === s.key) showTab(firstTab());
       // (the tab asked for before the images were known: 企画の画像 kept from before a reload)
       if (a && wantTab === s.key) showTab(s.key);
+      chipNow();
     };
     return s;
   }
@@ -2588,11 +2591,14 @@
   function boardAbout() {
     if (!boardSec) return [];
     var out = [
-      '掲示板の文実業務連絡と文実ヘルプ依頼は、総務とサブリーダーだけに表示されます。企画団体の質問は、総務・サブリーダーと、その企画の企画責任者に表示されます。「全体公開」にした質問は、企画責任者全員に表示されます。訪問者には表示されません。',
-      '総務とサブリーダーは、企画団体の代わりに質問を記録できます。その質問には「代理で記録」と、記録した人の名前を表示します。',
+      '掲示板の文実業務連絡と文実ヘルプ依頼は、総務と各セクションのサブリーダーだけに表示されます。企画団体の質問は、総務・各セクションのサブリーダーと、その企画の企画責任者に表示されます。「全体公開」にした質問は、企画責任者全員に表示されます。訪問者には表示されません。',
+      '総務と各セクションのサブリーダーは、企画団体の代わりに質問を記録できます。その質問には「代理で記録」と、記録した人の名前を表示します。',
+      'セクションのサブリーダーが書くヘルプ依頼の依頼元は、そのセクションになります（技術セクションサブリーダーは、総務と同じく選べます）。',
+      'セクションのサブリーダー（技術セクションを除く）が書く業務連絡の送信先は、全体か自分のセクションです。ほかのセクションあての連絡も読めます。',
+      'スレッドを削除できるのは、投稿した本人（返信が付く前）と総務です。「掲示板をすべて削除」は総務だけが使えます。削除したスレッドは掲示板から消えますが、だれがいつ削除したかとともに記録として残り、書き出しに「削除済み」として含まれます。',
       '掲示板の内容は、文化祭の後も消さずに残します。',
       '新しい投稿は、管理画面を開いている間だけ確かめます。ページを閉じている時や画面が消えている時には届きません。急ぎの依頼は、電話や無線でも伝えてください。',
-      '新しいヘルプ依頼が届いた時の音は、総務の端末で「音を出す」を選んだ時だけ鳴ります。',
+      '新しいヘルプ依頼が届いた時の音は、総務と技術セクションサブリーダーの端末で「音を出す」を選んだ時だけ鳴ります。',
       '掲示板を表示している間は、操作がなくても2時間はロックしません。'
     ];
     if (SB) return out.concat([
@@ -2614,7 +2620,7 @@
       '本番のガイド（claude.ai で公開しているガイドと GitHub Pages のコピー）には、何も保存されず、何も反映されません。ほかの人の端末にも表示されません。',
       '画像は1枚300KBまで、お試しの変更は全部で約400万文字分まで保存できます（ブラウザによっては、もっと少なくなります）。いっぱいになったときは、何も保存せずにそのことをお知らせします。',
       'お試し版では「英訳を作成」は使えません。英語の欄には直接入力できます。',
-      '上の「役割を試す」で、総務・サブリーダー・企画責任者のそれぞれに見える管理画面を試せます。お試し版にはログインがないため、メンバーの登録とパスワードの変更は試せません。',
+      '上の「役割を試す」で、総務・各セクションのサブリーダー・企画責任者のそれぞれに見える管理画面を試せます。お試し版にはログインがないため、メンバーの登録とパスワードの変更は試せません。',
       '上の「お試しの変更をすべて消す」で、お試しで保存した内容をすべて消して、パンフレットのとおりの表示に戻せます。'
     ] : [
       'ここで保存した内容は、claude.ai にログインしてこのガイドを開いている方に、すぐに表示されます。',
@@ -2625,7 +2631,7 @@
         : '訪問者についての情報は保存しません。お気に入りと既読のお知らせは、それぞれの端末の中にだけ記録されます。',
       'この管理画面を使えるのは、このガイドの所有者と編集者です。所有者は、claude.ai の共有メニューで編集者を追加できます。'
     ].concat(membersOn() ? [
-      '管理画面に入れるのは、このガイドの編集者のうち、メンバーに登録された人です。ログインIDとパスワードは、編集者の間で使う画面と権限を分けるためのものです。権限（総務・サブリーダー・企画責任者）による制限はこの管理画面が守るもので、編集者は技術的には、この画面を通さずに、すべての内容（メンバーの一覧も）を書き換えられます。',
+      '管理画面に入れるのは、このガイドの編集者のうち、メンバーに登録された人です。ログインIDとパスワードは、編集者の間で使う画面と権限を分けるためのものです。権限（総務・各セクションのサブリーダー・企画責任者。技術セクションサブリーダーは総務と同じ権限）による制限はこの管理画面が守るもので、編集者は技術的には、この画面を通さずに、すべての内容（メンバーの一覧も）を書き換えられます。',
       'メンバーのパスワードは、元に戻せない形（ハッシュ）にして、このガイドの編集者だけが読めるデータに保存しています。パスワードそのものは保存しません。編集者はこのハッシュを読めるため、ほかで使っているパスワード（GitHub のガイドを含む）と同じものは使わないでください。',
       '再読み込みしたときや、ページを開き直したときは、もう一度ログインします。'
     ] : M ? ['メンバーがまだ登録されていません。「メンバー」で最初の総務を登録すると、この後は、編集者もログインIDとパスワードで管理画面に入るようになります。'] : [])).concat(boardAbout())).map(function (t) { return el('li', { text: t }); }))]));
@@ -2640,7 +2646,8 @@
   // before (the platform: an editor; GitHub: the shared password and this device's token) and offers to register one.
   // The limits of 権限 are kept by this view (and by LIVE.limitTo, asked before every write): not by the store.
   var MC = window.MEMBERS_CRYPTO || null;
-  var ROLE_WORD = { soumu: '総務', sub: 'サブリーダー', proj: '企画責任者' }, ROLE_ORDER = { soumu: 0, sub: 1, proj: 2 };
+  var RL = L.roles;
+  function roleWord(r) { return RL.word(r); }
   var PICK_HINT = '企画責任者は、ここで選んだ企画の状況・掲載内容の修正・企画の画像（とステージ）だけを編集できます。';
   var SAME_PW = 'いまのパスワードと同じです。別のパスワードを決めてください。';
   var PW_HINT = '8文字以上。名前やログインIDを含めず、ほかで使っているパスワード（もう一方のガイドを含む）とは別のものにしてください。';
@@ -2673,11 +2680,12 @@
   function mine(pid) { return !viewWho || viewWho.role !== 'proj' || viewWho.projects.indexOf(pid) >= 0; }
   // the trial: no members and no login; the view is built for the role chosen in 「役割を試す」 (SANDBOX.role()), and
   // its limits are kept as for a member of that role (LIVE.limitTo included). No メンバー or パスワード tab: no logins
-  var SB_ROLE = { '総務': 'soumu', 'サブリーダー': 'sub', '企画責任者': 'proj' };
+  // (the サブリーダー of before the sections, kept from an earlier visit: 'sub', never 総務)
+  function sbRole(word) { for (var i = 0; i < RL.choices.length; i++) if (RL.word(RL.choices[i]) === word) return RL.choices[i]; return word === RL.word('sub') ? 'sub' : 'soumu'; }
   function sbWho() {
     if (!SB) return null;
     var r = SB.role();
-    return { e: 'sandbox', name: 'お試し', role: SB_ROLE[r.role] || 'soumu', projects: r.projectId ? [r.projectId] : [], trial: true };
+    return { e: 'sandbox', name: 'お試し', role: sbRole(r.role), projects: r.projectId ? [r.projectId] : [], trial: true };
   }
   function sbWhoText() {
     var r = SB.role(), p = r.projectId ? G.projById[r.projectId] : null;
@@ -2693,7 +2701,7 @@
     path = String(path);
     if (path === 'asset') return full() || (!!imgPid && mine(imgPid));
     var i = path.indexOf('/'), col = i > 0 ? path.slice(0, i) : path, id = i > 0 ? path.slice(i + 1) : '';
-    if (col === 'members') return !viewWho ? (!!M && M.kind === 'platform' && M.state().n === 0 && !M.state().bad) : viewWho.role === 'soumu' || ownPwOnly(path, body);
+    if (col === 'members') return !viewWho ? (!!M && M.kind === 'platform' && M.state().n === 0 && !M.state().bad) : RL.soumuLike(viewWho.role) || ownPwOnly(path, body);
     if (/^bd/.test(col)) return boardAllowed(col, id, body, was);
     if (full()) return true;
     if (col === 'status' || col === 'edits' || col === 'images') return mine(id);
@@ -2701,7 +2709,7 @@
     return false;
   }
   function denyAll() { return false; }
-  // the board (admin-board.js): 文実業務連絡 and 文実ヘルプ依頼 for 総務 and サブリーダー; 企画団体 for them and for a
+  // the board (admin-board.js): 文実業務連絡 and 文実ヘルプ依頼 for 総務 and the サブリーダー; 企画団体 for them and for a
   // 企画責任者 on their own projects' questions and on questions open to everyone; each
   // member writes their own marks of what was read only
   function boardAllowed(col, id, body, was) {
@@ -2710,12 +2718,71 @@
     if ((col === 'bdseen' || col === 'bdqseen') && me.role === 'soumu' && full()) return true;
     if (col === 'bdseen') return full() && id === me.m;
     if (col === 'bdqseen') return id === me.m;
-    if (col === 'bdmsg' || col === 'bdhelp' || col === 'bdqok') return full();
+    if (col === 'bdmsg' || col === 'bdhelp' || col === 'bdqa') { var t = threadDelOk(col, body, was, me); if (t !== null) return t; }
+    if (col === 'bdmsg') return full() && msgToOk(body, was, me);
+    if (col === 'bdhelp' || col === 'bdqok') return full();
     if (col !== 'bdqa') return false;
     if (full()) return true;
-    // (a 企画責任者 removes only a question of their own that has no reply yet)
-    if (body === null) return !!was && typeof was === 'object' && !!was.by && was.by.m === me.m && mine(was.qpid) && !Object.keys(was.replies || {}).length;
     return !!body && typeof body === 'object' && (mine(body.qpid) || body.vis === 'all');
+  }
+  function isRec(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
+  // the deletion of a thread: it is kept as a record (del: { by, at }; all: 「掲示板をすべて削除」). Deletes: who posted it
+  // (while it has no reply; a 企画責任者 on their own project's question) and 総務 (not 技術セクションサブリーダー);
+  // 「掲示板をすべて削除」 and a removal of the document itself: 総務 only. A deleted thread is not written again.
+  // null: not a deletion (the other rules decide)
+  function threadDelOk(col, body, was, me) {
+    var boss = me.role === 'soumu' && full();
+    if (body === null) return boss;
+    if (!isRec(body)) return false;
+    var wasDel = isRec(was) && isRec(was.del);
+    if (wasDel) return false;
+    // (a thread kept: who posted it stays, and only a 総務 takes another's reply off (a reply is deleted by its del
+    // mark, kept); else a thread made one's own first, then deleted, would pass)
+    if (isRec(was)) {
+      if (isRec(was.by) && (!isRec(body.by) || body.by.m !== was.by.m)) return false;
+      var br = isRec(body.replies) ? body.replies : {};
+      if (!boss && isRec(was.replies) && Object.keys(was.replies).some(function (k) { return !(k in br); })) return false;
+      if (!boss && !repliesOk(br, isRec(was.replies) ? was.replies : {}, me)) return false;
+    }
+    if (!isRec(body.del)) return null;
+    // (the record says who deleted it: the member logged in, with their own 権限)
+    if (!isRec(body.del.by) || body.del.by.m !== me.m || body.del.by.role !== me.role) return false;
+    if (body.del.all === true) return boss;
+    if (boss) return true;
+    if (!isRec(was) || !isRec(was.by) || was.by.m !== me.m || Object.keys(isRec(was.replies) ? was.replies : {}).length) return false;
+    return col === 'bdqa' ? full() || mine(was.qpid) : full();
+  }
+  // the replies a member who is not 総務 writes (br: as the thread would become; wr: as it is): another's reply stays as
+  // it is (not emptied to null, not rewritten), except that 技術セクションサブリーダー hides it (as 「隠す」: its text
+  // emptied, the del mark theirs); one's own reply stays one's own. A new reply is not asked here
+  function sameJson(a, b) {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+    var ka = Object.keys(a), kb = Object.keys(b);
+    if (ka.length !== kb.length) return false;
+    return ka.every(function (k) { return Object.prototype.hasOwnProperty.call(b, k) && sameJson(a[k], b[k]); });
+  }
+  function repliesOk(br, wr, me) {
+    var k, w, r;
+    for (k in br) {
+      if (!Object.prototype.hasOwnProperty.call(br, k)) continue;
+      w = wr[k]; r = br[k];
+      if (!Object.prototype.hasOwnProperty.call(wr, k)) continue;
+      if (!isRec(w) || !isRec(w.by)) { if (!sameJson(r, w)) return false; continue; }
+      if (!isRec(r) || !isRec(r.by) || r.by.m !== w.by.m) return false;
+      if (w.by.m === me.m || sameJson(r, w)) continue;
+      // (hidden, as delReply writes it: LB.merge(prev, { body: '', del }), the del mark theirs)
+      if (!RL.soumuLike(me.role) || isRec(w.del) || r.body !== '' || !isRec(r.del) || !isRec(r.del.by) || r.del.by.m !== me.m) return false;
+    }
+    return true;
+  }
+  // 送信先 of a 業務連絡: a section's サブリーダー (not 技術) sends to 全体 or their own section only (a thread kept as it
+  // was may keep another 送信先: a reply to it)
+  function msgToOk(body, was, me) {
+    var sec = RL.section(me.role);
+    if (!sec || body === null || !isRec(body)) return true;
+    if (body.to === 'all' || body.to === sec) return true;
+    return isRec(was) && was.to === body.to;
   }
   // who writes on the board: the member logged in; in the trial a made-up member of the role tried (their names say
   // so); before the first 総務 is registered, one shared 編集者
@@ -2723,7 +2790,8 @@
     if (SB) {
       var r = SB.role(), p = r.projectId ? G.projById[r.projectId] : null;
       if (r.role === '企画責任者' && p) return { m: 'sbx-p-' + p.id, name: (p.org || p.title) + 'の企画責任者（お試し）', role: 'proj' };
-      if (r.role === 'サブリーダー') return { m: 'sbx-sub', name: 'サブリーダー（お試し）', role: 'sub' };
+      var sr = sbRole(r.role);
+      if (sr !== 'soumu' && sr !== 'proj') return { m: 'sbx-' + sr, name: RL.word(sr) + '（お試し）', role: sr };
       return { m: 'sbx-soumu', name: '総務（お試し）', role: 'soumu' };
     }
     if (viewWho) return { m: String(viewWho.e), name: viewWho.name, role: viewWho.role };
@@ -2757,6 +2825,7 @@
       b.appendChild(doc.createTextNode(label));
       if (n) b.appendChild(el('span', { class: 'bd-badge' }, [el('span', { 'aria-hidden': 'true', text: n > 99 ? '99+' : String(n) }), el('span', { class: 'vh', text: '（未読 ' + n + '件）' })]));
     });
+    chipNow();
   }
   // a member who is not 総務 writes their own document only, and in it only the password (pw, mustChange, pwAt, at):
   // never their name, 所属, 権限 or projects, and never its removal
@@ -2781,7 +2850,8 @@
     function pub(m) { return m ? { e: m.id, name: m.name, login: m.login, org: m.org, role: m.role, projects: m.projects.slice(), mustChange: m.mustChange, pwAt: m.pwAt, at: m.at, dup: dupOf(m.login) > 1 } : null; }
     function dupOf(login) { return st.list.filter(function (m) { return m.login === login; }).length; }
     function body(m) { return { name: m.name, login: m.login, org: m.org, role: m.role, projects: m.projects.slice(), pw: m.pw, mustChange: m.mustChange, pwAt: m.pwAt, at: m.at }; }
-    function soumu(list) { return list.filter(function (m) { return m.role === 'soumu'; }).length; }
+    // (総務 and 技術セクションサブリーダー: both may manage the members)
+    function soumu(list) { return list.filter(function (m) { return RL.soumuLike(m.role); }).length; }
     function fail(code, message, outcome) { return { ok: false, outcome: outcome || 'invalid', code: code, message: message }; }
     function onList(s) {
       var was = sess ? JSON.stringify(pub(byId(sess.id))) : null;
@@ -2796,7 +2866,7 @@
       }
       tell({ type: 'state' });
     }
-    function need() { var m = sess ? pub(byId(sess.id)) : null; return m && m.role === 'soumu' ? null : Promise.reject(fail('role', 'メンバーを管理する権限がありません。', 'denied')); }
+    function need() { var m = sess ? pub(byId(sess.id)) : null; return m && RL.soumuLike(m.role) ? null : Promise.reject(fail('role', 'メンバーを管理する権限がありません。', 'denied')); }
     function now() { return new Date().toISOString(); }
     function login(id, pw) {
       var login = MC.normId(id);
@@ -2833,7 +2903,7 @@
       if (no) return no;
       var m = byId(id);
       if (!m) return Promise.reject(fail('gone', 'このメンバーは、ほかの端末で削除されています。', 'failed'));
-      if (m.role === 'soumu' && rec.role !== 'soumu' && soumu(st.list) <= 1) return Promise.reject(fail('last', '総務が1人だけのため、権限を変えられません。'));
+      if (RL.soumuLike(m.role) && !RL.soumuLike(rec.role) && soumu(st.list) <= 1) return Promise.reject(fail('last', '総務が1人だけのため、権限を変えられません。'));
       var b = body(m);
       b.name = rec.name; b.org = rec.org; b.role = rec.role; b.projects = rec.role === 'proj' ? rec.projects : []; b.at = now();
       return write(id, b);
@@ -2855,7 +2925,7 @@
       if (no) return no;
       var m = byId(id);
       if (!m) return Promise.resolve({ ok: true });
-      if (m.role === 'soumu' && soumu(st.list) <= 1) return Promise.reject(fail('last', '総務が1人だけのため、削除できません。先に別の総務を追加してください。'));
+      if (RL.soumuLike(m.role) && soumu(st.list) <= 1) return Promise.reject(fail('last', '総務が1人だけのため、削除できません。先に別の総務を追加してください。'));
       var self = id === sess.id;
       return R.remove(id).then(function () { if (self) lock('ご自身をメンバーから削除しました。'); return { ok: true }; });
     }
@@ -2921,7 +2991,7 @@
       list: function () {
         var m = sess ? pub(byId(sess.id)) : null;
         if (!m) return [];
-        return m.role === 'soumu' ? st.list.map(pub) : [m];
+        return RL.soumuLike(m.role) ? st.list.map(pub) : [m];
       },
       loggedIn: function () { return !!sess && !!byId(sess.id); },
       mustChange: function () { var m = sess ? byId(sess.id) : null; return !!(m && m.mustChange); },
@@ -2988,8 +3058,10 @@
   }
   function roleSelect(label, value) {
     var id = nid('role');
-    var sel = el('select', { id: id, class: 'adm-input adm-select' }, ['sub', 'proj', 'soumu'].map(function (r) { return el('option', { value: r, text: ROLE_WORD[r] }); }));
-    sel.value = value || 'sub';
+    // (a new member: no 権限 chosen yet; the old サブリーダー without a section: shown as such until 総務 picks one)
+    var ids = (value ? [] : ['']).concat(value === 'sub' ? ['sub'] : []).concat(RL.choices);
+    var sel = el('select', { id: id, class: 'adm-input adm-select' }, ids.map(function (r) { return el('option', { value: r, text: r ? RL.word(r) : '選んでください' }); }));
+    sel.value = value || '';
     // (no explanation of the roles under the choice: the user's decision 「権限の説明は不要」)
     return { node: el('div', { class: 'adm-field' }, [el('label', { for: id, class: 'adm-label', text: label }), sel]), input: sel, get: function () { return sel.value; } };
   }
@@ -2999,6 +3071,7 @@
     if (rec.name.length > 40) return '名前は40文字までにしてください。';
     if (needId && !MC.normId(rec.login)) return 'ログインIDは、半角の英小文字・数字・「.」「_」「-」で3〜32文字にしてください。';
     if (rec.org.length > 40) return '所属は40文字までにしてください。';
+    if (!RL.ok(rec.role)) return '権限を選んでください。';
     if (rec.role === 'proj' && !rec.projects.length) return '企画責任者には、担当する企画を1つ以上選んでください。';
     return '';
   }
@@ -3245,7 +3318,7 @@
       M.token.check(t).then(function (r) {
         // who will be able to open it: 総務 sees the names first (a name that should not be there: someone has written
         // the list, and the token must not go to them)
-        var names = r.recipients.map(function (m) { return m.name + '（' + m.login + '・' + ROLE_WORD[m.role] + '）'; }).join('、');
+        var names = r.recipients.map(function (m) { return m.name + '（' + m.login + '・' + roleWord(m.role) + '）'; }).join('、');
         say(msg, '');
         return ask({ title: 'このトークンを登録しますか？', text: 'このトークンを開けるのは、次の' + r.recipients.length + '人です: ' + names + '。知らない人や、削除したはずの人がいる場合は、登録しないでください（メンバーの一覧が書き換えられています）。', yes: '登録する', back: go }).then(function (yes) {
           if (!yes) {
@@ -3315,7 +3388,7 @@
     var aName = plainField({ label: '名前', max: 40, required: true });
     var aId = plainField({ label: 'ログインID', max: 32, id: true });
     var aOrg = plainField({ label: '所属', max: 40 });
-    var aRole = roleSelect('権限', 'sub');
+    var aRole = roleSelect('権限', '');
     // (another person's password: a password manager must not keep it as 総務's own)
     var aPw = pwField({ label: '最初のパスワード', name: 'member-first-pw', autocomplete: 'off', gen: true });
     aPw.input.setAttribute('data-lpignore', 'true');
@@ -3376,7 +3449,7 @@
         if (!r) return;
         showGiven(rec.name, p, rec.name + 'さんを追加しました。ログインIDと最初のパスワードを本人に伝えてください。最初のログインで、本人が新しいパスワードを決めます。');
         aName.set(''); aId.set(''); aOrg.set(''); aPw.clear(); aPick.set([]);
-        aRole.input.value = 'sub'; aRole.input.dispatchEvent(new Event('change'));
+        aRole.input.value = ''; aRole.input.dispatchEvent(new Event('change'));
         focusEl(aName.input);
       });
     }
@@ -3397,7 +3470,7 @@
         cell('名前', [el('b', { text: nm }), m.dup ? el('span', { class: 'adm-mwarn', text: ' IDが重複しています' }) : null, m.mustChange ? el('span', { class: 'adm-mfirst', text: '最初のパスワードのまま' }) : null], 'adm-mname'),
         cell('ログインID', el('span', { class: 'adm-mid', text: m.login })),
         cell('所属', m.org || '—'),
-        cell('権限', ROLE_WORD[m.role]),
+        cell('権限', roleWord(m.role)),
         cell('担当する企画', m.role === 'proj' ? projNames(m.projects, 3) : 'すべて'),
         cell('操作', acts, 'adm-mopscell')
       ]);
@@ -3474,7 +3547,7 @@
       fresh();
       if (kind === 'del') {
         var list = M.list();
-        if (m.role === 'soumu' && list.filter(function (x) { return x.role === 'soumu'; }).length <= 1) { say(listMsg, '総務が1人だけのため、削除できません。先に別の総務を追加してください。', 'err'); return; }
+        if (RL.soumuLike(m.role) && list.filter(function (x) { return RL.soumuLike(x.role); }).length <= 1) { say(listMsg, '総務が1人だけのため、削除できません。先に別の総務を追加してください。', 'err'); return; }
         var self = viewWho && m.e === viewWho.e;
         ask({ title: '「' + m.name + '」さんを削除しますか？', text: (self ? 'ご自身を削除すると、この画面はロックされ、もう一度ログインすることはできません。' : m.name + 'さんは管理画面に入れなくなります。') + (GH ? '削除のあと、GitHub のトークンを差し替えてください。' : ''), yes: '削除する', danger: true, back: b }).then(function (yes) {
           if (!yes) return;
@@ -3487,8 +3560,8 @@
       drawList();
     }
     function drawList() {
-      // 総務, サブリーダー, 企画責任者; by name within each
-      var list = M.list().sort(function (a, b) { return (ROLE_ORDER[a.role] - ROLE_ORDER[b.role]) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) || (a.login < b.login ? -1 : 1); });
+      // 総務, the サブリーダー (by section), 企画責任者; by name within each
+      var list = M.list().sort(function (a, b) { return (RL.order(a.role) - RL.order(b.role)) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) || (a.login < b.login ? -1 : 1); });
       s.count('list', list.length);
       clear(tbody);
       list.forEach(function (m) { append(tbody, rowFor(m)); });
@@ -3514,9 +3587,10 @@
   }
 
   /* ---------------------------------------------------------------- sections and the view */
-  // A section has a heading, its lead and its parts. On a phone every part shows, one under the other, as before. On a
-  // PC (PC_Q: a wide and tall enough window) the bar of tabs at the top shows one section at a time, and the row of
-  // rounded tabs under the breadcrumb one part of it (showTab, showSub); the parts lay their contents out side by side.
+  // A section has a heading, its lead and its parts. One section shows at a time (showTab): on a phone the one of the
+  // chosen chip at the top, every part of it one under the other; on a PC (PC_Q: a wide and tall enough window) the one
+  // of the bar of tabs, and the row of rounded tabs under the breadcrumb one part of it (showSub); the parts lay their
+  // contents out side by side.
   function section(key, title, lead) {
     var hid = 'adm-' + key + '-h';
     var h = el('h2', { id: hid, class: 'adm-h', tabindex: '-1', text: title });
@@ -3591,7 +3665,7 @@
     sections.forEach(function (x) { if (x.key === key) s = x; });
     // (a tab that is not there yet, 企画の画像 before the images are known, gives way to the first one: the one asked for
     // is kept, and opens when it comes: s.assets)
-    if (!s || (s.tab && s.tab.hidden)) { wantTab = key; s = sections[0]; }
+    if (!s || (s.tab && s.tab.hidden)) { wantTab = key; s = secOf(firstTab()); }
     else {
       wantTab = null;
       try { window.sessionStorage.setItem(TAB_KEY, s.key); } catch (e) { /* this visit only */ }
@@ -3600,10 +3674,47 @@
     curTab = s.key;
     sections.forEach(function (x) { x.node.classList.toggle('adm-off', x !== s); });
     if (tabs) selectIn(tabs, s.tab);
+    if (toc) selectIn(toc, s.chip);
     if (!s.sub) showSub(s, firstSub(s)); else syncCrumbs();
     if (isWide() && view.scrollTop > 0) view.scrollTop = 0;
+    if (!isWide()) phoneTop(s);
     if (s.shown) { try { s.shown(); } catch (e) { report(e); } }
     poke();
+  }
+  function secOf(key) { for (var i = 0; i < sections.length; i++) if (sections[i].key === key) return sections[i]; return null; }
+  // the section shown first: on a phone the board (the user's choice), on a PC the first tab
+  function firstTab() { return !isWide() && boardSec && sections.indexOf(boardSec) >= 0 ? boardSec.key : sections[0].key; }
+  // On a phone the chips at the top are tabs too: the chosen section alone shows. When the view was scrolled down into
+  // the one before, it goes back to the top of the new one (under the bar and the chips), and its chip comes into the
+  // row's sight.
+  function phoneTop(s) {
+    if (!main || main.hidden || view.hidden) return;
+    var vr = view.getBoundingClientRect(), pad = parseFloat(window.getComputedStyle(view).scrollPaddingTop) || 0;
+    var dy = s.node.getBoundingClientRect().top - vr.top - pad;
+    if (dy < -1) view.scrollBy({ top: dy, behavior: 'auto' });
+    chipInSight(s.chip);
+  }
+  // (the chosen chip back in the row's sight after the row changed: a chip shown or hidden, a badge before it)
+  function chipNow() { if (toc && curTab && !isWide() && secOf(curTab)) chipInSight(secOf(curTab).chip); }
+  function chipInSight(c) {
+    if (!toc || !c || toc.scrollWidth <= toc.clientWidth) return;
+    var tr = toc.getBoundingClientRect(), cr = c.getBoundingClientRect();
+    if (cr.left < tr.left + 16) toc.scrollLeft += cr.left - tr.left - 16;
+    else if (cr.right > tr.right - 16) toc.scrollLeft += cr.right - tr.right + 16;
+  }
+  // a way to another section (a link, a note): its tab or chip opens it. The focus goes to its tab on a PC, and on a
+  // phone to its heading (the start of what was asked for)
+  function goSec(key) {
+    var s = secOf(key);
+    if (!s) return;
+    showTab(key);
+    focusEl(isWide() ? s.tab : s.head);
+  }
+  // (a chip chosen on a phone keeps the focus while it is in sight; on a short screen the row scrolls away with the page,
+  // and the focus goes to the section's heading)
+  function chipGone(c) {
+    var r = c.getBoundingClientRect(), v = view.getBoundingClientRect();
+    return r.bottom <= v.top + (bar ? bar.offsetHeight : 0) || r.top >= v.bottom;
   }
   function firstSub(s) { for (var i = 0; i < s.parts.length; i++) if (!s.parts[i].off) return s.parts[i].key; return null; }
   function showSub(s, key) {
@@ -3645,8 +3756,8 @@
         else root.insertBefore(bar, root.firstChild);
       }
       sections.forEach(function (s) {
-        setRole(s.node, w ? 'tabpanel' : null, w ? 'adm-tab-' + s.key : null);
-        if (!w) s.node.setAttribute('aria-labelledby', 'adm-' + s.key + '-h');
+        // (on a phone the panel of a chip, named by its heading)
+        setRole(s.node, 'tabpanel', w ? 'adm-tab-' + s.key : 'adm-' + s.key + '-h');
         s.parts.forEach(function (pt) { setRole(pt.node, w && s.parts.length > 1 ? 'tabpanel' : null, w && s.parts.length > 1 ? pt.tab.id : null); });
       });
       // the board: first on a phone (the user's choice); on a PC its tab stays in the order of the tabs
@@ -3654,6 +3765,8 @@
         var bi = sections.indexOf(boardSec), next = w ? sections[bi + 1] : sections[0];
         if (next && next !== boardSec) { main.insertBefore(boardSec.node, next.node); toc.insertBefore(boardSec.chip, next.chip); }
       }
+      // (the chosen chip in the row's sight, the row in its new order)
+      if (!w && toc && curTab) { toc.scrollLeft = 0; chipNow(); }
       if (ghPanel && main) {
         var about = null;
         sections.forEach(function (x) { if (x.key === 'about') about = partOf(x, 'gh'); });
@@ -3715,7 +3828,7 @@
       ])
     ]);
   }
-  function whoText(m) { return m.name + '（' + ROLE_WORD[m.role] + '）' + (m.role === 'proj' ? '・担当: ' + projNames(m.projects, 1) : ''); }
+  function whoText(m) { return m.name + '（' + roleWord(m.role) + '）' + (m.role === 'proj' ? '・担当: ' + projNames(m.projects, 1) : ''); }
   function syncHead() {
     if (!pchead) return;
     var gh = GH && L.github ? L.github : null, open = access === 'admin';
@@ -3748,8 +3861,8 @@
     var img = imagesSection();
     var stage = stageSection(), st0 = statusSection(), ed0 = editsSection();
     // (the order of the tabs, and of the sections on a phone: the user's choice)
-    // 企画責任者: their projects' status, corrections, images and performances (if any); 総務 and サブリーダー: everything,
-    // and 総務 the members too (before the first 総務 is registered, everyone who gets in may register one)
+    // 企画責任者: their projects' status, corrections, images and performances (if any); 総務 and the サブリーダー: everything,
+    // and 総務 (and 技術セクションサブリーダー) the members too (before the first 総務 is registered, everyone who gets in may register one)
     sections = [st0, ed0, img].concat(stage.empty ? [] : [stage]).concat(full() ? [newsSection(), rainSection()] : []);
     // the board: on the platform and in the trial (the GitHub copy has none)
     boardSec = null;
@@ -3757,23 +3870,23 @@
       try { boardSec = window.ADMIN_BOARD(boardKit()); } catch (e) { report(e); boardSec = null; }
       if (boardSec) sections.push(boardSec);
     }
-    if (M && (myRole() === 'soumu' || (myRole() === 'legacy' && !membersOn()))) sections.push(membersSection());
+    if (M && (RL.soumuLike(myRole()) || (myRole() === 'legacy' && !membersOn()))) sections.push(membersSection());
     else if (viewWho && M) sections.push(ownSection());
     sections.push(aboutSection());
     var SHORT = { status: '状況', stage: 'ステージ', news: 'お知らせ', rain: '雨天', edits: '修正', images: '画像', board: '掲示板', members: 'メンバー', own: 'パスワード', about: '表示範囲' };
-    toc = el('div', { class: 'chip-row adm-toc', role: 'group', 'aria-label': '管理画面の項目へ移動' });
+    // the phone's row of chips: one chip per section, the chosen section alone shows (a row of tabs, as on a PC)
+    var chips = sections.map(function (s) { return { key: s.key, id: 'adm-chip-' + s.key, controls: 'adm-' + s.key, label: SHORT[s.key], cls: 'chip' }; });
+    toc = tabRow('chip-row adm-toc', '管理画面の項目', chips, function (k, c) {
+      showTab(k);
+      if (chipGone(c)) focusEl(secOf(k).head);
+    });
     jump.addEventListener('click', function () {
       toc.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
-      focusEl($$('.chip', toc).filter(function (c) { return !c.hidden; })[0]);
+      var on = $$('.chip', toc).filter(function (c) { return !c.hidden && c.getAttribute('aria-selected') === 'true'; })[0];
+      focusEl(on || $$('.chip', toc).filter(function (c) { return !c.hidden; })[0]);
     });
-    sections.forEach(function (s) {
-      var c = el('button', { type: 'button', class: 'chip', text: SHORT[s.key] });
-      c.addEventListener('click', function () {
-        s.node.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
-        focusEl(s.head);
-      });
-      s.chip = c;
-      toc.appendChild(c);
+    sections.forEach(function (s, i) {
+      s.chip = chips[i].btn;
       main.appendChild(s.node);
     });
     img.chip.hidden = true;
@@ -3817,10 +3930,7 @@
     if (M && !viewWho && !membersOn()) {
       var goB = el('button', { type: 'button', class: 'link-btn', text: '最初の総務を登録する' });
       goB.addEventListener('click', function () {
-        var ms = null;
-        sections.forEach(function (x) { if (x.key === 'members') ms = x; });
-        if (!ms) return;
-        if (isWide()) { showTab('members'); focusEl(ms.tab); } else { ms.node.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' }); focusEl(ms.head); }
+        goSec('members');
       });
       bootNote = el('p', { class: 'adm-bootnote' }, [el('span', { text: 'メンバーがまだ登録されていません。' }), goB]);
       main.insertBefore(bootNote, (whoRow || toc).nextSibling);
@@ -3830,7 +3940,7 @@
     root.appendChild(main);
     var start = null;
     try { start = window.sessionStorage.getItem(TAB_KEY); } catch (e) { start = null; }
-    showTab(start || sections[0].key);
+    showTab(start || firstTab());
     // (the bar and the GitHub box are new: they are put in their place for the layout of now)
     wideNow = null;
     placeAll();
@@ -4043,7 +4153,7 @@
       if (flash && M && M.loggedIn()) {
         var fl = flash;
         flash = null;
-        sections.forEach(function (x) { if (x.key === fl.key && x.flash) { if (isWide()) showTab(x.key); x.flash(fl.text); } });
+        sections.forEach(function (x) { if (x.key === fl.key && x.flash) { showTab(x.key); x.flash(fl.text); } });
       }
       return;
     }
@@ -4090,16 +4200,17 @@
     }
   }
 
-  // the trial: 「役割を試す」, the role the view is built for (総務, サブリーダー, or 企画責任者 of one project)
+  // the trial: 「役割を試す」, the role the view is built for (総務, a section's サブリーダー, or 企画責任者 of one project)
   var roleSels = [];
   function roleValue() { var r = SB.role(); return r.role === '企画責任者' ? 'proj:' + r.projectId : r.role; }
   function roleTool(box) {
     var id = 'sbx-role-' + (roleSels.length + 1);
-    var sel = el('select', { id: id, class: 'adm-input adm-select sbx-role' }, [
-      el('option', { value: '総務', text: '総務' }),
-      el('option', { value: 'サブリーダー', text: 'サブリーダー' }),
+    // (the サブリーダー of before the sections: offered only while it is the role kept from an earlier visit)
+    var sbChoices = RL.choices.filter(function (c) { return c !== 'proj'; });
+    if (roleValue() === RL.word('sub')) sbChoices.push('sub');
+    var sel = el('select', { id: id, class: 'adm-input adm-select sbx-role' }, sbChoices.map(function (c) { return el('option', { value: RL.word(c), text: RL.word(c) }); }).concat([
       el('optgroup', { label: '企画責任者（担当の企画）' }, F.projects.map(function (p) { return el('option', { value: 'proj:' + p.id, text: pname(p) }); }))
-    ]);
+    ]));
     sel.value = roleValue();
     sel.addEventListener('change', function () {
       var v = sel.value, r = v.indexOf('proj:') === 0 ? SB.setRole({ role: '企画責任者', projectId: v.slice(5) }) : SB.setRole({ role: v });
@@ -4111,7 +4222,12 @@
   // a new role (this tab or another): the view is built again for it, on the same tab
   if (SB) SB.listen(function (ev) {
     if (ev.type !== 'role' || !root) return;
-    roleSels.forEach(function (x) { x.value = roleValue(); });
+    roleSels.forEach(function (x) {
+      // (the サブリーダー of before the sections goes once another role is chosen)
+      var o = x.querySelector('option[value="' + RL.word('sub') + '"]');
+      if (o && roleValue() !== RL.word('sub')) x.removeChild(o);
+      x.value = roleValue();
+    });
     syncHead();
     if (access !== 'admin' || !main) return;
     var keep = curTab;

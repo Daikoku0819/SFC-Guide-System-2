@@ -8,7 +8,7 @@
   BOTH COPIES
     ok()                       crypto.subtle is there (an https:// page or a loopback address)
     normId(s)                  a login ID as kept: NFKC, trimmed, lower case; 3-32 of a-z 0-9 . _ -  -> string, or null
-    pwProblem(pw, login, name) '' or the Japanese words for what is wrong (12-128 characters, not the ID or the name)
+    pwProblem(pw, login, name) '' or the Japanese words for what is wrong (8-128 characters, not the ID or the name)
     genPassword()              16 characters from a set without look-alikes (crypto.getRandomValues)
 
   THE PLATFORM (claude.ai: members/<id> keeps a hash, readable by editors only, see live.js LIVE.roster)

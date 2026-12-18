@@ -4574,7 +4574,7 @@ svg.pict { fill: currentColor; stroke: none; }
 .adm-mtable { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; line-height: 1.5; }
 .adm-mtable th { text-align: left; font-weight: 700; padding: 6px 8px; border-bottom: 2px solid var(--ink); }
 .adm-mtable td { padding: 10px 8px; border-bottom: 1px solid var(--line-2); vertical-align: top; overflow-wrap: anywhere; }
-.adm-mc-name { width: 15%; } .adm-mc-id { width: 12%; } .adm-mc-org { width: 13%; } .adm-mc-role { width: 14%; } .adm-mc-proj { width: 21%; } .adm-mc-ops { width: 25%; }
+.adm-mc-name { width: 14%; } .adm-mc-id { width: 12%; } .adm-mc-org { width: 11%; } .adm-mc-role { width: 22%; } .adm-mc-proj { width: 18%; } .adm-mc-ops { width: 23%; }
 .adm-mid { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; }
 .adm-mfirst, .adm-mwarn { display: block; font-size: 12.5px; font-weight: 400; color: var(--ink-2); }
 .adm-mwarn { font-weight: 700; color: var(--accent-ink); }
@@ -4599,7 +4599,7 @@ svg.pict { fill: currentColor; stroke: none; }
 .adm-madd-go .btn { min-height: 44px; }
 .btn.adm-addbtn { min-width: 120px; font-weight: 700; }
 .adm-pc .adm-madd {
-  display: grid; grid-template-columns: minmax(0, 15fr) minmax(0, 12fr) minmax(0, 13fr) minmax(0, 14fr) minmax(0, 21fr) minmax(0, 25fr);
+  display: grid; grid-template-columns: minmax(0, 13fr) minmax(0, 11fr) minmax(0, 10fr) minmax(0, 25fr) minmax(0, 20fr) minmax(0, 21fr);
   column-gap: 16px; row-gap: 14px; align-items: start;
 }
 .adm-pc .adm-madd > * { min-width: 0; }
@@ -4644,6 +4644,17 @@ svg.pict { fill: currentColor; stroke: none; }
 .adm-pc .adm-fmtpv-narrow { display: none; }
 /* (a preview's search, with its label for screen readers only: a little room under the page title) */
 .adm-pfind > .vh:first-child + .adm-search { margin-top: 12px; }
+
+/* ======== the phone: the chips at the top are tabs (admin.js showTab). The chosen section alone shows, its chip filled
+   in Prussian blue as the PC's tabs; no hairline above it unless the GitHub copy's panel stands over it. */
+.adm:not(.adm-pc) .adm-main > .adm-sec.adm-off { display: none; }
+.adm:not(.adm-pc) .adm-main > .adm-sec ~ .adm-sec { border-top: 0; }
+.adm:not(.adm-pc) .adm-main > .agh-panel ~ .adm-sec { border-top: 1px solid var(--line-2); }
+.adm-toc .chip[aria-selected="true"] { background: var(--adm-key); border-color: var(--adm-key); color: var(--adm-on); }
+.adm-toc .chip[aria-selected="true"] .bd-badge::before { box-shadow: 0 0 0 1.5px var(--adm-on); }
+@media (forced-colors: active) {
+  .adm-toc .chip[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+}
 
 </style>
 <style>
@@ -4701,6 +4712,12 @@ svg.pict { fill: currentColor; stroke: none; }
 /* ---- the list: rows under hairlines; the chosen one has a bar at its left (not a box) */
 .bd-list { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--adm-rule); }
 .bd-none { padding: 14px 4px; font-size: 14px; color: var(--ink-2); }
+/* a section's サブリーダー: 全体あて and their section's 業務連絡, as two groups with their numbers */
+.bd-grp { padding: 14px 4px 6px; border-bottom: 1px solid var(--adm-rule); }
+.bd-grp:not(:first-child) { margin-top: 10px; }
+.bd-grp-h { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+.bd-grp-n { font-size: 13px; font-weight: 400; color: var(--ink-2); }
+.bd-grp-none { padding: 8px 4px; }
 .bd-row {
   position: relative; display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; column-gap: 6px; row-gap: 3px; align-items: baseline;
   width: 100%; min-height: 44px; padding: 10px 6px 11px 4px; border: 0; border-bottom: 1px solid var(--line-2); border-radius: 0; background: none;
@@ -13225,6 +13242,10 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
                                    sharing levels only; on GitHub every member saves with the same token). It keeps the
                                    view's own controls to the 権限; it cannot stop a member who calls the store from the
                                    browser's developer tools (LIVE.limitTo(null) is one call away).
+    LIVE.roles                     the 権限 of the members: choices (ids, in order), ok(r), word(r), order(r),
+                                   soumuLike(r) (総務 and 技術セクションサブリーダー: the same 権限), staff(r) (not
+                                   企画責任者), section(r) (a サブリーダー's section, '' if none: 依頼元 on the board).
+                                   'sub' (the サブリーダー of before the sections) stays valid, never offered
     LIVE.isOwner()                 Promise<boolean>: user.isOwner()
     LIVE.roster (the platform only; null elsewhere): the members of the admin view, members/<id>, which the declared
                                    rule { path: "members", read: "admin", write: "admin" } keeps from everyone below Editor.
@@ -13244,10 +13265,13 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
                                    subscription goes on). Collections: bdmsg, bdhelp, bdqa, bdqok; documents bdseen/<member>,
                                    bdqseen/<member>. In the trial: this browser's localStorage (window.SANDBOX), never the platform
     get(path)                      Promise<body|null>
-    set(path, body) / update(path, fields, full) / remove(path, was)   Promise; LIVE.limitTo's function is asked with the
-                                   path and what the document becomes (full; null for a removal, and then was: what it is now); one write at a time per document; over
+    set(path, body) / update(path, fields, full, { was }) / remove(path, was)   Promise; LIVE.limitTo's function is asked with the
+                                   path and what the document becomes (full; null for a removal), and was: what it is now
+                                   (a removal; an update given it); one write at a time per document; over
                                    200 KiB of JSON: refused (outcome 'too_large'); an update of a document that is gone:
-                                   outcome 'gone' ('このスレッドは削除されました。'), the board stays writable
+                                   outcome 'gone' ('このスレッドは削除されました。'), the board stays writable. A thread
+                                   deleted on the board is kept as a record (del: { by, at }); an update of it is refused
+                                   as 'gone'. A thread's write is asked again with the document as stored (was: that)
     update(path, fields, full, { slack: true })   the same, allowed up to 250 KiB (a small note on a full thread)
     bytes(o)                       the length of o's JSON in UTF-8 bytes
     merge(a, b)                    the platform's update() merge (nested objects merge, the rest replaces)
@@ -14173,12 +14197,42 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   function roleRefusal(verb) { return { outcome: 'denied', code: 'role', message: 'この内容を' + (verb === '削除' ? '削除' : '変更') + 'する権限がありません。' }; }
 
   /* ---------------------------------------------------------------- the members (the platform only) */
-  var MEMBER_ID = /^m[a-z0-9]{12}$/, ROLES = { soumu: 1, sub: 1, proj: 1 };
+  // the 権限 of a member (LIVE.roles): 総務, a サブリーダー of one of the five sections, 企画責任者. 技術セクション's
+  // サブリーダー has everything 総務 has (soumuLike). 'sub': the サブリーダー of before the sections (no section yet; as
+  // before: a サブリーダー's 権限, 依頼元 free); kept readable, never offered as a choice.
+  var ROLE_DEFS = [
+    { id: 'soumu', word: '総務', sec: '' },
+    { id: 'sl-gen', word: '一般セクションサブリーダー', sec: '一般セクション' },
+    { id: 'sl-fac', word: '施設セクションサブリーダー', sec: '施設セクション' },
+    { id: 'sl-stage', word: 'ステージセクションサブリーダー', sec: 'ステージセクション' },
+    { id: 'sl-media', word: 'メディアセクションサブリーダー', sec: 'メディアセクション' },
+    { id: 'sl-tech', word: '技術セクションサブリーダー', sec: '技術セクション' },
+    { id: 'proj', word: '企画責任者', sec: '' },
+    { id: 'sub', word: 'サブリーダー（セクション未設定）', sec: '' }
+  ];
+  var ROLE_BY = {};
+  ROLE_DEFS.forEach(function (r, i) { ROLE_BY[r.id] = { word: r.word, sec: r.sec, order: i }; });
+  function roleOk(r) { return typeof r === 'string' && ROLE_BY.hasOwnProperty(r); }
+  function soumuLike(r) { return r === 'soumu' || r === 'sl-tech'; }
+  var ROLES = {
+    // the ones a member may be given, in this order
+    choices: ROLE_DEFS.filter(function (r) { return r.id !== 'sub'; }).map(function (r) { return r.id; }),
+    ok: roleOk,
+    word: function (r) { return roleOk(r) ? ROLE_BY[r].word : ''; },
+    order: function (r) { return roleOk(r) ? ROLE_BY[r].order : 99; },
+    // everything 総務 may do (メンバー, the board's 総務 tools, …): 総務 and 技術セクションサブリーダー
+    soumuLike: soumuLike,
+    // a member of the festival committee (not a 企画責任者): 総務 and every サブリーダー
+    staff: function (r) { return roleOk(r) && r !== 'proj'; },
+    // the section a サブリーダー is fixed to on the board (依頼元): '' for 総務-like roles, 企画責任者 and the old 'sub'
+    section: function (r) { return roleOk(r) && !soumuLike(r) ? ROLE_BY[r].sec : ''; }
+  };
+  var MEMBER_ID = /^m[a-z0-9]{12}$/;
   var PW_HASH = /^pbkdf2-sha256\$\d{6,7}\$[A-Za-z0-9+\/]{22}==\$[A-Za-z0-9+\/]{43}=$/;
   function memberBody(id, b) {
     if (!MEMBER_ID.test(String(id)) || !isObj(b)) return null;
     var login = typeof b.login === 'string' && /^[a-z0-9._-]{3,32}$/.test(b.login) ? b.login : BAD;
-    var role = typeof b.role === 'string' && ROLES[b.role] ? b.role : BAD;
+    var role = roleOk(b.role) ? b.role : BAD;
     var ps = Array.isArray(b.projects) && b.projects.length <= 10 && b.projects.every(function (x) { return typeof x === 'string' && x.length <= 64; })
       ? b.projects.filter(known) : BAD;
     if (role === 'proj' && ps !== BAD && !ps.length) ps = BAD;
@@ -14362,11 +14416,25 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
      the whole document it would become), one write at a time per document, and refused past 200 KiB of JSON. */
   var BD_COL = /^(?:bdmsg|bdhelp|bdqa|bdqok|bdseen|bdqseen)$/;
   var BD_DOC = /^(?:bdmsg|bdhelp|bdqa|bdqok|bdseen|bdqseen)\/[A-Za-z0-9_-]{1,64}$/;
+  var BD_THREAD = /^(?:bdmsg|bdhelp|bdqa)\//;
   var BD_MAX = 200 * 1024;
   // (a small write that may go a little past BD_MAX, under the store's own 256 KiB: the note of an old thread that a
   // new one goes on from, 「続きのスレッドを立てる」)
   var BD_SLACK = 250 * 1024;
   var bdQueues = Object.create(null);
+  // the deletion of a thread (del only, a small record): not refused for its size, or a thread grown long could not be
+  // deleted (the store's own 256 KiB is still well above BD_SLACK)
+  function bdDelOnly(kind, path, body) {
+    if (kind !== 'update' || !BD_THREAD.test(path) || !isObj(body) || !isObj(body.del)) return false;
+    for (var k in body) if (k !== 'del') return false;
+    return true;
+  }
+  // a thread's write asked again of LIVE.limitTo's function with the document as stored now (was: now)
+  function recheck(kind, path, body, now) {
+    if (!BD_THREAD.test(path)) return true;
+    var after = kind === 'remove' ? null : kind === 'set' || !now ? body : bdMerge(now, body);
+    return allowed(path, after, now);
+  }
   function bdSandbox() { return SANDBOX_ON && window.SANDBOX && window.SANDBOX.on === true ? window.SANDBOX : null; }
   function bdBytes(o) { try { return unescape(encodeURIComponent(JSON.stringify(o))).length; } catch (e) { return Infinity; } }
   function bdClone(o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); }
@@ -14458,7 +14526,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (emitting) return Promise.reject(failure('failed', 'from_callback', verb));
     var after = kind === 'remove' ? null : kind === 'set' ? body : full;
     if (!allowed(path, after, was)) return Promise.reject(roleRefusal(verb));
-    if (after && bdBytes(after) > (slack ? BD_SLACK : BD_MAX)) return Promise.reject(bdFail('too_large', 'too_large', 'このスレッドは長くなったため、これ以上書き込めません。新しいスレッドを立ててください。'));
+    var delOnly = bdDelOnly(kind, path, body);
+    if (after && !delOnly && bdBytes(after) > (slack ? BD_SLACK : BD_MAX)) return Promise.reject(bdFail('too_large', 'too_large', 'このスレッドは長くなったため、これ以上書き込めません。新しいスレッドを立ててください。'));
     var sb = bdSandbox();
     if (!sb && !hasPlatform) return Promise.reject(failure('offline', 'no_store', verb));
     if (!sb && readOnly) return Promise.reject(failure('denied', 'read_only', verb));
@@ -14466,9 +14535,12 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     var p = q.then(function () {
       if (sb) {
         var key = 'bd/' + path, cur = sb.get(key), r;
-        if (kind === 'remove') { sb.remove(key); return { ok: true }; }
         if (kind === 'update' && !isObj(cur)) throw bdFail('gone', 'gone', BD_GONE);
-        r = sb.set(key, kind === 'set' ? bdClone(body) : bdMerge(cur, body));
+        // (a thread deleted meanwhile is kept as a record, del: no more writes to it)
+        if (kind === 'update' && BD_THREAD.test(path) && isObj(cur.del)) throw bdFail('gone', 'gone', BD_GONE);
+        if (!recheck(kind, path, body, isObj(cur) ? cur : null)) throw roleRefusal(verb);
+        if (kind === 'remove') { sb.remove(key); return { ok: true }; }
+        r = sb.set(key, kind === 'set' ? bdClone(body) : bdMerge(cur, body), delOnly ? 4096 : 0);
         if (!r.ok) throw r.outcome === 'too_large' ? bdFail('too_large', 'too_large', 'このスレッドは長くなったため、これ以上書き込めません。新しいスレッドを立ててください。') : bdFail(r.outcome === 'quota' ? 'quota' : 'failed', r.outcome, r.message);
         return { ok: true };
       }
@@ -14476,7 +14548,15 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         if (!d) throw failure('offline', 'no_store', verb);
         var ref = d.doc(path);
         var go = function () { return kind === 'remove' ? ref.delete() : kind === 'set' ? ref.set(bdClone(body)) : ref.update(bdClone(body)); };
-        return Promise.resolve(go()).then(null, function (e) {
+        // (a thread: asked again with the document as it is now, not as the caller says it was: a deletion, its record
+        // and the 送信先 are decided on what is stored)
+        var first = !BD_THREAD.test(path) ? Promise.resolve() : Promise.resolve(ref.get()).then(function (s) {
+          var now = s && s.exists ? s.data() : null;
+          if (kind === 'update' && (!isObj(now) || isObj(now.del))) throw bdFail('gone', 'gone', BD_GONE);
+          if (!recheck(kind, path, body, isObj(now) ? now : null)) throw roleRefusal(verb);
+        }, function () { /* not read: the write itself decides (the check above was made) */ });
+        return first.then(go).then(null, function (e) {
+          if (e && e.outcome) throw e;
           var code = e && e.code ? String(e.code) : 'unavailable';
           if (code === 'unavailable') return wait(300 + Math.random() * 700).then(go);
           throw e;
@@ -14500,7 +14580,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     watch: bdWatch,
     get: bdGet,
     set: function (path, body) { return bdWrite('set', path, body); },
-    update: function (path, fields, full, o) { return bdWrite('update', path, fields, full, null, !!(o && o.slack)); },
+    // (o.was: the document as the caller last read it; LIVE.limitTo's function is asked with it, as for a removal)
+    update: function (path, fields, full, o) { return bdWrite('update', path, fields, full, o && isObj(o.was) ? o.was : null, !!(o && o.slack)); },
     remove: function (path, was) { return bdWrite('remove', path, null, null, was); },
     merge: bdMerge,
     bytes: bdBytes
@@ -14578,6 +14659,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     },
     readOnly: function () { return readOnly; },
     limitTo: function (fn) { limit = typeof fn === 'function' ? fn : null; },
+    roles: ROLES,
     roster: hasPlatform ? {
       watch: function (fn) {
         rosterStart();
@@ -15268,7 +15350,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   BOTH COPIES
     ok()                       crypto.subtle is there (an https:// page or a loopback address)
     normId(s)                  a login ID as kept: NFKC, trimmed, lower case; 3-32 of a-z 0-9 . _ -  -> string, or null
-    pwProblem(pw, login, name) '' or the Japanese words for what is wrong (12-128 characters, not the ID or the name)
+    pwProblem(pw, login, name) '' or the Japanese words for what is wrong (8-128 characters, not the ID or the name)
     genPassword()              16 characters from a set without look-alikes (crypto.getRandomValues)
 
   THE PLATFORM (claude.ai: members/<id> keeps a hash, readable by editors only, see live.js LIVE.roster)
@@ -16905,7 +16987,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     ].concat(members ? [
       '管理画面に入れるのは、メンバーに登録された人だけです。メンバーは総務が追加します。',
       'メンバーの一覧と GitHub のトークンは、メンバーのパスワードで開ける形に暗号化して、リポジトリ（live/members.json）に保存しています。リポジトリは公開されているため、パスワードは8文字以上の推測されにくいものにしてください。',
-      '権限（総務・サブリーダー・企画責任者）による制限は、この管理画面が守るものです。メンバー全員が同じ GitHub のトークンで保存するため、技術的には、どのメンバーもすべての内容（メンバーの一覧も）を書き換えられます。',
+      '権限（総務・各セクションのサブリーダー・企画責任者。技術セクションサブリーダーは総務と同じ権限）による制限は、この管理画面が守るものです。メンバー全員が同じ GitHub のトークンで保存するため、技術的には、どのメンバーもすべての内容（メンバーの一覧も）を書き換えられます。',
       'git の履歴には、メンバーの一覧の古い版が残ります。最初のパスワードや再設定の前のパスワードは、本人が変えた後も、古い版を開いて、その時のトークンを読み取れます。メンバーを削除したとき、パスワードを再設定したとき、全員が最初のパスワードを変えたときは、トークンを差し替えてください。',
       'トークンを差し替えるときは、先に GitHub で古いトークンを削除し、そのあと新しいトークンを登録します（古いトークンがまだ使える間は、登録できません）。',
       'メンバーを削除したり、パスワードを再設定したりしても、その人がすでに開いている画面からは、最大3分ほど保存できることがあります。',
@@ -16920,7 +17002,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   }
 
   /* ================================================================ the members (live/members.json) */
-  var ROLE_OK = { soumu: 1, sub: 1, proj: 1 }, WHY_OK = { del: 1, reset: 1 };
+  var RL = L.roles, WHY_OK = { del: 1, reset: 1 };
   var MSG_WRONG = 'ログインIDかパスワードが違います。';
   var MSG_BACK = 'メンバーの一覧が古い版に戻されています。総務に連絡してください。';
   var CHECK_MS = (window.__LIVE_TEST && window.__LIVE_TEST.mbCheckMs > 0) ? window.__LIVE_TEST.mbCheckMs : 180000;
@@ -16929,7 +17011,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   function str(v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; }
   function nowIso() { return new Date().toISOString(); }
   function cleanMember(m) {
-    if (!isObj(m) || typeof m.e !== 'string' || !ROLE_OK[m.role]) return null;
+    if (!isObj(m) || typeof m.e !== 'string' || !RL.ok(m.role)) return null;
     var login = MC.normId(m.login);
     if (!login) return null;
     var ps = m.role === 'proj' && Array.isArray(m.projects) ? m.projects.filter(function (pid) { return typeof pid === 'string' && !!G.projById[pid]; }).slice(0, 10) : [];
@@ -16954,7 +17036,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   function metaOut(st) { return { members: st.members, rotate: st.rotate, rotateWhy: st.rotate ? st.rotateWhy : [], handedAt: st.handedAt, tokenAt: st.tokenAt, at: nowIso() }; }
   function copyM(m) { var c = {}; for (var k in m) c[k] = Array.isArray(m[k]) ? m[k].slice() : m[k]; return c; }
   function find(list, e) { for (var i = 0; i < list.length; i++) if (list[i].e === e) return list[i]; return null; }
-  function soumuCount(list) { return list.filter(function (m) { return m.role === 'soumu'; }).length; }
+  // (総務 and 技術セクションサブリーダー: both may manage the members)
+  function soumuCount(list) { return list.filter(function (m) { return RL.soumuLike(m.role); }).length; }
   function tellM(ev) { mb.fns.slice().forEach(function (fn) { try { fn(ev); } catch (e) { window.setTimeout(function () { throw e; }, 0); } }); }
   function fail(code, message, outcome) { return { ok: false, outcome: outcome || 'failed', code: code, message: message }; }
 
@@ -17034,7 +17117,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       if (!r.ok) {
         if (r.code !== 'wrong' && r.outcome !== 'denied') { GH.forget(); return fail('offline', r.message); }
         // a token GitHub no longer takes: 総務 gets in, to register a new one; anyone else is told to ask 総務
-        if (m.role !== 'soumu') { GH.forget(); return fail('token', '登録されている GitHub のトークンが使えないため、いまは保存できません。総務に連絡してください。'); }
+        if (!RL.soumuLike(m.role)) { GH.forget(); return fail('token', '登録されている GitHub のトークンが使えないため、いまは保存できません。総務に連絡してください。'); }
         GH.forget();
         sess.tokenBad = true;
         // (the newest list this page can read without a token: GitHub Pages' copy, which is checked for an older version)
@@ -17142,9 +17225,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     st.rotate = nowIso();
     if (st.rotateWhy.indexOf(why) < 0) st.rotateWhy = st.rotateWhy.concat([why]);
   }
-  function needSoumu() { return role() === 'soumu' ? null : Promise.reject(fail('role', 'メンバーを管理する権限がありません。', 'denied')); }
+  function needSoumu() { return RL.soumuLike(role()) ? null : Promise.reject(fail('role', 'メンバーを管理する権限がありません。', 'denied')); }
   function record(rec) {
-    return { name: str(rec.name, 40), org: str(rec.org, 40), role: ROLE_OK[rec.role] ? rec.role : 'sub', projects: rec.role === 'proj' ? (rec.projects || []).slice(0, 10) : [] };
+    return { name: str(rec.name, 40), org: str(rec.org, 40), role: RL.ok(rec.role) ? rec.role : 'sub', projects: rec.role === 'proj' ? (rec.projects || []).slice(0, 10) : [] };
   }
   function add(rec, pw) {
     var no = needSoumu();
@@ -17170,7 +17253,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     return mutate(function (st) {
       var m = find(st.members, e);
       if (!m) throw fail('gone', 'このメンバーは、ほかの端末で削除されています。', 'failed');
-      if (m.role === 'soumu' && r0.role !== 'soumu' && soumuCount(st.members) <= 1) throw fail('last', '総務が1人だけのため、権限を変えられません。', 'invalid');
+      if (RL.soumuLike(m.role) && !RL.soumuLike(r0.role) && soumuCount(st.members) <= 1) throw fail('last', '総務が1人だけのため、権限を変えられません。', 'invalid');
       m.name = r0.name; m.org = r0.org; m.role = r0.role; m.projects = r0.projects; m.at = nowIso();
     }, '管理画面: メンバーの一覧を更新');
   }
@@ -17200,7 +17283,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     return mutate(function (st) {
       var m = find(st.members, e);
       if (!m) return;
-      if (m.role === 'soumu' && soumuCount(st.members) <= 1) throw fail('last', '総務が1人だけのため、削除できません。先に別の総務を追加してください。', 'invalid');
+      if (RL.soumuLike(m.role) && soumuCount(st.members) <= 1) throw fail('last', '総務が1人だけのため、削除できません。先に別の総務を追加してください。', 'invalid');
       st.members = st.members.filter(function (x) { return x.e !== e; });
       st.entries = st.entries.filter(function (x) { return x.e !== e; });
       // the member who goes has seen the token: it stays marked until 総務 registers a new one
@@ -17333,16 +17416,16 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     me: me,
     list: function () {
       if (!mb.sess) return [];
-      return role() === 'soumu' ? mb.sess.meta.members.map(copyM) : [me()];
+      return RL.soumuLike(role()) ? mb.sess.meta.members.map(copyM) : [me()];
     },
     loggedIn: function () { return !!mb.sess; },
     mustChange: function () { var m = me(); return !!(m && m.mustChange); },
     login: login, lock: lock, bootstrap: bootstrap, add: add, update: update, reset: reset, remove: remove, changeOwn: changeOwn,
     // (総務) the token to replace: { at, why: ['del' | 'reset'] } or null
-    rotate: function () { return mb.sess && role() === 'soumu' && mb.sess.meta.rotate ? { at: mb.sess.meta.rotate, why: mb.sess.meta.rotateWhy.slice() } : null; },
+    rotate: function () { return mb.sess && RL.soumuLike(role()) && mb.sess.meta.rotate ? { at: mb.sess.meta.rotate, why: mb.sess.meta.rotateWhy.slice() } : null; },
     // (総務) a password handed to a member since the token was registered: { all: everyone has chosen their own now } or null
     handed: function () {
-      var mt = mb.sess && role() === 'soumu' ? mb.sess.meta : null;
+      var mt = mb.sess && RL.soumuLike(role()) ? mb.sess.meta : null;
       if (!mt || !mt.handedAt || (mt.tokenAt && mt.tokenAt >= mt.handedAt)) return null;
       return { all: mt.members.every(function (m) { return !m.mustChange; }) };
     },
@@ -17374,9 +17457,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
 /*
   The board of the admin view (S/work/board/DESIGN.md; the claude.ai copy and the trial only: the GitHub copy has no
   board). Three boards, one thread per document, read and written through LIVE.board (live.js):
-    msg  文実業務連絡   総務 and サブリーダー         states 未対応 / 対応中 / 完了
-    help 文実ヘルプ依頼 総務 and サブリーダー         states 未解決 / 対応中 / 派遣済み / 到着済み; where, when, how many people
-    qa   企画団体       総務, サブリーダー and 企画責任者 states 未解決 / 解決済み; a question of one project, クラス or
+    msg  文実業務連絡   総務 and the サブリーダー     states 未対応 / 対応中 / 完了
+    help 文実ヘルプ依頼 総務 and the サブリーダー     states 未解決 / 対応中 / 派遣済み / 到着済み; where, when, how many people
+    qa   企画団体       総務, サブリーダー, 企画責任者    states 未解決 / 解決済み; a question of one project, クラス or
                        クラス以外, seen by that project's 企画責任者 (and by every 企画責任者 when 「全体公開」)
   Who sees what is kept by this view (and by LIVE.limitTo, asked before every write): the store itself cannot tell
   members apart. What each member has read is kept per member (bdseen/<member>, bdqseen/<member>) and written only on
@@ -17394,7 +17477,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   var G = window.GUIDE, L = window.LIVE, F = window.FESTIVAL;
   if (!G || !L || !F) return;
 
-  var ROLE_WORD = { soumu: '総務', sub: 'サブリーダー', proj: '企画責任者' };
+  // the 権限 (LIVE.roles): 総務 and 技術セクションサブリーダー have the same (soumuLike); a section's サブリーダー writes
+  // help requests from their own section (依頼元 fixed)
+  var RL = L.roles;
   var MARGIN = 15 * 60000;
   var MAX_SEEN = 1000, MAX_REPLIES = 100, MAX_HIST = 50;
   // a thread near the store's limit (LIVE.board refuses a write past 200 KiB): 「続きのスレッドを立てる」 is offered
@@ -17416,10 +17501,16 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   function person(p, withRole) {
     if (!isObj(p) || typeof p.m !== 'string' || !p.m || typeof p.name !== 'string') return null;
     var o = { m: p.m.slice(0, 64), name: p.name.slice(0, 40) };
-    if (withRole) o.role = ROLE_WORD[p.role] ? p.role : 'proj';
+    if (withRole) o.role = RL.ok(p.role) ? p.role : 'proj';
     return o;
   }
   function stamp(p) { return p ? { m: p.m, name: p.name } : null; }
+  // who did something to a post (hid, a reply's del, a thread's del): with their 権限 when it was written (older records
+  // have none: then the words say 「運営」)
+  function actor(p) { var o = person(p); if (o && isObj(p) && RL.ok(p.role)) o.role = p.role; return o; }
+  function actorStamp(p) { return p ? { m: p.m, name: p.name, role: p.role } : null; }
+  function roleWord(r) { return r === 'sub' ? 'サブリーダー' : RL.word(r); }
+  function actorWord(p) { return p && p.role ? roleWord(p.role) : '運営'; }
 
   /* ---------------------------------------------------------------- what a reader keeps of a thread */
   var TID = /^t[a-z0-9]{6,20}$/;
@@ -17432,7 +17523,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       id: id, b: b, title: str(d.title, 400), body: str(d.body, 6000), by: by, at: at, edAt: iso(d.edAt),
       n: typeof d.n === 'number' && d.n >= 1 ? Math.floor(d.n) : 1, last: iso(d.last) || at,
       st: st, hist: [], mod: { pin: !!(isObj(d.mod) && d.mod.pin), lock: !!(isObj(d.mod) && d.mod.lock) },
-      hid: isObj(d.hid) ? { by: person(d.hid.by), at: iso(d.hid.at) } : null, replies: [], help: null, qa: null, vis: null, qpid: null,
+      hid: isObj(d.hid) ? { by: actor(d.hid.by), at: iso(d.hid.at) } : null, replies: [], help: null, qa: null, vis: null, qpid: null,
+      // deleted: kept as a record (not shown on the board; written out by 書き出す)
+      del: isObj(d.del) ? { by: actor(d.del.by), at: iso(d.del.at), all: d.del.all === true } : null,
       to: b === 'msg' ? (SECTIONS.indexOf(d.to) >= 0 ? d.to : 'all') : null,
       // the thread this one goes on from, and the one that goes on from it (「続きのスレッドを立てる」)
       prev: TID.test(d.prev) ? d.prev : null, next: TID.test(d.next) ? d.next : null
@@ -17444,7 +17537,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       var r = d.replies[rid], rb = isObj(r) ? person(r.by, true) : null;
       if (!rb || !/^r[a-z0-9]{6,20}$/.test(rid) || !iso(r.at)) return;
       th.replies.push({ id: rid, by: rb, at: r.at, body: str(r.body, 6000), edAt: iso(r.edAt),
-        del: isObj(r.del) ? { by: person(r.del.by), at: iso(r.del.at), hid: !!r.del.hid } : null });
+        del: isObj(r.del) ? { by: actor(r.del.by), at: iso(r.del.at), hid: !!r.del.hid } : null });
     });
     // (a hidden body, or a deleted or hidden reply, stays hidden even if its text was written back into the document)
     if (th.hid) th.body = '';
@@ -17465,7 +17558,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       if (typeof q.pid !== 'string') return null;
       th.qa = { pid: q.pid, tag: q.tag === 'class' || q.tag === 'other' ? q.tag : autoTag(q.pid), tagBy: person(q.tagBy), tagAt: iso(q.tagAt),
         // (a record made for a project is a 総務's or a サブリーダー's: any other is not shown as one)
-        proxy: isObj(q.proxy) && (by.role === 'soumu' || by.role === 'sub') ? { from: str(q.proxy.from, 40) } : null };
+        proxy: isObj(q.proxy) && RL.staff(by.role) ? { from: str(q.proxy.from, 40) } : null };
       th.qpid = q.pid;
       th.vis = d.vis === 'all' ? 'all' : 'group';
       th.visBy = person(d.visBy);
@@ -17531,7 +17624,13 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   }
 
   window.ADMIN_BOARD = function (K) {
-    var el = K.el, who = K.who, staff = who.role !== 'proj', soumu = who.role === 'soumu';
+    var el = K.el, who = K.who, staff = who.role !== 'proj', soumu = RL.soumuLike(who.role), mySec = RL.section(who.role);
+    // 総務 itself: 「掲示板をすべて削除」 and the deletion of another member's thread (技術セクションサブリーダー has the
+    // rest of the 総務 tools)
+    var boss = who.role === 'soumu';
+    // the 業務連絡 of a section's サブリーダー (not 技術): sent to 全体 or their own section; the list starts with those
+    // two, as two groups (TO_MINE)
+    var TO_MINE = 'mine', toStart = mySec ? TO_MINE : 'all';
     var LB = L.board;
     var boards = staff ? ['msg', 'help', 'qa'] : ['qa'];
     var store = { msg: {}, help: {}, qa: {} };          // board -> tid -> thread
@@ -17558,7 +17657,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     // set), and only an entry it wrote itself whose text is still the thread's (DESIGN §4.3)
     var okMine = {}, healing = {};
     var ready = false, known = null, fresh = 0, loadErr = '';
-    var cur = { b: boards[0], tid: null, mode: 'list', st: 'all', tag: 'all', to: 'all', q: '', fkey: null };
+    var cur = { b: boards[0], tid: null, mode: 'list', st: 'all', tag: 'all', to: toStart, q: '', fkey: null };
     var full = {};                                      // tid -> a write was refused as too large
     var forms = {}, replies = {};
     var sound = soundPref();
@@ -17617,14 +17716,16 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
 
     /* ---------------------------------------------------------------- who sees what */
     function mine(pid) { return K.mine(pid); }
-    function visible(th) { return staff || (th.b === 'qa' && (mine(th.qa.pid) || th.vis === 'all')); }
+    function visible(th) { return !th.del && (staff || (th.b === 'qa' && (mine(th.qa.pid) || th.vis === 'all'))); }
+    // a thread on the board (not deleted)
+    function liveTh(b, tid) { var t = tid ? store[b][tid] : null; return t && !t.del ? t : null; }
     function visibleIn(b) {
       var out = [];
       for (var id in store[b]) if (visible(store[b][id])) out.push(store[b][id]);
       return out;
     }
     function own(x) { return x.by.m === who.m; }
-    function isStaffBy(p) { return p.role === 'soumu' || p.role === 'sub'; }
+    function isStaffBy(p) { return RL.staff(p.role); }
     // 【A-R11】a 企画団体 thread against its bdqok record: th.bad (the thread in a 総務's or サブリーダー's name does not
     // match), r.bad (the same for a reply), th.qa.proxyBad; and what a 総務 hid stays hidden (x), even if the text was
     // written back. Once per thread object and record (cleanThread makes a new object on every read)
@@ -17665,7 +17766,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       if (!staff || !okIn) return;
       Object.keys(okMine).forEach(function (tid) {
         var th = store.qa[tid], mineR = okMine[tid], rec = isObj(okDocs[tid]) ? okDocs[tid] : null;
-        if (!th || healing[tid]) return;
+        if (!th || th.del || healing[tid]) return;
         var miss = {}, n = 0, rr = rec && isObj(rec.r) ? rec.r : {}, rx = rec && isObj(rec.x) ? rec.x : {};
         var same = function (a, b) { return isObj(a) && isObj(b) && a.m === b.m && a.h === b.h; };
         if (isObj(mineR.t) && !same(rec && rec.t, mineR.t) && th.by.m === who.m && !th.hid && thHash(th.title, th.body) === mineR.t.h) { miss.t = mineR.t; n++; }
@@ -17690,7 +17791,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     function canVis(th) {
       if (th.b !== 'qa') return false;
       if (soumu) return true;
-      if (who.role === 'sub') return !!th.qa.proxy && own(th);
+      if (staff) return !!th.qa.proxy && own(th);
       return mine(th.qa.pid) && (own(th) || !!th.qa.proxy);
     }
     function othersReplied(th) { return th.replies.some(function (r) { return r.by.m !== th.by.m; }); }
@@ -17698,7 +17799,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     function canEditHelp(th) { return th.b === 'help' && own(th) && !th.hid; }
     // 送信先 of a 業務連絡: who posted it, and a 総務, change it at any time (also after replies: it is not the text)
     function canTo(th) { return th.b === 'msg' && (own(th) || soumu); }
-    function canDelete(th) { return soumu || (own(th) && !th.replies.length); }
+    // a thread: who posted it (while it has no reply) and 総務 (not 技術セクションサブリーダー: LIVE.limitTo refuses it too)
+    function canDelete(th) { return boss || (own(th) && !th.replies.length); }
     function canReply(th) { return !th.mod.lock && visible(th); }
 
     /* ---------------------------------------------------------------- unread */
@@ -17853,7 +17955,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         }
       }
       // what came while it was open is read (written on the next action)
-      var th = cur.tid ? store[cur.b][cur.tid] : null;
+      var th = liveTh(cur.b, cur.tid);
       if (th && cur.mode === 'thread' && shownNow()) markRead(th);
       if (cur.tid && !th && cur.mode === 'thread') {
         // (deleted, or out of sight now)
@@ -17901,7 +18003,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     /* ---------------------------------------------------------------- words */
     function whoText(p) {
       if (!p) return '';
-      var r = ROLE_WORD[p.role];
+      // (the サブリーダー of before the sections: as their posts said then)
+      var r = p.role === 'sub' ? 'サブリーダー' : RL.word(p.role);
       return p.name + (r && p.name.indexOf(r) < 0 ? '（' + r + '）' : '');
     }
     function placeName(id) { var pl = id ? G.placeById[id] : null; return pl ? pl.name : id ? '（見つからない場所）' : ''; }
@@ -17954,7 +18057,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       return sortList(cur.b, visibleIn(cur.b).filter(function (th) {
         if (cur.st !== 'all' && th.st.v !== cur.st) return false;
         if (cur.b === 'qa' && cur.tag !== 'all' && th.qa.tag !== cur.tag) return false;
-        if (cur.b === 'msg' && cur.to !== 'all' && th.to !== cur.to.slice(3)) return false;
+        if (cur.b === 'msg' && cur.to === TO_MINE) { if (th.to !== 'all' && th.to !== mySec) return false; }
+        else if (cur.b === 'msg' && cur.to !== 'all' && th.to !== cur.to.slice(3)) return false;
         return !toks.length || G.hasAll(hay(th), toks);
       }));
     }
@@ -17970,10 +18074,10 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       var stItems = [['all', 'すべて', c.all]].concat(Object.keys(W).map(function (k) { return [k, W[k], c[k]]; }));
       if (cur.b === 'msg') {
         // 送信先: すべて, 全体, or one section (cur.to 'all' or 'to:' + the stored value)
-        var tc = { all: 0 };
+        var tc = {};
         visibleIn('msg').forEach(function (th) { tc[th.to] = (tc[th.to] || 0) + 1; });
         flt.appendChild(el('div', { class: 'bd-flt' }, [el('span', { class: 'bd-flt-l', text: '送信先' }), el('div', { class: 'adm-fbtns', role: 'group', 'aria-label': '送信先' },
-          [['all', 'すべて', c.all], ['to:all', '全体', tc.all]].concat(SECTIONS.map(function (x) { return ['to:' + x, x, tc[x] || 0]; })).map(function (x) {
+          (mySec ? [[TO_MINE, '全体と' + mySec, (tc.all || 0) + (tc[mySec] || 0)]] : []).concat([['all', 'すべて', c.all], ['to:all', '全体', tc.all || 0]]).concat(SECTIONS.map(function (x) { return ['to:' + x, x, tc[x] || 0]; })).map(function (x) {
             return fBtn(x[1], x[2], cur.to === x[0], function () { cur.to = x[0]; drawList(); });
           }))]));
       }
@@ -18014,10 +18118,20 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       drawFilters(c);
       var focusTid = document.activeElement && list.contains(document.activeElement) ? document.activeElement.getAttribute('data-tid') : null;
       K.clear(list);
-      items.forEach(function (th) { list.appendChild(row(th)); });
+      if (cur.b === 'msg' && cur.to === TO_MINE) {
+        // (a section's サブリーダー: 全体あて, then their own section's, each under its heading with its number)
+        [['all', '全体あて'], [mySec, mySec + 'あて']].forEach(function (g) {
+          var its = items.filter(function (th) { return th.to === g[0]; });
+          list.appendChild(el('li', { class: 'bd-grp' }, el('h4', { class: 'bd-grp-h' }, [el('span', { text: g[1] }), el('span', { class: 'bd-grp-n', text: ready ? its.length + '件' : '' })])));
+          its.forEach(function (th) { list.appendChild(row(th)); });
+          if (ready && !its.length) list.appendChild(el('li', { class: 'bd-none bd-grp-none', text: 'ありません。' }));
+        });
+      } else items.forEach(function (th) { list.appendChild(row(th)); });
       if (focusTid) { var f = list.querySelector('[data-tid="' + focusTid + '"]'); if (f) K.focusEl(f); }
-      countLine.textContent = !ready ? '読み込んでいます…' : items.length + '件' + (c.un ? '（未読 ' + c.un + '）' : '');
-      if (ready && !items.length) list.appendChild(el('li', { class: 'bd-none', text: c.all ? '条件に合うスレッドはありません。' : 'まだ投稿はありません。' }));
+      // (the unread among the threads listed, as their number)
+      var un = items.filter(unread).length;
+      countLine.textContent = !ready ? '読み込んでいます…' : items.length + '件' + (un ? '（未読 ' + un + '）' : '');
+      if (ready && !items.length && !(cur.b === 'msg' && cur.to === TO_MINE)) list.appendChild(el('li', { class: 'bd-none', text: c.all ? '条件に合うスレッドはありません。' : 'まだ投稿はありません。' }));
       if (c.un && ready) allRead.removeAttribute('aria-disabled'); else allRead.setAttribute('aria-disabled', 'true');
       if (loadErr && !ready) listMsg.textContent = loadErr;
     }
@@ -18066,13 +18180,13 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     function switchBoard(b) {
       if (b === cur.b) return;
       saveSeen();
-      cur.b = b; cur.tid = null; cur.mode = 'list'; cur.st = 'all'; cur.tag = 'all'; cur.to = 'all';
+      cur.b = b; cur.tid = null; cur.mode = 'list'; cur.st = 'all'; cur.tag = 'all'; cur.to = toStart;
       fresh = 0; newLine.textContent = '';
       if (boardRow) $$('[role="tab"]', boardRow).forEach(function (x, i) { if (boards[i] === b) { K.selectIn(boardRow, x); split.setAttribute('aria-labelledby', x.id); } });
       drawAll();
     }
     function openThread(tid) {
-      var th = store[cur.b][tid];
+      var th = liveTh(cur.b, tid);
       if (!th) return;
       cur.tid = tid; cur.mode = 'thread'; cur.menu = null;
       thMsg.textContent = '';
@@ -18083,6 +18197,14 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       var h = right.querySelector('.bd-th-t');
       if (h) K.focusEl(h);
       if (!K.isWide()) s.node.scrollIntoView({ block: 'start' });
+    }
+    // after a post or a reply: the board from its top (掲示板の最上段), on a phone and on a PC; the focus on the thread's
+    // title (what was sent is in it)
+    function toTop() {
+      left.scrollTop = 0; right.scrollTop = 0;
+      var h = right.querySelector('.bd-th-t');
+      if (h) K.focusEl(h);
+      try { s.node.scrollIntoView({ block: 'start' }); } catch (e) { s.node.scrollIntoView(true); }
     }
     function backToList() {
       var tid = cur.tid;
@@ -18109,7 +18231,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         drawnKey = null;
         return;
       }
-      var th = cur.tid ? store[cur.b][cur.tid] : null;
+      var th = liveTh(cur.b, cur.tid);
       if (!th) {
         drawnKey = null;
         K.clear(right);
@@ -18125,8 +18247,10 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       if (rep && rep.editing && !th.replies.some(function (r) { return r.id === rep.editing && !r.del; })) {
         // the reply being edited was deleted or hidden meanwhile: no longer an edit, and its text leaves the field (a
         // press of 返信する would post it again as a new reply)
+        var gr = null;
+        th.replies.forEach(function (r) { if (r.id === rep.editing) gr = r; });
         endReplyEdit(rep);
-        K.say(rep.msg, '編集していた返信は削除されたか、総務が非表示にしました。', 'err');
+        K.say(rep.msg, gr && gr.del && gr.del.hid ? '編集していた返信は、' + actorWord(gr.del.by) + 'が非表示にしました。' : '編集していた返信は削除されました。', 'err');
       }
       var content = threadContent(th);
       if (!view || view.getAttribute('data-tid') !== th.id) {
@@ -18227,11 +18351,11 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
           q.proxy ? el('dd', { class: 'wide', text: proxyText(th) + (q.proxy.from ? '・' + q.proxy.from : '') }) : null
         ]));
       }
-      out.push(th.hid ? el('p', { class: 'bd-body bd-gone', text: '総務が本文を非表示にしました。' }) : th.body ? el('div', { class: 'bd-body' }, rich(th.body)) : null);
+      out.push(th.hid ? el('p', { class: 'bd-body bd-gone', text: actorWord(th.hid.by) + 'が本文を非表示にしました。' }) : th.body ? el('div', { class: 'bd-body' }, rich(th.body)) : null);
       var mine2 = [];
       if (own(th) && (canEditText(th) || canEditHelp(th))) mine2.push(link('編集', 'edit', function () { openEdit(th); }));
       else if (canTo(th)) mine2.push(link('送信先を変える', 'edit', function () { openEdit(th); }));
-      if (own(th) && canDelete(th) && !soumu) mine2.push(link('削除', 'del', function (b) { removeThread(th, b); }));
+      if (own(th) && canDelete(th) && !boss) mine2.push(link('削除', 'del', function (b) { removeThread(th, b); }));
       if (mine2.length) out.push(el('div', { class: 'bd-rp-acts bd-own-acts' }, mine2));
       if (th.hist.length) {
         out.push(el('details', { class: 'bd-hist' }, [el('summary', { text: '状態の記録（' + th.hist.length + '件）' }),
@@ -18253,7 +18377,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     function canCont(th) { return staff || (th.b === 'qa' && mine(th.qa.pid)); }
     // a line that opens the thread before or after this one
     function chainLine(label, b, tid) {
-      var t = store[b][tid];
+      var t = liveTh(b, tid);
       return el('p', { class: 'bd-chain' }, [document.createTextNode(label), t ? link('「' + t.title + '」', 'chain-' + tid, function () { openThread(tid); }) : el('span', { text: '（見つからないスレッド）' })]);
     }
     function replyItem(th, r, isLast) {
@@ -18264,7 +18388,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       return el('li', { 'data-rid': r.id }, [
         el('span', { class: 'bd-rp-who' }, [document.createTextNode(whoText(r.by) + (r.bad ? BAD : '')), own(r) ? el('span', { class: 'r', text: '（自分）' }) : null]),
         el('time', { class: 'bd-rp-at', datetime: r.at, text: L.timeText(r.at) }),
-        r.del ? el('p', { class: 'bd-rp-b bd-gone', text: r.del.hid ? '総務が非表示にしました。' : 'この返信は削除されました。' })
+        r.del ? el('p', { class: 'bd-rp-b bd-gone', text: r.del.hid ? actorWord(r.del.by) + 'が非表示にしました。' : 'この返信は削除されました。' })
           : el('div', { class: 'bd-rp-b' }, rich(r.body).concat(r.edAt ? [el('span', { class: 'bd-edited', text: '（編集済み）' })] : [])),
         acts.length ? el('div', { class: 'bd-rp-acts' }, acts) : null
       ]);
@@ -18286,7 +18410,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         items.push(kbtn('タグを自動に戻す', 'm-ta', 'adm-small', function (x) { setTag(th, null, x); }));
       }
       if (!th.hid && !own(th)) items.push(kbtn('本文を隠す', 'm-hide', 'adm-small', function (x) { hideBody(th, x); }));
-      items.push(kbtn('スレッドを削除', 'm-del', 'adm-small adm-danger', function (x) { removeThread(th, x); }));
+      if (boss) items.push(kbtn('スレッドを削除', 'm-del', 'adm-small adm-danger', function (x) { removeThread(th, x); }));
       return { btn: b, items: items };
     }
 
@@ -18303,7 +18427,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       var send = el('button', { type: 'button', class: 'btn primary', 'data-k': 'send', text: '返信する' });
       var box = { node: el('div', { class: 'bd-reply' }, [f.node, el('div', { class: 'btn-row' }, [send]), m]), field: f, msg: m, editing: null };
       send.addEventListener('click', function () {
-        var t = store[cur.b][th.id];
+        var t = liveTh(cur.b, th.id);
         if (!t) return;
         var p = f.problem();
         if (!f.get()) p = '返信を入力してください。';
@@ -18325,9 +18449,11 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     function change(th, fields, o) {
       o = o || {};
       var base = raw[path(th)];
+      // (deleted meanwhile: kept as a record, not written again)
+      if (isObj(base) && isObj(base.del)) return Promise.reject({ outcome: 'gone', code: 'gone', message: 'このスレッドは削除されました。' });
       if (o.bump) { fields.n = nOf(th) + 1; fields.last = nextLast(th); }
       var whole = LB.merge(base, fields);
-      return LB.update(path(th), fields, whole, o.slack ? { slack: true } : null).then(function (res) {
+      return LB.update(path(th), fields, whole, { slack: !!o.slack, was: base }).then(function (res) {
         // (another member's write may have come in while this one was on its way: what is kept is the newest copy with
         // these fields merged in, as the store does, so their reply is not taken off the screen)
         var now0 = raw[path(th)];
@@ -18343,7 +18469,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     // a write found the thread deleted (before its snapshot came): back to the list, which says so
     function gone(e) {
       if (!e || e.outcome !== 'gone') return;
-      if (cur.tid && store[cur.b][cur.tid]) delete store[cur.b][cur.tid];
+      if (cur.tid && store[cur.b][cur.tid] && !store[cur.b][cur.tid].del) delete store[cur.b][cur.tid];
       cur.tid = null; cur.mode = 'list';
       say(listMsg, e.message);
     }
@@ -18396,23 +18522,18 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       cur.menu = null;
       K.ask({ title: 'この本文を隠しますか？', text: '本文は消え、元に戻せません。', yes: '隠す', danger: true }).then(function (yes) {
         if (!yes) return;
-        K.run(btn, thMsg, function () { return okThen(th, { x: { _t: true } }, function () { return change(th, { body: '', hid: { by: stamp(who0()), at: new Date().toISOString() } }, { bump: true }); }); },
+        K.run(btn, thMsg, function () { return okThen(th, { x: { _t: true } }, function () { return change(th, { body: '', hid: { by: actorStamp(who0()), at: new Date().toISOString() } }, { bump: true }); }); },
           { done: '本文を隠しました。', plain: true, onFail: gone }).then(function () { done(); refocus(['more']); });
       });
     }
     function removeThread(th, btn) {
       cur.menu = null;
-      K.ask({ title: '「' + th.title + '」を削除しますか？', text: '返信も含めて元に戻せません。', yes: '削除する', danger: true }).then(function (yes) {
+      K.ask({ title: '「' + th.title + '」を削除しますか？', text: '返信も含めて掲示板から消え、元に戻せません。削除した記録（だれがいつ削除したか）は残り、書き出しに含まれます。', yes: '削除する', danger: true }).then(function (yes) {
         if (!yes) return;
-        K.run(btn, thMsg, function () {
-          return LB.remove(path(th), raw[path(th)]).then(function (res) {
-            // (its record goes too; a record left behind does no harm)
-            if (staff && th.b === 'qa' && okDocs[th.id]) return LB.remove('bdqok/' + th.id, okDocs[th.id]).then(function () { delete okDocs[th.id]; return res; }, function () { return res; });
-            return res;
-          });
-        }, { done: '削除しました。', plain: true }).then(function (r) {
+        // (kept as a record: del, who and when; its bdqok record stays with it)
+        K.run(btn, thMsg, function () { return change(th, { del: { by: actorStamp(who0()), at: new Date().toISOString() } }, { slack: true }); },
+          { done: '削除しました。', plain: true, onFail: gone }).then(function (r) {
           if (!r) return;
-          delete store[th.b][th.id];
           cur.tid = null; cur.mode = 'list';
           say(listMsg, '「' + th.title + '」を削除しました。');
           done();
@@ -18427,7 +18548,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       var okf = { r: {} };
       okf.r[rid] = okMe(textHash(body));
       return K.run(btn, msg, function () { return okThen(th, okf, function () { return change(th, { replies: r }, { bump: true }); }); }, { done: '返信しました。', busy: '送っています…', plain: true, onFail: failed(th) })
-        .then(function (res) { done(); return !!res; });
+        .then(function (res) { done(); if (res) { K.say(msg, ''); K.say(thMsg, '返信しました。', 'ok'); toTop(); } return !!res; });
     }
     function editReply(th, r) {
       var box = replies[th.id];
@@ -18454,19 +18575,22 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       var rid = box.editing, prev = (raw[path(th)].replies || {})[rid], r = {};
       var later = th.replies.length && th.replies[th.replies.length - 1].id !== rid;
       // (deleted on another device, or hidden by a 総務, while it was being edited: the text stays out of the store)
-      if (!prev || (isObj(prev) && prev.del)) { K.say(box.msg, 'この返信は削除されたか、総務が非表示にしたため、直せません。', 'err'); endReplyEdit(box); return; }
+      if (!prev || (isObj(prev) && prev.del)) {
+        var pd = isObj(prev) && isObj(prev.del) && prev.del.hid ? actor(prev.del.by) || {} : null;
+        K.say(box.msg, pd ? 'この返信は、' + actorWord(pd) + 'が非表示にしたため、直せません。' : 'この返信は削除されたため、直せません。', 'err'); endReplyEdit(box); return;
+      }
       if (later) { K.say(box.msg, 'この後に返信が付いたため、編集できません。', 'err'); endReplyEdit(box); return; }
       r[rid] = LB.merge(prev, { body: box.field.get(), edAt: new Date().toISOString() });
       var okf = { r: {} };
       okf.r[rid] = okMe(textHash(r[rid].body));
       K.run(btn, box.msg, function () { return okThen(th, okf, function () { return change(th, { replies: r }, { bump: true }); }); }, { done: '返信を直しました。', plain: true, onFail: failed(th) })
-        .then(function (res) { if (res) endReplyEdit(box); done(); });
+        .then(function (res) { if (res) endReplyEdit(box); done(); if (res) { K.say(box.msg, ''); K.say(thMsg, '返信を直しました。', 'ok'); toTop(); } });
     }
     function delReply(th, r, hide, btn) {
       K.ask({ title: hide ? 'この返信を隠しますか？' : 'この返信を削除しますか？', text: '元に戻せません。', yes: hide ? '隠す' : '削除する', danger: true }).then(function (yes) {
         if (!yes) return;
         var prev = raw[path(th)].replies[r.id], x = {};
-        x[r.id] = LB.merge(prev, { body: '', del: { by: stamp(who0()), at: new Date().toISOString(), hid: hide } });
+        x[r.id] = LB.merge(prev, { body: '', del: { by: actorStamp(who0()), at: new Date().toISOString(), hid: hide } });
         // (an operation as the others, DESIGN §2.6: n and last move on, so who read the thread sees it again)
         var okx = { x: {} };
         okx.x[r.id] = true;
@@ -18663,6 +18787,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
             whoF.input.value = cont.help.who;
           }
         }
+        // (a section's サブリーダー: their own section, not to be changed)
+        if (mySec) { whoF.input.value = mySec; whoF.input.disabled = true; }
         syncNow();
         var mp = mapPick(place.input);
         if (mp) place.node.appendChild(mp.node);
@@ -18685,7 +18811,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
           get: function () {
             var nw = now.input.checked;
             return { place: { id: place.input.value || null, text: ptext.get() }, day: nw ? null : day.get() || null, from: nw ? null : from.value || null,
-              to: nw ? null : to.value || null, now: nw, people: parseInt(people.value, 10), who: whoF.input.value };
+              to: nw ? null : to.value || null, now: nw, people: parseInt(people.value, 10), who: mySec || whoF.input.value };
           }
         };
       }
@@ -18696,7 +18822,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         var vis = K.radios('公開範囲', [{ value: 'group', label: '限定公開' }, { value: 'all', label: '全体公開' }]);
         vis.set(cont && cont.vis === 'all' ? 'all' : 'group');
         if (pick && cont && cont.qa) pick.input.value = cont.qa.pid;
-        var visHint = el('p', { class: 'adm-hint', text: '全体公開にすると、すべての企画責任者が読めます。限定公開にすると、その企画の企画責任者だけが読めます。総務とサブリーダーは、どちらでも読めます。' });
+        var visHint = el('p', { class: 'adm-hint', text: '全体公開にすると、すべての企画責任者が読めます。限定公開にすると、その企画の企画責任者だけが読めます。総務と各セクションのサブリーダーは、どちらでも読めます。' });
         if (staff) parts.push(el('p', { class: 'adm-hint', text: 'この質問は、選んだ企画の質問として、その企画の企画責任者にも表示されます。記録した人として、あなたの名前が表示されます。' }));
         var pq = pick && staff ? projSearch(pick, ps) : null;
         if (pick) parts.push(pick.node); else if (ps[0]) parts.push(el('p', { class: 'bd-fixed' }, [el('span', { text: '企画: ' }), el('b', { text: K.pname(ps[0]) })]));
@@ -18715,8 +18841,16 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       }
       var toF = null;
       if (b === 'msg') {
-        toF = selectField('送信先', [el('option', { value: 'all', text: '全体' })].concat(SECTIONS.map(function (w) { return el('option', { value: w, text: w }); })));
-        toF.input.value = th && th.to ? th.to : cont && cont.to ? cont.to : 'all';
+        // (a section's サブリーダー: 全体 and their own section only, also in 「送信先を変える」; a new post starts with
+        // their section)
+        var tos = mySec ? [mySec] : SECTIONS.slice();
+        // (a thread of theirs sent to another section before, kept as it is unless they choose otherwise)
+        var keepTo = th && th.to && th.to !== 'all' && tos.indexOf(th.to) < 0 ? th.to : null;
+        toF = selectField('送信先', [el('option', { value: 'all', text: '全体' })].concat(tos.map(function (w) { return el('option', { value: w, text: w }); }))
+          .concat(keepTo ? [el('option', { value: keepTo, text: keepTo + '（いまの送信先）' })] : []));
+        if (keepTo) tos = tos.concat([keepTo]);
+        var to0 = th && th.to ? th.to : cont && cont.to ? cont.to : mySec || 'all';
+        toF.input.value = to0 === 'all' || tos.indexOf(to0) >= 0 ? to0 : mySec || 'all';
         parts.push(toF.node);
       }
       if (b === 'msg' && !editing) {
@@ -18729,7 +18863,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         parts.unshift(el('p', { class: 'bd-fixed' }, [el('span', { text: '前のスレッド: ' }), el('b', { text: cont.title })]));
       }
       if (textOk) { parts.push(title.node, body.node); fields.push(title, body); }
-      else if (th && own(th)) parts.push(el('p', { class: 'adm-hint', text: th.hid ? '総務が本文を非表示にしたため、題と本文は直せません。' : 'ほかの人の返信が付いたため、題と本文は直せません。返信で補ってください。' }));
+      else if (th && own(th)) parts.push(el('p', { class: 'adm-hint', text: th.hid ? actorWord(th.hid.by) + 'が本文を非表示にしたため、題と本文は直せません。' : 'ほかの人の返信が付いたため、題と本文は直せません。返信で補ってください。' }));
       if (quiet) parts.push(quiet.node);
       var sendLabel = editing ? '保存する' : b === 'help' ? '依頼する' : b === 'qa' ? (staff ? '代理で記録する' : '質問を送る') : '投稿する';
       var send = el('button', { type: 'button', class: 'btn primary', text: sendLabel });
@@ -18800,6 +18934,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     function create(b, title, body, hf, qf, quiet, btn, msg, key, to, cont) {
       var at = new Date().toISOString(), tid = 't' + rnd(14), me = who0();
       var help = hf ? hf.get() : null, q = qf ? qf.get() : null;
+      if (help && mySec) help.who = mySec;
       var t = title.get();
       if (b === 'help' && !t) {
         var nm = placeName(help.place.id) || help.place.text.slice(0, 20);
@@ -18816,17 +18951,21 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       if (b === 'msg') th.to = to || 'all';
       if (cont) th.prev = cont.id;
       var write = function () { return LB.set(BOARDS[b].col + '/' + tid, th); };
+      var doneText = b === 'qa' ? (staff ? '記録しました。' : '質問を送りました。') : b === 'help' ? '依頼しました。' : '投稿しました。';
       K.run(btn, msg, function () {
         if (b !== 'qa' || !staff) return write();
         return okPut(tid, q.pid, { t: { m: me.m, name: me.name, role: me.role, h: thHash(t, th.body), proxy: true } }).then(write);
-      }, { done: b === 'qa' ? (staff ? '記録しました。' : '質問を送りました。') : b === 'help' ? '依頼しました。' : '投稿しました。', plain: true })
+      }, { done: doneText, plain: true })
         .then(function (res) {
           if (!res) return;
           raw[BOARDS[b].col + '/' + tid] = th;
           var c = cleanThread(tid, th, b);
           if (c && !store[b][tid]) store[b][tid] = c;
           seen.t[tid] = 1; seenDirty = true;
+          thMsg.textContent = '';
           closeForm(key, tid);
+          K.say(thMsg, doneText, 'ok');
+          toTop();
           saveSeen();
           // the thread it goes on from points to it (a small write: allowed a little past the limit)
           var old = cont ? store[cont.b][cont.id] : null;
@@ -18834,17 +18973,18 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         });
     }
     function saveEdit(th0, title, body, hf, textOk, btn, msg, key, to) {
-      var f = {}, at = new Date().toISOString(), th = store[th0.b][th0.id];
+      var f = {}, at = new Date().toISOString(), th = liveTh(th0.b, th0.id);
       if (!th) { gone({ outcome: 'gone', message: 'このスレッドは削除されました。' }); closeForm(key); return; }
       // the form was made earlier: a 総務 may have hidden the body, or someone else replied, since. Then the title and
       // the body (and, once hidden, a help request's facts) are not written (DESIGN §7)
       var textNow = textOk && canEditText(th), helpNow = !!hf && canEditHelp(th);
       var dropped = (textOk && !textNow) || (!!hf && !helpNow);
-      var why = th.hid ? '総務が本文を非表示にしたため、題と本文は直せません。' : 'ほかの人の返信が付いたため、題と本文は直せません。';
+      var why = th.hid ? actorWord(th.hid.by) + 'が本文を非表示にしたため、題と本文は直せません。' : 'ほかの人の返信が付いたため、題と本文は直せません。';
       if (to && th.b === 'msg' && to !== th.to) f.to = to;
       if (textNow) { f.title = title.get() || th.title; f.body = body.get(); }
       if (helpNow) {
         f.help = hf.get();
+        if (mySec) f.help.who = mySec;
         if (JSON.stringify(f.help) !== JSON.stringify(raw[path(th)].help)) f.hist = (raw[path(th)].hist || []).concat([{ v: 'edit', by: stamp(who0()), at: at }]).slice(-MAX_HIST);
       }
       if (dropped && !f.to && !f.hist && !textNow) { K.say(msg, why, 'err'); return; }
@@ -18864,7 +19004,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     function toolsPart() {
       var m = K.msgBox();
       var exp = el('button', { type: 'button', class: 'btn adm-small', text: '書き出す' });
-      var delAll = el('button', { type: 'button', class: 'btn adm-small adm-danger', text: '掲示板をすべて削除' });
+      // (「掲示板をすべて削除」: 総務 only, not 技術セクションサブリーダー)
+      var delAll = boss ? el('button', { type: 'button', class: 'btn adm-small adm-danger', text: '掲示板をすべて削除' }) : null;
       var nums = el('p', { class: 'adm-hint bd-nums' });
       var confirmBox = el('div', { class: 'bd-delall', hidden: true });
       var cf = K.textField({ label: '確認のため「削除」と入力', max: 2 });
@@ -18874,9 +19015,13 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         var all = [], txt = [];
         boards.forEach(function (b) {
           txt.push('■ ' + LABEL[b]);
-          sortList(b, visibleIn(b)).forEach(function (th) {
+          // (the deleted threads too, after the others: marked 削除済み, with who deleted them and when)
+          var gone0 = [];
+          for (var id in store[b]) if (store[b][id].del) gone0.push(store[b][id]);
+          sortList(b, visibleIn(b)).concat(sortList(b, gone0)).forEach(function (th) {
             all.push(exportDoc(raw[path(th)]));
-            txt.push('', '「' + th.title + '」 ' + stWord(th) + ' ' + byText(th) + ' ' + L.timeText(th.at));
+            txt.push('', (th.del ? '【削除済み】' : '') + '「' + th.title + '」 ' + stWord(th) + ' ' + byText(th) + ' ' + L.timeText(th.at));
+            if (th.del) txt.push('削除: ' + (th.del.by ? whoText(th.del.by) : '（不明）') + (th.del.at ? '・' + L.timeText(th.del.at) : '') + (th.del.all ? '（掲示板をすべて削除）' : ''));
             if (th.help) txt.push('行先: ' + whereText(th.help) + ' / 日時: ' + whenText(th.help) + ' / 人数: ' + th.help.people + '人' + (th.help.who ? ' / 依頼元: ' + th.help.who : ''));
             if (th.to) txt.push('送信先: ' + toWord(th.to));
             if (th.qa) txt.push('企画: ' + projName(th.qa.pid) + (th.qa.proxy ? ' / ' + (th.qa.proxyBad ? '代理で記録（記録した人を確かめられません）' : '代理で記録') : '') + ' / ' + (th.vis === 'all' ? '全体公開' : '限定公開'));
@@ -18890,38 +19035,44 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         download('keijiban-' + stampS + '.txt', txt.join('\n'), 'text/plain');
         K.say(m, '書き出しました。ファイルはこの端末に残ります。扱いに注意してください。', 'ok');
       });
-      delAll.addEventListener('click', function () { confirmBox.hidden = !confirmBox.hidden; if (!confirmBox.hidden) K.focusEl(cf.input); });
+      if (delAll) delAll.addEventListener('click', function () { confirmBox.hidden = !confirmBox.hidden; if (!confirmBox.hidden) K.focusEl(cf.input); });
       go.addEventListener('click', function () {
+        if (!boss) return;
         if (cf.get() !== '削除') { K.say(m, '「削除」と入力してください。', 'err'); K.focusEl(cf.input); return; }
-        var paths = [];
-        boards.forEach(function (b) { for (var id in store[b]) paths.push(BOARDS[b].col + '/' + id); });
-        for (var oid in okDocs) paths.push('bdqok/' + oid);
-        paths.push(seenPath);
-        var i = 0;
+        // every thread is kept as a record (del: who, when, all), as one deleted alone; the records of 企画団体 (bdqok)
+        // stay with them. The marks of what was read go (every member's, as many as can be read)
+        var ths = [], paths = [seenPath], at = new Date().toISOString(), by = actorStamp(who0());
+        boards.forEach(function (b) { visibleIn(b).forEach(function (th) { ths.push(th); }); });
+        var i = 0, total = 0;
         K.run(go, m, function () {
-          // (every member's marks too, as many as can be read: bdseen and bdqseen)
           var marks = function (col) {
             return window.ADMIN_BOARD.onceIds(col).then(function (ids) {
               ids.forEach(function (id) { if (paths.indexOf(col + '/' + id) < 0) paths.push(col + '/' + id); });
             }, function () { /* not read: those stay */ });
           };
           var next = function () {
-            if (i >= paths.length) return Promise.resolve({ ok: true });
-            K.say(m, '削除しています…（' + i + ' / ' + paths.length + '）', 'busy');
-            var pth = paths[i++];
+            if (i >= total) return Promise.resolve({ ok: true });
+            K.say(m, '削除しています…（' + i + ' / ' + total + '）', 'busy');
+            var k = i++;
+            if (k < ths.length) {
+              var th = ths[k];
+              // (deleted meanwhile, alone: kept as it is)
+              return change(th, { del: { by: by, at: at, all: true } }, { slack: true }).then(next, function (e) { if (e && e.outcome === 'gone') return next(); throw e; });
+            }
+            var pth = paths[k - ths.length];
             return LB.remove(pth, raw[pth] || null).then(next);
           };
-          return marks('bdseen').then(function () { return marks('bdqseen'); }).then(next);
+          return marks('bdseen').then(function () { return marks('bdqseen'); }).then(function () { total = ths.length + paths.length; return next(); });
         }, { done: '掲示板をすべて削除しました。', plain: true }).then(function (r) {
           if (!r) return;
           cf.set(''); confirmBox.hidden = true;
-          store = { msg: {}, help: {}, qa: {} }; okDocs = {}; okV++; seen = { v: 1, base: new Date(0).toISOString(), t: {}, at: null };
+          seen = { v: 1, base: new Date(0).toISOString(), t: {}, at: null };
           cur.tid = null; cur.mode = 'list';
           drawAll();
         });
       });
-      s.syncNums = function () { nums.textContent = boards.map(function (b) { return LABEL[b] + ' ' + Object.keys(store[b]).length + '件'; }).join('・'); };
-      return el('div', { class: 'bd-admin' }, [el('h3', { class: 'adm-sub', text: '掲示板の書き出しと削除' }), nums, el('div', { class: 'btn-row' }, [exp, delAll]), confirmBox, m]);
+      s.syncNums = function () { nums.textContent = boards.map(function (b) { return LABEL[b] + ' ' + visibleIn(b).length + '件'; }).join('・'); };
+      return el('div', { class: 'bd-admin' }, [el('h3', { class: 'adm-sub', text: boss ? '掲示板の書き出しと削除' : '掲示板の書き出し' }), nums, el('div', { class: 'btn-row' }, [exp, delAll]), boss ? confirmBox : null, m]);
     }
     // a document as written out: a hidden body and deleted or hidden replies without their text (as on the screen)
     function exportDoc(d) {
@@ -20105,6 +20256,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     }
     // opened by the view itself (a 企画責任者 with one project: from the start), in the tab the editor is in, marked there
     function openNow(pid, quiet) {
+      // (the editor in its place first: with one list it is not in the page until a project is chosen)
+      moveTo(at);
       o.open(pid, quiet);
       var c = o.cur();
       if (c && c.pid === pid) selectAll(pid);
@@ -21447,9 +21600,10 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       if (s.chip) s.chip.hidden = !a;
       if (s.tab) s.tab.hidden = !a;
       // (the tab of a section that goes away gives way to the first one)
-      if (!a && curTab === s.key) showTab(sections[0].key);
+      if (!a && curTab === s.key) showTab(firstTab());
       // (the tab asked for before the images were known: 企画の画像 kept from before a reload)
       if (a && wantTab === s.key) showTab(s.key);
+      chipNow();
     };
     return s;
   }
@@ -21593,11 +21747,14 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   function boardAbout() {
     if (!boardSec) return [];
     var out = [
-      '掲示板の文実業務連絡と文実ヘルプ依頼は、総務とサブリーダーだけに表示されます。企画団体の質問は、総務・サブリーダーと、その企画の企画責任者に表示されます。「全体公開」にした質問は、企画責任者全員に表示されます。訪問者には表示されません。',
-      '総務とサブリーダーは、企画団体の代わりに質問を記録できます。その質問には「代理で記録」と、記録した人の名前を表示します。',
+      '掲示板の文実業務連絡と文実ヘルプ依頼は、総務と各セクションのサブリーダーだけに表示されます。企画団体の質問は、総務・各セクションのサブリーダーと、その企画の企画責任者に表示されます。「全体公開」にした質問は、企画責任者全員に表示されます。訪問者には表示されません。',
+      '総務と各セクションのサブリーダーは、企画団体の代わりに質問を記録できます。その質問には「代理で記録」と、記録した人の名前を表示します。',
+      'セクションのサブリーダーが書くヘルプ依頼の依頼元は、そのセクションになります（技術セクションサブリーダーは、総務と同じく選べます）。',
+      'セクションのサブリーダー（技術セクションを除く）が書く業務連絡の送信先は、全体か自分のセクションです。ほかのセクションあての連絡も読めます。',
+      'スレッドを削除できるのは、投稿した本人（返信が付く前）と総務です。「掲示板をすべて削除」は総務だけが使えます。削除したスレッドは掲示板から消えますが、だれがいつ削除したかとともに記録として残り、書き出しに「削除済み」として含まれます。',
       '掲示板の内容は、文化祭の後も消さずに残します。',
       '新しい投稿は、管理画面を開いている間だけ確かめます。ページを閉じている時や画面が消えている時には届きません。急ぎの依頼は、電話や無線でも伝えてください。',
-      '新しいヘルプ依頼が届いた時の音は、総務の端末で「音を出す」を選んだ時だけ鳴ります。',
+      '新しいヘルプ依頼が届いた時の音は、総務と技術セクションサブリーダーの端末で「音を出す」を選んだ時だけ鳴ります。',
       '掲示板を表示している間は、操作がなくても2時間はロックしません。'
     ];
     if (SB) return out.concat([
@@ -21619,7 +21776,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       '本番のガイド（claude.ai で公開しているガイドと GitHub Pages のコピー）には、何も保存されず、何も反映されません。ほかの人の端末にも表示されません。',
       '画像は1枚300KBまで、お試しの変更は全部で約400万文字分まで保存できます（ブラウザによっては、もっと少なくなります）。いっぱいになったときは、何も保存せずにそのことをお知らせします。',
       'お試し版では「英訳を作成」は使えません。英語の欄には直接入力できます。',
-      '上の「役割を試す」で、総務・サブリーダー・企画責任者のそれぞれに見える管理画面を試せます。お試し版にはログインがないため、メンバーの登録とパスワードの変更は試せません。',
+      '上の「役割を試す」で、総務・各セクションのサブリーダー・企画責任者のそれぞれに見える管理画面を試せます。お試し版にはログインがないため、メンバーの登録とパスワードの変更は試せません。',
       '上の「お試しの変更をすべて消す」で、お試しで保存した内容をすべて消して、パンフレットのとおりの表示に戻せます。'
     ] : [
       'ここで保存した内容は、claude.ai にログインしてこのガイドを開いている方に、すぐに表示されます。',
@@ -21630,7 +21787,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         : '訪問者についての情報は保存しません。お気に入りと既読のお知らせは、それぞれの端末の中にだけ記録されます。',
       'この管理画面を使えるのは、このガイドの所有者と編集者です。所有者は、claude.ai の共有メニューで編集者を追加できます。'
     ].concat(membersOn() ? [
-      '管理画面に入れるのは、このガイドの編集者のうち、メンバーに登録された人です。ログインIDとパスワードは、編集者の間で使う画面と権限を分けるためのものです。権限（総務・サブリーダー・企画責任者）による制限はこの管理画面が守るもので、編集者は技術的には、この画面を通さずに、すべての内容（メンバーの一覧も）を書き換えられます。',
+      '管理画面に入れるのは、このガイドの編集者のうち、メンバーに登録された人です。ログインIDとパスワードは、編集者の間で使う画面と権限を分けるためのものです。権限（総務・各セクションのサブリーダー・企画責任者。技術セクションサブリーダーは総務と同じ権限）による制限はこの管理画面が守るもので、編集者は技術的には、この画面を通さずに、すべての内容（メンバーの一覧も）を書き換えられます。',
       'メンバーのパスワードは、元に戻せない形（ハッシュ）にして、このガイドの編集者だけが読めるデータに保存しています。パスワードそのものは保存しません。編集者はこのハッシュを読めるため、ほかで使っているパスワード（GitHub のガイドを含む）と同じものは使わないでください。',
       '再読み込みしたときや、ページを開き直したときは、もう一度ログインします。'
     ] : M ? ['メンバーがまだ登録されていません。「メンバー」で最初の総務を登録すると、この後は、編集者もログインIDとパスワードで管理画面に入るようになります。'] : [])).concat(boardAbout())).map(function (t) { return el('li', { text: t }); }))]));
@@ -21645,7 +21802,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   // before (the platform: an editor; GitHub: the shared password and this device's token) and offers to register one.
   // The limits of 権限 are kept by this view (and by LIVE.limitTo, asked before every write): not by the store.
   var MC = window.MEMBERS_CRYPTO || null;
-  var ROLE_WORD = { soumu: '総務', sub: 'サブリーダー', proj: '企画責任者' }, ROLE_ORDER = { soumu: 0, sub: 1, proj: 2 };
+  var RL = L.roles;
+  function roleWord(r) { return RL.word(r); }
   var PICK_HINT = '企画責任者は、ここで選んだ企画の状況・掲載内容の修正・企画の画像（とステージ）だけを編集できます。';
   var SAME_PW = 'いまのパスワードと同じです。別のパスワードを決めてください。';
   var PW_HINT = '8文字以上。名前やログインIDを含めず、ほかで使っているパスワード（もう一方のガイドを含む）とは別のものにしてください。';
@@ -21678,11 +21836,12 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   function mine(pid) { return !viewWho || viewWho.role !== 'proj' || viewWho.projects.indexOf(pid) >= 0; }
   // the trial: no members and no login; the view is built for the role chosen in 「役割を試す」 (SANDBOX.role()), and
   // its limits are kept as for a member of that role (LIVE.limitTo included). No メンバー or パスワード tab: no logins
-  var SB_ROLE = { '総務': 'soumu', 'サブリーダー': 'sub', '企画責任者': 'proj' };
+  // (the サブリーダー of before the sections, kept from an earlier visit: 'sub', never 総務)
+  function sbRole(word) { for (var i = 0; i < RL.choices.length; i++) if (RL.word(RL.choices[i]) === word) return RL.choices[i]; return word === RL.word('sub') ? 'sub' : 'soumu'; }
   function sbWho() {
     if (!SB) return null;
     var r = SB.role();
-    return { e: 'sandbox', name: 'お試し', role: SB_ROLE[r.role] || 'soumu', projects: r.projectId ? [r.projectId] : [], trial: true };
+    return { e: 'sandbox', name: 'お試し', role: sbRole(r.role), projects: r.projectId ? [r.projectId] : [], trial: true };
   }
   function sbWhoText() {
     var r = SB.role(), p = r.projectId ? G.projById[r.projectId] : null;
@@ -21698,7 +21857,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     path = String(path);
     if (path === 'asset') return full() || (!!imgPid && mine(imgPid));
     var i = path.indexOf('/'), col = i > 0 ? path.slice(0, i) : path, id = i > 0 ? path.slice(i + 1) : '';
-    if (col === 'members') return !viewWho ? (!!M && M.kind === 'platform' && M.state().n === 0 && !M.state().bad) : viewWho.role === 'soumu' || ownPwOnly(path, body);
+    if (col === 'members') return !viewWho ? (!!M && M.kind === 'platform' && M.state().n === 0 && !M.state().bad) : RL.soumuLike(viewWho.role) || ownPwOnly(path, body);
     if (/^bd/.test(col)) return boardAllowed(col, id, body, was);
     if (full()) return true;
     if (col === 'status' || col === 'edits' || col === 'images') return mine(id);
@@ -21706,7 +21865,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     return false;
   }
   function denyAll() { return false; }
-  // the board (admin-board.js): 文実業務連絡 and 文実ヘルプ依頼 for 総務 and サブリーダー; 企画団体 for them and for a
+  // the board (admin-board.js): 文実業務連絡 and 文実ヘルプ依頼 for 総務 and the サブリーダー; 企画団体 for them and for a
   // 企画責任者 on their own projects' questions and on questions open to everyone; each
   // member writes their own marks of what was read only
   function boardAllowed(col, id, body, was) {
@@ -21715,12 +21874,71 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if ((col === 'bdseen' || col === 'bdqseen') && me.role === 'soumu' && full()) return true;
     if (col === 'bdseen') return full() && id === me.m;
     if (col === 'bdqseen') return id === me.m;
-    if (col === 'bdmsg' || col === 'bdhelp' || col === 'bdqok') return full();
+    if (col === 'bdmsg' || col === 'bdhelp' || col === 'bdqa') { var t = threadDelOk(col, body, was, me); if (t !== null) return t; }
+    if (col === 'bdmsg') return full() && msgToOk(body, was, me);
+    if (col === 'bdhelp' || col === 'bdqok') return full();
     if (col !== 'bdqa') return false;
     if (full()) return true;
-    // (a 企画責任者 removes only a question of their own that has no reply yet)
-    if (body === null) return !!was && typeof was === 'object' && !!was.by && was.by.m === me.m && mine(was.qpid) && !Object.keys(was.replies || {}).length;
     return !!body && typeof body === 'object' && (mine(body.qpid) || body.vis === 'all');
+  }
+  function isRec(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
+  // the deletion of a thread: it is kept as a record (del: { by, at }; all: 「掲示板をすべて削除」). Deletes: who posted it
+  // (while it has no reply; a 企画責任者 on their own project's question) and 総務 (not 技術セクションサブリーダー);
+  // 「掲示板をすべて削除」 and a removal of the document itself: 総務 only. A deleted thread is not written again.
+  // null: not a deletion (the other rules decide)
+  function threadDelOk(col, body, was, me) {
+    var boss = me.role === 'soumu' && full();
+    if (body === null) return boss;
+    if (!isRec(body)) return false;
+    var wasDel = isRec(was) && isRec(was.del);
+    if (wasDel) return false;
+    // (a thread kept: who posted it stays, and only a 総務 takes another's reply off (a reply is deleted by its del
+    // mark, kept); else a thread made one's own first, then deleted, would pass)
+    if (isRec(was)) {
+      if (isRec(was.by) && (!isRec(body.by) || body.by.m !== was.by.m)) return false;
+      var br = isRec(body.replies) ? body.replies : {};
+      if (!boss && isRec(was.replies) && Object.keys(was.replies).some(function (k) { return !(k in br); })) return false;
+      if (!boss && !repliesOk(br, isRec(was.replies) ? was.replies : {}, me)) return false;
+    }
+    if (!isRec(body.del)) return null;
+    // (the record says who deleted it: the member logged in, with their own 権限)
+    if (!isRec(body.del.by) || body.del.by.m !== me.m || body.del.by.role !== me.role) return false;
+    if (body.del.all === true) return boss;
+    if (boss) return true;
+    if (!isRec(was) || !isRec(was.by) || was.by.m !== me.m || Object.keys(isRec(was.replies) ? was.replies : {}).length) return false;
+    return col === 'bdqa' ? full() || mine(was.qpid) : full();
+  }
+  // the replies a member who is not 総務 writes (br: as the thread would become; wr: as it is): another's reply stays as
+  // it is (not emptied to null, not rewritten), except that 技術セクションサブリーダー hides it (as 「隠す」: its text
+  // emptied, the del mark theirs); one's own reply stays one's own. A new reply is not asked here
+  function sameJson(a, b) {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+    var ka = Object.keys(a), kb = Object.keys(b);
+    if (ka.length !== kb.length) return false;
+    return ka.every(function (k) { return Object.prototype.hasOwnProperty.call(b, k) && sameJson(a[k], b[k]); });
+  }
+  function repliesOk(br, wr, me) {
+    var k, w, r;
+    for (k in br) {
+      if (!Object.prototype.hasOwnProperty.call(br, k)) continue;
+      w = wr[k]; r = br[k];
+      if (!Object.prototype.hasOwnProperty.call(wr, k)) continue;
+      if (!isRec(w) || !isRec(w.by)) { if (!sameJson(r, w)) return false; continue; }
+      if (!isRec(r) || !isRec(r.by) || r.by.m !== w.by.m) return false;
+      if (w.by.m === me.m || sameJson(r, w)) continue;
+      // (hidden, as delReply writes it: LB.merge(prev, { body: '', del }), the del mark theirs)
+      if (!RL.soumuLike(me.role) || isRec(w.del) || r.body !== '' || !isRec(r.del) || !isRec(r.del.by) || r.del.by.m !== me.m) return false;
+    }
+    return true;
+  }
+  // 送信先 of a 業務連絡: a section's サブリーダー (not 技術) sends to 全体 or their own section only (a thread kept as it
+  // was may keep another 送信先: a reply to it)
+  function msgToOk(body, was, me) {
+    var sec = RL.section(me.role);
+    if (!sec || body === null || !isRec(body)) return true;
+    if (body.to === 'all' || body.to === sec) return true;
+    return isRec(was) && was.to === body.to;
   }
   // who writes on the board: the member logged in; in the trial a made-up member of the role tried (their names say
   // so); before the first 総務 is registered, one shared 編集者
@@ -21728,7 +21946,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (SB) {
       var r = SB.role(), p = r.projectId ? G.projById[r.projectId] : null;
       if (r.role === '企画責任者' && p) return { m: 'sbx-p-' + p.id, name: (p.org || p.title) + 'の企画責任者（お試し）', role: 'proj' };
-      if (r.role === 'サブリーダー') return { m: 'sbx-sub', name: 'サブリーダー（お試し）', role: 'sub' };
+      var sr = sbRole(r.role);
+      if (sr !== 'soumu' && sr !== 'proj') return { m: 'sbx-' + sr, name: RL.word(sr) + '（お試し）', role: sr };
       return { m: 'sbx-soumu', name: '総務（お試し）', role: 'soumu' };
     }
     if (viewWho) return { m: String(viewWho.e), name: viewWho.name, role: viewWho.role };
@@ -21762,6 +21981,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       b.appendChild(doc.createTextNode(label));
       if (n) b.appendChild(el('span', { class: 'bd-badge' }, [el('span', { 'aria-hidden': 'true', text: n > 99 ? '99+' : String(n) }), el('span', { class: 'vh', text: '（未読 ' + n + '件）' })]));
     });
+    chipNow();
   }
   // a member who is not 総務 writes their own document only, and in it only the password (pw, mustChange, pwAt, at):
   // never their name, 所属, 権限 or projects, and never its removal
@@ -21786,7 +22006,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     function pub(m) { return m ? { e: m.id, name: m.name, login: m.login, org: m.org, role: m.role, projects: m.projects.slice(), mustChange: m.mustChange, pwAt: m.pwAt, at: m.at, dup: dupOf(m.login) > 1 } : null; }
     function dupOf(login) { return st.list.filter(function (m) { return m.login === login; }).length; }
     function body(m) { return { name: m.name, login: m.login, org: m.org, role: m.role, projects: m.projects.slice(), pw: m.pw, mustChange: m.mustChange, pwAt: m.pwAt, at: m.at }; }
-    function soumu(list) { return list.filter(function (m) { return m.role === 'soumu'; }).length; }
+    // (総務 and 技術セクションサブリーダー: both may manage the members)
+    function soumu(list) { return list.filter(function (m) { return RL.soumuLike(m.role); }).length; }
     function fail(code, message, outcome) { return { ok: false, outcome: outcome || 'invalid', code: code, message: message }; }
     function onList(s) {
       var was = sess ? JSON.stringify(pub(byId(sess.id))) : null;
@@ -21801,7 +22022,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       }
       tell({ type: 'state' });
     }
-    function need() { var m = sess ? pub(byId(sess.id)) : null; return m && m.role === 'soumu' ? null : Promise.reject(fail('role', 'メンバーを管理する権限がありません。', 'denied')); }
+    function need() { var m = sess ? pub(byId(sess.id)) : null; return m && RL.soumuLike(m.role) ? null : Promise.reject(fail('role', 'メンバーを管理する権限がありません。', 'denied')); }
     function now() { return new Date().toISOString(); }
     function login(id, pw) {
       var login = MC.normId(id);
@@ -21838,7 +22059,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       if (no) return no;
       var m = byId(id);
       if (!m) return Promise.reject(fail('gone', 'このメンバーは、ほかの端末で削除されています。', 'failed'));
-      if (m.role === 'soumu' && rec.role !== 'soumu' && soumu(st.list) <= 1) return Promise.reject(fail('last', '総務が1人だけのため、権限を変えられません。'));
+      if (RL.soumuLike(m.role) && !RL.soumuLike(rec.role) && soumu(st.list) <= 1) return Promise.reject(fail('last', '総務が1人だけのため、権限を変えられません。'));
       var b = body(m);
       b.name = rec.name; b.org = rec.org; b.role = rec.role; b.projects = rec.role === 'proj' ? rec.projects : []; b.at = now();
       return write(id, b);
@@ -21860,7 +22081,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       if (no) return no;
       var m = byId(id);
       if (!m) return Promise.resolve({ ok: true });
-      if (m.role === 'soumu' && soumu(st.list) <= 1) return Promise.reject(fail('last', '総務が1人だけのため、削除できません。先に別の総務を追加してください。'));
+      if (RL.soumuLike(m.role) && soumu(st.list) <= 1) return Promise.reject(fail('last', '総務が1人だけのため、削除できません。先に別の総務を追加してください。'));
       var self = id === sess.id;
       return R.remove(id).then(function () { if (self) lock('ご自身をメンバーから削除しました。'); return { ok: true }; });
     }
@@ -21926,7 +22147,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       list: function () {
         var m = sess ? pub(byId(sess.id)) : null;
         if (!m) return [];
-        return m.role === 'soumu' ? st.list.map(pub) : [m];
+        return RL.soumuLike(m.role) ? st.list.map(pub) : [m];
       },
       loggedIn: function () { return !!sess && !!byId(sess.id); },
       mustChange: function () { var m = sess ? byId(sess.id) : null; return !!(m && m.mustChange); },
@@ -21993,8 +22214,10 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   }
   function roleSelect(label, value) {
     var id = nid('role');
-    var sel = el('select', { id: id, class: 'adm-input adm-select' }, ['sub', 'proj', 'soumu'].map(function (r) { return el('option', { value: r, text: ROLE_WORD[r] }); }));
-    sel.value = value || 'sub';
+    // (a new member: no 権限 chosen yet; the old サブリーダー without a section: shown as such until 総務 picks one)
+    var ids = (value ? [] : ['']).concat(value === 'sub' ? ['sub'] : []).concat(RL.choices);
+    var sel = el('select', { id: id, class: 'adm-input adm-select' }, ids.map(function (r) { return el('option', { value: r, text: r ? RL.word(r) : '選んでください' }); }));
+    sel.value = value || '';
     // (no explanation of the roles under the choice: the user's decision 「権限の説明は不要」)
     return { node: el('div', { class: 'adm-field' }, [el('label', { for: id, class: 'adm-label', text: label }), sel]), input: sel, get: function () { return sel.value; } };
   }
@@ -22004,6 +22227,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (rec.name.length > 40) return '名前は40文字までにしてください。';
     if (needId && !MC.normId(rec.login)) return 'ログインIDは、半角の英小文字・数字・「.」「_」「-」で3〜32文字にしてください。';
     if (rec.org.length > 40) return '所属は40文字までにしてください。';
+    if (!RL.ok(rec.role)) return '権限を選んでください。';
     if (rec.role === 'proj' && !rec.projects.length) return '企画責任者には、担当する企画を1つ以上選んでください。';
     return '';
   }
@@ -22250,7 +22474,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       M.token.check(t).then(function (r) {
         // who will be able to open it: 総務 sees the names first (a name that should not be there: someone has written
         // the list, and the token must not go to them)
-        var names = r.recipients.map(function (m) { return m.name + '（' + m.login + '・' + ROLE_WORD[m.role] + '）'; }).join('、');
+        var names = r.recipients.map(function (m) { return m.name + '（' + m.login + '・' + roleWord(m.role) + '）'; }).join('、');
         say(msg, '');
         return ask({ title: 'このトークンを登録しますか？', text: 'このトークンを開けるのは、次の' + r.recipients.length + '人です: ' + names + '。知らない人や、削除したはずの人がいる場合は、登録しないでください（メンバーの一覧が書き換えられています）。', yes: '登録する', back: go }).then(function (yes) {
           if (!yes) {
@@ -22320,7 +22544,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     var aName = plainField({ label: '名前', max: 40, required: true });
     var aId = plainField({ label: 'ログインID', max: 32, id: true });
     var aOrg = plainField({ label: '所属', max: 40 });
-    var aRole = roleSelect('権限', 'sub');
+    var aRole = roleSelect('権限', '');
     // (another person's password: a password manager must not keep it as 総務's own)
     var aPw = pwField({ label: '最初のパスワード', name: 'member-first-pw', autocomplete: 'off', gen: true });
     aPw.input.setAttribute('data-lpignore', 'true');
@@ -22381,7 +22605,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         if (!r) return;
         showGiven(rec.name, p, rec.name + 'さんを追加しました。ログインIDと最初のパスワードを本人に伝えてください。最初のログインで、本人が新しいパスワードを決めます。');
         aName.set(''); aId.set(''); aOrg.set(''); aPw.clear(); aPick.set([]);
-        aRole.input.value = 'sub'; aRole.input.dispatchEvent(new Event('change'));
+        aRole.input.value = ''; aRole.input.dispatchEvent(new Event('change'));
         focusEl(aName.input);
       });
     }
@@ -22402,7 +22626,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         cell('名前', [el('b', { text: nm }), m.dup ? el('span', { class: 'adm-mwarn', text: ' IDが重複しています' }) : null, m.mustChange ? el('span', { class: 'adm-mfirst', text: '最初のパスワードのまま' }) : null], 'adm-mname'),
         cell('ログインID', el('span', { class: 'adm-mid', text: m.login })),
         cell('所属', m.org || '—'),
-        cell('権限', ROLE_WORD[m.role]),
+        cell('権限', roleWord(m.role)),
         cell('担当する企画', m.role === 'proj' ? projNames(m.projects, 3) : 'すべて'),
         cell('操作', acts, 'adm-mopscell')
       ]);
@@ -22479,7 +22703,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       fresh();
       if (kind === 'del') {
         var list = M.list();
-        if (m.role === 'soumu' && list.filter(function (x) { return x.role === 'soumu'; }).length <= 1) { say(listMsg, '総務が1人だけのため、削除できません。先に別の総務を追加してください。', 'err'); return; }
+        if (RL.soumuLike(m.role) && list.filter(function (x) { return RL.soumuLike(x.role); }).length <= 1) { say(listMsg, '総務が1人だけのため、削除できません。先に別の総務を追加してください。', 'err'); return; }
         var self = viewWho && m.e === viewWho.e;
         ask({ title: '「' + m.name + '」さんを削除しますか？', text: (self ? 'ご自身を削除すると、この画面はロックされ、もう一度ログインすることはできません。' : m.name + 'さんは管理画面に入れなくなります。') + (GH ? '削除のあと、GitHub のトークンを差し替えてください。' : ''), yes: '削除する', danger: true, back: b }).then(function (yes) {
           if (!yes) return;
@@ -22492,8 +22716,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       drawList();
     }
     function drawList() {
-      // 総務, サブリーダー, 企画責任者; by name within each
-      var list = M.list().sort(function (a, b) { return (ROLE_ORDER[a.role] - ROLE_ORDER[b.role]) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) || (a.login < b.login ? -1 : 1); });
+      // 総務, the サブリーダー (by section), 企画責任者; by name within each
+      var list = M.list().sort(function (a, b) { return (RL.order(a.role) - RL.order(b.role)) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) || (a.login < b.login ? -1 : 1); });
       s.count('list', list.length);
       clear(tbody);
       list.forEach(function (m) { append(tbody, rowFor(m)); });
@@ -22519,9 +22743,10 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   }
 
   /* ---------------------------------------------------------------- sections and the view */
-  // A section has a heading, its lead and its parts. On a phone every part shows, one under the other, as before. On a
-  // PC (PC_Q: a wide and tall enough window) the bar of tabs at the top shows one section at a time, and the row of
-  // rounded tabs under the breadcrumb one part of it (showTab, showSub); the parts lay their contents out side by side.
+  // A section has a heading, its lead and its parts. One section shows at a time (showTab): on a phone the one of the
+  // chosen chip at the top, every part of it one under the other; on a PC (PC_Q: a wide and tall enough window) the one
+  // of the bar of tabs, and the row of rounded tabs under the breadcrumb one part of it (showSub); the parts lay their
+  // contents out side by side.
   function section(key, title, lead) {
     var hid = 'adm-' + key + '-h';
     var h = el('h2', { id: hid, class: 'adm-h', tabindex: '-1', text: title });
@@ -22596,7 +22821,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     sections.forEach(function (x) { if (x.key === key) s = x; });
     // (a tab that is not there yet, 企画の画像 before the images are known, gives way to the first one: the one asked for
     // is kept, and opens when it comes: s.assets)
-    if (!s || (s.tab && s.tab.hidden)) { wantTab = key; s = sections[0]; }
+    if (!s || (s.tab && s.tab.hidden)) { wantTab = key; s = secOf(firstTab()); }
     else {
       wantTab = null;
       try { window.sessionStorage.setItem(TAB_KEY, s.key); } catch (e) { /* this visit only */ }
@@ -22605,10 +22830,47 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     curTab = s.key;
     sections.forEach(function (x) { x.node.classList.toggle('adm-off', x !== s); });
     if (tabs) selectIn(tabs, s.tab);
+    if (toc) selectIn(toc, s.chip);
     if (!s.sub) showSub(s, firstSub(s)); else syncCrumbs();
     if (isWide() && view.scrollTop > 0) view.scrollTop = 0;
+    if (!isWide()) phoneTop(s);
     if (s.shown) { try { s.shown(); } catch (e) { report(e); } }
     poke();
+  }
+  function secOf(key) { for (var i = 0; i < sections.length; i++) if (sections[i].key === key) return sections[i]; return null; }
+  // the section shown first: on a phone the board (the user's choice), on a PC the first tab
+  function firstTab() { return !isWide() && boardSec && sections.indexOf(boardSec) >= 0 ? boardSec.key : sections[0].key; }
+  // On a phone the chips at the top are tabs too: the chosen section alone shows. When the view was scrolled down into
+  // the one before, it goes back to the top of the new one (under the bar and the chips), and its chip comes into the
+  // row's sight.
+  function phoneTop(s) {
+    if (!main || main.hidden || view.hidden) return;
+    var vr = view.getBoundingClientRect(), pad = parseFloat(window.getComputedStyle(view).scrollPaddingTop) || 0;
+    var dy = s.node.getBoundingClientRect().top - vr.top - pad;
+    if (dy < -1) view.scrollBy({ top: dy, behavior: 'auto' });
+    chipInSight(s.chip);
+  }
+  // (the chosen chip back in the row's sight after the row changed: a chip shown or hidden, a badge before it)
+  function chipNow() { if (toc && curTab && !isWide() && secOf(curTab)) chipInSight(secOf(curTab).chip); }
+  function chipInSight(c) {
+    if (!toc || !c || toc.scrollWidth <= toc.clientWidth) return;
+    var tr = toc.getBoundingClientRect(), cr = c.getBoundingClientRect();
+    if (cr.left < tr.left + 16) toc.scrollLeft += cr.left - tr.left - 16;
+    else if (cr.right > tr.right - 16) toc.scrollLeft += cr.right - tr.right + 16;
+  }
+  // a way to another section (a link, a note): its tab or chip opens it. The focus goes to its tab on a PC, and on a
+  // phone to its heading (the start of what was asked for)
+  function goSec(key) {
+    var s = secOf(key);
+    if (!s) return;
+    showTab(key);
+    focusEl(isWide() ? s.tab : s.head);
+  }
+  // (a chip chosen on a phone keeps the focus while it is in sight; on a short screen the row scrolls away with the page,
+  // and the focus goes to the section's heading)
+  function chipGone(c) {
+    var r = c.getBoundingClientRect(), v = view.getBoundingClientRect();
+    return r.bottom <= v.top + (bar ? bar.offsetHeight : 0) || r.top >= v.bottom;
   }
   function firstSub(s) { for (var i = 0; i < s.parts.length; i++) if (!s.parts[i].off) return s.parts[i].key; return null; }
   function showSub(s, key) {
@@ -22650,8 +22912,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         else root.insertBefore(bar, root.firstChild);
       }
       sections.forEach(function (s) {
-        setRole(s.node, w ? 'tabpanel' : null, w ? 'adm-tab-' + s.key : null);
-        if (!w) s.node.setAttribute('aria-labelledby', 'adm-' + s.key + '-h');
+        // (on a phone the panel of a chip, named by its heading)
+        setRole(s.node, 'tabpanel', w ? 'adm-tab-' + s.key : 'adm-' + s.key + '-h');
         s.parts.forEach(function (pt) { setRole(pt.node, w && s.parts.length > 1 ? 'tabpanel' : null, w && s.parts.length > 1 ? pt.tab.id : null); });
       });
       // the board: first on a phone (the user's choice); on a PC its tab stays in the order of the tabs
@@ -22659,6 +22921,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         var bi = sections.indexOf(boardSec), next = w ? sections[bi + 1] : sections[0];
         if (next && next !== boardSec) { main.insertBefore(boardSec.node, next.node); toc.insertBefore(boardSec.chip, next.chip); }
       }
+      // (the chosen chip in the row's sight, the row in its new order)
+      if (!w && toc && curTab) { toc.scrollLeft = 0; chipNow(); }
       if (ghPanel && main) {
         var about = null;
         sections.forEach(function (x) { if (x.key === 'about') about = partOf(x, 'gh'); });
@@ -22720,7 +22984,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       ])
     ]);
   }
-  function whoText(m) { return m.name + '（' + ROLE_WORD[m.role] + '）' + (m.role === 'proj' ? '・担当: ' + projNames(m.projects, 1) : ''); }
+  function whoText(m) { return m.name + '（' + roleWord(m.role) + '）' + (m.role === 'proj' ? '・担当: ' + projNames(m.projects, 1) : ''); }
   function syncHead() {
     if (!pchead) return;
     var gh = GH && L.github ? L.github : null, open = access === 'admin';
@@ -22753,8 +23017,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     var img = imagesSection();
     var stage = stageSection(), st0 = statusSection(), ed0 = editsSection();
     // (the order of the tabs, and of the sections on a phone: the user's choice)
-    // 企画責任者: their projects' status, corrections, images and performances (if any); 総務 and サブリーダー: everything,
-    // and 総務 the members too (before the first 総務 is registered, everyone who gets in may register one)
+    // 企画責任者: their projects' status, corrections, images and performances (if any); 総務 and the サブリーダー: everything,
+    // and 総務 (and 技術セクションサブリーダー) the members too (before the first 総務 is registered, everyone who gets in may register one)
     sections = [st0, ed0, img].concat(stage.empty ? [] : [stage]).concat(full() ? [newsSection(), rainSection()] : []);
     // the board: on the platform and in the trial (the GitHub copy has none)
     boardSec = null;
@@ -22762,23 +23026,23 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       try { boardSec = window.ADMIN_BOARD(boardKit()); } catch (e) { report(e); boardSec = null; }
       if (boardSec) sections.push(boardSec);
     }
-    if (M && (myRole() === 'soumu' || (myRole() === 'legacy' && !membersOn()))) sections.push(membersSection());
+    if (M && (RL.soumuLike(myRole()) || (myRole() === 'legacy' && !membersOn()))) sections.push(membersSection());
     else if (viewWho && M) sections.push(ownSection());
     sections.push(aboutSection());
     var SHORT = { status: '状況', stage: 'ステージ', news: 'お知らせ', rain: '雨天', edits: '修正', images: '画像', board: '掲示板', members: 'メンバー', own: 'パスワード', about: '表示範囲' };
-    toc = el('div', { class: 'chip-row adm-toc', role: 'group', 'aria-label': '管理画面の項目へ移動' });
+    // the phone's row of chips: one chip per section, the chosen section alone shows (a row of tabs, as on a PC)
+    var chips = sections.map(function (s) { return { key: s.key, id: 'adm-chip-' + s.key, controls: 'adm-' + s.key, label: SHORT[s.key], cls: 'chip' }; });
+    toc = tabRow('chip-row adm-toc', '管理画面の項目', chips, function (k, c) {
+      showTab(k);
+      if (chipGone(c)) focusEl(secOf(k).head);
+    });
     jump.addEventListener('click', function () {
       toc.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
-      focusEl($$('.chip', toc).filter(function (c) { return !c.hidden; })[0]);
+      var on = $$('.chip', toc).filter(function (c) { return !c.hidden && c.getAttribute('aria-selected') === 'true'; })[0];
+      focusEl(on || $$('.chip', toc).filter(function (c) { return !c.hidden; })[0]);
     });
-    sections.forEach(function (s) {
-      var c = el('button', { type: 'button', class: 'chip', text: SHORT[s.key] });
-      c.addEventListener('click', function () {
-        s.node.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
-        focusEl(s.head);
-      });
-      s.chip = c;
-      toc.appendChild(c);
+    sections.forEach(function (s, i) {
+      s.chip = chips[i].btn;
       main.appendChild(s.node);
     });
     img.chip.hidden = true;
@@ -22822,10 +23086,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (M && !viewWho && !membersOn()) {
       var goB = el('button', { type: 'button', class: 'link-btn', text: '最初の総務を登録する' });
       goB.addEventListener('click', function () {
-        var ms = null;
-        sections.forEach(function (x) { if (x.key === 'members') ms = x; });
-        if (!ms) return;
-        if (isWide()) { showTab('members'); focusEl(ms.tab); } else { ms.node.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' }); focusEl(ms.head); }
+        goSec('members');
       });
       bootNote = el('p', { class: 'adm-bootnote' }, [el('span', { text: 'メンバーがまだ登録されていません。' }), goB]);
       main.insertBefore(bootNote, (whoRow || toc).nextSibling);
@@ -22835,7 +23096,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     root.appendChild(main);
     var start = null;
     try { start = window.sessionStorage.getItem(TAB_KEY); } catch (e) { start = null; }
-    showTab(start || sections[0].key);
+    showTab(start || firstTab());
     // (the bar and the GitHub box are new: they are put in their place for the layout of now)
     wideNow = null;
     placeAll();
@@ -23048,7 +23309,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       if (flash && M && M.loggedIn()) {
         var fl = flash;
         flash = null;
-        sections.forEach(function (x) { if (x.key === fl.key && x.flash) { if (isWide()) showTab(x.key); x.flash(fl.text); } });
+        sections.forEach(function (x) { if (x.key === fl.key && x.flash) { showTab(x.key); x.flash(fl.text); } });
       }
       return;
     }
@@ -23095,16 +23356,17 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     }
   }
 
-  // the trial: 「役割を試す」, the role the view is built for (総務, サブリーダー, or 企画責任者 of one project)
+  // the trial: 「役割を試す」, the role the view is built for (総務, a section's サブリーダー, or 企画責任者 of one project)
   var roleSels = [];
   function roleValue() { var r = SB.role(); return r.role === '企画責任者' ? 'proj:' + r.projectId : r.role; }
   function roleTool(box) {
     var id = 'sbx-role-' + (roleSels.length + 1);
-    var sel = el('select', { id: id, class: 'adm-input adm-select sbx-role' }, [
-      el('option', { value: '総務', text: '総務' }),
-      el('option', { value: 'サブリーダー', text: 'サブリーダー' }),
+    // (the サブリーダー of before the sections: offered only while it is the role kept from an earlier visit)
+    var sbChoices = RL.choices.filter(function (c) { return c !== 'proj'; });
+    if (roleValue() === RL.word('sub')) sbChoices.push('sub');
+    var sel = el('select', { id: id, class: 'adm-input adm-select sbx-role' }, sbChoices.map(function (c) { return el('option', { value: RL.word(c), text: RL.word(c) }); }).concat([
       el('optgroup', { label: '企画責任者（担当の企画）' }, F.projects.map(function (p) { return el('option', { value: 'proj:' + p.id, text: pname(p) }); }))
-    ]);
+    ]));
     sel.value = roleValue();
     sel.addEventListener('change', function () {
       var v = sel.value, r = v.indexOf('proj:') === 0 ? SB.setRole({ role: '企画責任者', projectId: v.slice(5) }) : SB.setRole({ role: v });
@@ -23116,7 +23378,12 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   // a new role (this tab or another): the view is built again for it, on the same tab
   if (SB) SB.listen(function (ev) {
     if (ev.type !== 'role' || !root) return;
-    roleSels.forEach(function (x) { x.value = roleValue(); });
+    roleSels.forEach(function (x) {
+      // (the サブリーダー of before the sections goes once another role is chosen)
+      var o = x.querySelector('option[value="' + RL.word('sub') + '"]');
+      if (o && roleValue() !== RL.word('sub')) x.removeChild(o);
+      x.value = roleValue();
+    });
     syncHead();
     if (access !== 'admin' || !main) return;
     var keep = curTab;

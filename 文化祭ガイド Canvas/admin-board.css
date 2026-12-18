@@ -52,6 +52,12 @@
 /* ---- the list: rows under hairlines; the chosen one has a bar at its left (not a box) */
 .bd-list { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--adm-rule); }
 .bd-none { padding: 14px 4px; font-size: 14px; color: var(--ink-2); }
+/* a section's サブリーダー: 全体あて and their section's 業務連絡, as two groups with their numbers */
+.bd-grp { padding: 14px 4px 6px; border-bottom: 1px solid var(--adm-rule); }
+.bd-grp:not(:first-child) { margin-top: 10px; }
+.bd-grp-h { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+.bd-grp-n { font-size: 13px; font-weight: 400; color: var(--ink-2); }
+.bd-grp-none { padding: 8px 4px; }
 .bd-row {
   position: relative; display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; column-gap: 6px; row-gap: 3px; align-items: baseline;
   width: 100%; min-height: 44px; padding: 10px 6px 11px 4px; border: 0; border-bottom: 1px solid var(--line-2); border-radius: 0; background: none;

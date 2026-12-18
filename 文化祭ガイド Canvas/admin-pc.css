@@ -666,7 +666,7 @@
 .adm-mtable { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; line-height: 1.5; }
 .adm-mtable th { text-align: left; font-weight: 700; padding: 6px 8px; border-bottom: 2px solid var(--ink); }
 .adm-mtable td { padding: 10px 8px; border-bottom: 1px solid var(--line-2); vertical-align: top; overflow-wrap: anywhere; }
-.adm-mc-name { width: 15%; } .adm-mc-id { width: 12%; } .adm-mc-org { width: 13%; } .adm-mc-role { width: 14%; } .adm-mc-proj { width: 21%; } .adm-mc-ops { width: 25%; }
+.adm-mc-name { width: 14%; } .adm-mc-id { width: 12%; } .adm-mc-org { width: 11%; } .adm-mc-role { width: 22%; } .adm-mc-proj { width: 18%; } .adm-mc-ops { width: 23%; }
 .adm-mid { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; }
 .adm-mfirst, .adm-mwarn { display: block; font-size: 12.5px; font-weight: 400; color: var(--ink-2); }
 .adm-mwarn { font-weight: 700; color: var(--accent-ink); }
@@ -691,7 +691,7 @@
 .adm-madd-go .btn { min-height: 44px; }
 .btn.adm-addbtn { min-width: 120px; font-weight: 700; }
 .adm-pc .adm-madd {
-  display: grid; grid-template-columns: minmax(0, 15fr) minmax(0, 12fr) minmax(0, 13fr) minmax(0, 14fr) minmax(0, 21fr) minmax(0, 25fr);
+  display: grid; grid-template-columns: minmax(0, 13fr) minmax(0, 11fr) minmax(0, 10fr) minmax(0, 25fr) minmax(0, 20fr) minmax(0, 21fr);
   column-gap: 16px; row-gap: 14px; align-items: start;
 }
 .adm-pc .adm-madd > * { min-width: 0; }
@@ -736,3 +736,14 @@
 .adm-pc .adm-fmtpv-narrow { display: none; }
 /* (a preview's search, with its label for screen readers only: a little room under the page title) */
 .adm-pfind > .vh:first-child + .adm-search { margin-top: 12px; }
+
+/* ======== the phone: the chips at the top are tabs (admin.js showTab). The chosen section alone shows, its chip filled
+   in Prussian blue as the PC's tabs; no hairline above it unless the GitHub copy's panel stands over it. */
+.adm:not(.adm-pc) .adm-main > .adm-sec.adm-off { display: none; }
+.adm:not(.adm-pc) .adm-main > .adm-sec ~ .adm-sec { border-top: 0; }
+.adm:not(.adm-pc) .adm-main > .agh-panel ~ .adm-sec { border-top: 1px solid var(--line-2); }
+.adm-toc .chip[aria-selected="true"] { background: var(--adm-key); border-color: var(--adm-key); color: var(--adm-on); }
+.adm-toc .chip[aria-selected="true"] .bd-badge::before { box-shadow: 0 0 0 1.5px var(--adm-on); }
+@media (forced-colors: active) {
+  .adm-toc .chip[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+}

@@ -419,7 +419,7 @@
     ].concat(members ? [
       '管理画面に入れるのは、メンバーに登録された人だけです。メンバーは総務が追加します。',
       'メンバーの一覧と GitHub のトークンは、メンバーのパスワードで開ける形に暗号化して、リポジトリ（live/members.json）に保存しています。リポジトリは公開されているため、パスワードは8文字以上の推測されにくいものにしてください。',
-      '権限（総務・サブリーダー・企画責任者）による制限は、この管理画面が守るものです。メンバー全員が同じ GitHub のトークンで保存するため、技術的には、どのメンバーもすべての内容（メンバーの一覧も）を書き換えられます。',
+      '権限（総務・各セクションのサブリーダー・企画責任者。技術セクションサブリーダーは総務と同じ権限）による制限は、この管理画面が守るものです。メンバー全員が同じ GitHub のトークンで保存するため、技術的には、どのメンバーもすべての内容（メンバーの一覧も）を書き換えられます。',
       'git の履歴には、メンバーの一覧の古い版が残ります。最初のパスワードや再設定の前のパスワードは、本人が変えた後も、古い版を開いて、その時のトークンを読み取れます。メンバーを削除したとき、パスワードを再設定したとき、全員が最初のパスワードを変えたときは、トークンを差し替えてください。',
       'トークンを差し替えるときは、先に GitHub で古いトークンを削除し、そのあと新しいトークンを登録します（古いトークンがまだ使える間は、登録できません）。',
       'メンバーを削除したり、パスワードを再設定したりしても、その人がすでに開いている画面からは、最大3分ほど保存できることがあります。',
@@ -434,7 +434,7 @@
   }
 
   /* ================================================================ the members (live/members.json) */
-  var ROLE_OK = { soumu: 1, sub: 1, proj: 1 }, WHY_OK = { del: 1, reset: 1 };
+  var RL = L.roles, WHY_OK = { del: 1, reset: 1 };
   var MSG_WRONG = 'ログインIDかパスワードが違います。';
   var MSG_BACK = 'メンバーの一覧が古い版に戻されています。総務に連絡してください。';
   var CHECK_MS = (window.__LIVE_TEST && window.__LIVE_TEST.mbCheckMs > 0) ? window.__LIVE_TEST.mbCheckMs : 180000;
@@ -443,7 +443,7 @@
   function str(v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; }
   function nowIso() { return new Date().toISOString(); }
   function cleanMember(m) {
-    if (!isObj(m) || typeof m.e !== 'string' || !ROLE_OK[m.role]) return null;
+    if (!isObj(m) || typeof m.e !== 'string' || !RL.ok(m.role)) return null;
     var login = MC.normId(m.login);
     if (!login) return null;
     var ps = m.role === 'proj' && Array.isArray(m.projects) ? m.projects.filter(function (pid) { return typeof pid === 'string' && !!G.projById[pid]; }).slice(0, 10) : [];
@@ -468,7 +468,8 @@
   function metaOut(st) { return { members: st.members, rotate: st.rotate, rotateWhy: st.rotate ? st.rotateWhy : [], handedAt: st.handedAt, tokenAt: st.tokenAt, at: nowIso() }; }
   function copyM(m) { var c = {}; for (var k in m) c[k] = Array.isArray(m[k]) ? m[k].slice() : m[k]; return c; }
   function find(list, e) { for (var i = 0; i < list.length; i++) if (list[i].e === e) return list[i]; return null; }
-  function soumuCount(list) { return list.filter(function (m) { return m.role === 'soumu'; }).length; }
+  // (総務 and 技術セクションサブリーダー: both may manage the members)
+  function soumuCount(list) { return list.filter(function (m) { return RL.soumuLike(m.role); }).length; }
   function tellM(ev) { mb.fns.slice().forEach(function (fn) { try { fn(ev); } catch (e) { window.setTimeout(function () { throw e; }, 0); } }); }
   function fail(code, message, outcome) { return { ok: false, outcome: outcome || 'failed', code: code, message: message }; }
 
@@ -548,7 +549,7 @@
       if (!r.ok) {
         if (r.code !== 'wrong' && r.outcome !== 'denied') { GH.forget(); return fail('offline', r.message); }
         // a token GitHub no longer takes: 総務 gets in, to register a new one; anyone else is told to ask 総務
-        if (m.role !== 'soumu') { GH.forget(); return fail('token', '登録されている GitHub のトークンが使えないため、いまは保存できません。総務に連絡してください。'); }
+        if (!RL.soumuLike(m.role)) { GH.forget(); return fail('token', '登録されている GitHub のトークンが使えないため、いまは保存できません。総務に連絡してください。'); }
         GH.forget();
         sess.tokenBad = true;
         // (the newest list this page can read without a token: GitHub Pages' copy, which is checked for an older version)
@@ -656,9 +657,9 @@
     st.rotate = nowIso();
     if (st.rotateWhy.indexOf(why) < 0) st.rotateWhy = st.rotateWhy.concat([why]);
   }
-  function needSoumu() { return role() === 'soumu' ? null : Promise.reject(fail('role', 'メンバーを管理する権限がありません。', 'denied')); }
+  function needSoumu() { return RL.soumuLike(role()) ? null : Promise.reject(fail('role', 'メンバーを管理する権限がありません。', 'denied')); }
   function record(rec) {
-    return { name: str(rec.name, 40), org: str(rec.org, 40), role: ROLE_OK[rec.role] ? rec.role : 'sub', projects: rec.role === 'proj' ? (rec.projects || []).slice(0, 10) : [] };
+    return { name: str(rec.name, 40), org: str(rec.org, 40), role: RL.ok(rec.role) ? rec.role : 'sub', projects: rec.role === 'proj' ? (rec.projects || []).slice(0, 10) : [] };
   }
   function add(rec, pw) {
     var no = needSoumu();
@@ -684,7 +685,7 @@
     return mutate(function (st) {
       var m = find(st.members, e);
       if (!m) throw fail('gone', 'このメンバーは、ほかの端末で削除されています。', 'failed');
-      if (m.role === 'soumu' && r0.role !== 'soumu' && soumuCount(st.members) <= 1) throw fail('last', '総務が1人だけのため、権限を変えられません。', 'invalid');
+      if (RL.soumuLike(m.role) && !RL.soumuLike(r0.role) && soumuCount(st.members) <= 1) throw fail('last', '総務が1人だけのため、権限を変えられません。', 'invalid');
       m.name = r0.name; m.org = r0.org; m.role = r0.role; m.projects = r0.projects; m.at = nowIso();
     }, '管理画面: メンバーの一覧を更新');
   }
@@ -714,7 +715,7 @@
     return mutate(function (st) {
       var m = find(st.members, e);
       if (!m) return;
-      if (m.role === 'soumu' && soumuCount(st.members) <= 1) throw fail('last', '総務が1人だけのため、削除できません。先に別の総務を追加してください。', 'invalid');
+      if (RL.soumuLike(m.role) && soumuCount(st.members) <= 1) throw fail('last', '総務が1人だけのため、削除できません。先に別の総務を追加してください。', 'invalid');
       st.members = st.members.filter(function (x) { return x.e !== e; });
       st.entries = st.entries.filter(function (x) { return x.e !== e; });
       // the member who goes has seen the token: it stays marked until 総務 registers a new one
@@ -847,16 +848,16 @@
     me: me,
     list: function () {
       if (!mb.sess) return [];
-      return role() === 'soumu' ? mb.sess.meta.members.map(copyM) : [me()];
+      return RL.soumuLike(role()) ? mb.sess.meta.members.map(copyM) : [me()];
     },
     loggedIn: function () { return !!mb.sess; },
     mustChange: function () { var m = me(); return !!(m && m.mustChange); },
     login: login, lock: lock, bootstrap: bootstrap, add: add, update: update, reset: reset, remove: remove, changeOwn: changeOwn,
     // (総務) the token to replace: { at, why: ['del' | 'reset'] } or null
-    rotate: function () { return mb.sess && role() === 'soumu' && mb.sess.meta.rotate ? { at: mb.sess.meta.rotate, why: mb.sess.meta.rotateWhy.slice() } : null; },
+    rotate: function () { return mb.sess && RL.soumuLike(role()) && mb.sess.meta.rotate ? { at: mb.sess.meta.rotate, why: mb.sess.meta.rotateWhy.slice() } : null; },
     // (総務) a password handed to a member since the token was registered: { all: everyone has chosen their own now } or null
     handed: function () {
-      var mt = mb.sess && role() === 'soumu' ? mb.sess.meta : null;
+      var mt = mb.sess && RL.soumuLike(role()) ? mb.sess.meta : null;
       if (!mt || !mt.handedAt || (mt.tokenAt && mt.tokenAt >= mt.handedAt)) return null;
       return { all: mt.members.every(function (m) { return !m.mustChange; }) };
     },

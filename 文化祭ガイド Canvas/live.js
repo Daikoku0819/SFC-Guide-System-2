@@ -79,6 +79,10 @@
                                    sharing levels only; on GitHub every member saves with the same token). It keeps the
                                    view's own controls to the 権限; it cannot stop a member who calls the store from the
                                    browser's developer tools (LIVE.limitTo(null) is one call away).
+    LIVE.roles                     the 権限 of the members: choices (ids, in order), ok(r), word(r), order(r),
+                                   soumuLike(r) (総務 and 技術セクションサブリーダー: the same 権限), staff(r) (not
+                                   企画責任者), section(r) (a サブリーダー's section, '' if none: 依頼元 on the board).
+                                   'sub' (the サブリーダー of before the sections) stays valid, never offered
     LIVE.isOwner()                 Promise<boolean>: user.isOwner()
     LIVE.roster (the platform only; null elsewhere): the members of the admin view, members/<id>, which the declared
                                    rule { path: "members", read: "admin", write: "admin" } keeps from everyone below Editor.
@@ -98,10 +102,13 @@
                                    subscription goes on). Collections: bdmsg, bdhelp, bdqa, bdqok; documents bdseen/<member>,
                                    bdqseen/<member>. In the trial: this browser's localStorage (window.SANDBOX), never the platform
     get(path)                      Promise<body|null>
-    set(path, body) / update(path, fields, full) / remove(path, was)   Promise; LIVE.limitTo's function is asked with the
-                                   path and what the document becomes (full; null for a removal, and then was: what it is now); one write at a time per document; over
+    set(path, body) / update(path, fields, full, { was }) / remove(path, was)   Promise; LIVE.limitTo's function is asked with the
+                                   path and what the document becomes (full; null for a removal), and was: what it is now
+                                   (a removal; an update given it); one write at a time per document; over
                                    200 KiB of JSON: refused (outcome 'too_large'); an update of a document that is gone:
-                                   outcome 'gone' ('このスレッドは削除されました。'), the board stays writable
+                                   outcome 'gone' ('このスレッドは削除されました。'), the board stays writable. A thread
+                                   deleted on the board is kept as a record (del: { by, at }); an update of it is refused
+                                   as 'gone'. A thread's write is asked again with the document as stored (was: that)
     update(path, fields, full, { slack: true })   the same, allowed up to 250 KiB (a small note on a full thread)
     bytes(o)                       the length of o's JSON in UTF-8 bytes
     merge(a, b)                    the platform's update() merge (nested objects merge, the rest replaces)
@@ -1027,12 +1034,42 @@
   function roleRefusal(verb) { return { outcome: 'denied', code: 'role', message: 'この内容を' + (verb === '削除' ? '削除' : '変更') + 'する権限がありません。' }; }
 
   /* ---------------------------------------------------------------- the members (the platform only) */
-  var MEMBER_ID = /^m[a-z0-9]{12}$/, ROLES = { soumu: 1, sub: 1, proj: 1 };
+  // the 権限 of a member (LIVE.roles): 総務, a サブリーダー of one of the five sections, 企画責任者. 技術セクション's
+  // サブリーダー has everything 総務 has (soumuLike). 'sub': the サブリーダー of before the sections (no section yet; as
+  // before: a サブリーダー's 権限, 依頼元 free); kept readable, never offered as a choice.
+  var ROLE_DEFS = [
+    { id: 'soumu', word: '総務', sec: '' },
+    { id: 'sl-gen', word: '一般セクションサブリーダー', sec: '一般セクション' },
+    { id: 'sl-fac', word: '施設セクションサブリーダー', sec: '施設セクション' },
+    { id: 'sl-stage', word: 'ステージセクションサブリーダー', sec: 'ステージセクション' },
+    { id: 'sl-media', word: 'メディアセクションサブリーダー', sec: 'メディアセクション' },
+    { id: 'sl-tech', word: '技術セクションサブリーダー', sec: '技術セクション' },
+    { id: 'proj', word: '企画責任者', sec: '' },
+    { id: 'sub', word: 'サブリーダー（セクション未設定）', sec: '' }
+  ];
+  var ROLE_BY = {};
+  ROLE_DEFS.forEach(function (r, i) { ROLE_BY[r.id] = { word: r.word, sec: r.sec, order: i }; });
+  function roleOk(r) { return typeof r === 'string' && ROLE_BY.hasOwnProperty(r); }
+  function soumuLike(r) { return r === 'soumu' || r === 'sl-tech'; }
+  var ROLES = {
+    // the ones a member may be given, in this order
+    choices: ROLE_DEFS.filter(function (r) { return r.id !== 'sub'; }).map(function (r) { return r.id; }),
+    ok: roleOk,
+    word: function (r) { return roleOk(r) ? ROLE_BY[r].word : ''; },
+    order: function (r) { return roleOk(r) ? ROLE_BY[r].order : 99; },
+    // everything 総務 may do (メンバー, the board's 総務 tools, …): 総務 and 技術セクションサブリーダー
+    soumuLike: soumuLike,
+    // a member of the festival committee (not a 企画責任者): 総務 and every サブリーダー
+    staff: function (r) { return roleOk(r) && r !== 'proj'; },
+    // the section a サブリーダー is fixed to on the board (依頼元): '' for 総務-like roles, 企画責任者 and the old 'sub'
+    section: function (r) { return roleOk(r) && !soumuLike(r) ? ROLE_BY[r].sec : ''; }
+  };
+  var MEMBER_ID = /^m[a-z0-9]{12}$/;
   var PW_HASH = /^pbkdf2-sha256\$\d{6,7}\$[A-Za-z0-9+\/]{22}==\$[A-Za-z0-9+\/]{43}=$/;
   function memberBody(id, b) {
     if (!MEMBER_ID.test(String(id)) || !isObj(b)) return null;
     var login = typeof b.login === 'string' && /^[a-z0-9._-]{3,32}$/.test(b.login) ? b.login : BAD;
-    var role = typeof b.role === 'string' && ROLES[b.role] ? b.role : BAD;
+    var role = roleOk(b.role) ? b.role : BAD;
     var ps = Array.isArray(b.projects) && b.projects.length <= 10 && b.projects.every(function (x) { return typeof x === 'string' && x.length <= 64; })
       ? b.projects.filter(known) : BAD;
     if (role === 'proj' && ps !== BAD && !ps.length) ps = BAD;
@@ -1216,11 +1253,25 @@
      the whole document it would become), one write at a time per document, and refused past 200 KiB of JSON. */
   var BD_COL = /^(?:bdmsg|bdhelp|bdqa|bdqok|bdseen|bdqseen)$/;
   var BD_DOC = /^(?:bdmsg|bdhelp|bdqa|bdqok|bdseen|bdqseen)\/[A-Za-z0-9_-]{1,64}$/;
+  var BD_THREAD = /^(?:bdmsg|bdhelp|bdqa)\//;
   var BD_MAX = 200 * 1024;
   // (a small write that may go a little past BD_MAX, under the store's own 256 KiB: the note of an old thread that a
   // new one goes on from, 「続きのスレッドを立てる」)
   var BD_SLACK = 250 * 1024;
   var bdQueues = Object.create(null);
+  // the deletion of a thread (del only, a small record): not refused for its size, or a thread grown long could not be
+  // deleted (the store's own 256 KiB is still well above BD_SLACK)
+  function bdDelOnly(kind, path, body) {
+    if (kind !== 'update' || !BD_THREAD.test(path) || !isObj(body) || !isObj(body.del)) return false;
+    for (var k in body) if (k !== 'del') return false;
+    return true;
+  }
+  // a thread's write asked again of LIVE.limitTo's function with the document as stored now (was: now)
+  function recheck(kind, path, body, now) {
+    if (!BD_THREAD.test(path)) return true;
+    var after = kind === 'remove' ? null : kind === 'set' || !now ? body : bdMerge(now, body);
+    return allowed(path, after, now);
+  }
   function bdSandbox() { return SANDBOX_ON && window.SANDBOX && window.SANDBOX.on === true ? window.SANDBOX : null; }
   function bdBytes(o) { try { return unescape(encodeURIComponent(JSON.stringify(o))).length; } catch (e) { return Infinity; } }
   function bdClone(o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); }
@@ -1312,7 +1363,8 @@
     if (emitting) return Promise.reject(failure('failed', 'from_callback', verb));
     var after = kind === 'remove' ? null : kind === 'set' ? body : full;
     if (!allowed(path, after, was)) return Promise.reject(roleRefusal(verb));
-    if (after && bdBytes(after) > (slack ? BD_SLACK : BD_MAX)) return Promise.reject(bdFail('too_large', 'too_large', 'このスレッドは長くなったため、これ以上書き込めません。新しいスレッドを立ててください。'));
+    var delOnly = bdDelOnly(kind, path, body);
+    if (after && !delOnly && bdBytes(after) > (slack ? BD_SLACK : BD_MAX)) return Promise.reject(bdFail('too_large', 'too_large', 'このスレッドは長くなったため、これ以上書き込めません。新しいスレッドを立ててください。'));
     var sb = bdSandbox();
     if (!sb && !hasPlatform) return Promise.reject(failure('offline', 'no_store', verb));
     if (!sb && readOnly) return Promise.reject(failure('denied', 'read_only', verb));
@@ -1320,9 +1372,12 @@
     var p = q.then(function () {
       if (sb) {
         var key = 'bd/' + path, cur = sb.get(key), r;
-        if (kind === 'remove') { sb.remove(key); return { ok: true }; }
         if (kind === 'update' && !isObj(cur)) throw bdFail('gone', 'gone', BD_GONE);
-        r = sb.set(key, kind === 'set' ? bdClone(body) : bdMerge(cur, body));
+        // (a thread deleted meanwhile is kept as a record, del: no more writes to it)
+        if (kind === 'update' && BD_THREAD.test(path) && isObj(cur.del)) throw bdFail('gone', 'gone', BD_GONE);
+        if (!recheck(kind, path, body, isObj(cur) ? cur : null)) throw roleRefusal(verb);
+        if (kind === 'remove') { sb.remove(key); return { ok: true }; }
+        r = sb.set(key, kind === 'set' ? bdClone(body) : bdMerge(cur, body), delOnly ? 4096 : 0);
         if (!r.ok) throw r.outcome === 'too_large' ? bdFail('too_large', 'too_large', 'このスレッドは長くなったため、これ以上書き込めません。新しいスレッドを立ててください。') : bdFail(r.outcome === 'quota' ? 'quota' : 'failed', r.outcome, r.message);
         return { ok: true };
       }
@@ -1330,7 +1385,15 @@
         if (!d) throw failure('offline', 'no_store', verb);
         var ref = d.doc(path);
         var go = function () { return kind === 'remove' ? ref.delete() : kind === 'set' ? ref.set(bdClone(body)) : ref.update(bdClone(body)); };
-        return Promise.resolve(go()).then(null, function (e) {
+        // (a thread: asked again with the document as it is now, not as the caller says it was: a deletion, its record
+        // and the 送信先 are decided on what is stored)
+        var first = !BD_THREAD.test(path) ? Promise.resolve() : Promise.resolve(ref.get()).then(function (s) {
+          var now = s && s.exists ? s.data() : null;
+          if (kind === 'update' && (!isObj(now) || isObj(now.del))) throw bdFail('gone', 'gone', BD_GONE);
+          if (!recheck(kind, path, body, isObj(now) ? now : null)) throw roleRefusal(verb);
+        }, function () { /* not read: the write itself decides (the check above was made) */ });
+        return first.then(go).then(null, function (e) {
+          if (e && e.outcome) throw e;
           var code = e && e.code ? String(e.code) : 'unavailable';
           if (code === 'unavailable') return wait(300 + Math.random() * 700).then(go);
           throw e;
@@ -1354,7 +1417,8 @@
     watch: bdWatch,
     get: bdGet,
     set: function (path, body) { return bdWrite('set', path, body); },
-    update: function (path, fields, full, o) { return bdWrite('update', path, fields, full, null, !!(o && o.slack)); },
+    // (o.was: the document as the caller last read it; LIVE.limitTo's function is asked with it, as for a removal)
+    update: function (path, fields, full, o) { return bdWrite('update', path, fields, full, o && isObj(o.was) ? o.was : null, !!(o && o.slack)); },
     remove: function (path, was) { return bdWrite('remove', path, null, null, was); },
     merge: bdMerge,
     bytes: bdBytes
@@ -1432,6 +1496,7 @@
     },
     readOnly: function () { return readOnly; },
     limitTo: function (fn) { limit = typeof fn === 'function' ? fn : null; },
+    roles: ROLES,
     roster: hasPlatform ? {
       watch: function (fn) {
         rosterStart();

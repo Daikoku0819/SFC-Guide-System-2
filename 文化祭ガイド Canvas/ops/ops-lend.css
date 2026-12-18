@@ -1,0 +1,51 @@
+/* 文化祭ガイド Canvas 運営システム: 貸出の部品の見た目（貸出・返却、在庫、備品の申請）。ops.css の言葉づかいのまま。 */
+/*
+  Loaded by ops-mod-lend.js. Everything is named ops-lend-… and uses the tokens of ops.css (light and dark follow
+  them). No boxes with shadows; a state is never said by colour alone (the words carry a mark).
+*/
+.ops-lend-scan, .ops-lend-stock, .ops-lend-req { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ops-lend-wait { color: var(--ink-2); font-size: 15px; }
+
+/* － n ＋ */
+.ops .ops-lend-stepf { flex: none; }
+.ops-lend-step { display: flex; align-items: stretch; gap: 4px; }
+.ops .btn.ops-lend-pm { flex: none; min-width: 46px; padding: 0; font-size: 20px; line-height: 1; }
+.ops .adm-input.ops-lend-num { flex: none; width: 4.4em; min-width: 0; padding-left: 4px; padding-right: 4px; text-align: center; font-variant-numeric: tabular-nums; }
+.ops-lend-vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* the result of the last record: large, with its mark in the words */
+.ops-lend-res { padding: 10px 12px; border-left: 4px solid var(--line-2); background: var(--surface-2); font-size: 17px; font-weight: 700; line-height: 1.6; overflow-wrap: anywhere; }
+.ops-lend-res:empty { display: none; }
+.ops-lend-res.ok { border-left-color: var(--ops-ok); background: var(--ops-ok-w); }
+.ops-lend-res.warn { border-left-color: var(--ops-warn); background: var(--ops-warn-w); }
+.ops-lend-res.err { border-left-color: var(--ops-err); background: var(--ops-err-w); }
+.ops-lend-res.busy { font-weight: 400; color: var(--ink-2); }
+.ops-lend-offer:empty { display: none; }
+
+/* reading a code */
+.ops-lend-scanner { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ops-lend-video { display: block; width: 100%; max-width: 480px; max-height: 52vh; background: #000000; border-radius: var(--r-s); }
+.ops-lend-cam-msg:empty { display: none; }
+.ops .ops-lend-typed > .btn { flex: none; }
+
+/* a claim with its answer form */
+.ops-lend-card { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line-2); min-width: 0; }
+.ops-lend-card > .ops-row-t { font-size: 16px; }
+.ops-lend-ans { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ops-lend-strong { font-weight: 700; color: var(--ink); font-size: 15px; }
+
+/* tables */
+.ops-lend-code { font-size: 12.5px; color: var(--ink-2); font-weight: 400; }
+.ops-lend-cell { display: inline-block; min-width: 7em; max-width: 24em; white-space: normal; }
+.ops-table th[scope="row"] { font-weight: 700; }
+
+/* the sheet of labels on the screen: paper, black on white in both themes */
+.ops-lend-labels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 10px; }
+.ops .ops-lend-label { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; padding: 8px 6px; background: #ffffff; color: #000000; border: 1px dashed #777777; min-width: 0; }
+.ops-lend-label figcaption { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; }
+.ops-lend-label-n { font-size: 13.5px; font-weight: 700; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
+.ops-lend-label-c { font-size: 12.5px; line-height: 1.3; font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .03em; }
+
+@media print {
+  .ops-lend-scanner, .ops-lend-offer { display: none !important; }
+}

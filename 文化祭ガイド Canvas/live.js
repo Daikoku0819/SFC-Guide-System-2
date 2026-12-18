@@ -102,6 +102,8 @@
                                    path and what the document becomes (full; null for a removal, and then was: what it is now); one write at a time per document; over
                                    200 KiB of JSON: refused (outcome 'too_large'); an update of a document that is gone:
                                    outcome 'gone' ('このスレッドは削除されました。'), the board stays writable
+    update(path, fields, full, { slack: true })   the same, allowed up to 250 KiB (a small note on a full thread)
+    bytes(o)                       the length of o's JSON in UTF-8 bytes
     merge(a, b)                    the platform's update() merge (nested objects merge, the rest replaces)
 
   ADMIN HELPERS (the image editor — file input, square crop, canvas, encoding — and every control live in admin.js)
@@ -1215,6 +1217,9 @@
   var BD_COL = /^(?:bdmsg|bdhelp|bdqa|bdqok|bdseen|bdqseen)$/;
   var BD_DOC = /^(?:bdmsg|bdhelp|bdqa|bdqok|bdseen|bdqseen)\/[A-Za-z0-9_-]{1,64}$/;
   var BD_MAX = 200 * 1024;
+  // (a small write that may go a little past BD_MAX, under the store's own 256 KiB: the note of an old thread that a
+  // new one goes on from, 「続きのスレッドを立てる」)
+  var BD_SLACK = 250 * 1024;
   var bdQueues = Object.create(null);
   function bdSandbox() { return SANDBOX_ON && window.SANDBOX && window.SANDBOX.on === true ? window.SANDBOX : null; }
   function bdBytes(o) { try { return unescape(encodeURIComponent(JSON.stringify(o))).length; } catch (e) { return Infinity; } }
@@ -1301,13 +1306,13 @@
   }
   // kind: 'set' (body: the whole document), 'update' (body: the fields that change; full: what the document becomes),
   // 'remove'
-  function bdWrite(kind, path, body, full, was) {
+  function bdWrite(kind, path, body, full, was, slack) {
     var verb = kind === 'remove' ? '削除' : '保存';
     if (!BD_DOC.test(String(path))) return Promise.reject(failure('invalid', 'invalid_path', verb));
     if (emitting) return Promise.reject(failure('failed', 'from_callback', verb));
     var after = kind === 'remove' ? null : kind === 'set' ? body : full;
     if (!allowed(path, after, was)) return Promise.reject(roleRefusal(verb));
-    if (after && bdBytes(after) > BD_MAX) return Promise.reject(bdFail('too_large', 'too_large', 'このスレッドは長くなったため、これ以上書き込めません。新しいスレッドを立ててください。'));
+    if (after && bdBytes(after) > (slack ? BD_SLACK : BD_MAX)) return Promise.reject(bdFail('too_large', 'too_large', 'このスレッドは長くなったため、これ以上書き込めません。新しいスレッドを立ててください。'));
     var sb = bdSandbox();
     if (!sb && !hasPlatform) return Promise.reject(failure('offline', 'no_store', verb));
     if (!sb && readOnly) return Promise.reject(failure('denied', 'read_only', verb));
@@ -1318,7 +1323,7 @@
         if (kind === 'remove') { sb.remove(key); return { ok: true }; }
         if (kind === 'update' && !isObj(cur)) throw bdFail('gone', 'gone', BD_GONE);
         r = sb.set(key, kind === 'set' ? bdClone(body) : bdMerge(cur, body));
-        if (!r.ok) throw bdFail(r.outcome === 'quota' ? 'quota' : 'failed', r.outcome, r.message);
+        if (!r.ok) throw r.outcome === 'too_large' ? bdFail('too_large', 'too_large', 'このスレッドは長くなったため、これ以上書き込めません。新しいスレッドを立ててください。') : bdFail(r.outcome === 'quota' ? 'quota' : 'failed', r.outcome, r.message);
         return { ok: true };
       }
       return use('db').then(function (d) {
@@ -1349,7 +1354,7 @@
     watch: bdWatch,
     get: bdGet,
     set: function (path, body) { return bdWrite('set', path, body); },
-    update: function (path, fields, full) { return bdWrite('update', path, fields, full); },
+    update: function (path, fields, full, o) { return bdWrite('update', path, fields, full, null, !!(o && o.slack)); },
     remove: function (path, was) { return bdWrite('remove', path, null, null, was); },
     merge: bdMerge,
     bytes: bdBytes

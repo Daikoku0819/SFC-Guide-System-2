@@ -5570,6 +5570,15 @@
           layLayer(L, s);
           return s;
         },
+        // the place whose drawing on the copy holds the node n, or null (an owner that lets its copy be tapped: the
+        // 掲示板's 地図で選ぶ; the copy itself takes no tap)
+        placeAt: function (n) {
+          for (var k in built) {
+            var T = built[k].tap;
+            for (var id in T) for (var i = 0; i < T[id].length; i++) if (T[id][i] === n || T[id][i].contains(n)) return id;
+          }
+          return null;
+        },
         // the names of places have changed (a correction): the copy is built again at its next draw
         reset: function () {
           for (var k in built) { var i = copyLayers.indexOf(built[k]); if (i >= 0) copyLayers.splice(i, 1); }

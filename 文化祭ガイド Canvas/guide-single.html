@@ -4821,6 +4821,37 @@ svg.pict { fill: currentColor; stroke: none; }
   .bd-row[aria-current="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 
+/* ---- 行先を「地図で選ぶ」: a copy of the guide's map that can be tapped (admin-pc's svg.mapcopy takes no tap elsewhere) */
+.bd-mapwrap { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; }
+.bd-mapwrap .btn { min-height: 40px; }
+.bd-mapnote { margin: 0; }
+.bd-mapnote:empty { display: none; }
+.bd-mappick { display: flex; flex-direction: column; gap: 8px; align-self: stretch; }
+.bd-mappick[hidden] { display: none; }
+.bd-mapfl .adm-fbtn { min-height: 36px; padding: 0 12px; font-size: 13.5px; }
+.bd-mapstage { position: relative; height: 360px; overflow: hidden; background: var(--m-bg); border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
+.adm .bd-mapstage svg.mapcopy { pointer-events: auto; cursor: pointer; }
+.adm:not(.adm-pc) .bd-mapstage { height: 300px; }
+.adm:not(.adm-pc) .bd-mapwrap .btn, .adm:not(.adm-pc) .bd-mapfl .adm-fbtn { min-height: 44px; }
+
+/* ---- 続きのスレッド: the lines to the thread before and after, and the button on a full thread */
+.bd-chain { margin: 10px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.bd-cont { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 18px; padding-top: 12px; border-top: 2px solid var(--adm-rule); }
+.bd-cont p { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+.bd-cont .btn { min-height: 40px; }
+.adm:not(.adm-pc) .bd-cont .btn { min-height: 44px; }
+
+/* ---- a phone: the error right under the wrong field (as well as the summary under the buttons) */
+.bd-ferr { margin: 4px 0 0; font-size: 14px; font-weight: 700; }
+
+/* ---- the search box of the 全企画 list (どの企画の質問か) */
+.bd-pqrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0 8px; }
+.adm .bd-pql { margin: 0; padding: 0; border: 0; font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+.bd-pq { flex: 1 1 14em; max-width: 24em; min-height: 40px; }
+.bd-pqn { margin: 0; font-variant-numeric: tabular-nums; }
+.bd-pqn:empty { display: none; }
+.adm:not(.adm-pc) .bd-pq { min-height: 44px; max-width: none; }
+
 </style>
 </head>
 <body>
@@ -12355,6 +12386,15 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
           layLayer(L, s);
           return s;
         },
+        // the place whose drawing on the copy holds the node n, or null (an owner that lets its copy be tapped: the
+        // 掲示板's 地図で選ぶ; the copy itself takes no tap)
+        placeAt: function (n) {
+          for (var k in built) {
+            var T = built[k].tap;
+            for (var id in T) for (var i = 0; i < T[id].length; i++) if (T[id][i] === n || T[id][i].contains(n)) return id;
+          }
+          return null;
+        },
         // the names of places have changed (a correction): the copy is built again at its next draw
         reset: function () {
           for (var k in built) { var i = copyLayers.indexOf(built[k]); if (i >= 0) copyLayers.splice(i, 1); }
@@ -13208,6 +13248,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
                                    path and what the document becomes (full; null for a removal, and then was: what it is now); one write at a time per document; over
                                    200 KiB of JSON: refused (outcome 'too_large'); an update of a document that is gone:
                                    outcome 'gone' ('このスレッドは削除されました。'), the board stays writable
+    update(path, fields, full, { slack: true })   the same, allowed up to 250 KiB (a small note on a full thread)
+    bytes(o)                       the length of o's JSON in UTF-8 bytes
     merge(a, b)                    the platform's update() merge (nested objects merge, the rest replaces)
 
   ADMIN HELPERS (the image editor — file input, square crop, canvas, encoding — and every control live in admin.js)
@@ -14321,6 +14363,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   var BD_COL = /^(?:bdmsg|bdhelp|bdqa|bdqok|bdseen|bdqseen)$/;
   var BD_DOC = /^(?:bdmsg|bdhelp|bdqa|bdqok|bdseen|bdqseen)\/[A-Za-z0-9_-]{1,64}$/;
   var BD_MAX = 200 * 1024;
+  // (a small write that may go a little past BD_MAX, under the store's own 256 KiB: the note of an old thread that a
+  // new one goes on from, 「続きのスレッドを立てる」)
+  var BD_SLACK = 250 * 1024;
   var bdQueues = Object.create(null);
   function bdSandbox() { return SANDBOX_ON && window.SANDBOX && window.SANDBOX.on === true ? window.SANDBOX : null; }
   function bdBytes(o) { try { return unescape(encodeURIComponent(JSON.stringify(o))).length; } catch (e) { return Infinity; } }
@@ -14407,13 +14452,13 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   }
   // kind: 'set' (body: the whole document), 'update' (body: the fields that change; full: what the document becomes),
   // 'remove'
-  function bdWrite(kind, path, body, full, was) {
+  function bdWrite(kind, path, body, full, was, slack) {
     var verb = kind === 'remove' ? '削除' : '保存';
     if (!BD_DOC.test(String(path))) return Promise.reject(failure('invalid', 'invalid_path', verb));
     if (emitting) return Promise.reject(failure('failed', 'from_callback', verb));
     var after = kind === 'remove' ? null : kind === 'set' ? body : full;
     if (!allowed(path, after, was)) return Promise.reject(roleRefusal(verb));
-    if (after && bdBytes(after) > BD_MAX) return Promise.reject(bdFail('too_large', 'too_large', 'このスレッドは長くなったため、これ以上書き込めません。新しいスレッドを立ててください。'));
+    if (after && bdBytes(after) > (slack ? BD_SLACK : BD_MAX)) return Promise.reject(bdFail('too_large', 'too_large', 'このスレッドは長くなったため、これ以上書き込めません。新しいスレッドを立ててください。'));
     var sb = bdSandbox();
     if (!sb && !hasPlatform) return Promise.reject(failure('offline', 'no_store', verb));
     if (!sb && readOnly) return Promise.reject(failure('denied', 'read_only', verb));
@@ -14424,7 +14469,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         if (kind === 'remove') { sb.remove(key); return { ok: true }; }
         if (kind === 'update' && !isObj(cur)) throw bdFail('gone', 'gone', BD_GONE);
         r = sb.set(key, kind === 'set' ? bdClone(body) : bdMerge(cur, body));
-        if (!r.ok) throw bdFail(r.outcome === 'quota' ? 'quota' : 'failed', r.outcome, r.message);
+        if (!r.ok) throw r.outcome === 'too_large' ? bdFail('too_large', 'too_large', 'このスレッドは長くなったため、これ以上書き込めません。新しいスレッドを立ててください。') : bdFail(r.outcome === 'quota' ? 'quota' : 'failed', r.outcome, r.message);
         return { ok: true };
       }
       return use('db').then(function (d) {
@@ -14455,7 +14500,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     watch: bdWatch,
     get: bdGet,
     set: function (path, body) { return bdWrite('set', path, body); },
-    update: function (path, fields, full) { return bdWrite('update', path, fields, full); },
+    update: function (path, fields, full, o) { return bdWrite('update', path, fields, full, null, !!(o && o.slack)); },
     remove: function (path, was) { return bdWrite('remove', path, null, null, was); },
     merge: bdMerge,
     bytes: bdBytes
@@ -17352,6 +17397,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   var ROLE_WORD = { soumu: '総務', sub: 'サブリーダー', proj: '企画責任者' };
   var MARGIN = 15 * 60000;
   var MAX_SEEN = 1000, MAX_REPLIES = 100, MAX_HIST = 50;
+  // a thread near the store's limit (LIVE.board refuses a write past 200 KiB): 「続きのスレッドを立てる」 is offered
+  var NEAR_BYTES = 180 * 1024;
   // the festival committee's sections: 依頼元 of a help request, 送信先 of a 業務連絡 (besides 全体)
   var SECTIONS = ['一般セクション', '施設セクション', 'ステージセクション', 'メディアセクション', '技術セクション'];
   function toWord(to) { return to === 'all' ? '全体' : to; }
@@ -17375,8 +17422,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   function stamp(p) { return p ? { m: p.m, name: p.name } : null; }
 
   /* ---------------------------------------------------------------- what a reader keeps of a thread */
+  var TID = /^t[a-z0-9]{6,20}$/;
   function cleanThread(id, d, b) {
-    if (!isObj(d) || d.b !== b || !/^t[a-z0-9]{6,20}$/.test(id)) return null;
+    if (!isObj(d) || d.b !== b || !TID.test(id)) return null;
     var by = person(d.by, true), at = iso(d.at);
     if (!by || !at || typeof d.title !== 'string' || typeof d.body !== 'string') return null;
     var st = isObj(d.st) && BOARDS[b].st[d.st.v] ? { v: d.st.v, by: person(d.st.by), at: iso(d.st.at) } : { v: 'open', by: null, at: null };
@@ -17385,7 +17433,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       n: typeof d.n === 'number' && d.n >= 1 ? Math.floor(d.n) : 1, last: iso(d.last) || at,
       st: st, hist: [], mod: { pin: !!(isObj(d.mod) && d.mod.pin), lock: !!(isObj(d.mod) && d.mod.lock) },
       hid: isObj(d.hid) ? { by: person(d.hid.by), at: iso(d.hid.at) } : null, replies: [], help: null, qa: null, vis: null, qpid: null,
-      to: b === 'msg' ? (SECTIONS.indexOf(d.to) >= 0 ? d.to : 'all') : null
+      to: b === 'msg' ? (SECTIONS.indexOf(d.to) >= 0 ? d.to : 'all') : null,
+      // the thread this one goes on from, and the one that goes on from it (「続きのスレッドを立てる」)
+      prev: TID.test(d.prev) ? d.prev : null, next: TID.test(d.next) ? d.next : null
     };
     if (Array.isArray(d.hist)) d.hist.slice(-MAX_HIST).forEach(function (h) {
       if (isObj(h) && (BOARDS[b].st[h.v] || h.v === 'edit') && iso(h.at)) th.hist.push({ v: h.v, by: person(h.by), at: h.at });
@@ -17495,12 +17545,21 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     // query key -> true). Then nothing is written that would lose marks: the marks are read again first, and the record
     // is not made smaller (compact) while some threads are missing
     var seenErr = false, qFail = {};
+    // (a 総務 or サブリーダー who was a 企画責任者: their marks still in bdqseen, if the 総務's screen did not move them;
+    // read at the start, taken in, and the old document removed after the first save, DESIGN §4.1)
+    var oldSeen = null;
     // 【A-R11】the records only 総務 and サブリーダー write (bdqok/<tid>): what each of their writes on a 企画団体 question
     // is (who, and a hash of the text). A write in a 総務's or サブリーダー's name that does not match is shown as one that
     // cannot be checked (on claude.ai every 企画責任者 is an editor too: §16, so this only tells, it does not keep out)
     var okDocs = {}, okIn = false, okV = 0;
+    // what this screen wrote in those records (tid -> { t, r: { rid: entry }, x }), and the records being written back
+    // (healing: tid -> true): two first writes at once each make the record with set, and the later one drops the other's
+    // entry. The author's own screen writes its missing entry back on its next action, as an update (merged: never a
+    // set), and only an entry it wrote itself whose text is still the thread's (DESIGN §4.3)
+    var okMine = {}, healing = {};
     var ready = false, known = null, fresh = 0, loadErr = '';
-    var cur = { b: boards[0], tid: null, mode: 'list', st: 'all', tag: 'all', to: 'all', q: '' };
+    var cur = { b: boards[0], tid: null, mode: 'list', st: 'all', tag: 'all', to: 'all', q: '', fkey: null };
+    var full = {};                                      // tid -> a write was refused as too large
     var forms = {}, replies = {};
     var sound = soundPref();
 
@@ -17589,14 +17648,37 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     function okPut(tid, qpid, fields) {
       if (!staff) return Promise.resolve(null);
       var path0 = 'bdqok/' + tid, was = okDocs[tid];
+      var kept = function (res) { okMine[tid] = LB.merge(okMine[tid] || {}, fields); return res; };
       var fresh0 = function () {
         var d = LB.merge({ v: 1, qpid: qpid, t: null, r: {}, x: {} }, fields);
-        return LB.set(path0, d).then(function (res) { okDocs[tid] = d; okV++; return res; });
+        return LB.set(path0, d).then(function (res) { okDocs[tid] = d; okV++; return kept(res); });
       };
       if (!isObj(was)) return fresh0();
       var full = LB.merge(was, fields);
-      return LB.update(path0, fields, full).then(function (res) { okDocs[tid] = LB.merge(okDocs[tid] || was, fields); okV++; return res; },
+      return LB.update(path0, fields, full).then(function (res) { okDocs[tid] = LB.merge(okDocs[tid] || was, fields); okV++; return kept(res); },
         function (e) { if (e && e.outcome === 'gone') return fresh0(); throw e; });
+    }
+    // the entries this screen wrote that its record has lost (a race of two first writes), written back: an update of
+    // those entries only. An entry is written back only while the thread still holds the text it was made for (and a
+    // hidden one, x, always: it only hides). Called on the member's actions (saveSeen), never from a subscription
+    function healOk() {
+      if (!staff || !okIn) return;
+      Object.keys(okMine).forEach(function (tid) {
+        var th = store.qa[tid], mineR = okMine[tid], rec = isObj(okDocs[tid]) ? okDocs[tid] : null;
+        if (!th || healing[tid]) return;
+        var miss = {}, n = 0, rr = rec && isObj(rec.r) ? rec.r : {}, rx = rec && isObj(rec.x) ? rec.x : {};
+        var same = function (a, b) { return isObj(a) && isObj(b) && a.m === b.m && a.h === b.h; };
+        if (isObj(mineR.t) && !same(rec && rec.t, mineR.t) && th.by.m === who.m && !th.hid && thHash(th.title, th.body) === mineR.t.h) { miss.t = mineR.t; n++; }
+        if (isObj(mineR.r)) Object.keys(mineR.r).forEach(function (rid) {
+          var e = mineR.r[rid], r = null;
+          th.replies.forEach(function (x) { if (x.id === rid) r = x; });
+          if (r && !r.del && r.by.m === who.m && textHash(r.body) === e.h && !same(rr[rid], e)) { miss.r = miss.r || {}; miss.r[rid] = e; n++; }
+        });
+        if (isObj(mineR.x)) Object.keys(mineR.x).forEach(function (k) { if (mineR.x[k] === true && rx[k] !== true) { miss.x = miss.x || {}; miss.x[k] = true; n++; } });
+        if (!n || !rec) return;
+        healing[tid] = true;
+        okPut(tid, th.qpid, miss).then(function () { delete healing[tid]; drawAll(); }, function () { delete healing[tid]; });
+      });
     }
     function okMe(h) { return { m: who.m, name: who.name, role: who.role, h: h }; }
     // the record first (a 企画団体 thread, by 総務 or サブリーダー), then the write
@@ -17654,6 +17736,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     }
     // written on the member's own actions only (never from a subscription or a timer)
     function saveSeen() {
+      healOk();
       if (!seenDirty || !ready) return;
       if (seenBusy) { seenAgain = true; return; }
       if (seenErr) {
@@ -17673,7 +17756,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       seenDirty = false;
       seenBusy = true;
       seen.at = new Date().toISOString();
-      LB.set(seenPath, { v: 1, base: seen.base, t: seen.t, at: seen.at }).then(null, function () { seenDirty = true; }).then(function () {
+      LB.set(seenPath, { v: 1, base: seen.base, t: seen.t, at: seen.at }).then(function () {
+        if (oldSeen) { var od = oldSeen; oldSeen = null; LB.remove('bdqseen/' + who.m, od).then(null, function () { /* left: no harm */ }); }
+      }, function () { seenDirty = true; }).then(function () {
         seenBusy = false;
         if (seenAgain) { seenAgain = false; saveSeen(); }
       });
@@ -17738,6 +17823,13 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         if (snap.live) okIn = true;
         changed();
       }, function (e, soft) { if (!soft) { okIn = true; okV++; } changed(); }));
+      if (staff) LB.get('bdqseen/' + who.m).then(function (d) {
+        if (!isObj(d)) return;
+        oldSeen = d;
+        takeSeen(d);
+        seenDirty = true;
+        changed();
+      }, function () { /* (none, or not read: nothing to move) */ });
       offs.push(LB.watch({ doc: seenPath }, function (snap) {
         if (snap.data) takeSeen(snap.data);
         if (snap.live) { seenIn = true; seenErr = false; }
@@ -18012,7 +18104,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     function drawRight() {
       split.classList.toggle('bd-open', cur.mode !== 'list');
       if (cur.mode === 'form' || cur.mode === 'edit') {
-        var f = cur.mode === 'form' ? forms['new:' + cur.b] : forms['edit:' + cur.tid];
+        var f = cur.mode === 'form' ? forms[cur.fkey || 'new:' + cur.b] : forms['edit:' + cur.tid];
         if (f && right.firstChild !== f.node) { K.clear(right); right.appendChild(f.node); }
         drawnKey = null;
         return;
@@ -18112,6 +18204,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         // (what an operation of the thread did: under its buttons, where it is seen, also on a phone)
         thMsg
       ];
+      if (th.prev) out.push(chainLine('前のスレッド: ', th.b, th.prev));
+      if (th.next) out.push(chainLine('続きのスレッド: ', th.b, th.next));
       if (!K.isWide() && canReply(th)) out.push(link('返信を書く', 'toreply', function () { var r = replies[th.id]; if (r) { r.field.input.scrollIntoView({ block: 'center' }); K.focusEl(r.field.input); } }));
       if (th.help) {
         var h = th.help;
@@ -18148,7 +18242,19 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       var shown2 = th.replies;
       out.push(el('h4', { class: 'adm-sub bd-rh', text: '返信 ' + shown2.filter(function (r) { return !r.del; }).length + '件' }));
       if (shown2.length) out.push(el('ol', { class: 'bd-replies' }, shown2.map(function (r, i) { return replyItem(th, r, i === shown2.length - 1); })));
+      if (isFull(th) && !th.next && canCont(th)) {
+        out.push(el('div', { class: 'bd-cont' }, [el('p', { text: full[th.id] || th.replies.length >= MAX_REPLIES ? 'このスレッドには、これ以上書き込めません。' : 'このスレッドは長くなりました。' }),
+          kbtn('続きのスレッドを立てる', 'cont', 'adm-small', function () { openForm(th); })]));
+      }
       return out;
+    }
+    // 「続きのスレッドを立てる」: a thread near the store's limit (or refused as too large, or at 100 replies)
+    function isFull(th) { return !!full[th.id] || th.replies.length >= MAX_REPLIES || LB.bytes(raw[path(th)]) >= NEAR_BYTES; }
+    function canCont(th) { return staff || (th.b === 'qa' && mine(th.qa.pid)); }
+    // a line that opens the thread before or after this one
+    function chainLine(label, b, tid) {
+      var t = store[b][tid];
+      return el('p', { class: 'bd-chain' }, [document.createTextNode(label), t ? link('「' + t.title + '」', 'chain-' + tid, function () { openThread(tid); }) : el('span', { text: '（見つからないスレッド）' })]);
     }
     function replyItem(th, r, isLast) {
       var acts = [];
@@ -18220,11 +18326,15 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       o = o || {};
       var base = raw[path(th)];
       if (o.bump) { fields.n = nOf(th) + 1; fields.last = nextLast(th); }
-      var full = LB.merge(base, fields);
-      return LB.update(path(th), fields, full).then(function (res) {
-        raw[path(th)] = full;
+      var whole = LB.merge(base, fields);
+      return LB.update(path(th), fields, whole, o.slack ? { slack: true } : null).then(function (res) {
+        // (another member's write may have come in while this one was on its way: what is kept is the newest copy with
+        // these fields merged in, as the store does, so their reply is not taken off the screen)
+        var now0 = raw[path(th)];
+        if (now0 && now0 !== base) whole = LB.merge(now0, fields);
+        raw[path(th)] = whole;
         // (one's own change is read)
-        var t2 = cleanThread(th.id, full, th.b);
+        var t2 = cleanThread(th.id, whole, th.b);
         if (t2) { store[th.b][th.id] = t2; seen.t[th.id] = nOf(t2); seenDirty = true; }
         return res;
       });
@@ -18237,6 +18347,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       cur.tid = null; cur.mode = 'list';
       say(listMsg, e.message);
     }
+    // (a write refused as too large: the thread offers 「続きのスレッドを立てる」)
+    function failed(th) { return function (e) { gone(e); if (e && e.outcome === 'too_large') { full[th.id] = true; drawnKey = null; } }; }
     function done() { saveSeen(); drawAll(); }
     // after an operation the thread is drawn again and its button may be gone: the focus goes to the first of keys
     // still there (data-k), or to the thread's title, never to the page's start
@@ -18314,7 +18426,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       r[rid] = { id: rid, by: who0(), at: new Date().toISOString(), body: body, edAt: null, del: null };
       var okf = { r: {} };
       okf.r[rid] = okMe(textHash(body));
-      return K.run(btn, msg, function () { return okThen(th, okf, function () { return change(th, { replies: r }, { bump: true }); }); }, { done: '返信しました。', busy: '送っています…', plain: true, onFail: gone })
+      return K.run(btn, msg, function () { return okThen(th, okf, function () { return change(th, { replies: r }, { bump: true }); }); }, { done: '返信しました。', busy: '送っています…', plain: true, onFail: failed(th) })
         .then(function (res) { done(); return !!res; });
     }
     function editReply(th, r) {
@@ -18347,7 +18459,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       r[rid] = LB.merge(prev, { body: box.field.get(), edAt: new Date().toISOString() });
       var okf = { r: {} };
       okf.r[rid] = okMe(textHash(r[rid].body));
-      K.run(btn, box.msg, function () { return okThen(th, okf, function () { return change(th, { replies: r }, { bump: true }); }); }, { done: '返信を直しました。', plain: true, onFail: gone })
+      K.run(btn, box.msg, function () { return okThen(th, okf, function () { return change(th, { replies: r }, { bump: true }); }); }, { done: '返信を直しました。', plain: true, onFail: failed(th) })
         .then(function (res) { if (res) endReplyEdit(box); done(); });
     }
     function delReply(th, r, hide, btn) {
@@ -18363,10 +18475,10 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     }
 
     /* ---------------------------------------------------------------- the forms: a new thread, and editing one's own */
-    function openForm() {
-      var key = 'new:' + cur.b;
-      if (!forms[key]) forms[key] = buildForm(cur.b, null);
-      cur.mode = 'form';
+    function openForm(cont) {
+      var key = cont ? 'cont:' + cont.id : 'new:' + cur.b;
+      if (!forms[key]) forms[key] = buildForm(cur.b, null, cont);
+      cur.mode = 'form'; cur.fkey = key;
       drawAll();
       right.scrollTop = 0;
       K.focusEl(forms[key].first());
@@ -18381,6 +18493,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       K.focusEl(forms[key].first());
     }
     function closeForm(key, toTid) {
+      if (forms[key]) forms[key].close();
       if (key.indexOf('edit:') === 0 || toTid) delete forms[key];
       cur.mode = toTid ? 'thread' : cur.tid ? 'thread' : 'list';
       if (toTid) cur.tid = toTid;
@@ -18416,8 +18529,103 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         return in2.length ? el('optgroup', { label: gr.name }, in2.map(function (p) { return el('option', { value: p.id, text: K.pname(p) }); })) : null;
       }).filter(Boolean));
     }
-    function buildForm(b, th) {
-      var key = (th ? 'edit:' + th.id : 'new:' + b), editing = !!th;
+    // 行先を「地図で選ぶ」: a copy of the guide's map (G.map.copy, as on 雨天時プログラム) that can be tapped here; the
+    // place tapped goes into the 行先 list. The list stays the way to choose by keyboard (the picture is hidden from
+    // assistive technology; the line under the button says what was chosen)
+    var MAP_FLOORS = ['B1F', '1F', '2F', '3F'];
+    function mapPick(sel) {
+      if (!G.map || typeof G.map.copy !== 'function') return null;
+      var floors = MAP_FLOORS.filter(function (k) { return F.places.some(function (pl) { return pl.floor === k; }); });
+      if (!floors.length) return null;
+      var btn = el('button', { type: 'button', class: 'btn adm-small bd-mapbtn', 'aria-expanded': 'false', text: '地図で選ぶ' });
+      var stage = el('div', { class: 'bd-mapstage' });
+      var fl = el('div', { class: 'adm-fbtns bd-mapfl', role: 'group', 'aria-label': '階' });
+      var note = el('p', { class: 'adm-hint bd-mapnote', role: 'status' });
+      var box = el('div', { class: 'bd-mappick', hidden: true }, [fl, stage]);
+      var cp = null, floor = null, raf = 0;
+      function draw() {
+        raf = 0;
+        if (!cp || box.hidden) return;
+        var W = stage.clientWidth, H = stage.clientHeight;
+        if (W && H) { try { cp.draw({ floor: floor, box: null, w: W, h: H, pad: 10 }); } catch (e) { K.report(e); } }
+      }
+      function later() { if (!raf) raf = (window.requestAnimationFrame || window.setTimeout)(draw); }
+      function setFloor(k) {
+        floor = k;
+        $$('button', fl).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-fl') === k ? 'true' : 'false'); });
+        later();
+      }
+      floors.forEach(function (k) {
+        var b = el('button', { type: 'button', class: 'adm-fbtn', 'data-fl': k, 'aria-pressed': 'false', text: G.floorName ? G.floorName(k) : k });
+        b.addEventListener('click', function () { setFloor(k); });
+        fl.appendChild(b);
+      });
+      function open(on) {
+        box.hidden = !on;
+        btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+        btn.textContent = on ? '地図を閉じる' : '地図で選ぶ';
+        if (on) {
+          if (!cp) { cp = G.map.copy(later); stage.appendChild(cp.node); }
+          var pl0 = sel.value ? G.placeById[sel.value] : null;
+          setFloor(pl0 && floors.indexOf(pl0.floor) >= 0 ? pl0.floor : floors.indexOf('1F') >= 0 ? '1F' : floors[0]);
+          note.textContent = '場所を押すと、行先に入ります。';
+          if (!K.isWide()) { try { box.scrollIntoView({ block: 'nearest' }); } catch (e) { /* (an old browser) */ } }
+        } else if (cp) { cp.dispose(); cp = null; }
+      }
+      btn.addEventListener('click', function () { open(box.hidden); });
+      stage.addEventListener('click', function (e) {
+        if (!cp) return;
+        var id = cp.placeAt(e.target);
+        // (a name or a pin over the room: the shapes under the point)
+        if (!id && document.elementsFromPoint) document.elementsFromPoint(e.clientX, e.clientY).some(function (n) { id = stage.contains(n) ? cp.placeAt(n) : null; return !!id; });
+        var pl = id ? G.placeById[id] : null;
+        if (!pl) { note.textContent = 'そこは一覧にない場所です。下の説明に書いてください。'; return; }
+        sel.value = id;
+        // (as a choice in the list: a mark of a wrong 行先 goes)
+        sel.dispatchEvent(new Event('change'));
+        open(false);
+        note.textContent = '行先: ' + pl.name;
+        K.focusEl(sel);
+      });
+      if (window.ResizeObserver) new window.ResizeObserver(later).observe(stage);
+      return { node: el('div', { class: 'bd-mapwrap' }, [btn, note, box]), close: function () { if (!box.hidden) open(false); } };
+    }
+    // the 全企画 list (総務・サブリーダー: どの企画の質問か) gets a search box above it: what is typed narrows the list
+    // (name, 団体, place); one match is chosen at once. Enter or ↓ in the box goes on to the list
+    function projSearch(pick, ps) {
+      var sid = K.nid('pq'), cid = K.nid('pqn');
+      var q = el('input', { id: sid, type: 'search', class: 'adm-input bd-pq', autocomplete: 'off', enterkeyhint: 'next', 'aria-describedby': cid, 'aria-controls': pick.input.id });
+      var cnt = el('p', { id: cid, class: 'adm-hint bd-pqn', 'aria-live': 'polite' });
+      var hays = {};
+      ps.forEach(function (p) {
+        var pl = G.placeById[p.place];
+        hays[p.id] = G.hayOf([K.pname(p), p.title, p.org || '', pl ? pl.name : '']);
+      });
+      function sync() {
+        var toks = G.tokensOf(q.value || ''), was = pick.input.value;
+        var hit = ps.filter(function (p) { return !toks.length || G.hasAll(hays[p.id], toks); });
+        K.clear(pick.input);
+        // (with a search: the matches as one list, without the groups)
+        var opts = toks.length ? hit.map(function (p) { return el('option', { value: p.id, text: K.pname(p) }); }) : projectOptions(hit);
+        if (toks.length || hit.length <= 12) pick.input.appendChild(el('option', { value: '', text: hit.length ? '選んでください' : '見つかりません' }));
+        opts.forEach(function (o) { pick.input.appendChild(o); });
+        var still = hit.some(function (p) { return p.id === was; });
+        pick.input.value = hit.length === 1 && toks.length ? hit[0].id : still ? was : '';
+        cnt.textContent = toks.length ? hit.length + '件' : '';
+      }
+      q.addEventListener('input', sync);
+      q.addEventListener('keydown', function (e) {
+        if (e.isComposing) return;
+        if (e.key === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); K.focusEl(pick.input); }
+      });
+      var lab = pick.node.querySelector('label');
+      pick.node.insertBefore(el('div', { class: 'bd-pqrow' }, [el('label', { for: sid, class: 'adm-label bd-pql', text: '企画をさがす' }), q, cnt]), lab.nextSibling);
+      return q;
+    }
+    // th: an own thread to edit; cont: the thread a new one goes on from (「続きのスレッドを立てる」: its title with 「（続き）」,
+    // its 送信先, 依頼元 or 企画 and 公開範囲)
+    function buildForm(b, th, cont) {
+      var key = th ? 'edit:' + th.id : cont ? 'cont:' + cont.id : 'new:' + b, editing = !!th;
       var msg = K.msgBox(), parts = [], fields = [];
       var textOk = !th || canEditText(th);
       var title = K.textField({ label: b === 'help' ? '題（空なら行先と人数から）' : '題', max: 60, required: b !== 'help' });
@@ -18450,8 +18658,14 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         } else {
           now.input.checked = !!today;
           day.set(today && today.day ? today.day.id : F.meta.days[0].id);
+          if (cont && cont.help && cont.help.who) {
+            if (HELP_FROM.indexOf(cont.help.who) < 0) whoF.input.appendChild(el('option', { value: cont.help.who, text: cont.help.who }));
+            whoF.input.value = cont.help.who;
+          }
         }
         syncNow();
+        var mp = mapPick(place.input);
+        if (mp) place.node.appendChild(mp.node);
         parts.push(place.node, ptext.node, el('div', { class: 'adm-field' }, [day.node,
           el('div', { class: 'bd-timerow' }, [el('label', { for: fromId, class: 'adm-label', text: '時間' }), from, el('span', { class: 'tilde', text: '〜' }), to, now.node])]),
           el('div', { class: 'adm-field' }, [el('label', { for: people.id, class: 'adm-label', text: '人数' }), el('div', { class: 'bd-step' }, [minus, people, plus])]),
@@ -18480,14 +18694,16 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         var pick = ps.length > 1 || staff ? selectField(staff ? 'どの企画の質問か' : 'どの企画について', projectOptions(ps)) : null;
         var fromF = staff ? K.textField({ label: '質問してきた人・方法（任意）', max: 40, hint: '例: 電話: 2年B組 田中' }) : null;
         var vis = K.radios('公開範囲', [{ value: 'group', label: '限定公開' }, { value: 'all', label: '全体公開' }]);
-        vis.set('group');
+        vis.set(cont && cont.vis === 'all' ? 'all' : 'group');
+        if (pick && cont && cont.qa) pick.input.value = cont.qa.pid;
         var visHint = el('p', { class: 'adm-hint', text: '全体公開にすると、すべての企画責任者が読めます。限定公開にすると、その企画の企画責任者だけが読めます。総務とサブリーダーは、どちらでも読めます。' });
         if (staff) parts.push(el('p', { class: 'adm-hint', text: 'この質問は、選んだ企画の質問として、その企画の企画責任者にも表示されます。記録した人として、あなたの名前が表示されます。' }));
+        var pq = pick && staff ? projSearch(pick, ps) : null;
         if (pick) parts.push(pick.node); else if (ps[0]) parts.push(el('p', { class: 'bd-fixed' }, [el('span', { text: '企画: ' }), el('b', { text: K.pname(ps[0]) })]));
         if (fromF) parts.push(fromF.node);
         parts.push(el('div', { class: 'adm-field bd-scopepick' }, [vis.node, visHint]));
         qf = {
-          first: pick ? pick.input : null,
+          first: pq || (pick ? pick.input : null),
           problem: function () {
             var pid = pick ? pick.input.value : ps[0] && ps[0].id;
             if (!pid || !G.projById[pid]) return [pick ? pick.input : title.input, '企画を選んでください。'];
@@ -18500,20 +18716,25 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       var toF = null;
       if (b === 'msg') {
         toF = selectField('送信先', [el('option', { value: 'all', text: '全体' })].concat(SECTIONS.map(function (w) { return el('option', { value: w, text: w }); })));
-        toF.input.value = th && th.to ? th.to : 'all';
+        toF.input.value = th && th.to ? th.to : cont && cont.to ? cont.to : 'all';
         parts.push(toF.node);
       }
       if (b === 'msg' && !editing) {
         quiet = K.checkbox('対応の要らない連絡（はじめから完了にする）');
       }
       if (th) { title.set(th.title); body.set(th.body); }
+      var t0 = cont ? ('（続き）' + cont.title).slice(0, 60) : '';
+      if (cont) {
+        title.set(t0);
+        parts.unshift(el('p', { class: 'bd-fixed' }, [el('span', { text: '前のスレッド: ' }), el('b', { text: cont.title })]));
+      }
       if (textOk) { parts.push(title.node, body.node); fields.push(title, body); }
       else if (th && own(th)) parts.push(el('p', { class: 'adm-hint', text: th.hid ? '総務が本文を非表示にしたため、題と本文は直せません。' : 'ほかの人の返信が付いたため、題と本文は直せません。返信で補ってください。' }));
       if (quiet) parts.push(quiet.node);
       var sendLabel = editing ? '保存する' : b === 'help' ? '依頼する' : b === 'qa' ? (staff ? '代理で記録する' : '質問を送る') : '投稿する';
       var send = el('button', { type: 'button', class: 'btn primary', text: sendLabel });
       var cancel = el('button', { type: 'button', class: 'btn', text: editing ? 'やめる' : '閉じる' });
-      var head = editing ? (b === 'msg' && !textOk ? '送信先を変える' : '編集する') : b === 'help' ? '新しく依頼する' : b === 'qa' ? (staff ? '企画団体の代わりに質問を記録する' : '文実に質問する') : '新しく連絡する';
+      var head = editing ? (b === 'msg' && !textOk ? '送信先を変える' : '編集する') : cont ? '続きのスレッドを立てる' : b === 'help' ? '新しく依頼する' : b === 'qa' ? (staff ? '企画団体の代わりに質問を記録する' : '文実に質問する') : '新しく連絡する';
       var h3 = el('h3', { class: 'bd-form-t', tabindex: '-1', text: head });
       var node = el('div', { class: 'bd-formwrap' }, [K.isWide() ? null : backBtnForm(), el('div', { class: 'bd-form-head' }, [h3]),
         el('div', { class: 'bd-form' }, parts), el('div', { class: 'btn-row' }, [send, cancel]), msg]);
@@ -18525,18 +18746,33 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       cancel.addEventListener('click', function () { closeForm(key); });
       msg.id = K.nid('bdfm');
       var flagged = null;
+      // on a phone the message also stands right under the wrong field (the summary under the buttons is far below it)
+      var ferr = el('p', { class: 'adm-msg err bd-ferr', id: K.nid('bdfe') });
       // the field that is wrong: marked (aria-invalid, and the message as its description), focused and scrolled to
-      function flag(input) {
+      function flag(input, text) {
         unflag();
         if (!input) return;
         flagged = { input: input, desc: input.getAttribute('aria-describedby') };
         input.setAttribute('aria-invalid', 'true');
-        input.setAttribute('aria-describedby', (flagged.desc ? flagged.desc + ' ' : '') + msg.id);
+        var said = msg.id;
+        if (!K.isWide() && text) {
+          // (under the field itself; under its row where it shares one: 時間, 人数)
+          var at = input.parentNode && /\b(bd-timerow|bd-step)\b/.test(input.parentNode.className) ? input.parentNode : input;
+          ferr.textContent = text;
+          at.parentNode.insertBefore(ferr, at.nextSibling);
+          said = ferr.id;
+          input.addEventListener('input', unflag);
+          input.addEventListener('change', unflag);
+        }
+        input.setAttribute('aria-describedby', (flagged.desc ? flagged.desc + ' ' : '') + said);
         K.focusEl(input);
         try { input.scrollIntoView({ block: 'center' }); } catch (e) { input.scrollIntoView(); }
       }
       function unflag() {
+        if (ferr.parentNode) ferr.parentNode.removeChild(ferr);
         if (!flagged) return;
+        flagged.input.removeEventListener('input', unflag);
+        flagged.input.removeEventListener('change', unflag);
         flagged.input.removeAttribute('aria-invalid');
         if (flagged.desc) flagged.input.setAttribute('aria-describedby', flagged.desc); else flagged.input.removeAttribute('aria-describedby');
         flagged = null;
@@ -18544,20 +18780,24 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       send.addEventListener('click', function () {
         unflag();
         var pb = hf ? hf.problem() : qf ? qf.problem() : null;
-        if (pb) { K.say(msg, pb[1], 'err'); flag(pb[0]); return; }
-        if (K.firstProblem(fields, msg)) { flag(document.activeElement); return; }
+        if (pb) { K.say(msg, pb[1], 'err'); flag(pb[0], pb[1]); return; }
+        var fp = null;
+        fields.some(function (f) { var t = f.problem(); if (t) fp = [f.input, t]; return !!t; });
+        if (fp) { K.say(msg, fp[1], 'err'); flag(fp[0], fp[1]); return; }
         var to = toF ? toF.input.value : null;
         if (editing) { saveEdit(th, title, body, hf, textOk, send, msg, key, to); return; }
-        create(b, title, body, hf, qf, quiet, send, msg, key, to);
+        create(b, title, body, hf, qf, quiet, send, msg, key, to, cont);
       });
       return {
         node: node,
         // (業務連絡: 送信先 comes first in the form, so the focus starts there and it is not skipped)
         first: function () { return (hf && hf.first) || (qf && qf.first) || (toF && toF.input) || (textOk ? title.input : h3); },
-        dirty: function () { return !!(title.get() || body.get()); }
+        dirty: function () { return !!((title.get() && title.get() !== t0) || body.get()); },
+        // (the map of 地図で選ぶ is let go when the form is left)
+        close: function () { if (mp) mp.close(); }
       };
     }
-    function create(b, title, body, hf, qf, quiet, btn, msg, key, to) {
+    function create(b, title, body, hf, qf, quiet, btn, msg, key, to, cont) {
       var at = new Date().toISOString(), tid = 't' + rnd(14), me = who0();
       var help = hf ? hf.get() : null, q = qf ? qf.get() : null;
       var t = title.get();
@@ -18574,6 +18814,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         mod: { pin: false, lock: false }, hid: null, replies: {}
       };
       if (b === 'msg') th.to = to || 'all';
+      if (cont) th.prev = cont.id;
       var write = function () { return LB.set(BOARDS[b].col + '/' + tid, th); };
       K.run(btn, msg, function () {
         if (b !== 'qa' || !staff) return write();
@@ -18585,9 +18826,11 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
           var c = cleanThread(tid, th, b);
           if (c && !store[b][tid]) store[b][tid] = c;
           seen.t[tid] = 1; seenDirty = true;
-          delete forms[key];
           closeForm(key, tid);
           saveSeen();
+          // the thread it goes on from points to it (a small write: allowed a little past the limit)
+          var old = cont ? store[cont.b][cont.id] : null;
+          if (old && raw[path(old)]) change(old, { next: tid }, { slack: true }).then(function () { drawAll(); }, function (e) { K.say(thMsg, '前のスレッドに続きの案内を書けませんでした。' + (e && e.message ? e.message : ''), 'err'); });
         });
     }
     function saveEdit(th0, title, body, hf, textOk, btn, msg, key, to) {
@@ -18656,13 +18899,19 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         paths.push(seenPath);
         var i = 0;
         K.run(go, m, function () {
+          // (every member's marks too, as many as can be read: bdseen and bdqseen)
+          var marks = function (col) {
+            return window.ADMIN_BOARD.onceIds(col).then(function (ids) {
+              ids.forEach(function (id) { if (paths.indexOf(col + '/' + id) < 0) paths.push(col + '/' + id); });
+            }, function () { /* not read: those stay */ });
+          };
           var next = function () {
             if (i >= paths.length) return Promise.resolve({ ok: true });
             K.say(m, '削除しています…（' + i + ' / ' + paths.length + '）', 'busy');
             var pth = paths[i++];
             return LB.remove(pth, raw[pth] || null).then(next);
           };
-          return next();
+          return marks('bdseen').then(function () { return marks('bdqseen'); }).then(next);
         }, { done: '掲示板をすべて削除しました。', plain: true }).then(function (r) {
           if (!r) return;
           cf.set(''); confirmBox.hidden = true;
@@ -18706,6 +18955,50 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     drawAll();
     return s;
   };
+
+  /* ---------------------------------------------------------------- the marks of a member whose 権限 changed */
+  // the ids of a collection's documents, read once (a subscription ended at its first answer from the store)
+  function onceIds(col) {
+    return new Promise(function (resolve, reject) {
+      var off = null, end = false;
+      var stop = function () { end = true; window.setTimeout(function () { if (off) off(); }, 0); };
+      off = L.board.watch({ col: col }, function (snap) {
+        if (end || !snap.live) return;
+        stop();
+        resolve(snap.docs.map(function (x) { return x.id; }));
+      }, function (e, soft) { if (end || soft) return; stop(); reject(e); });
+    });
+  }
+  // two records of marks as one (DESIGN §2.5: per thread the larger, the later base); only: the threads to keep (or null)
+  function mergeSeen(a, b, only) {
+    var out = { v: 1, base: null, t: {}, at: new Date().toISOString() };
+    [a, b].forEach(function (d) {
+      if (!isObj(d)) return;
+      if (iso(d.base) && (!out.base || ms(d.base) > ms(out.base))) out.base = d.base;
+      if (isObj(d.t)) for (var id in d.t) if (typeof d.t[id] === 'number' && (!only || only[id]) && !(out.t[id] >= d.t[id])) out.t[id] = d.t[id];
+    });
+    return out;
+  }
+  // a member's 権限 changed between 総務・サブリーダー (bdseen/<m>) and 企画責任者 (bdqseen/<m>): their marks go to the
+  // new place and the old document is removed (DESIGN §4.1). Called by a 総務's screen when the change is saved
+  // (admin.js, メンバー): the member cannot do it for themselves on the way down (a 企画責任者 cannot read bdseen).
+  // To bdqseen only the marks of 企画団体 threads go (every 企画責任者 can read it). Promise<boolean>: moved
+  window.ADMIN_BOARD.moveSeen = function (m, fromRole, toRole) {
+    var wasStaff = fromRole !== 'proj', isStaff = toRole !== 'proj';
+    if (!L.board || !m || wasStaff === isStaff) return Promise.resolve(false);
+    var src = (wasStaff ? 'bdseen/' : 'bdqseen/') + m, dst = (isStaff ? 'bdseen/' : 'bdqseen/') + m;
+    return L.board.get(src).then(function (d) {
+      if (!isObj(d)) return false;
+      return (isStaff ? Promise.resolve(null) : onceIds('bdqa')).then(function (ids) {
+        var only = null;
+        if (ids) { only = {}; ids.forEach(function (id) { only[id] = true; }); }
+        return L.board.get(dst).then(function (cur) {
+          return L.board.set(dst, mergeSeen(cur, d, only));
+        }).then(function () { return L.board.remove(src, d); }).then(function () { return true; });
+      });
+    });
+  };
+  window.ADMIN_BOARD.onceIds = onceIds;
 })();
 
 </script>
@@ -21418,6 +21711,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   // member writes their own marks of what was read only
   function boardAllowed(col, id, body, was) {
     var me = boardWho();
+    // (a 総務 also moves the marks of a member whose 権限 changed, and removes them all with the board: DESIGN §4.1)
+    if ((col === 'bdseen' || col === 'bdqseen') && me.role === 'soumu' && full()) return true;
     if (col === 'bdseen') return full() && id === me.m;
     if (col === 'bdqseen') return id === me.m;
     if (col === 'bdmsg' || col === 'bdhelp' || col === 'bdqok') return full();
@@ -22128,6 +22423,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         if (bad) { say(msg, bad, 'err'); focusEl(!rec.name ? n.input : r.input); return; }
         runM(btn, msg, function () { return M.update(m.e, rec); }, { done: rec.name + 'さんを保存しました。' }).then(function (res) {
           if (!res) return;
+          // (the 掲示板's marks of what they read go to the place of the new 権限: DESIGN §4.1)
+          if (m.role !== rec.role && window.ADMIN_BOARD && window.ADMIN_BOARD.moveSeen && L.board && !GH) window.ADMIN_BOARD.moveSeen(String(m.e), m.role, rec.role).then(null, function () { /* the marks stay where they were */ });
           open = null; dirty = false; drawList(); say(listMsg, rec.name + 'さんを保存しました。', 'ok');
           focusEl(tbody.querySelector('[data-key="' + m.e + '"] [data-act="edit"]'));
         });

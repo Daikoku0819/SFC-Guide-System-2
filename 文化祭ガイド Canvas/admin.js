@@ -2706,6 +2706,8 @@
   // member writes their own marks of what was read only
   function boardAllowed(col, id, body, was) {
     var me = boardWho();
+    // (a 総務 also moves the marks of a member whose 権限 changed, and removes them all with the board: DESIGN §4.1)
+    if ((col === 'bdseen' || col === 'bdqseen') && me.role === 'soumu' && full()) return true;
     if (col === 'bdseen') return full() && id === me.m;
     if (col === 'bdqseen') return id === me.m;
     if (col === 'bdmsg' || col === 'bdhelp' || col === 'bdqok') return full();
@@ -3416,6 +3418,8 @@
         if (bad) { say(msg, bad, 'err'); focusEl(!rec.name ? n.input : r.input); return; }
         runM(btn, msg, function () { return M.update(m.e, rec); }, { done: rec.name + 'さんを保存しました。' }).then(function (res) {
           if (!res) return;
+          // (the 掲示板's marks of what they read go to the place of the new 権限: DESIGN §4.1)
+          if (m.role !== rec.role && window.ADMIN_BOARD && window.ADMIN_BOARD.moveSeen && L.board && !GH) window.ADMIN_BOARD.moveSeen(String(m.e), m.role, rec.role).then(null, function () { /* the marks stay where they were */ });
           open = null; dirty = false; drawList(); say(listMsg, rec.name + 'さんを保存しました。', 'ok');
           focusEl(tbody.querySelector('[data-key="' + m.e + '"] [data-act="edit"]'));
         });

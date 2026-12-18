@@ -171,3 +171,34 @@
   .bd-st { border: 1px solid CanvasText; }
   .bd-row[aria-current="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
+
+/* ---- 行先を「地図で選ぶ」: a copy of the guide's map that can be tapped (admin-pc's svg.mapcopy takes no tap elsewhere) */
+.bd-mapwrap { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; }
+.bd-mapwrap .btn { min-height: 40px; }
+.bd-mapnote { margin: 0; }
+.bd-mapnote:empty { display: none; }
+.bd-mappick { display: flex; flex-direction: column; gap: 8px; align-self: stretch; }
+.bd-mappick[hidden] { display: none; }
+.bd-mapfl .adm-fbtn { min-height: 36px; padding: 0 12px; font-size: 13.5px; }
+.bd-mapstage { position: relative; height: 360px; overflow: hidden; background: var(--m-bg); border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
+.adm .bd-mapstage svg.mapcopy { pointer-events: auto; cursor: pointer; }
+.adm:not(.adm-pc) .bd-mapstage { height: 300px; }
+.adm:not(.adm-pc) .bd-mapwrap .btn, .adm:not(.adm-pc) .bd-mapfl .adm-fbtn { min-height: 44px; }
+
+/* ---- 続きのスレッド: the lines to the thread before and after, and the button on a full thread */
+.bd-chain { margin: 10px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.bd-cont { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 18px; padding-top: 12px; border-top: 2px solid var(--adm-rule); }
+.bd-cont p { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+.bd-cont .btn { min-height: 40px; }
+.adm:not(.adm-pc) .bd-cont .btn { min-height: 44px; }
+
+/* ---- a phone: the error right under the wrong field (as well as the summary under the buttons) */
+.bd-ferr { margin: 4px 0 0; font-size: 14px; font-weight: 700; }
+
+/* ---- the search box of the 全企画 list (どの企画の質問か) */
+.bd-pqrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0 8px; }
+.adm .bd-pql { margin: 0; padding: 0; border: 0; font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+.bd-pq { flex: 1 1 14em; max-width: 24em; min-height: 40px; }
+.bd-pqn { margin: 0; font-variant-numeric: tabular-nums; }
+.bd-pqn:empty { display: none; }
+.adm:not(.adm-pc) .bd-pq { min-height: 44px; max-width: none; }

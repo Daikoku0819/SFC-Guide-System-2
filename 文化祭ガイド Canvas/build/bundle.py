@@ -39,6 +39,12 @@ def css_local(m):
 html = re.sub(r'<link rel="stylesheet" href="([A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\.css)">', css_local, html)
 left = re.findall(r'<link rel="stylesheet" href="(?!https:)[^"]*"', html)
 assert not left, ('stylesheets left out of the single file', left)
+# the GitHub copy's newest state (data/live-data.js, rewritten by its admin view) is not part of the single file: the
+# tag and its comment go, so the single file (and the artifact made from it) behaves as before
+k = html.count('<script src="data/live-data.js"></script>')
+assert k <= 1, k
+html = re.sub(r'<!-- the GitHub copy\'s newest state[^>]*-->\n', '', html)
+html = html.replace('<script src="data/live-data.js"></script>\n', '')
 sub(r'<script src="data/festival\.js"></script>', js('data/festival.js'))
 sub(r'<script src="data/map\.js"></script>', js('data/map.js'))
 sub(r'<script src="app\.js"></script>', js('app.js'))

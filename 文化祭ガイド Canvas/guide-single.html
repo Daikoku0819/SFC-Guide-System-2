@@ -13264,6 +13264,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
                                    error({ outcome, code, message }, soft): soft: no answer yet after 10 s (the
                                    subscription goes on). Collections: bdmsg, bdhelp, bdqa, bdqok; documents bdseen/<member>,
                                    bdqseen/<member>. In the trial: this browser's localStorage (window.SANDBOX), never the platform
+                                   On the copy on GitHub Pages: the repository's data/board-data.js (live-github.js, ext.board;
+                                   read through the API every few seconds while the board is open), each write a commit
     get(path)                      Promise<body|null>
     set(path, body) / update(path, fields, full, { was }) / remove(path, was)   Promise; LIVE.limitTo's function is asked with the
                                    path and what the document becomes (full; null for a removal), and was: what it is now
@@ -14436,6 +14438,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     return allowed(path, after, now);
   }
   function bdSandbox() { return SANDBOX_ON && window.SANDBOX && window.SANDBOX.on === true ? window.SANDBOX : null; }
+  // the copy on GitHub Pages: the board is kept in its repository (live-github.js gives ext.board; never on the platform)
+  function bdExt() { return !hasPlatform && ext && isObj(ext.board) ? ext.board : null; }
   function bdBytes(o) { try { return unescape(encodeURIComponent(JSON.stringify(o))).length; } catch (e) { return Infinity; } }
   function bdClone(o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); }
   // the platform's update(): nested objects merge, anything else (arrays too) replaces the field
@@ -14484,6 +14488,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       window.setTimeout(tell, 0);
       return function () { dead = true; off(); };
     }
+    var gb = bdExt();
+    if (gb) return gb.watch(q, next, error);
     if (!hasPlatform) { window.setTimeout(function () { if (!dead && error) error(bdFail('offline', 'no_store', '管理機能に接続できません。')); }, 0); return function () { dead = true; }; }
     var unsub = null, timer = window.setTimeout(function () { timer = 0; if (!dead && error) error(bdFail('slow', 'timeout', '掲示板を読み込めていません。通信の状態を確かめてください。'), true); }, TIMEOUT);
     use('db').then(function (d) {
@@ -14512,6 +14518,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (!BD_DOC.test(String(path))) return Promise.resolve(null);
     var sb = bdSandbox();
     if (sb) { var v = sb.get('bd/' + path); return Promise.resolve(isObj(v) ? v : null); }
+    var gb = bdExt();
+    if (gb) return gb.get(path);
     if (!hasPlatform) return Promise.resolve(null);
     return use('db').then(function (d) {
       if (!d) return null;
@@ -14528,8 +14536,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (!allowed(path, after, was)) return Promise.reject(roleRefusal(verb));
     var delOnly = bdDelOnly(kind, path, body);
     if (after && !delOnly && bdBytes(after) > (slack ? BD_SLACK : BD_MAX)) return Promise.reject(bdFail('too_large', 'too_large', 'このスレッドは長くなったため、これ以上書き込めません。新しいスレッドを立ててください。'));
-    var sb = bdSandbox();
-    if (!sb && !hasPlatform) return Promise.reject(failure('offline', 'no_store', verb));
+    var sb = bdSandbox(), gb = sb ? null : bdExt();
+    if (!sb && !gb && !hasPlatform) return Promise.reject(failure('offline', 'no_store', verb));
     if (!sb && readOnly) return Promise.reject(failure('denied', 'read_only', verb));
     var q = bdQueues[path] || (bdQueues[path] = Promise.resolve());
     var p = q.then(function () {
@@ -14543,6 +14551,14 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         r = sb.set(key, kind === 'set' ? bdClone(body) : bdMerge(cur, body), delOnly ? 4096 : 0);
         if (!r.ok) throw r.outcome === 'too_large' ? bdFail('too_large', 'too_large', 'このスレッドは長くなったため、これ以上書き込めません。新しいスレッドを立ててください。') : bdFail(r.outcome === 'quota' ? 'quota' : 'failed', r.outcome, r.message);
         return { ok: true };
+      }
+      if (gb) {
+        // (the repository's copy as it is at the commit the write goes on: asked again there, as on the platform)
+        return gb.write({ kind: kind, path: path, body: bdClone(body), verb: verb, merge: bdMerge, check: function (now) {
+          now = isObj(now) ? now : null;
+          if (kind === 'update' && (!now || (BD_THREAD.test(path) && isObj(now.del)))) throw bdFail('gone', 'gone', BD_GONE);
+          if (!recheck(kind, path, body, now)) throw roleRefusal(verb);
+        } }).then(function () { return { ok: true }; });
       }
       return use('db').then(function (d) {
         if (!d) throw failure('offline', 'no_store', verb);
@@ -14576,7 +14592,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   }
   var board = {
     sandbox: function () { return !!bdSandbox(); },
-    available: function () { return !!bdSandbox() || hasPlatform; },
+    available: function () { return !!bdSandbox() || hasPlatform || !!(bdExt() && ext.writable()); },
     watch: bdWatch,
     get: bdGet,
     set: function (path, body) { return bdWrite('set', path, body); },
@@ -14721,11 +14737,12 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
 
 </script>
 <script>
-/* 文化祭ガイド Canvas: GitHub Pages に置いたコピーの最新情報（live/data.json の読み込みと、GitHub への直接保存）。 */
+/* 文化祭ガイド Canvas: GitHub Pages に置いたコピーの最新情報（data/live-data.js の読み込みと、GitHub への直接保存）。 */
 /*
   The copy of the guide on GitHub Pages has no platform: no store, no user, no files. There the staff's changes are kept
   in the repository itself, beside the page, and this file is LIVE's source for them (LIVE.attach, live.js). Loaded right
-  after live.js. On the platform, in the single file opened from the phone (file://) and on any other host it does nothing.
+  after live.js. On the platform, in the trial and in the single file opened from the phone it does nothing; on any
+  other host, only THE COPY below.
 
   WHEN (decided once, at load)
     - not the trial (window.ADMIN_SANDBOX !== true: sandbox.js is the source there), AND
@@ -14741,25 +14758,62 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   of the host, the repository the first part of the path, the folder the parts after it up to the page's file (decoded).
   The branch: the repository's default_branch, asked with the token (GET /repos/{owner}/{repo}).
 
-  THE FILES (in the repository, in the page's folder)
-    live/data.json        { "format": 1, "rev": n, "docs": { "<collection>/<id>": body, ... } }
+  THE FILES (in the repository, in the page's folder). Nothing is ever written under a folder named live/ (an older copy
+  of the site kept its files in live/: they are read, for the move below, never changed or deleted).
+    data/live-data.js     the staff's changes AS CODE: the page loads it as a script (index.html), so the folder itself
+                          holds the newest state, and a plain copy of it shows that state anywhere (below, THE COPY):
+                            (line 1: a fixed comment)
+                            window.LIVE_DATA = {"format":2,"kind":"sfcfes35-live","rev":n,"at":"<ISO>","from":null,
+                            "oldImg":[...],"docs":{
+                            "<collection>/<id>":body,      (one document a line, keys in order: a commit's diff shows it)
+                            ...
+                            }};
                           the documents of live.js's DATA, keyed as the platform's store keys them; rev goes up by one
-                          with each commit (a page that has seen rev n ignores an older copy that GitHub Pages still serves)
-    live/img/<name>       the squares of the projects; images/<pid> is { file: <name>, alt, at }; the name is new for each
+                          with each commit (a page that has seen rev n ignores an older copy that GitHub Pages still
+                          serves). Read back as TEXT (never run again): the JSON after "window.LIVE_DATA = " up to the
+                          last ";". U+2028 and U+2029 are written escaped. from: { file: 'live/data.json', rev } once the
+                          older file was taken over; oldImg: the names of pictures still in live/img/ (the older place).
+    img/uploads/<name>    the squares of the projects; images/<pid> is { file: <name>, alt, at }; the name is new for each
                           upload (LIVE's IMG_FILE pattern: i<time>-<random>.webp|jpg|png), so a cached old picture never shows
+    data/members.json     the members' list (members-crypto.js, admin-github.js)
+    data/board-data.js    the admin board (live.js's board), as code too: window.BOARD_DATA = {"format":1,"rev":n,
+                          "docs":{...}}, one document a line, NOT encrypted (the repository is public: trials only).
+                          LIVE.attach gets it as ext.board { watch, get, write }: live.js keeps every rule of the board
+                          (boardAllowed, threadDelOk, the recheck) and hands each write a check(now) that runs on the
+                          copy read inside the commit. Read through the API every ghBoardMs (15 s) while watched. Thread
+                          create, delete and delete-all add a restore memo entry; replies and read marks do not.
+    data/restore-log.md   the restore memo: every commit of data/live-data.js or data/members.json (and some of data/board-data.js) adds an entry to it in
+                          the same commit (what changed, the value before and after, who by 権限 and 記録番号, the commit
+                          before the change; the change's own commit is filled in at the next save). Newest first, at
+                          most 300 entries and 400 KB (older ones stay in git history). No names, login IDs, passwords,
+                          hashes or tokens.
+    live/data.json, live/img/   the older place: while data/live-data.js is missing or still rev 0, both readings below
+                          read live/data.json as well, and the first save takes its documents over (rev + 1).
 
-  READING (every visitor): live/data.json, same origin, with a query that changes each minute (GitHub Pages and its CDN
-  keep a copy about 10 minutes per address) and the browser's own copy checked again each time; at load, every 3 minutes while the page is shown, and when it comes back
-  into view (or online) after 45 s. No file (404): no documents, which is an answer (#news: there are no notices). A
-  file that does not parse: no documents either. A failed read: 'slow' before any answer, 'stale' after one.
-  Once this page has a checked token (the staff's device, after #admin), it reads through the API instead: the
-  repository's own copy, ahead of what GitHub Pages serves.
+  READING (every visitor): first window.LIVE_DATA as the page's script tag loaded it (shown at once; GitHub Pages' copy
+  can be some minutes old), then data/live-data.js, same origin, as text, with a query that changes each minute (GitHub
+  Pages and its CDN keep a copy about 10 minutes per address) and the browser's own copy checked again each time; at
+  load, every 3 minutes while the page is shown, and when it comes back into view (or online) after 45 s. A copy with a
+  lower rev than one already seen is ignored. No file (404) or rev 0: live/data.json (the older place), and if that is
+  missing too, no documents, which is an answer (#news: there are no notices). A failed read: 'slow' before any answer,
+  'stale' after one (or while only the script tag's copy is shown). Once this page has a checked token (the staff's
+  device, after #admin), it reads through the API instead: the repository's own copy, ahead of what GitHub Pages serves.
 
-  WRITING: each write of LIVE.write.* and LIVE.remove.* is one commit of data.json through the contents API (GET with its
-  sha, change the one document, PUT with the sha), one commit at a time; a conflict (409, or 422 about the sha) reads
-  again and applies the change again, up to 4 tries. The token goes only to https://api.github.com, only in the
-  Authorization header; never in an address, a message, a log or a commit message. Commit messages say what kind of
-  document changed and its key, nothing else.
+  THE COPY (no GitHub): a page that is neither on github.io nor the tests' stand-in (the folder copied to a school's
+  server, or index.html opened from a disk) and whose window.LIVE_DATA has rev 1 or more: a source that only reads.
+  It shows the script tag's documents, reads data/live-data.js again as above over http(s) (not from file://), says
+  'live' after a read that worked and 'stale' otherwise, never writes and makes no LIVE.github (the admin view says it
+  cannot be used here). rev 0 (the empty file the repository starts with): nothing, as before.
+
+  WRITING: each write of LIVE.write.* and LIVE.remove.* (and each change of the members' list) is ONE commit through the
+  Git Data API: the branch's head (GET git/ref), its tree, the files at that commit (contents ?ref=<sha>), then a new
+  tree with the changed file and the restore memo, a commit on the head, and the branch moved to it (PATCH git/refs,
+  never forced). Another commit in between (422 "not a fast forward", or 409): read again and apply the change again,
+  up to 4 tries; a fault of GitHub's: once more. One commit at a time from this page (serial). The pictures' files are
+  added and deleted through the contents API (img/uploads/ only; a picture still in live/img/ is never deleted). The
+  token goes only to https://api.github.com, only in the Authorization header; never in an address, a message, a log or
+  a commit message. Commit messages say what kind of document changed and its key, and [r<rev>] (data) or [m<rev>]
+  (members), nothing else. A path with a folder named live is refused before any request.
 
   LIVE.github (for admin-github.js)
     repo()                 { owner, repo, name ('owner/repo' as GitHub writes it, once known), folder, branch }
@@ -14769,17 +14823,20 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     setToken(t, remember)  the same for a new token; kept (remember: localStorage, else sessionStorage) only if it passes
     forget()               the token goes from this page and both storages
     login()                who the token belongs to, if GitHub said ('' otherwise)
-    lastSave()             { at: Date, rev, published: boolean } of this page's last commit of data.json, or null
+    lastSave()             { at: Date, rev, published: boolean } of this page's last commit of data/live-data.js, or null
+    actor(o)               who saves from this page, for the restore memo: { role, mark } (a member: 権限 and 記録番号) or
+                           null (the older way in: the token's GitHub login is written, if known)
     on(fn) -> off()        fn({ type: 'token' | 'saved' | 'published' })
-  For the admin view's members (admin-github.js; the file live/members.json, members-crypto.js):
+  For the admin view's members (admin-github.js; the file data/members.json, members-crypto.js):
     useToken(t)            Promise<as check()>: a token held in this page's memory only (never kept in a storage): the one
                            the members' list holds, opened with a member's password
     eraseKept()            the token kept on this device by the older way in (password + token) goes from both storages
     members.pages()        Promise<{ status: 'none' | 'ok' | 'error', text }>: GitHub Pages' copy (same origin)
     members.api()          Promise<{ status: 'none' | 'ok', sha, text }>: the repository's copy (a checked token)
-    members.write(fn, message)   one commit of members.json, in the same queue as data.json: fn({ sha, text }, token)
-                           -> Promise<new text>; a conflict reads again and calls fn again (up to 4 tries); rejects with
-                           fn's own refusal, or { outcome, code, message } as the other writes
+    members.write(fn, message, memo)   one commit of members.json (and the restore memo), in the same queue as the data:
+                           fn({ status, sha, text }, token) -> Promise<new text>; memo() then gives the memo's entry
+                           ({ title, prev, next }: nothing secret); a conflict reads again and calls fn again (up to 4
+                           tries); rejects with fn's own refusal, or { outcome, code, message } as the other writes
     setMode('members')     the words of a refused write about the token say to ask 総務 (no token is entered here)
     probe(t)               Promise<{ status: 'push' | 'read' | 'dead' | 'unknown' }>: another token asked about (GET of the
                            repository with it), the one in use stays: before a new token is registered, the old one
@@ -14800,15 +14857,22 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   var AGAIN = TEST.ghAgainMs > 0 ? TEST.ghAgainMs : 45000;
   var POLL = TEST.ghPollMs > 0 ? TEST.ghPollMs : 20000;
   var ABORT = 20000, MAX_FILE = 2 * 1024 * 1024, MAX_IMG = 5 * 1024 * 1024, POLL_FOR = 15 * 60000;
-  var DATA = 'live/data.json', IMG_DIR = 'live/img/', MEMBERS = 'live/members.json', MAX_MEMBERS = 256 * 1024;
+  var DATA = 'data/live-data.js', IMG_DIR = 'img/uploads/', MEMBERS = 'data/members.json', LOG = 'data/restore-log.md', MAX_MEMBERS = 256 * 1024;
+  // the older place (read only: never written, never deleted)
+  var LEGACY = 'live/data.json', LEGACY_IMG = 'live/img/';
+  var CODE_HEAD = '/* 文化祭ガイド Canvas: 管理画面で保存した最新の情報。管理画面が保存のたびに書き換えます（手で直すときは README の「変更を元に戻す」）。 */\n';
+  var CODE_START = '\nwindow.LIVE_DATA = ';
+  var LOG_MAX = 300, LOG_BYTES = 400 * 1024, LOG_VALUE = 16 * 1024;
   var TOKEN_KEY = 'sfcfes35.ghToken';
   var TOKEN = /^(?:github_pat_[A-Za-z0-9_]{20,255}|gh[pousr]_[A-Za-z0-9]{20,255})$/;
   var OWNER = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/, REPO = /^[A-Za-z0-9._-]{1,100}$/, BRANCH = /^[A-Za-z0-9._\/-]{1,200}$/;
   var DOC_KEY = /^(?:news|status|stage|settings|edits|images)\/[A-Za-z0-9_-]{1,64}$/;
+  var SHA = /^[0-9a-f]{40}$/;
 
   function isObj(b) { return !!b && typeof b === 'object' && !Array.isArray(b); }
   function noop() {}
   function wait(ms) { return new Promise(function (r) { window.setTimeout(r, ms); }); }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   var enc = encodeURIComponent;
 
   /* ---------------------------------------------------------------- where: the repository from the address */
@@ -14835,18 +14899,87 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     }
     return null;
   }
+
+  /* ---------------------------------------------------------------- the files */
+  function none() { return { rev: 0, docs: Object.create(null), oldImg: [], from: null }; }
+  function namesOk(a) { return Array.isArray(a) ? a.filter(function (n, i) { return typeof n === 'string' && /^i[0-9a-z]{6,12}-[0-9a-z]{4,12}\.(?:jpg|png|webp)$/.test(n) && a.indexOf(n) === i; }).slice(0, 500) : []; }
+  // { rev, docs, oldImg, from } from the object of a file; anything malformed reads as no documents (live.js checks each)
+  function fromObj(o, format) {
+    var f = none();
+    if (!isObj(o) || (format && o.format !== format)) return f;
+    if (typeof o.rev === 'number' && Math.floor(o.rev) === o.rev && o.rev >= 0) f.rev = o.rev;
+    if (isObj(o.docs)) Object.keys(o.docs).forEach(function (k) { if (DOC_KEY.test(k)) f.docs[k] = o.docs[k]; });
+    f.oldImg = namesOk(o.oldImg);
+    if (isObj(o.from) && o.from.file === LEGACY && typeof o.from.rev === 'number') f.from = { file: LEGACY, rev: o.from.rev };
+    return f;
+  }
+  // data/live-data.js, as text: never run (the JSON between "window.LIVE_DATA = " and the last ";")
+  function parseCode(t) {
+    if (typeof t !== 'string' || t.length > MAX_FILE) return none();
+    var i = t.indexOf(CODE_START), j = t.lastIndexOf(';'), o = null;
+    if (i < 0 || j < i) return none();
+    try { o = JSON.parse(t.slice(i + CODE_START.length, j)); } catch (e) { o = null; }
+    return fromObj(o, 2);
+  }
+  // the older live/data.json: its pictures are in live/img/
+  function parseLegacy(t) {
+    var o = null;
+    if (typeof t === 'string' && t.length <= MAX_FILE) { try { o = JSON.parse(t); } catch (e) { o = null; } }
+    var f = fromObj(o, 0);
+    f.oldImg = imgNames(f.docs);
+    f.from = null;
+    f.legacy = true;
+    return f;
+  }
+  function imgNames(docs) {
+    var out = [];
+    Object.keys(docs).forEach(function (k) { var b = docs[k]; if (/^images\//.test(k) && isObj(b) && typeof b.file === 'string' && out.indexOf(b.file) < 0) out.push(b.file); });
+    return namesOk(out);
+  }
+  function safeJson(v) { return JSON.stringify(v).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); }
+  // one document a line, keys in order: a commit's diff shows the one document that changed
+  function codeText(f) {
+    var keys = Object.keys(f.docs).sort();
+    return CODE_HEAD + 'window.LIVE_DATA = {"format":2,"kind":"sfcfes35-live","rev":' + f.rev + ',"at":' + JSON.stringify(f.at || new Date().toISOString()) +
+      ',"from":' + safeJson(f.from || null) + ',"oldImg":' + safeJson(f.oldImg || []) + ',"docs":{' +
+      keys.map(function (k) { return '\n' + JSON.stringify(k) + ':' + safeJson(f.docs[k]); }).join(',') + '\n}};\n';
+  }
+  function toB64(str) { return bytesB64(new TextEncoder().encode(str)); }
+  function bytesB64(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, Array.prototype.slice.call(bytes.subarray(i, i + 0x8000)));
+    return window.btoa(bin);
+  }
+  function fromB64(b64) {
+    var bin = window.atob(String(b64).replace(/\s+/g, '')), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+  // what the page's script tag loaded (a copy: the documents are checked as any other read)
+  var initial = (function () {
+    var o = null;
+    try { o = isObj(window.LIVE_DATA) ? JSON.parse(JSON.stringify(window.LIVE_DATA)) : null; } catch (e) { o = null; }
+    return o ? fromObj(o, 2) : null;
+  })();
+
   var at = where();
-  if (!at) return;
+  // THE COPY: not on GitHub Pages, a script tag with saved documents: read only
+  var copy = !at;
+  if (copy && !(initial && initial.rev >= 1 && /^(?:https?|file):$/.test(window.location.protocol))) return;
+  var canFetch = /^https?:$/.test(window.location.protocol);
 
   /* ---------------------------------------------------------------- state */
   var hooks = null, dead = false;
   var answered = false, failing = false, slow = false, lastRead = 0, reading = null, timer = 0, slowTimer = 0;
-  var floorRev = 0;          // the newest rev this page has written or read through the API: older copies are ignored
-  var token = null, kept = null, tokenOk = false, branch = at.branch, login = '', fullName = '';
-  var saved = null;          // { at, rev, published } of this page's last commit of data.json
+  var floorRev = 0;          // the newest rev this page has seen (written, read, or in its script tag): older copies are ignored
+  var shownCopy = false;     // the script tag's documents are shown, not yet confirmed by a read
+  var oldImg = [];           // the pictures still in live/img/ (the newest file's list)
+  var token = null, kept = null, tokenOk = false, branch = at ? at.branch : null, login = '', fullName = '';
+  var saved = null;          // { at, rev, published } of this page's last commit of the data
   var watchUntil = 0, watchTimer = 0, polls = 0;
   var localImg = Object.create(null);   // name -> blob: address of this page's own uploads
   var shas = Object.create(null);       // name -> sha of the files this page uploaded
+  var actorNow = null;                  // who saves from this page (the restore memo): { role, mark } or null
   var listeners = [];
   function tell(type) {
     listeners.slice().forEach(function (fn) { try { fn({ type: type }); } catch (e) { window.setTimeout(function () { throw e; }, 0); } });
@@ -14864,40 +14997,11 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   }
   function health() {
     if (dead) return 'off';
-    if (!answered) return slow || failing ? 'slow' : 'loading';
+    if (!answered) return slow || failing ? (shownCopy ? 'stale' : 'slow') : 'loading';
     return failing ? 'stale' : 'live';
   }
 
-  /* ---------------------------------------------------------------- the file */
-  // { rev, docs } from the text of data.json; anything malformed reads as no documents (live.js checks each document)
-  function parseFile(t) {
-    var o = null;
-    if (typeof t === 'string' && t.length <= MAX_FILE) { try { o = JSON.parse(t); } catch (e) { o = null; } }
-    var docs = Object.create(null), rev = 0;
-    if (isObj(o)) {
-      if (typeof o.rev === 'number' && Math.floor(o.rev) === o.rev && o.rev >= 0) rev = o.rev;
-      if (isObj(o.docs)) Object.keys(o.docs).forEach(function (k) { if (DOC_KEY.test(k)) docs[k] = o.docs[k]; });
-    }
-    return { rev: rev, docs: docs };
-  }
-  // one document a line, keys in order: a commit's diff shows the one document that changed
-  function fileText(rev, docs) {
-    var keys = Object.keys(docs).sort();
-    return '{"format":1,"rev":' + rev + ',"docs":{' + keys.map(function (k) { return '\n' + JSON.stringify(k) + ':' + JSON.stringify(docs[k]); }).join(',') + '\n}}\n';
-  }
-  function toB64(str) { return bytesB64(new TextEncoder().encode(str)); }
-  function bytesB64(bytes) {
-    var bin = '';
-    for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, Array.prototype.slice.call(bytes.subarray(i, i + 0x8000)));
-    return window.btoa(bin);
-  }
-  function fromB64(b64) {
-    var bin = window.atob(String(b64).replace(/\s+/g, '')), bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder('utf-8').decode(bytes);
-  }
-
-  /* ---------------------------------------------------------------- reading from GitHub Pages */
+  /* ---------------------------------------------------------------- reading from GitHub Pages (or the copy's server) */
   function within(url, opts) {
     var ctl = typeof AbortController === 'function' ? new AbortController() : null, t = 0;
     if (ctl) { opts.signal = ctl.signal; t = window.setTimeout(function () { ctl.abort(); }, ABORT); }
@@ -14905,15 +15009,24 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   }
   // q: the query that picks the copy (the minute; a poll after a save adds its own count, to see past the CDN's copy).
   // no-cache: the browser asks again each time (an unchanged file is a short 304), so its own copy adds no delay
+  function pagesFile(rel, q, parse) {
+    var url = rel + '?v=' + Math.floor(Date.now() / 60000) + (q || '');
+    return within(url, { credentials: 'same-origin', cache: 'no-cache' }).then(function (r) {
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error('status ' + r.status);
+      return r.text().then(parse);
+    });
+  }
   function readPages(q) {
     if (!guard()) return Promise.resolve();
+    if (!canFetch) { missed(); return Promise.resolve(); }
     if (reading) return reading;
     lastRead = Date.now();
-    var url = DATA + '?v=' + Math.floor(Date.now() / 60000) + (q || '');
-    reading = within(url, { credentials: 'same-origin', cache: 'no-cache' }).then(function (r) {
-      if (r.status === 404) return { rev: 0, docs: Object.create(null) };
-      if (!r.ok) throw new Error('status ' + r.status);
-      return r.text().then(parseFile);
+    reading = pagesFile(DATA, q, parseCode).then(function (f) {
+      if (f && f.rev >= 1) return f;
+      // the older place, until the first save here (not for a copy elsewhere: it keeps what it was given)
+      if (copy) return f || none();
+      return pagesFile(LEGACY, q, parseLegacy).then(function (g) { return g && g.rev >= 1 ? g : f || none(); });
     }).then(function (f) { got(f, false); }, function () { missed(); }).then(function () { reading = null; });
     return reading;
   }
@@ -14922,7 +15035,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (!guard()) return Promise.resolve();
     if (reading) return reading;
     lastRead = Date.now();
-    reading = serial(readFile).then(function (f) { got(f, true); }, function () {
+    reading = serial(function () { return readData(branch); }).then(function (f) { got(f, true); }, function () {
       // the API did not answer (a limit, the network): GitHub Pages' copy, as for every visitor
       reading = null;
       return readPages();
@@ -14932,10 +15045,12 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   function readNow() { return tokenOk ? readApi() : readPages(); }
   function got(f, own) {
     if (dead) return;
-    answered = true; failing = false;
+    answered = true; failing = false; shownCopy = false;
     window.clearTimeout(slowTimer);
     if (own || f.rev >= floorRev) {
+      floorRev = Math.max(own ? f.rev : floorRev, f.rev);
       if (own) floorRev = f.rev;
+      oldImg = f.oldImg || [];
       hooks.take(f.docs);
     }
     hooks.healthChanged();
@@ -14970,6 +15085,39 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       }, POLL);
     })();
   }
+  function imageUrl(name) {
+    var s = String(name);
+    if (!hooks || !hooks.IMG_FILE.test(s)) return '';
+    return localImg[s] || (oldImg.indexOf(s) >= 0 ? LEGACY_IMG : IMG_DIR) + s;
+  }
+
+  /* ---------------------------------------------------------------- THE COPY: read only, then done */
+  if (copy) {
+    hooks = L.attach({
+      health: health,
+      confirmed: function () { return answered; },
+      writable: function () { return false; },
+      write: function () { return Promise.reject({ outcome: 'denied', code: 'read_only', message: 'ここでは保存できません。' }); },
+      upload: function () { return Promise.reject({ outcome: 'denied', code: 'read_only', message: 'ここでは保存できません。' }); },
+      deleteFile: function () { return Promise.reject({ outcome: 'denied', code: 'read_only', message: 'ここでは削除できません。' }); },
+      imageUrl: imageUrl
+    });
+    if (!hooks) return;
+    // the documents saved last, shown at once; 'stale' until a read of the file has worked (never, from a disk)
+    floorRev = initial.rev;
+    oldImg = initial.oldImg;
+    shownCopy = true;
+    hooks.take(initial.docs);
+    failing = !canFetch;
+    hooks.healthChanged();
+    slowTimer = window.setTimeout(function () { if (!answered && !dead) { slow = true; hooks.healthChanged(); } }, TIMEOUT);
+    if (canFetch) {
+      window.setTimeout(function () { readPages(); tick(); }, 0);
+      doc.addEventListener('visibilitychange', function () { if (!doc.hidden && Date.now() - lastRead > AGAIN) readPages(); });
+      window.addEventListener('online', function () { if (!doc.hidden) readPages(); });
+    }
+    return;
+  }
 
   /* ---------------------------------------------------------------- the token */
   function store(kind) { try { return kind === 'local' ? window.localStorage : window.sessionStorage; } catch (e) { return null; } }
@@ -14990,6 +15138,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   }
   function forget() {
     token = null; kept = null; tokenOk = false; login = '';
+    // (the board read with the token goes too: it is read again after the next login)
+    if (typeof bd === 'object') { bd.docs = Object.create(null); bd.loaded = false; bd.rev = 0; }
     keep('', null);
     tell('token');
   }
@@ -14997,7 +15147,15 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
 
   /* ---------------------------------------------------------------- the API */
   function repoPath() { return '/repos/' + enc(at.owner) + '/' + enc(at.repo); }
+  function fullPath(rel) { return at.folder.concat(rel.split('/')).join('/'); }
   function filePath(rel) { return repoPath() + '/contents/' + at.folder.concat(rel.split('/')).map(enc).join('/'); }
+  function refPath() { return repoPath() + '/git/refs/heads/' + branch.split('/').map(enc).join('/'); }
+  // nothing is ever written under a folder named live (the older place) or outside this page's folder
+  function writableRel(rel) {
+    var segs = at.folder.concat(String(rel).split('/'));
+    return segs.every(segOk) && segs.every(function (s) { return s.toLowerCase() !== 'live'; }) && /^(?:data\/(?:live-data\.js|board-data\.js|members\.json|restore-log\.md)|img\/uploads\/[^\/]+)$/.test(rel);
+  }
+  var NOT_HERE = { status: -2, code: 'path' };
   // { status, body, headers }; status 0: the network (or the request was cut off)
   function api(method, path, o) {
     o = o || {};
@@ -15026,10 +15184,11 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (res.status === 429 || /rate limit/i.test(msg)) return 1;
     return 0;
   }
+  // another commit came in between: the branch moved ("not a fast forward") or a file's sha is out of date
   function conflict(res) {
     if (!res) return false;
     var msg = res.body && typeof res.body.message === 'string' ? res.body.message : '';
-    return res.status === 409 || (res.status === 422 && /sha/i.test(msg));
+    return res.status === 409 || (res.status === 422 && (/sha/i.test(msg) || /fast.forward/i.test(msg)));
   }
   // one request that writes at a time (and the reads that go with it): GitHub refuses two commits that cross
   var chain = Promise.resolve();
@@ -15107,34 +15266,181 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     }, function () { return { status: 'unknown' }; });
   }
 
-  /* ---------------------------------------------------------------- writing data.json */
-  // the repository's copy of data.json: { sha, rev, docs } (sha null: no file yet)
-  function readFile() {
-    var path = filePath(DATA) + '?ref=' + enc(branch);
+  /* ---------------------------------------------------------------- reading the repository */
+  // a file of this folder at ref (a branch or a commit): { sha, text } or null (no file)
+  function readAt(rel, ref) {
+    var path = filePath(rel) + '?ref=' + enc(ref);
     return api('GET', path).then(function (res) {
-      if (res.status === 404) return { sha: null, rev: 0, docs: Object.create(null) };
+      if (res.status === 404) return null;
       var b = res.body;
       if (res.status !== 200 || !isObj(b) || typeof b.sha !== 'string') throw res;
-      if (typeof b.content === 'string' && b.encoding === 'base64' && (b.content || b.size === 0)) {
-        var f = parseFile(b.content ? fromB64(b.content) : '');
-        f.sha = b.sha;
-        return f;
-      }
+      if (typeof b.content === 'string' && b.encoding === 'base64' && (b.content || b.size === 0)) return { sha: b.sha, text: b.content ? fromB64(b.content) : '' };
       // over 1 MB the reply carries no content: the file itself, as raw text
       return api('GET', path, { accept: 'application/vnd.github.raw+json', raw: true }).then(function (r2) {
-        if (r2.status !== 200) throw r2;
-        var f2 = parseFile(r2.body);
-        f2.sha = b.sha;
-        return f2;
+        if (r2.status !== 200 || typeof r2.body !== 'string') throw r2;
+        return { sha: b.sha, text: r2.body };
       });
     });
   }
-  var KIND = { news: 'お知らせ', status: '企画の状況', stage: 'ステージの遅れ・中止', settings: '雨天時プログラムの設定', edits: '掲載内容の修正', images: '企画の画像' };
-  function messageFor(path, body) {
-    var name = path.split('/')[0];
-    if (name === 'settings') return '管理画面: ' + (body && body.rain ? '雨天時プログラムに切り替え' : '晴天時プログラムに戻す');
-    return '管理画面: ' + (KIND[name] || 'データ') + 'を' + (body === null ? '削除' : '保存') + ' (' + path + ')';
+  // the data at ref: data/live-data.js, or (missing or rev 0) the older live/data.json, read only, to take over
+  function readData(ref) {
+    return readAt(DATA, ref).then(function (c) {
+      var f = c ? parseCode(c.text) : none();
+      if (f.rev >= 1) return f;
+      return readAt(LEGACY, ref).then(function (g) {
+        var h = g ? parseLegacy(g.text) : null;
+        return h && h.rev >= 1 ? h : f;
+      });
+    });
   }
+
+  /* ---------------------------------------------------------------- the restore memo (data/restore-log.md) */
+  var LOG_HEAD = [
+    '# 管理画面の変更の記録（復元用のメモ）',
+    '',
+    'このファイルは、GitHub 版の管理画面で保存するたびに、同じコミットで自動的に書き足されます（新しい順）。',
+    'メンバーの名前・ログインID・所属・パスワード・トークンは書きません。「だれが」は権限と記録番号（メンバーの画面で総務が確かめられます）です。掲示板の記録には、掲示板そのものと同じく、投稿者の名前と本文が入ります。',
+    '',
+    '## 元に戻す方法',
+    '',
+    '1. その変更だけを取り消す: `git revert <この変更のコミット>`（GitHub Desktop では、履歴のそのコミットを右クリックして「Revert Changes in Commit」）。そのあと、開いたままの画面にも反映されるよう、`data/live-data.js`（掲示板は `data/board-data.js`）の2行目の `"rev":` を、いまの記録のいちばん新しい番号（r や b の後の数）より大きくしてコミットします。',
+    '2. 値を入れ直す: 管理画面で「前の値」の内容をもう一度保存します。または `data/live-data.js` のそのキーの1行（`"キー":{…}`）を「前の値」に書き換え（前の値が `null` なら行を消す）、2行目の `"rev":` の数を1つ上げてコミットします。掲示板は `data/board-data.js` で同じようにします。',
+    '3. ある時点の状態にまとめて戻す: 「変更の前の状態」のコミットの `data/live-data.js` を取り出して、`"rev":` をいまより大きくしてコミットします。',
+    '4. メンバーの一覧（`data/members.json`）は暗号化されているため、手で古い版に戻さないでください（古い版に戻すと、ログインできなくなります）。管理画面で操作をやり直してください。',
+    '',
+    '<!-- entries -->',
+    ''
+  ].join('\n');
+  var LOG_OLDER = '<!-- older -->\nこれより前の記録は git の履歴にあります（`git log -p -- data/restore-log.md`）。\n';
+  var NO_SHA = '（まだ記入されていません。次の保存のときに記入されます）';
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function jst(d) {
+    var t = new Date(d.getTime() + 9 * 3600000);
+    return t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate()) + ' ' + pad(t.getUTCHours()) + ':' + pad(t.getUTCMinutes());
+  }
+  function logEntries(text) {
+    var t = typeof text === 'string' ? text : '', i = t.indexOf('<!-- entries -->');
+    if (i < 0) return [];
+    t = t.slice(i + '<!-- entries -->'.length);
+    var o = t.indexOf('<!-- older -->');
+    if (o >= 0) t = t.slice(0, o);
+    return t.split(/\n(?=<!-- entry [a-z0-9-]{1,20} -->\n)/).map(function (s) { return s.replace(/^\s+|\s+$/g, ''); }).filter(function (s) { return /^<!-- entry /.test(s); });
+  }
+  // a value of the memo, one line of JSON (backquotes escaped, so that the block cannot end early)
+  function memoValue(v, file) {
+    var s = v === undefined ? 'null' : JSON.stringify(v);
+    if (s.length > LOG_VALUE) return '"（長いため省略。変更の前のコミットの ' + (file || DATA) + ' を見てください）"';
+    return s.replace(/`/g, '\\u0060').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  }
+  function who() {
+    var a = actorNow;
+    if (a && typeof a.role === 'string' && typeof a.mark === 'string') return (L.roles && L.roles.word ? L.roles.word(a.role) : a.role) + '（記録番号 ' + a.mark + '）';
+    return 'メンバー登録前の入口（共通のパスワードとこの端末のトークン' + (login ? '・GitHub の ' + login : '') + '）';
+  }
+  function entryText(e, parent) {
+    return ['<!-- entry ' + e.id + ' -->',
+      '## ' + e.id + ' · ' + jst(new Date()) + '（日本時間） · ' + e.title + (e.key ? ' · ' + e.key : ''),
+      '- だれが: ' + who(),
+      '- 変更の前の状態: コミット ' + parent + '（このコミットに戻せば、この変更の前の状態になります）',
+      '- この変更のコミット: ' + NO_SHA + '（`git log --grep "[' + e.id + ']"` でも探せます）',
+      '- 前の値:',
+      '````json',
+      memoValue(e.prev, e.file),
+      '````',
+      '- 新しい値:',
+      '````json',
+      memoValue(e.next, e.file),
+      '````'].join('\n');
+  }
+  // the newest entries whose own commit is not written yet: the commits from the head back (at most 4) say which
+  function fillShas(list, head) {
+    var open = list.slice(0, 6).filter(function (s) { return s.indexOf('- この変更のコミット: ' + NO_SHA) >= 0; });
+    if (!open.length) return Promise.resolve(list);
+    var steps = 0;
+    function idOf(s) { var m = /^<!-- entry ([a-z0-9-]+) -->/.exec(s); return m ? m[1] : ''; }
+    function look(c) {
+      steps += 1;
+      list = list.map(function (s) {
+        var id = idOf(s);
+        if (!id || s.indexOf(NO_SHA) < 0 || c.message.indexOf('[' + id + ']') < 0) return s;
+        return s.replace('- この変更のコミット: ' + NO_SHA, '- この変更のコミット: ' + c.sha);
+      });
+      var still = list.slice(0, 6).some(function (s) { return s.indexOf('- この変更のコミット: ' + NO_SHA) >= 0; });
+      if (!still || steps >= 4 || !c.parent) return list;
+      return commitInfo(c.parent).then(look, function () { return list; });
+    }
+    return Promise.resolve(look(head));
+  }
+  function logText(prevText, add, head) {
+    return fillShas(logEntries(prevText), head).then(function (list) {
+      var all = add.map(function (e) { return entryText(e, head.sha); }).concat(list), out = [], size = LOG_HEAD.length, cut = false;
+      for (var i = 0; i < all.length; i++) {
+        var n = new TextEncoder().encode(all[i]).length + 2;
+        if (out.length >= LOG_MAX || (out.length && size + n > LOG_BYTES)) { cut = true; break; }
+        out.push(all[i]); size += n;
+      }
+      if (!cut && typeof prevText === 'string' && prevText.indexOf('<!-- older -->') >= 0) cut = true;
+      return LOG_HEAD + out.join('\n\n') + '\n' + (cut ? '\n' + LOG_OLDER : '');
+    });
+  }
+
+  /* ---------------------------------------------------------------- one commit (the Git Data API) */
+  function commitInfo(sha) {
+    return api('GET', repoPath() + '/git/commits/' + enc(sha)).then(function (res) {
+      var b = res.body;
+      if (res.status !== 200 || !isObj(b) || !isObj(b.tree) || typeof b.tree.sha !== 'string') throw res;
+      var p = Array.isArray(b.parents) && b.parents[0] && typeof b.parents[0].sha === 'string' ? b.parents[0].sha : null;
+      return { sha: sha, tree: b.tree.sha, message: typeof b.message === 'string' ? b.message : '', parent: p };
+    });
+  }
+  function head() {
+    return api('GET', repoPath() + '/git/ref/heads/' + branch.split('/').map(enc).join('/')).then(function (res) {
+      var b = res.body;
+      if (res.status !== 200 || !isObj(b) || !isObj(b.object) || typeof b.object.sha !== 'string' || !SHA.test(b.object.sha)) throw res;
+      return commitInfo(b.object.sha);
+    });
+  }
+  // plan(at) -> Promise<{ files: { rel: text }, memo: [{ id, title, key, prev, next }], message, done(sha) } | null>;
+  // the files and the memo in one commit on the head; another commit in between: all again
+  function transact(plan) {
+    return serial(function () {
+      return retrying(function () {
+        return head().then(function (h) {
+          return Promise.resolve(plan(h)).then(function (p) {
+            if (!p) return null;
+            var rels = Object.keys(p.files);
+            if (!rels.every(writableRel)) throw NOT_HERE;
+            // (no entry for the memo, as for the marks of what was read on the board: the memo stays as it is)
+            var memo = p.memo && p.memo.length ? p.memo : null;
+            return (memo ? readAt(LOG, h.sha).then(function (lg) { return logText(lg ? lg.text : null, memo, h); }) : Promise.resolve(null)).then(function (lt) {
+              var tree = rels.map(function (r) { return { path: fullPath(r), mode: '100644', type: 'blob', content: p.files[r] }; });
+              if (lt !== null) tree.push({ path: fullPath(LOG), mode: '100644', type: 'blob', content: lt });
+              return api('POST', repoPath() + '/git/trees', { body: { base_tree: h.tree, tree: tree } });
+            }).then(function (res) {
+              if (res.status !== 201 || !isObj(res.body) || typeof res.body.sha !== 'string') throw res;
+              return api('POST', repoPath() + '/git/commits', { body: { message: p.message, tree: res.body.sha, parents: [h.sha] } });
+            }).then(function (res) {
+              if (res.status !== 201 || !isObj(res.body) || typeof res.body.sha !== 'string' || !SHA.test(res.body.sha)) throw res;
+              var sha = res.body.sha;
+              return api('PATCH', refPath(), { body: { sha: sha, force: false } }).then(function (r2) {
+                if (r2.status !== 200) throw r2;
+                return p.done ? p.done(sha) : sha;
+              });
+            });
+          });
+        });
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------------- writing the data */
+  var KIND = { news: 'お知らせ', status: '企画の状況', stage: 'ステージの遅れ・中止', settings: '雨天時プログラムの設定', edits: '掲載内容の修正', images: '企画の画像' };
+  function titleFor(path, body) {
+    var name = path.split('/')[0];
+    if (name === 'settings') return body && body.rain ? '雨天時プログラムに切り替え' : '晴天時プログラムに戻す';
+    return (KIND[name] || 'データ') + 'を' + (body === null ? '削除' : '保存');
+  }
+  function messageFor(path, body) { return '管理画面: ' + titleFor(path, body) + (path.split('/')[0] === 'settings' ? '' : ' (' + path + ')'); }
   function words(e, verb, what) {
     var n = limited(e), v = verb || '保存';
     if (e && e.status === 0) return { outcome: 'offline', code: 'network', message: 'インターネットに接続できないため' + v + 'できませんでした。接続を確かめてから、もう一度お試しください。' };
@@ -15143,6 +15449,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (e && (e.status === 403 || e.status === 404)) return { outcome: 'denied', code: 'no_write', message: 'このトークンには書き込みの権限がないため' + v + 'できませんでした。Contents を Read and write にしたトークンを入力し直してください。' };
     if (conflict(e)) return { outcome: 'failed', code: 'conflict', message: 'ほかの端末の保存と重なったため' + v + 'できませんでした。もう一度お試しください。' };
     if (e && e.status === 413) return { outcome: what === 'image' ? 'too_large' : 'failed', code: 'too_large', message: what === 'image' ? '画像が大きすぎます。別の画像でお試しください。' : v + 'できませんでした。' };
+    if (e && e.status === -2) return { outcome: 'failed', code: 'path', message: v + 'できませんでした（保存先のフォルダが正しくありません）。' };
     return { outcome: 'failed', code: 'github_' + (e && e.status ? e.status : 'error'), message: v + 'できませんでした。少し待ってから、もう一度お試しください。' };
   }
   // tries again after a conflict (up to 4 tries) or a fault of GitHub's (once)
@@ -15159,28 +15466,32 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   }
   function write(path, body, verb) {
     if (!tokenOk || !guard()) return Promise.reject(words({ status: 401 }, verb));
-    return serial(function () {
-      return retrying(function () {
-        return readFile().then(function (f) {
-          var docs = f.docs;
-          if (body === null) delete docs[path]; else docs[path] = body;
-          var rev = f.rev + 1, put = { message: messageFor(path, body), content: toB64(fileText(rev, docs)), branch: branch };
-          if (f.sha) put.sha = f.sha;
-          return api('PUT', filePath(DATA), { body: put }).then(function (res) {
-            if (res.status !== 200 && res.status !== 201) throw res;
+    return transact(function (h) {
+      return readData(h.sha).then(function (f) {
+        var docs = f.docs, prev = has(docs, path) ? docs[path] : null;
+        if (body === null) delete docs[path]; else docs[path] = body;
+        // (above any rev this page has seen: a file put back by hand to an older rev is still taken by open pages)
+        var rev = Math.max(f.rev, floorRev) + 1, used = imgNames(docs);
+        var nf = { rev: rev, at: new Date().toISOString(), from: f.legacy ? { file: LEGACY, rev: f.rev } : f.from,
+          oldImg: f.oldImg.filter(function (n) { return used.indexOf(n) >= 0; }), docs: docs };
+        var title = titleFor(path, body);
+        if (f.legacy) title = '旧 live/data.json（rev ' + f.rev + '）から移して、' + title;
+        return { files: (function () { var o = {}; o[DATA] = codeText(nf); return o; })(),
+          memo: [{ id: 'r' + rev, title: title, key: path, prev: prev, next: body }],
+          message: messageFor(path, body) + ' [r' + rev + ']',
+          done: function () {
             // what was written shows at once (GitHub Pages publishes it a minute or two later)
             floorRev = rev;
             saved = { at: new Date(), rev: rev, published: false };
-            got({ rev: rev, docs: docs }, true);
+            got(nf, true);
             tell('saved');
             watchPublish();
-          });
-        });
+          } };
       });
     }).then(null, function (e) { throw words(e, verb); });
   }
 
-  /* ---------------------------------------------------------------- the pictures (files under live/img/) */
+  /* ---------------------------------------------------------------- the pictures (files under img/uploads/) */
   var EXT = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
   function newName(type) {
     var r = '';
@@ -15201,6 +15512,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (!blob || blob.size > MAX_IMG) return Promise.reject({ outcome: 'too_large', code: 'too_large', message: '画像が大きすぎます。別の画像でお試しください。' });
     if (!tokenOk || !guard()) return Promise.reject(words({ status: 401 }, 'アップロード', 'image'));
     var name = newName(type);
+    if (!writableRel(IMG_DIR + name)) return Promise.reject(words(NOT_HERE, 'アップロード', 'image'));
     return blobB64(blob).then(function (b64) {
       return serial(function () {
         return retrying(function () {
@@ -15225,6 +15537,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   }
   function deleteFile(name) {
     if (!tokenOk || !guard()) return Promise.reject({ outcome: 'failed', code: 'no_token', message: '画像のファイルを削除できませんでした。' });
+    // a picture of the older place stays where it is (live/ is never changed)
+    if (oldImg.indexOf(String(name)) >= 0 || !writableRel(IMG_DIR + name)) return Promise.resolve({ deleted: false });
     var path = filePath(IMG_DIR + name);
     return serial(function () {
       return retrying(function () {
@@ -15253,13 +15567,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       return Promise.reject({ outcome: w.outcome === 'denied' ? 'denied' : w.outcome === 'busy' ? 'busy' : 'failed', code: w.code, message: '画像のファイルを削除できませんでした。' });
     });
   }
-  function imageUrl(name) {
-    var s = String(name);
-    if (!hooks || !hooks.IMG_FILE.test(s)) return '';
-    return localImg[s] || IMG_DIR + s;
-  }
 
-  /* ---------------------------------------------------------------- the members' list (live/members.json) */
+  /* ---------------------------------------------------------------- the members' list (data/members.json) */
   // GitHub Pages' copy, as every visitor could read it (only the admin view's gate asks for it)
   function membersPages() {
     if (!guard()) return Promise.resolve({ status: 'error', text: null });
@@ -15269,38 +15578,153 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       return r.text().then(function (t) { return { status: 'ok', text: t.length <= MAX_MEMBERS ? t : '' }; });
     }, function () { return { status: 'error', text: null }; });
   }
-  // the repository's copy (inside the queue: no other commit crosses it)
-  function membersFile() {
-    return api('GET', filePath(MEMBERS) + '?ref=' + enc(branch)).then(function (res) {
-      if (res.status === 404) return { status: 'none', sha: null, text: null };
-      var b = res.body;
-      if (res.status !== 200 || !isObj(b) || typeof b.sha !== 'string' || typeof b.content !== 'string' || b.encoding !== 'base64') throw res;
-      var t = fromB64(b.content);
-      return { status: 'ok', sha: b.sha, text: t.length <= MAX_MEMBERS ? t : '' };
+  // the repository's copy at ref (inside the queue: no other commit crosses it)
+  function membersFile(ref) {
+    return readAt(MEMBERS, ref || branch).then(function (c) {
+      if (!c) return { status: 'none', sha: null, text: null };
+      return { status: 'ok', sha: c.sha, text: c.text.length <= MAX_MEMBERS ? c.text : '' };
     });
   }
   function membersApi() {
     if (!tokenOk || !guard()) return Promise.reject(words({ status: 401 }, '読み込み'));
-    return serial(membersFile).then(null, function (e) { throw e && e.outcome ? e : words(e, '読み込み'); });
+    return serial(function () { return membersFile(branch); }).then(null, function (e) { throw e && e.outcome ? e : words(e, '読み込み'); });
   }
-  function membersWrite(fn, message) {
+  function membersWrite(fn, message, memo) {
     if (!tokenOk || !guard()) return Promise.reject(words({ status: 401 }, '保存'));
-    return serial(function () {
-      return retrying(function () {
-        return membersFile().then(function (cur) {
-          return Promise.resolve(fn(cur, token)).then(function (text) {
-            if (typeof text !== 'string') return null;
-            var put = { message: message, content: toB64(text), branch: branch };
-            if (cur.sha) put.sha = cur.sha;
-            return api('PUT', filePath(MEMBERS), { body: put }).then(function (res) {
-              if (res.status !== 200 && res.status !== 201) throw res;
-              return { ok: true };
-            });
-          });
+    return transact(function (h) {
+      return membersFile(h.sha).then(function (cur) {
+        return Promise.resolve(fn(cur, token)).then(function (text) {
+          if (typeof text !== 'string') return null;
+          var rev = 0;
+          try { rev = JSON.parse(text).rev; } catch (e) { rev = 0; }
+          var m = memo ? memo() : null;
+          var o = {};
+          o[MEMBERS] = text;
+          return { files: o, memo: [{ id: 'm' + rev, title: m && m.title ? m.title : 'メンバーの一覧を更新', key: MEMBERS, prev: m ? m.prev : null, next: m ? m.next : null }],
+            message: message + ' [m' + rev + ']', done: function () { return { ok: true }; } };
         });
       });
     }).then(null, function (e) { throw e && e.status === undefined && (e.outcome || e.code) ? e : words(e, '保存'); });
   }
+
+  /* ---------------------------------------------------------------- the board of the admin view (data/board-data.js) */
+  // The staff's board (掲示板, admin-board.js through LIVE.board, live.js): on this copy its documents are kept in the
+  // repository, as code like the data (one document a line), in plain text: the repository is public, so anyone can read
+  // them (the user's decision for the trials; README says so). Read through the API with this page's token only (the
+  // admin view), again every BD_EVERY while the board is watched; each write is one commit (asked again by live.js with the
+  // document as it is at that commit). The restore memo gets an entry for a thread made, deleted or deleted with all
+  // the others, and for a thread's record removed; not for replies or the marks of what was read.
+  var BOARD = 'data/board-data.js', BOARD_START = '\nwindow.BOARD_DATA = ', MAX_BOARD = 20 * 1024 * 1024;
+  var BOARD_HEAD = '/* 文化祭ガイド Canvas: 管理画面の掲示板（GitHub 版のお試し用。公開のリポジトリに平文で保存されます）。管理画面が書き換えます。 */\n';
+  var BD_KEY = /^(?:bdmsg|bdhelp|bdqa|bdqok|bdseen|bdqseen)\/[A-Za-z0-9_-]{1,64}$/, BD_THREAD = /^(?:bdmsg|bdhelp|bdqa)\//;
+  var BD_EVERY = TEST.ghBoardMs > 0 ? TEST.ghBoardMs : 15000;
+  var bd = { rev: 0, docs: Object.create(null), loaded: false, ws: [], timer: 0, reading: null, failed: false };
+  function parseBoard(t) {
+    var f = { rev: 0, docs: Object.create(null) }, o = null;
+    if (typeof t !== 'string' || t.length > MAX_BOARD) return f;
+    var i = t.indexOf(BOARD_START), j = t.lastIndexOf(';');
+    if (i < 0 || j < i) return f;
+    try { o = JSON.parse(t.slice(i + BOARD_START.length, j)); } catch (e) { o = null; }
+    if (!isObj(o) || o.format !== 1) return f;
+    if (typeof o.rev === 'number' && Math.floor(o.rev) === o.rev && o.rev >= 0) f.rev = o.rev;
+    if (isObj(o.docs)) Object.keys(o.docs).forEach(function (k) { if (BD_KEY.test(k) && isObj(o.docs[k])) f.docs[k] = o.docs[k]; });
+    return f;
+  }
+  function boardText(f) {
+    return BOARD_HEAD + 'window.BOARD_DATA = {"format":1,"kind":"sfcfes35-board","rev":' + f.rev + ',"at":' + JSON.stringify(new Date().toISOString()) + ',"docs":{' +
+      Object.keys(f.docs).sort().map(function (k) { return '\n' + JSON.stringify(k) + ':' + safeJson(f.docs[k]); }).join(',') + '\n}};\n';
+  }
+  function clone(o) { return o === undefined || o === null ? null : JSON.parse(JSON.stringify(o)); }
+  function bdTell(w) {
+    var q = w.q;
+    if (q.doc) { var d = bd.docs[q.doc]; w.next({ exists: isObj(d), data: isObj(d) ? clone(d) : null, live: true }); return; }
+    var pre = q.col + '/', out = [];
+    Object.keys(bd.docs).forEach(function (k) {
+      if (k.indexOf(pre) !== 0) return;
+      var d = bd.docs[k];
+      if (q.where && !(isObj(d) && d[q.where[0]] === q.where[2])) return;
+      out.push({ id: k.slice(pre.length), data: clone(d) });
+    });
+    w.next({ docs: out, live: true });
+  }
+  function bdTellAll() { bd.ws.slice().forEach(function (w) { if (!w.dead) { try { bdTell(w); } catch (e) { window.setTimeout(function () { throw e; }, 0); } } }); }
+  function bdTake(f) {
+    var before = bd.loaded ? JSON.stringify(bd.docs) : null;
+    if (bd.loaded && f.rev < bd.rev) return;
+    bd.rev = f.rev; bd.docs = f.docs; bd.loaded = true; bd.failed = false;
+    if (JSON.stringify(bd.docs) !== before) bdTellAll();
+  }
+  function bdRead() {
+    if (bd.reading) return bd.reading;
+    if (!tokenOk || !guard()) return Promise.reject(words({ status: 401 }, '読み込み'));
+    bd.reading = serial(function () { return readAt(BOARD, branch); }).then(function (c) {
+      bd.reading = null;
+      bdTake(c ? parseBoard(c.text) : { rev: 0, docs: Object.create(null) });
+    }, function (e) {
+      bd.reading = null;
+      var w = words(e, '読み込み');
+      if (!bd.failed) {
+        bd.failed = true;
+        bd.ws.slice().forEach(function (x) { if (!x.dead && x.error) x.error({ outcome: w.outcome, code: w.code, message: '掲示板を読み込めませんでした。' + (w.outcome === 'offline' ? '接続を確かめてください。' : '少し待つと、もう一度読み込みます。') }, true); });
+      }
+      throw w;
+    });
+    return bd.reading;
+  }
+  function bdTick() {
+    window.clearTimeout(bd.timer);
+    if (!bd.ws.length) return;
+    bd.timer = window.setTimeout(function () {
+      if (!bd.ws.length) return;
+      (doc.hidden ? Promise.resolve() : bdRead()).then(bdTick, bdTick);
+    }, BD_EVERY);
+  }
+  function bdWatch(q, next, error) {
+    var w = { q: q, next: next, error: error, dead: false };
+    bd.ws.push(w);
+    if (bd.loaded) window.setTimeout(function () { if (!w.dead) bdTell(w); }, 0);
+    else bdRead().then(noop, noop);
+    if (bd.ws.length === 1) bdTick();
+    return function () {
+      w.dead = true;
+      var i = bd.ws.indexOf(w);
+      if (i >= 0) bd.ws.splice(i, 1);
+      if (!bd.ws.length) window.clearTimeout(bd.timer);
+    };
+  }
+  function bdGet(path) {
+    return (bd.loaded ? Promise.resolve() : bdRead()).then(function () { var d = bd.docs[path]; return isObj(d) ? clone(d) : null; });
+  }
+  function threadTitle(d) { return isObj(d) && typeof d.title === 'string' ? d.title.slice(0, 40) : ''; }
+  // o: { kind: 'set' | 'update' | 'remove', path, body, merge(a, b), check(now) (throws a refusal), verb }
+  function bdWrite(o) {
+    if (!tokenOk || !guard()) return Promise.reject(words({ status: 401 }, o.verb));
+    if (!BD_KEY.test(String(o.path))) return Promise.reject(words({ status: 422 }, o.verb));
+    var result = null;
+    return transact(function (h) {
+      return readAt(BOARD, h.sha).then(function (c) {
+        var f = c ? parseBoard(c.text) : { rev: 0, docs: Object.create(null) };
+        var now = isObj(f.docs[o.path]) ? f.docs[o.path] : null;
+        o.check(now);
+        var after = o.kind === 'remove' ? null : o.kind === 'set' ? o.body : o.merge(now, o.body);
+        if (after === null) delete f.docs[o.path]; else f.docs[o.path] = after;
+        f.rev += 1;
+        var memo = [], thread = BD_THREAD.test(o.path), t = '';
+        if (thread && o.kind === 'set' && !now) t = '掲示板: スレッドを作成';
+        else if (thread && o.kind === 'remove') t = '掲示板: スレッドの記録を削除';
+        else if (thread && o.kind === 'update' && isObj(o.body) && isObj(o.body.del) && !(now && isObj(now.del))) t = o.body.del.all === true ? '掲示板: すべて削除（このスレッド）' : '掲示板: スレッドを削除';
+        if (t) memo.push({ id: 'b' + f.rev, title: t + (threadTitle(now || after) ? '「' + threadTitle(now || after) + '」' : ''), key: o.path, prev: now, next: after, file: BOARD });
+        var files = {};
+        files[BOARD] = boardText(f);
+        result = f;
+        return { files: files, memo: memo, message: '管理画面: 掲示板 (' + o.path + ') [b' + f.rev + ']' };
+      });
+    }).then(function () {
+      bdTake(result);
+      return { ok: true };
+    }, function (e) { throw e && e.outcome ? e : words(e, o.verb); });
+  }
+  var boardSrc = { watch: bdWatch, get: bdGet, write: bdWrite };
 
   /* ---------------------------------------------------------------- attach */
   hooks = L.attach({
@@ -15310,7 +15734,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     write: write,
     upload: upload,
     deleteFile: deleteFile,
-    imageUrl: imageUrl
+    imageUrl: imageUrl,
+    board: boardSrc
   });
   if (!hooks) return;
   L.github = {
@@ -15327,9 +15752,18 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     eraseKept: function () { keep('', null); if (kept) { kept = null; tell('token'); } },
     members: { pages: membersPages, api: membersApi, write: membersWrite },
     setMode: function (m) { membersMode = m === 'members'; },
+    actor: function (o) { actorNow = isObj(o) && typeof o.role === 'string' && typeof o.mark === 'string' ? { role: o.role, mark: o.mark } : null; },
+    paths: { data: DATA, images: IMG_DIR, members: MEMBERS, log: LOG },
     lastSave: function () { return saved ? { at: saved.at, rev: saved.rev, published: saved.published } : null; },
     on: function (fn) { listeners.push(fn); return function () { var i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); }; }
   };
+  // the script tag's documents at once (GitHub Pages' copy can be some minutes old: the first read below confirms them)
+  if (initial && initial.rev >= 1) {
+    floorRev = initial.rev;
+    oldImg = initial.oldImg;
+    shownCopy = true;
+    hooks.take(initial.docs);
+  }
   hooks.healthChanged();
   slowTimer = window.setTimeout(function () { if (!answered && !dead) { slow = true; hooks.healthChanged(); } }, TIMEOUT);
   // the first read after this script's run (the rest of the page is set up by then)
@@ -15357,14 +15791,26 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     hashPw(pw)                 Promise<'pbkdf2-sha256$600000$<salt b64>$<hash b64>'>
     verifyPw(pw, stored)       Promise<boolean> (the hash compared in constant time)
 
-  THE COPY ON GITHUB PAGES (live/members.json, a public file: everything in it is either public by design or encrypted)
-    file format 1:
+  THE COPY ON GITHUB PAGES (data/members.json, a public file: everything in it is either public by design or encrypted)
+    file format 1 (read still; every write makes format 2):
       { format: 1, kind: 'sfcfes35-members', rev, idSalt, idIter, entries: [ { e, x, pub, priv, key } ], meta, token }
       e     the entry's id (12 random bytes, b64url); x  PBKDF2(login ID, idSalt, idIter) - finds an entry without the ID
       pub   the member's ECDH P-256 public key (raw); priv  the private key (pkcs8), AES-GCM under PBKDF2(password, 600000)
       key   the data key K wrapped for pub (a one-time ECDH key, HKDF-SHA-256, AES-GCM); K is new on every write
       meta  the list of members (names, IDs, 所属, 権限, projects) under K; token  the GitHub token under K (or null)
       Every piece is bound to where it belongs (AES-GCM additional data: the entry id, the file's rev).
+    file format 2: format 1 and the members who have not logged in yet (taken over from the platform's members, with
+      the SAME password as there: only the platform's hash is known, and a member's keys need the password itself):
+      { format: 2, kind, rev, idSalt, idIter, entries: [...as above], pending: [ { e, x, pw, role?, mustChange } ],
+        meta: { iv, ct } | null, token: { iv, ct } | null }
+      pw    the platform's hash ('pbkdf2-sha256$<iter>$<salt>$<hash>'), checked with verifyPw; gone at the member's
+            first login (it is still in git history: README)
+      role  only while there is no entry yet (no meta: who may set the list up); then it lives inside meta
+      Rules: entries + pending 1-100, no e or x twice across both; no entries <=> meta and token null and every pending
+      has a role; entries <=> meta, and no pending has a role. Names, 所属 and login IDs are never in the clear.
+    unlock2(file, login, pw)   Promise<{ kind: 'entry', e, privKey, pub } | { kind: 'pending', e, p (the pending item) }>;
+                               rejects { code: 'wrong' }; an unknown ID costs as much as a wrong password
+    pendingOf(file, e)         the pending item e, or null
     parse(text)                { ok: true, file } | { ok: false, code: 'broken' | 'newer' }
     newBase()                  { idSalt, idIter } for a new file
     newE()                     a new entry id
@@ -15518,17 +15964,42 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     return true;
   }
   function checkBox(b) { return isObj(b) && len(b.iv, 12) && lenIn(b.ct, 16, 200000); }
+  // the platform's hash of a password, as kept there (verifyPw reads it)
+  function hashOk(s) {
+    var p = typeof s === 'string' && s.length <= 200 ? s.split('$') : [];
+    return p.length === 4 && p[0] === 'pbkdf2-sha256' && /^[0-9]{6,7}$/.test(p[1]) && whole(parseInt(p[1], 10), ITER, 5000000) && len(p[2], 16) && len(p[3], 32);
+  }
+  function checkPending(x) {
+    if (!isObj(x) || typeof x.e !== 'string' || !/^[A-Za-z0-9_-]{16}$/.test(x.e) || !len(x.x, 16) || !hashOk(x.pw)) return false;
+    if (typeof x.mustChange !== 'boolean') return false;
+    if (x.role !== undefined && (typeof x.role !== 'string' || !/^[a-z-]{1,16}$/.test(x.role))) return false;
+    for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k) && !/^(?:e|x|pw|role|mustChange)$/.test(k)) return false;
+    return true;
+  }
   function parse(text) {
     var o = null;
     if (typeof text === 'string' && text.length <= MAX_TEXT) { try { o = JSON.parse(text); } catch (e) { o = null; } }
     if (!isObj(o)) return { ok: false, code: 'broken' };
-    if (typeof o.format === 'number' && o.format > 1) return { ok: false, code: 'newer' };
-    if (o.format !== 1 || o.kind !== 'sfcfes35-members' || !whole(o.rev, 1, 1e9)) return { ok: false, code: 'broken' };
+    if (typeof o.format === 'number' && o.format > 2) return { ok: false, code: 'newer' };
+    if ((o.format !== 1 && o.format !== 2) || o.kind !== 'sfcfes35-members' || !whole(o.rev, 1, 1e9)) return { ok: false, code: 'broken' };
     if (!len(o.idSalt, 16) || !whole(o.idIter, ID_ITER, 1000000)) return { ok: false, code: 'broken' };
-    if (!Array.isArray(o.entries) || !o.entries.length || o.entries.length > MAX_ENTRIES || !o.entries.every(checkEntry)) return { ok: false, code: 'broken' };
-    var es = {};
-    for (var i = 0; i < o.entries.length; i++) { if (es[o.entries[i].e]) return { ok: false, code: 'broken' }; es[o.entries[i].e] = 1; }
-    if (!checkBox(o.meta) || !(o.token === null || checkBox(o.token))) return { ok: false, code: 'broken' };
+    var pend = o.format === 2 ? o.pending : [];
+    if (!Array.isArray(o.entries) || !Array.isArray(pend) || !o.entries.every(checkEntry) || !pend.every(checkPending)) return { ok: false, code: 'broken' };
+    var n = o.entries.length + pend.length;
+    if (!n || n > MAX_ENTRIES || (o.format === 1 && !o.entries.length)) return { ok: false, code: 'broken' };
+    var es = {}, xs = {}, all = o.entries.concat(pend);
+    for (var i = 0; i < all.length; i++) {
+      if (es[all[i].e] || xs[all[i].x]) return { ok: false, code: 'broken' };
+      es[all[i].e] = 1; xs[all[i].x] = 1;
+    }
+    if (o.entries.length) {
+      if (!checkBox(o.meta) || !(o.token === null || checkBox(o.token))) return { ok: false, code: 'broken' };
+      if (pend.some(function (p) { return p.role !== undefined; })) return { ok: false, code: 'broken' };
+    } else {
+      // (not set up yet: nothing encrypted, and each pending member says its 権限: who may set the list up)
+      if (o.meta !== null || o.token !== null || !pend.every(function (p) { return typeof p.role === 'string'; })) return { ok: false, code: 'broken' };
+    }
+    if (o.format === 1) o.pending = [];
     return { ok: true, file: o };
   }
   function newBase() { return { idSalt: b64(rand(16)), idIter: ID_ITER }; }
@@ -15539,6 +16010,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     return pbkdf2Bits(id, unb64(file.idSalt), file.idIter, 128).then(b64);
   }
   function entryOf(file, e) { for (var i = 0; i < file.entries.length; i++) if (file.entries[i].e === e) return file.entries[i]; return null; }
+  function pendingOf(file, e) { var p = file.pending || []; for (var i = 0; i < p.length; i++) if (p[i].e === e) return p[i]; return null; }
 
   function newEntry(e, login, pw, file) {
     var cs = subtle(), pair = null, salt = rand(16), iv = rand(12), out = { e: e };
@@ -15581,6 +16053,28 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       });
     });
   }
+  // format 2: an entry (its key, as unlock) or a member who has not logged in yet (the platform's hash)
+  function unlock2(file, login, pw) {
+    var pend = file.pending || [];
+    return index(login, file).then(function (x) {
+      var en = null, pe = null, i;
+      if (x) {
+        for (i = 0; i < file.entries.length; i++) if (file.entries[i].x === x) { en = file.entries[i]; break; }
+        if (!en) for (i = 0; i < pend.length; i++) if (pend[i].x === x) { pe = pend[i]; break; }
+      }
+      // (an unknown ID costs the same time as a wrong password: one of the two checks is made either way)
+      if (pe || (!en && !file.entries.length)) {
+        return verifyPw(pw, (pe || pend[0]).pw).then(function (yes) {
+          if (!pe || !yes) throw { code: 'wrong' };
+          return { kind: 'pending', e: pe.e, p: { e: pe.e, x: pe.x, pw: pe.pw, role: pe.role, mustChange: pe.mustChange } };
+        });
+      }
+      return checkPw(en || file.entries[0], pw).then(function (key) {
+        if (!en || !key) throw { code: 'wrong' };
+        return { kind: 'entry', e: en.e, privKey: key, pub: en.pub };
+      });
+    });
+  }
   function openWith(file, e, privKey) {
     var en = entryOf(file, e);
     if (!en) return Promise.reject({ code: 'gone' });
@@ -15597,9 +16091,11 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       });
     }).then(null, function (err) { throw err && err.code ? err : broken(); });
   }
+  // base.pending: the members who have not logged in yet (their role goes: it is inside meta from now on)
   function build(base, meta, token) {
     var cs = subtle(), raw = rand(32), k = null, rev = base.rev;
-    var file = { format: 1, kind: 'sfcfes35-members', rev: rev, idSalt: base.idSalt, idIter: base.idIter, entries: [], meta: null, token: null };
+    var file = { format: 2, kind: 'sfcfes35-members', rev: rev, idSalt: base.idSalt, idIter: base.idIter, entries: [],
+      pending: (base.pending || []).map(function (p) { return { e: p.e, x: p.x, pw: p.pw, mustChange: p.mustChange === true }; }), meta: null, token: null };
     return cs.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt']).then(function (key) {
       k = key;
       return Promise.all(base.entries.map(function (en) {
@@ -15624,16 +16120,17 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     ok: function () { return !!subtle() && typeof TextEncoder === 'function'; },
     normId: normId, pwProblem: pwProblem, genPassword: genPassword,
     hashPw: hashPw, verifyPw: verifyPw,
-    parse: parse, newBase: newBase, newE: newE, index: index, newEntry: newEntry, unlock: unlock, checkPw: checkPw,
-    openWith: openWith, build: build, entryOf: entryOf,
+    parse: parse, newBase: newBase, newE: newE, index: index, newEntry: newEntry, unlock: unlock, unlock2: unlock2, checkPw: checkPw,
+    openWith: openWith, build: build, entryOf: entryOf, pendingOf: pendingOf,
     // SHA-256 of a file's text (b64): which version of the list a device has seen (not a secret)
     digest: function (t) { return subtle().digest('SHA-256', utf8(String(t))).then(b64); },
-    // the text of a file: one entry a line, so that a commit's diff shows which entries changed
+    // the text of a file: one entry a line (pending ones too), so that a commit's diff shows which entries changed
     text: function (f) {
       var head = {}, k;
-      for (k in f) if (k !== 'entries') head[k] = f[k];
+      for (k in f) if (k !== 'entries' && k !== 'pending') head[k] = f[k];
       var s = JSON.stringify(head);
-      return s.slice(0, -1) + ',"entries":[' + f.entries.map(function (en) { return '\n' + JSON.stringify(en); }).join(',') + '\n]}\n';
+      function lines(a) { return '[' + a.map(function (en) { return '\n' + JSON.stringify(en); }).join(',') + (a.length ? '\n' : '') + ']'; }
+      return s.slice(0, -1) + ',"entries":' + lines(f.entries) + (f.format === 2 ? ',"pending":' + lines(f.pending || []) : '') + '}\n';
     }
   };
 })();
@@ -16581,7 +17078,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   Then admin.js builds its view; panel() is the box at its top: where it saves, whose token, 「ロック」 and
   「トークンを削除」, and when visitors will see the last save.
 
-  MEMBERS (live/members.json, members-crypto.js; the design: S/work/members/DESIGN.md). Once the first 総務 is registered
+  MEMBERS (data/members.json, members-crypto.js; the design: S/work/members/DESIGN.md, and S/work/ghadmin/DESIGN.md for the
+  members taken over from the platform: pending items, setup, join). Once the first 総務 is registered
   the two steps above are gone: the gate reads the members' list from GitHub Pages and asks for a login ID and a password
   (admin.js draws that form for both copies of the guide); the password opens this member's key, the key opens the list
   and the GitHub token kept in it, and the token is used from memory only (LIVE.github.useToken). The shared password
@@ -16604,10 +17102,10 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   var G = window.GUIDE, L = window.LIVE, doc = document;
   if (!G || !L || !L.github || window.ADMIN_GH) return;
   var GH = L.github, el = G.el, clear = G.clear, MC = window.MEMBERS_CRYPTO || null;
-  // the members: the list read last (a parsed live/members.json), and this page's session once a member has logged in
+  // the members: the list read last (a parsed data/members.json), and this page's session once a member has logged in
   // (sess: { e, privKey (a CryptoKey that cannot be exported), pub, meta (the opened list), token, fresh }): memory only
   // text: the text of that file; seen: the newest version this page has taken from the repository ({ s, r, h }, below)
-  var mb = { phase: 'unknown', file: null, text: null, seen: null, sess: null, fns: [], timer: 0, idle: 0 };
+  var mb = { phase: 'unknown', file: null, text: null, seen: null, sess: null, pend: null, fns: [], timer: 0, idle: 0 };
 
   // the password's hash (not the password): python3 set_password.py prints a new line
   var PASS = 'pbkdf2-sha256$300000$S1wdvR7kbBzHaIsumkSJeg==$WjH0KKYzS1j9DabuSMMvmQDFvQ0GOxp8Q3HyZ9ErGSA=';
@@ -16978,45 +17476,54 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   function about() {
     var members = mb.phase === 'file' || !!mb.sess;
     return [
-      'ここで保存した内容は、GitHub のリポジトリ（live/data.json、画像は live/img/）に記録され、GitHub Pages での公開が終わると（1〜2分、ときにはもう少しかかります）、このガイドを開いているすべての方に表示されます。',
+      'ここで保存した内容は、GitHub のリポジトリのこのガイドのフォルダの data/live-data.js（ガイドのコードの一部。画像は img/uploads/）に書き込まれ、GitHub Pages での公開が終わると（1〜2分、ときにはもう少しかかります）、このガイドを開いているすべての方に表示されます。',
+      '保存するたびに、同じコミットで data/restore-log.md（復元用のメモ）に、変更の前と後の値、権限と記録番号、変更の前のコミットを書き足します。元に戻す方法は README の「変更を元に戻す」にあります。',
+      '掲示板は、お試しのため data/board-data.js に暗号化せずに保存しています。リポジトリは公開されているため、だれでも読めます。本番の運用では使わないでください。',
       'リポジトリは公開されているため、保存した内容（非表示にしたお知らせも）と保存の記録は、だれでも読み取れます。公開できない内容は、ここに保存しないでください。',
-      'スマートフォンに送った1つのファイルなど、GitHub Pages の外で開いたガイドには、パンフレットの内容だけが表示されます。',
+      'このフォルダをそのまま別の場所（学校のサーバーなど）に写すと、最後に保存した内容が表示されます（そこからは保存できません）。スマートフォンに送った1つのファイルには、パンフレットの内容だけが表示されます。',
       typeof G.langChooser === 'function' && G.langChooser() === true
         ? '訪問者についての情報は保存しません。お気に入り、既読のお知らせ、選んだ言語は、それぞれの端末の中にだけ記録されます。'
         : '訪問者についての情報は保存しません。お気に入りと既読のお知らせは、それぞれの端末の中にだけ記録されます。'
     ].concat(members ? [
       '管理画面に入れるのは、メンバーに登録された人だけです。メンバーは総務が追加します。',
-      'メンバーの一覧と GitHub のトークンは、メンバーのパスワードで開ける形に暗号化して、リポジトリ（live/members.json）に保存しています。リポジトリは公開されているため、パスワードは8文字以上の推測されにくいものにしてください。',
+      'メンバーの一覧と GitHub のトークンは、メンバーのパスワードで開ける形に暗号化して、リポジトリ（data/members.json）に保存しています。リポジトリは公開されているため、パスワードは8文字以上の推測されにくいものにしてください。',
+      'アーティファクト版から引き継いだメンバーは、アーティファクト版と同じログインIDとパスワードで入れます。最初に入った総務が準備をし、ほかの人は総務の端末で「参加の手続き」をします。参加するまでの間、その人のパスワードのハッシュ（アーティファクト版と同じもの）が公開のリポジトリに置かれ、参加した後も git の履歴に残ります。',
       '権限（総務・各セクションのサブリーダー・企画責任者。技術セクションサブリーダーは総務と同じ権限）による制限は、この管理画面が守るものです。メンバー全員が同じ GitHub のトークンで保存するため、技術的には、どのメンバーもすべての内容（メンバーの一覧も）を書き換えられます。',
       'git の履歴には、メンバーの一覧の古い版が残ります。最初のパスワードや再設定の前のパスワードは、本人が変えた後も、古い版を開いて、その時のトークンを読み取れます。メンバーを削除したとき、パスワードを再設定したとき、全員が最初のパスワードを変えたときは、トークンを差し替えてください。',
       'トークンを差し替えるときは、先に GitHub で古いトークンを削除し、そのあと新しいトークンを登録します（古いトークンがまだ使える間は、登録できません）。',
       'メンバーを削除したり、パスワードを再設定したりしても、その人がすでに開いている画面からは、最大3分ほど保存できることがあります。',
-      '全員がパスワードを忘れた場合は、リポジトリの live/members.json を GitHub で削除すると、最初の登録からやり直せます。'
+      '全員がパスワードを忘れた場合は、リポジトリの data/members.json を GitHub で削除すると、最初の登録からやり直せます。'
     ] : [
       'この画面のパスワードは、訪問者がこの画面に入らないようにするためのものです。保存できるのは、このリポジトリに書き込めるトークンを入力した端末だけです。',
       'メンバーがまだ登録されていません。「メンバー」で最初の総務を登録すると、この後はログインIDとパスワードで入るようになり、共通のパスワードでは入れなくなります。'
     ]).concat([
-      'claude.ai で公開しているガイドは、これまでどおり claude.ai の管理画面で変更します。2つのガイドの最新情報は別々です。',
+      'claude.ai で公開しているガイドは、これまでどおり claude.ai の管理画面で変更します。2つのガイドの最新情報と掲示板は別々です。パスワードも、GitHub 版に参加した後は別々に変わります（片方で変えても、もう一方は変わりません）。',
       '英訳の作成は、claude.ai で公開しているガイドの管理画面で使えます。ここでは英語の欄に直接入力してください。'
     ]);
   }
 
-  /* ================================================================ the members (live/members.json) */
+  /* ================================================================ the members (data/members.json) */
   var RL = L.roles, WHY_OK = { del: 1, reset: 1 };
   var MSG_WRONG = 'ログインIDかパスワードが違います。';
   var MSG_BACK = 'メンバーの一覧が古い版に戻されています。総務に連絡してください。';
   var CHECK_MS = (window.__LIVE_TEST && window.__LIVE_TEST.mbCheckMs > 0) ? window.__LIVE_TEST.mbCheckMs : 180000;
   var SEEN_KEY = 'sfcfes35.mbSeen';
   function isObj(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
+  function noop() {}
   function str(v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; }
   function nowIso() { return new Date().toISOString(); }
+  // (a member who has not logged in yet, pending: true, may have no login ID and no name in the list: they come with
+  // the procedure of joining)
   function cleanMember(m) {
     if (!isObj(m) || typeof m.e !== 'string' || !RL.ok(m.role)) return null;
-    var login = MC.normId(m.login);
-    if (!login) return null;
+    var pend = m.pending === true;
+    var login = pend && !m.login ? '' : MC.normId(m.login);
+    if (!login && !pend) return null;
     var ps = m.role === 'proj' && Array.isArray(m.projects) ? m.projects.filter(function (pid) { return typeof pid === 'string' && !!G.projById[pid]; }).slice(0, 10) : [];
-    return { e: m.e, name: str(m.name, 40), login: login, org: str(m.org, 40), role: m.role, projects: ps, mustChange: m.mustChange === true, pwAt: str(m.pwAt, 40), at: str(m.at, 40) };
+    return { e: m.e, name: str(m.name, 40), login: login, org: str(m.org, 40), role: m.role, projects: ps, mustChange: m.mustChange === true, pwAt: str(m.pwAt, 40), at: str(m.at, 40), pending: pend };
   }
+  // the 記録番号 of a member: the start of their entry's id (not a secret: the restore memo says who saved by it)
+  function markOf(e) { return String(e || '').slice(0, 6); }
   // meta: the members; rotate (when the token became one to replace, or null) and why ('del': a member was removed,
   // 'reset': a password was set again); handedAt (the last password 総務 handed to a member) and tokenAt (the last token
   // registered): a handed password keeps opening the versions of the list in git history, the token in them included
@@ -17024,8 +17531,16 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     var out = [];
     (isObj(meta) && Array.isArray(meta.members) ? meta.members : []).forEach(function (m) {
       var c = cleanMember(m);
-      // a record without its entry (or the other way round) is left out, not the whole file
-      if (c && (!file || MC.entryOf(file, c.e))) out.push(c);
+      // a record without its entry (or the other way round) is left out, not the whole file; a member waiting for their
+      // first login has a pending item instead of an entry
+      if (!c) return;
+      if (file) {
+        if (MC.entryOf(file, c.e)) c.pending = false;
+        else if (MC.pendingOf(file, c.e)) c.pending = true;
+        else return;
+      }
+      if (!c.login && !c.pending) return;
+      out.push(c);
     });
     var o = isObj(meta) ? meta : {};
     var rot = typeof o.rotate === 'string' ? o.rotate : null;
@@ -17037,17 +17552,23 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   function copyM(m) { var c = {}; for (var k in m) c[k] = Array.isArray(m[k]) ? m[k].slice() : m[k]; return c; }
   function find(list, e) { for (var i = 0; i < list.length; i++) if (list[i].e === e) return list[i]; return null; }
   // (総務 and 技術セクションサブリーダー: both may manage the members)
-  function soumuCount(list) { return list.filter(function (m) { return RL.soumuLike(m.role); }).length; }
+  // (only members who have joined count: a 総務 still waiting for the first login could not let anyone else join)
+  function soumuCount(list) { return list.filter(function (m) { return !m.pending && RL.soumuLike(m.role); }).length; }
+  // what the restore memo says of a member: nothing secret (no name, login ID, 所属 or password)
+  function memoOf(m) { return m ? { mark: markOf(m.e), role: m.role, projects: (m.projects || []).slice(), mustChange: !!m.mustChange, pending: !!m.pending } : null; }
   function tellM(ev) { mb.fns.slice().forEach(function (fn) { try { fn(ev); } catch (e) { window.setTimeout(function () { throw e; }, 0); } }); }
   function fail(code, message, outcome) { return { ok: false, outcome: outcome || 'failed', code: code, message: message }; }
 
-  function me() { return mb.sess ? copyM(find(mb.sess.meta.members, mb.sess.e) || {}) : null; }
+  function me() { return mb.sess ? pubM(find(mb.sess.meta.members, mb.sess.e) || {}) : null; }
+  function pubM(m) { var c = copyM(m); c.mark = markOf(m.e); return c; }
+  // who saves from this page, for the restore memo (live-github.js): 権限 and 記録番号, never the name
+  function actor() { var m = mb.sess ? find(mb.sess.meta.members, mb.sess.e) : null; GH.actor(m ? { role: m.role, mark: markOf(m.e) } : null); }
   function role() { var m = me(); return m ? m.role : null; }
 
   // The newest version of the list taken from the repository, on this device (localStorage: not a secret) and in this
   // page: { s: the file's idSalt, r: its rev, h: SHA-256 of its text }. A version with a lower rev, or the same rev and
   // other words, is an older one put back (anyone who holds the token can write the file): refused, never opened. A
-  // file with another idSalt is a list made again from the start (live/members.json deleted, a first 総務 again).
+  // file with another idSalt is a list made again from the start (data/members.json deleted, a first 総務 again).
   function seenHere() {
     var v = null;
     try { v = JSON.parse(getItem('local', SEEN_KEY) || 'null'); } catch (e) { v = null; }
@@ -17102,7 +17623,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       refresh(sess, !GH.tokenReady()).then(function (r) {
         if (mb.sess !== sess) return;
         if (!r.ok) { lock(r.message); return; }
-        if (r.changed) { if (GH.tokenReady()) sess.tokenBad = false; tellM({ type: 'me' }); }
+        if (r.changed) { if (GH.tokenReady()) sess.tokenBad = false; actor(); tellM({ type: 'me' }); }
         watchList();
       });
     }, CHECK_MS);
@@ -17124,6 +17645,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         return MC.digest(mb.text).then(function (h) {
           if (putBack(mb.file, h)) return fail('putback', MSG_BACK);
           mb.sess = sess;
+          actor();
           watchList();
           return { ok: true, me: copyM(m) };
         });
@@ -17131,19 +17653,31 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       return refresh(sess).then(function (res) {
         if (!res.ok) { GH.forget(); return res; }
         mb.sess = sess;
+        actor();
         watchList();
         return { ok: true, me: me() };
       });
     });
   }
+  var MSG_NOT_READY = '総務が最初にログインして準備を済ませるまで、ログインできません。総務に連絡してください。';
+  var MSG_NOT_JOINED = 'まだ参加の手続きが済んでいません。総務がログインしている端末で、メンバーの一覧の「参加の手続き」を開いてもらい、ご自身でログインIDとパスワードを入力してください（手続きの直後は、反映まで数分かかることがあります）。';
   function login(id, pw) {
     if (!mb.file) return Promise.resolve(fail('nofile', PROBLEM.error.join('。')));
-    var f = mb.file;
-    return MC.unlock(f, id, pw).then(function (u) {
+    mb.pend = null;
+    // (the list as GitHub Pages has it now: a member who has just joined on a 総務's device logs in on their own; a copy
+    // older than the one this page has is not taken)
+    return GH.members.pages().then(function (r) {
+      var p = r.status === 'ok' ? MC.parse(r.text) : null;
+      if (p && p.ok && !mb.sess && (p.file.idSalt !== mb.file.idSalt || p.file.rev > mb.file.rev)) { mb.file = p.file; mb.text = r.text; }
+    }, noop).then(function () {
+      var f = mb.file;
+      return MC.unlock2(f, id, pw).then(function (u) {
+      if (u.kind === 'pending') return pendingLogin(f, u.p, id, pw);
       return MC.openWith(f, u.e, u.privKey).then(function (o) {
         var meta = cleanMeta(o.meta, f);
         if (!find(meta.members, u.e)) throw { code: 'wrong' };
         return start({ e: u.e, privKey: u.privKey, pub: u.pub, meta: meta, token: o.token, fresh: true });
+      });
       });
     }).then(null, function (e) {
       if (e && e.code === 'wrong') return fail('wrong', MSG_WRONG, 'wrong');
@@ -17153,8 +17687,10 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   }
   function lock(reason) {
     window.clearTimeout(mb.timer);
-    var had = !!mb.sess;
+    var had = !!mb.sess || !!mb.pend;
     mb.sess = null;
+    mb.pend = null;
+    GH.actor(null);
     GH.forget();
     if (had || reason) tellM({ type: 'locked', reason: reason || '' });
   }
@@ -17164,7 +17700,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   function mutate(op, message, after) {
     var sess = mb.sess;
     if (!sess) return Promise.reject(fail('locked', 'ロックされています。もう一度ログインしてください。', 'denied'));
-    var result = null;
+    var result = null, memoOut = null;
     return GH.members.write(function (cur) {
       if (cur.status !== 'ok') throw fail('gone', 'メンバーの一覧がリポジトリにありません。ページを開き直してください。');
       var p = MC.parse(cur.text);
@@ -17178,18 +17714,20 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       }).then(function (o) {
         var meta = cleanMeta(o.meta, f);
         var st = { entries: f.entries.map(function (x) { return { e: x.e, x: x.x, pub: x.pub, priv: x.priv }; }), members: meta.members,
-          rotate: meta.rotate, rotateWhy: meta.rotateWhy, handedAt: meta.handedAt, tokenAt: meta.tokenAt, token: o.token, file: f };
+          pending: (f.pending || []).map(function (x) { return { e: x.e, x: x.x, pw: x.pw, mustChange: x.mustChange }; }),
+          rotate: meta.rotate, rotateWhy: meta.rotateWhy, handedAt: meta.handedAt, tokenAt: meta.tokenAt, token: o.token, file: f, memo: null };
         return Promise.resolve(op(st)).then(function () {
           var bad = rules(st);
           if (bad) throw fail('rule', bad, 'invalid');
+          memoOut = st.memo;
           var nm = metaOut(st);
-          return MC.build({ rev: f.rev + 1, idSalt: f.idSalt, idIter: f.idIter, entries: st.entries }, nm, st.token).then(function (nf) {
+          return MC.build({ rev: f.rev + 1, idSalt: f.idSalt, idIter: f.idIter, entries: st.entries, pending: st.pending }, nm, st.token).then(function (nf) {
             result = { file: nf, meta: nm, token: st.token, text: MC.text(nf) };
             return result.text;
           });
         });
       });
-    }, message).then(function () {
+    }, message, function () { return memoOut; }).then(function () {
       mb.file = result.file;
       mb.text = result.text;
       if (after) after(result);
@@ -17197,6 +17735,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         sess.meta = cleanMeta(result.meta, result.file);
         sess.token = result.token;
         sess.fresh = false;
+        actor();
       }
       return MC.digest(result.text).then(function (h) { noteSeen(result.file, h); }, function () { /* the next read notes it */ });
     }).then(function () {
@@ -17209,14 +17748,18 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   }
   function rules(st) {
     if (st.members.length > MC.MAX_ENTRIES) return '登録できるのは' + MC.MAX_ENTRIES + '人までです。';
-    if (st.members.length !== st.entries.length || !st.members.every(function (m) { return st.entries.some(function (x) { return x.e === m.e; }); })) return 'メンバーの一覧が壊れています。';
-    if (!soumuCount(st.members)) return '総務を1人以上残してください。';
+    // (each record has its entry, or its pending item if the member has not joined yet)
+    if (st.members.length !== st.entries.length + st.pending.length || !st.members.every(function (m) {
+      return m.pending ? st.pending.some(function (x) { return x.e === m.e; }) : !!m.login && st.entries.some(function (x) { return x.e === m.e; });
+    })) return 'メンバーの一覧が壊れています。';
+    if (!soumuCount(st.members)) return '参加済みの総務を1人以上残してください。';
     var seen = {};
     for (var i = 0; i < st.members.length; i++) {
       var m = st.members[i];
-      if (seen[m.login]) return 'このログインIDはもう使われています。';
-      seen[m.login] = 1;
-      if (m.role === 'proj' && !m.projects.length) return '企画責任者には、担当する企画を1つ以上選んでください。';
+      if (m.login && seen[m.login]) return 'このログインIDはもう使われています。';
+      if (m.login) seen[m.login] = 1;
+      // (a member taken over from the platform may still wait for 総務 to choose their projects)
+      if (m.role === 'proj' && !m.projects.length && !m.pending) return '企画責任者には、担当する企画を1つ以上選んでください。';
     }
     return '';
   }
@@ -17241,8 +17784,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       return mutate(function (st) {
         if (st.members.some(function (m) { return m.login === login; })) throw fail('dup', 'このログインIDはもう使われています。', 'invalid');
         st.entries.push(made.entry);
-        st.members.push({ e: e, name: r0.name, login: login, org: r0.org, role: r0.role, projects: r0.projects, mustChange: true, pwAt: t, at: t });
+        st.members.push({ e: e, name: r0.name, login: login, org: r0.org, role: r0.role, projects: r0.projects, mustChange: true, pwAt: t, at: t, pending: false });
         st.handedAt = t;
+        st.memo = { title: 'メンバーを追加（記録番号 ' + markOf(e) + '）', prev: null, next: memoOf(st.members[st.members.length - 1]) };
       }, '管理画面: メンバーの一覧を更新');
     });
   }
@@ -17253,26 +17797,44 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     return mutate(function (st) {
       var m = find(st.members, e);
       if (!m) throw fail('gone', 'このメンバーは、ほかの端末で削除されています。', 'failed');
-      if (RL.soumuLike(m.role) && !RL.soumuLike(r0.role) && soumuCount(st.members) <= 1) throw fail('last', '総務が1人だけのため、権限を変えられません。', 'invalid');
+      if (!m.pending && RL.soumuLike(m.role) && !RL.soumuLike(r0.role) && soumuCount(st.members) <= 1) throw fail('last', '総務が1人だけのため、権限を変えられません。', 'invalid');
+      var before = memoOf(m);
       m.name = r0.name; m.org = r0.org; m.role = r0.role; m.projects = r0.projects; m.at = nowIso();
+      st.memo = { title: 'メンバーの権限・担当を保存（記録番号 ' + markOf(e) + '）', prev: before, next: memoOf(m) };
     }, '管理画面: メンバーの一覧を更新');
   }
-  function reset(e, pw) {
+  // (a member who has not joined yet: their login ID is not in the list, so 総務 gives it (it must be theirs: the
+  // file's index of it is checked); they join with the new password, and the platform's one no longer opens anything here)
+  function reset(e, pw, loginId) {
     var no = needSoumu();
     if (no) return no;
     if (e === mb.sess.e) return Promise.reject(fail('self', 'ご自身のパスワードは「自分のパスワード」で変更してください。', 'invalid'));
     var m0 = find(mb.sess.meta.members, e);
     if (!m0) return Promise.reject(fail('gone', 'このメンバーは、ほかの端末で削除されています。'));
-    return MC.newEntry(e, m0.login, pw, mb.file).then(function (made) {
+    var p0 = m0.pending ? MC.pendingOf(mb.file, e) : null;
+    var login = m0.pending ? MC.normId(loginId) : m0.login;
+    if (m0.pending && !p0) return Promise.reject(fail('gone', 'このメンバーは、ほかの端末で参加の手続きが済んだか、削除されています。'));
+    if (!login) return Promise.reject(fail('id', 'ログインIDは、半角の英小文字・数字・「.」「_」「-」で3〜32文字にしてください。', 'invalid'));
+    var check = p0 ? MC.index(login, mb.file).then(function (x) { if (x !== p0.x) throw fail('id', 'このメンバーのログインIDではありません。アーティファクト版で使っているログインIDを入力してください。', 'invalid'); }) : Promise.resolve();
+    return check.then(function () { return MC.newEntry(e, login, pw, mb.file); }).then(function (made) {
       return mutate(function (st) {
         var m = find(st.members, e);
-        if (!m || m.login !== m0.login) throw fail('gone', 'このメンバーは、ほかの端末で削除されています。');
-        st.entries = st.entries.map(function (x) { return x.e === e ? made.entry : x; });
+        if (!m || (!m0.pending && m.login !== m0.login) || m.pending !== m0.pending) throw fail('gone', 'このメンバーは、ほかの端末で変更されています。もう一度お試しください。');
+        if (st.members.some(function (x) { return x.login === login && x.e !== e; })) throw fail('dup', 'このログインIDはもう使われています。', 'invalid');
+        var before = memoOf(m);
+        if (m.pending) {
+          st.pending = st.pending.filter(function (x) { return x.e !== e; });
+          st.entries.push(made.entry);
+          m.login = login; m.pending = false;
+        } else {
+          st.entries = st.entries.map(function (x) { return x.e === e ? made.entry : x; });
+          // the password before the reset (perhaps known to someone else) still opens the older versions in git
+          // history, the token now in use included
+          toRotate(st, 'reset');
+        }
         m.mustChange = true; m.pwAt = nowIso(); m.at = m.pwAt;
         st.handedAt = m.pwAt;
-        // the password before the reset (perhaps known to someone else) still opens the older versions in git history,
-        // the token now in use included
-        toRotate(st, 'reset');
+        st.memo = { title: 'パスワードを再設定（記録番号 ' + markOf(e) + '）', prev: before, next: memoOf(m) };
       }, '管理画面: メンバーの一覧を更新');
     });
   }
@@ -17283,11 +17845,14 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     return mutate(function (st) {
       var m = find(st.members, e);
       if (!m) return;
-      if (RL.soumuLike(m.role) && soumuCount(st.members) <= 1) throw fail('last', '総務が1人だけのため、削除できません。先に別の総務を追加してください。', 'invalid');
+      if (!m.pending && RL.soumuLike(m.role) && soumuCount(st.members) <= 1) throw fail('last', '総務が1人だけのため、削除できません。先に別の総務を追加してください。', 'invalid');
       st.members = st.members.filter(function (x) { return x.e !== e; });
       st.entries = st.entries.filter(function (x) { return x.e !== e; });
-      // the member who goes has seen the token: it stays marked until 総務 registers a new one
-      toRotate(st, 'del');
+      st.pending = st.pending.filter(function (x) { return x.e !== e; });
+      st.memo = { title: 'メンバーを削除（記録番号 ' + markOf(e) + '）', prev: memoOf(m), next: null };
+      // the member who goes has seen the token: it stays marked until 総務 registers a new one (one who never joined
+      // has not)
+      if (!m.pending) toRotate(st, 'del');
     }, '管理画面: メンバーの一覧を更新').then(function (r) {
       if (self) lock('ご自身をメンバーから削除しました。');
       return r;
@@ -17314,7 +17879,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       return mutate(function (st) {
         var m = find(st.members, sess.e);
         st.entries = st.entries.map(function (x) { return x.e === sess.e ? made.entry : x; });
+        var before = memoOf(m);
         m.mustChange = false; m.pwAt = nowIso(); m.at = m.pwAt;
+        st.memo = { title: '自分のパスワードを変更（記録番号 ' + markOf(sess.e) + '）', prev: before, next: memoOf(m) };
       }, '管理画面: メンバーの一覧を更新', function () { sess.privKey = made.privKey; sess.pub = made.entry.pub; });
     });
   }
@@ -17350,7 +17917,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     }).then(function (res) {
       if (!res.ok) { lock(res.message); throw res; }
       if (res.changed) tellM({ type: 'list' });
-      return { ok: true, recipients: sess.meta.members.map(function (m) { return { e: m.e, name: m.name, login: m.login, role: m.role }; }) };
+      // (a member who has not joined yet cannot open it: not named)
+      return { ok: true, recipients: sess.meta.members.filter(function (m) { return !m.pending; }).map(function (m) { return { e: m.e, name: m.name, login: m.login, role: m.role }; }) };
     });
   }
   function tokenCancel() {
@@ -17367,8 +17935,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     t = typeof t === 'string' ? t.trim() : '';
     var want = (es || []).slice().sort().join(',');
     return mutate(function (st) {
-      if (st.members.map(function (m) { return m.e; }).sort().join(',') !== want) throw fail('list', 'メンバーの一覧が変わりました。もう一度「確かめて登録」から登録してください。', 'failed');
+      if (st.members.filter(function (m) { return !m.pending; }).map(function (m) { return m.e; }).sort().join(',') !== want) throw fail('list', 'メンバーの一覧が変わりました。もう一度「確かめて登録」から登録してください。', 'failed');
       st.token = t;
+      st.memo = { title: 'GitHub のトークンを差し替え', prev: { token: '（記録しません）' }, next: { token: '（記録しません）', at: nowIso() } };
       st.rotate = null;
       st.rotateWhy = [];
       st.tokenAt = nowIso();
@@ -17391,12 +17960,13 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         if (cur.status !== 'none') throw fail('exists', 'ほかの端末で先に登録されました。ページを開き直して、ログインしてください。');
         used = token;
         return MC.build({ rev: 1, idSalt: base.idSalt, idIter: base.idIter, entries: [made.entry] }, meta, token).then(function (nf) { built = nf; text = MC.text(nf); return text; });
-      }, '管理画面: 最初の総務を登録');
+      }, '管理画面: 最初の総務を登録', function () { return { title: '最初の総務を登録（記録番号 ' + markOf(e) + '）', prev: null, next: memoOf(meta.members[0]) }; });
     }).then(function () {
       mb.file = built;
       mb.text = text;
       mb.phase = 'file';
       mb.sess = { e: e, privKey: made.privKey, pub: made.entry.pub, meta: cleanMeta(meta, built), token: used, fresh: false };
+      actor();
       GH.setMode('members');
       GH.eraseKept();
       setOpen(false);
@@ -17410,24 +17980,138 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     });
   }
 
+  /* ---------------------------------------------------------------- the members taken over from the platform */
+  // data/members.json format 2: pending items (the platform's hash of the password, no keys yet). A pending member logs
+  // in with the platform's ID and password; the hash is checked (MC.unlock2). Before anyone has joined (no entries: the
+  // list as made from the platform's members), a 総務 sets the list up here (setup below: their keys, their name, the
+  // GitHub token, one commit); after that a pending member joins on the device of a 総務 who is logged in (join below),
+  // since nothing but a 総務's session can open the data key and write to the repository.
+  function pendingLogin(f, p, id, pw) {
+    // (the hash was right: from here the words say what is missing, never 'wrong')
+    if (f.entries.length) return fail('notjoined', MSG_NOT_JOINED, 'denied');
+    if (!RL.soumuLike(p.role)) return fail('notready', MSG_NOT_READY, 'denied');
+    var login = MC.normId(id);
+    // the same password as on the platform: the keys are made now, and the password is not kept. One that must be
+    // chosen again (mustChange): made with the new one, in setup
+    return (p.mustChange ? Promise.resolve(null) : MC.newEntry(p.e, login, pw, f)).then(function (made) {
+      mb.pend = { p: p, login: login, made: made, file: f };
+      return { ok: true, setup: true };
+    });
+  }
+  // o: { name, org, token, newPw (mustChange only) }
+  function setup(o) {
+    var pd = mb.pend;
+    if (!pd || mb.sess) return Promise.reject(fail('state', 'いまは準備できません。もう一度ログインしてください。', 'denied'));
+    var name = str(o.name, 40), org = str(o.org, 40), made = null, built = null, text = null, used = null, meta = null, memoOut = null;
+    // (the restore memo says who: this 総務's 権限 and 記録番号)
+    GH.actor({ role: pd.p.role, mark: markOf(pd.p.e) });
+    var keys = pd.made ? Promise.resolve(pd.made) : MC.verifyPw(o.newPw || '', pd.p.pw).then(function (same) {
+      if (same) throw fail('samepw', SAME_PW, 'invalid');
+      return MC.newEntry(pd.p.e, pd.login, o.newPw, pd.file);
+    });
+    return keys.then(function (m) {
+      made = m;
+      return GH.useToken(o.token);
+    }).then(function (r) {
+      if (!r.ok) throw fail(r.code || 'token', r.message, r.outcome || 'denied');
+      return GH.members.write(function (cur, token) {
+        if (cur.status !== 'ok') throw fail('gone', 'メンバーの一覧がリポジトリにありません。ページを開き直してください。');
+        var pp = MC.parse(cur.text);
+        if (!pp.ok) throw fail(pp.code, PROBLEM.broken.join('。'));
+        var f = pp.file, mine = MC.pendingOf(f, pd.p.e);
+        if (f.entries.length) throw fail('taken', 'ほかの総務が先に準備しました。ページを開き直して、もう一度ログインしてください。', 'failed');
+        if (!mine || mine.pw !== pd.p.pw || mine.x !== pd.p.x) throw fail('gone', 'メンバーの一覧が変わりました。ページを開き直して、もう一度ログインしてください。', 'failed');
+        used = token;
+        var t = nowIso(), rest = f.pending.filter(function (q) { return q.e !== mine.e; });
+        var members = [{ e: mine.e, name: name, login: pd.login, org: org, role: mine.role, projects: [], mustChange: false, pwAt: t, at: t, pending: false }].concat(rest.map(function (q) {
+          return { e: q.e, name: '', login: '', org: '', role: q.role, projects: [], mustChange: q.mustChange, pwAt: '', at: t, pending: true };
+        }));
+        meta = { members: members, rotate: null, rotateWhy: [], handedAt: '', tokenAt: t, at: t };
+        memoOut = { title: 'メンバーの一覧の準備（記録番号 ' + markOf(mine.e) + ' が参加し、トークンを登録）',
+          prev: { members: f.pending.map(function (q) { return { mark: markOf(q.e), role: q.role, mustChange: q.mustChange, pending: true }; }) },
+          next: { members: members.map(memoOf) } };
+        return MC.build({ rev: f.rev + 1, idSalt: f.idSalt, idIter: f.idIter, entries: [made.entry], pending: rest }, meta, token).then(function (nf) { built = nf; text = MC.text(nf); return text; });
+      }, '管理画面: メンバーの一覧の準備', function () { return memoOut; });
+    }).then(function () {
+      mb.file = built;
+      mb.text = text;
+      mb.phase = 'file';
+      mb.pend = null;
+      mb.sess = { e: made.entry.e, privKey: made.privKey, pub: made.entry.pub, meta: cleanMeta(meta, built), token: used, fresh: false };
+      actor();
+      GH.setMode('members');
+      GH.eraseKept();
+      setOpen(false);
+      return MC.digest(text).then(function (h) { noteSeen(built, h); }, function () { /* the next read notes it */ });
+    }).then(function () {
+      watchList();
+      tellM({ type: 'me' });
+      return { ok: true };
+    }, function (er) {
+      // (a token that did not pass stays out of this page; the keys made stay for another try)
+      if (!mb.sess) { GH.forget(); GH.actor(null); }
+      throw er && er.message ? er : fail('failed', '準備できませんでした。もう一度お試しください。');
+    });
+  }
+  // a pending member joins on this device (総務): o: { login, pw (the platform's), newPw (mustChange), name, org }. The
+  // member types their own password here; it is used once, in this page's memory, and not kept
+  function join(e, o) {
+    var no = needSoumu();
+    if (no) return no;
+    var p = MC.pendingOf(mb.file, e), m0 = find(mb.sess.meta.members, e), login = MC.normId(o.login);
+    if (!p || !m0 || !m0.pending) return Promise.reject(fail('gone', 'このメンバーは、ほかの端末で参加の手続きが済んだか、削除されています。'));
+    if (!login) return Promise.reject(fail('id', 'ログインIDは、半角の英小文字・数字・「.」「_」「-」で3〜32文字にしてください。', 'invalid'));
+    if (mb.sess.meta.members.some(function (m) { return m.login === login && m.e !== e; })) return Promise.reject(fail('dup', 'このログインIDはもう使われています。', 'invalid'));
+    var r0 = record({ name: o.name, org: o.org, role: m0.role, projects: m0.projects });
+    // (the ID and the password are checked together: either wrong says the same)
+    return MC.index(login, mb.file).then(function (x) {
+      return MC.verifyPw(o.pw || '', p.pw).then(function (yes) { if (x !== p.x || !yes) throw fail('wrong', MSG_WRONG, 'invalid'); });
+    }).then(function () {
+      if (!p.mustChange) return o.pw;
+      if (!o.newPw) throw fail('newpw', '新しいパスワードを決めてください。', 'invalid');
+      return MC.verifyPw(o.newPw, p.pw).then(function (same) { if (same) throw fail('samepw', SAME_PW, 'invalid'); return o.newPw; });
+    }).then(function (use) {
+      return MC.newEntry(e, login, use, mb.file);
+    }).then(function (made) {
+      return mutate(function (st) {
+        var m = find(st.members, e), q = null;
+        for (var i = 0; i < st.pending.length; i++) if (st.pending[i].e === e) q = st.pending[i];
+        if (!m || !q || !m.pending) throw fail('gone', 'このメンバーは、ほかの端末で参加の手続きが済んだか、削除されています。');
+        if (q.pw !== p.pw || q.x !== p.x) throw fail('changed', 'このメンバーの記録が変わりました。もう一度お試しください。');
+        if (st.members.some(function (x) { return x.login === login && x.e !== e; })) throw fail('dup', 'このログインIDはもう使われています。', 'invalid');
+        var before = memoOf(m), t = nowIso();
+        st.pending = st.pending.filter(function (x) { return x.e !== e; });
+        st.entries.push(made.entry);
+        m.login = login; m.name = r0.name; m.org = r0.org; m.pending = false; m.mustChange = false; m.pwAt = t; m.at = t;
+        st.memo = { title: '参加の手続き（記録番号 ' + markOf(e) + '）', prev: before, next: memoOf(m) };
+      }, '管理画面: メンバーの一覧を更新');
+    });
+  }
+
   window.ADMIN_MEMBERS = {
     kind: 'github',
     mode: function () { return mb.phase === 'file' || mb.sess ? 'members' : 'legacy'; },
     me: me,
     list: function () {
       if (!mb.sess) return [];
-      return RL.soumuLike(role()) ? mb.sess.meta.members.map(copyM) : [me()];
+      return RL.soumuLike(role()) ? mb.sess.meta.members.map(pubM) : [me()];
     },
     loggedIn: function () { return !!mb.sess; },
     mustChange: function () { var m = me(); return !!(m && m.mustChange); },
     login: login, lock: lock, bootstrap: bootstrap, add: add, update: update, reset: reset, remove: remove, changeOwn: changeOwn,
+    // (the members taken over from the platform) setupNeeded(): a 総務 logged in with the platform's password, before the
+    // list is set up (setupUI draws the step); setup(o); join(e, o) on 総務's device; pending(): how many still wait
+    setupNeeded: function () { return !!mb.pend && !mb.sess; },
+    setupInfo: function () { return mb.pend ? { mustChange: !!mb.pend.p.mustChange, login: mb.pend.login, role: mb.pend.p.role } : null; },
+    setup: setup, join: join,
+    pending: function () { return mb.sess ? mb.sess.meta.members.filter(function (m) { return m.pending; }).length : 0; },
     // (総務) the token to replace: { at, why: ['del' | 'reset'] } or null
     rotate: function () { return mb.sess && RL.soumuLike(role()) && mb.sess.meta.rotate ? { at: mb.sess.meta.rotate, why: mb.sess.meta.rotateWhy.slice() } : null; },
     // (総務) a password handed to a member since the token was registered: { all: everyone has chosen their own now } or null
     handed: function () {
       var mt = mb.sess && RL.soumuLike(role()) ? mb.sess.meta : null;
       if (!mt || !mt.handedAt || (mt.tokenAt && mt.tokenAt >= mt.handedAt)) return null;
-      return { all: mt.members.every(function (m) { return !m.mustChange; }) };
+      return { all: mt.members.every(function (m) { return m.pending || !m.mustChange; }) };
     },
     token: {
       status: function () { return mb.sess ? { set: !!mb.sess.token, ok: GH.tokenReady(), bad: !!mb.sess.tokenBad, who: GH.login() } : null; },
@@ -17448,7 +18132,72 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     ].map(function (t) { return el('li', { text: t }); })), el('p', null, [el('a', { href: NEW_TOKEN, target: '_blank', rel: 'noopener noreferrer', class: 'agh-link', text: 'トークンを作る画面を開く（GitHub）' })])]);
   }
 
-  window.ADMIN_GH = { gate: gate, panel: panel, about: about, howTo: howTo, SOON: SOON };
+  // the step after a 総務's first login with the platform's password, before anyone has joined (ADMIN_MEMBERS.setup):
+  // a new password if one must be chosen, the name, 所属 and the GitHub token. onDone() once the list is set up
+  function plainInput(label, name, hint, autocomplete) {
+    var id = nid('f'), hid = nid('h');
+    var input = el('input', { id: id, class: 'adm-input', type: 'text', name: name, autocomplete: autocomplete || 'off', maxlength: '40', 'aria-describedby': hint ? hid : null });
+    return { input: input, node: el('div', { class: 'adm-field' }, [el('label', { for: id, class: 'adm-label', text: label }), input, hint ? el('p', { id: hid, class: 'adm-hint', text: hint }) : null]),
+      get: function () { return input.value.replace(/^\s+|\s+$/g, ''); } };
+  }
+  function setupUI(node, onDone) {
+    var M = window.ADMIN_MEMBERS, info = M && M.setupInfo ? M.setupInfo() : null;
+    if (!info) { onDone(); return; }
+    clear(node);
+    node.hidden = false;
+    node.className = 'adm-gate agh-gate adm-login';
+    node.setAttribute('aria-busy', 'false');
+    var h = heading('GitHub 版を使い始める準備');
+    var user = el('input', { type: 'text', name: 'username', autocomplete: 'username', value: info.login, hidden: true, tabindex: '-1', 'aria-hidden': 'true' });
+    var a = null, b = null;
+    if (info.mustChange) {
+      a = secretField({ label: '新しいパスワード', name: 'new-password', autocomplete: 'new-password', hint: '8文字以上。名前やログインIDを含めず、ほかで使っているパスワードとは別のものにしてください。' });
+      b = secretField({ label: '新しいパスワード（確認）', name: 'new-password-2', autocomplete: 'new-password' });
+    }
+    var nm = plainInput('名前', 'name', '', 'name'), og = plainInput('所属（任意）', 'organization', '例: 文化祭実行委員会 総務');
+    nm.input.setAttribute('aria-required', 'true');
+    var tk = secretField({ label: 'GitHub のトークン', name: 'gh-token', autocomplete: 'off', hint: 'このガイドのリポジトリだけを選び、Contents を Read and write にした fine-grained token（github_pat_ で始まる文字列）。メンバーのパスワードで開ける形に暗号化してリポジトリに保存し、この端末には保存しません。GitHub（api.github.com）にだけ送られます。' });
+    var msg = el('p', { id: 'agh-setup-msg', class: 'adm-msg', role: 'status' });
+    var go = el('button', { type: 'submit', class: 'btn primary', text: '準備する' });
+    var out = el('button', { type: 'button', class: 'btn', text: 'ロック' });
+    out.addEventListener('click', function () { M.lock(''); });
+    var form = el('form', { class: 'agh-form', method: 'post', action: '#admin', novalidate: true }, [user, a ? a.node : null, b ? b.node : null, nm.node, og.node, tk.node, howTo(), msg,
+      el('div', { class: 'btn-row' }, [go, out])].filter(Boolean));
+    append(node, [h,
+      el('p', { text: (info.mustChange ? 'ログインIDとパスワードを確かめました。最初のパスワードのままのため、新しいパスワードを決めてください。' : 'アーティファクト版と同じログインIDとパスワードを確かめました。これからも同じパスワードでログインできます。') +
+        'GitHub 版を使い始めるために、名前と GitHub のトークンを入力してください。ほかのメンバーは、この後、総務がログインしている端末で「参加の手続き」をすると使えるようになります。' }),
+      form]);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (isBusy(go)) return;
+      var name = nm.get(), org = og.get(), t = tk.input.value.trim(), np = a ? a.input.value : null;
+      if (!name) { say(msg, '名前を入力してください。', 'err'); focusEl(nm.input); return; }
+      if (a) {
+        var bad = MC.pwProblem(np, info.login, name);
+        if (bad) { say(msg, bad, 'err'); focusEl(a.input); return; }
+        if (np !== b.input.value) { say(msg, '新しいパスワードが確認と一致しません。', 'err'); focusEl(b.input); return; }
+      }
+      if (!t) { say(msg, 'GitHub のトークンを入力してください。', 'err'); focusEl(tk.input); return; }
+      busy(go, true);
+      node.setAttribute('aria-busy', 'true');
+      say(msg, '準備しています…', 'busy');
+      M.setup({ name: name, org: org, token: t, newPw: np }).then(function () {
+        node.setAttribute('aria-busy', 'false');
+        tk.input.value = '';
+        if (a) { a.input.value = ''; b.input.value = ''; }
+        onDone();
+      }, function (er) {
+        node.setAttribute('aria-busy', 'false');
+        busy(go, false);
+        if (!node.contains(form)) return;
+        say(msg, er && er.message ? er.message : '準備できませんでした。もう一度お試しください。', 'err');
+        focusEl(er && er.code === 'samepw' && a ? a.input : /token|wrong/.test(er && er.code || '') ? tk.input : h);
+      });
+    });
+    focusEl(h);
+  }
+
+  window.ADMIN_GH = { gate: gate, panel: panel, about: about, howTo: howTo, setupUI: setupUI, SOON: SOON };
 })();
 
 </script>
@@ -21797,7 +22546,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
 
   /* ================================================================ メンバー（ログインIDとパスワード、権限） */
   // Who may use the view, and what each may change: S/work/members/DESIGN.md. The members' list lives on GitHub in
-  // live/members.json (admin-github.js) and on the platform in members/<id> (LIVE.roster, platformMembers below); both
+  // data/members.json (admin-github.js) and on the platform in members/<id> (LIVE.roster, platformMembers below); both
   // give the same interface, window.ADMIN_MEMBERS (M). Before the first 総務 is registered ('legacy'), the view opens as
   // before (the platform: an editor; GitHub: the shared password and this device's token) and offers to register one.
   // The limits of 権限 are kept by this view (and by LIVE.limitTo, asked before every write): not by the store.
@@ -21806,7 +22555,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   function roleWord(r) { return RL.word(r); }
   var PICK_HINT = '企画責任者は、ここで選んだ企画の状況・掲載内容の修正・企画の画像（とステージ）だけを編集できます。';
   var SAME_PW = 'いまのパスワードと同じです。別のパスワードを決めてください。';
-  var PW_HINT = '8文字以上。名前やログインIDを含めず、ほかで使っているパスワード（もう一方のガイドを含む）とは別のものにしてください。';
+  var PW_HINT = GH ? '8文字以上。名前やログインIDを含めず、ほかで使っているパスワードとは別のものにしてください。' : '8文字以上。名前やログインIDを含めず、ほかで使っているパスワード（もう一方のガイドを含む）とは別のものにしてください。';
   var TEST = window.__LIVE_TEST || {};
   var IDLE_MS = TEST.idleMs > 0 ? TEST.idleMs : 30 * 60000;
   // while the board shows, the view waits 2 hours before it locks (the staff keep it open to wait for requests)
@@ -22332,6 +23081,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (again || reason) focusEl(h);
   }
   function afterLogin(node) {
+    // (the GitHub copy: a 総務 taken over from the platform, before the list there is set up: admin-github.js's step)
+    if (GH && GH.setupUI && M.setupNeeded && M.setupNeeded()) { L.limitTo(denyAll); GH.setupUI(node, function () { afterLogin(node); }); return; }
     if (M.mustChange()) { newPasswordUI(node); return; }
     lockReason = '';
     setAccess('admin');
@@ -22515,7 +23266,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       tf.node,
       GH && GH.howTo ? GH.howTo() : null,
       el('div', { class: 'btn-row' }, [go]), msg,
-      el('p', { class: 'adm-hint', text: 'トークンはメンバーのパスワードで開ける形に暗号化して、リポジトリの live/members.json に保存します。トークンそのものは画面に表示しません。古いトークンがまだ使える間は、新しいトークンを登録できません。' })]);
+      el('p', { class: 'adm-hint', text: 'トークンはメンバーのパスワードで開ける形に暗号化して、リポジトリの data/members.json に保存します。トークンそのものは画面に表示しません。古いトークンがまだ使える間は、新しいトークンを登録できません。' })]);
     return { node: node, draw: draw };
   }
   function membersSection() {
@@ -22529,6 +23280,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     var warn = el('p', { class: 'adm-note adm-rotate', role: 'status', hidden: true });
     var soft = el('p', { class: 'adm-hint adm-handed', hidden: true });
     var badLine = el('p', { class: 'adm-note adm-mbad', role: 'status', hidden: true });
+    // (the GitHub copy: members taken over from the platform who have not joined there yet)
+    var pendLine = el('p', { class: 'adm-note adm-mpend', hidden: true });
     var cid = nid('cap');
     var tbody = el('tbody');
     var table = el('table', { class: 'adm-mtable', 'aria-labelledby': cid }, [
@@ -22559,7 +23312,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     addForm.addEventListener('input', function () { if (/\berr\b/.test(addMsg.className)) say(addMsg, ''); });
 
     append(s.node, [
-      part(s, 'list', 'メンバーの一覧', [el('h3', { id: cid, class: 'adm-sub', tabindex: '-1', text: 'メンバーの一覧' }), warn, soft, badLine, listMsg, el('div', { class: 'adm-mwrap' }, table), given,
+      part(s, 'list', 'メンバーの一覧', [el('h3', { id: cid, class: 'adm-sub', tabindex: '-1', text: 'メンバーの一覧' }), warn, soft, badLine, pendLine, listMsg, el('div', { class: 'adm-mwrap' }, table), given,
         el('h3', { class: 'adm-sub adm-madd-h', text: 'メンバーを追加' }), addForm, addMsg]),
       ownPart(s)
     ]);
@@ -22609,22 +23362,27 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         focusEl(aName.input);
       });
     }
+    // who a row is, in words (a member waiting to join the GitHub copy may have no name in the list yet)
+    function whoOf(m) { return m.name || '記録番号 ' + (m.mark || '') + ' の'; }
     function rowFor(m) {
       var me = viewWho && m.e === viewWho.e;
-      var tr = el('tr', { 'data-key': m.e, class: me ? 'adm-me' : null });
-      var nm = m.name + (me ? '（あなた）' : '');
+      var tr = el('tr', { 'data-key': m.e, class: me ? 'adm-me' : m.pending ? 'adm-mpending' : null });
+      var nm = (m.name || '（名前は参加の手続きで入ります）') + (me ? '（あなた）' : '');
       function cell(label, kids, cls) { return el('td', { 'data-l': label, class: cls || null }, kids); }
       if (open && open.e === m.e && open.kind === 'edit') return editRows(m, tr, cell);
       var acts = el('div', { class: 'adm-mops' });
-      [['edit', '編集', ''], ['reset', 'パスワード再設定', ''], ['del', '削除', 'adm-danger-t']].forEach(function (a) {
-        var b = el('button', { type: 'button', class: 'btn adm-small ' + a[2], 'data-act': a[0], 'aria-label': a[0] === 'edit' ? m.name + 'さんを編集' : a[0] === 'reset' ? m.name + 'さんのパスワード再設定' : m.name + 'さんを削除' }, a[1]);
+      var who = whoOf(m);
+      (m.pending ? [['join', '参加の手続き', 'primary']] : []).concat([['edit', '編集', ''], ['reset', 'パスワード再設定', ''], ['del', '削除', 'adm-danger-t']]).forEach(function (a) {
+        var b = el('button', { type: 'button', class: 'btn adm-small ' + a[2], 'data-act': a[0], 'aria-label': a[0] === 'edit' ? who + 'さんを編集' : a[0] === 'reset' ? who + 'さんのパスワード再設定' : a[0] === 'join' ? who + 'さんの参加の手続き' : who + 'さんを削除' }, a[1]);
         if (a[0] === 'reset' && me) b.hidden = true;
         b.addEventListener('click', function () { act(a[0], m, b); });
         acts.appendChild(b);
       });
       append(tr, [
-        cell('名前', [el('b', { text: nm }), m.dup ? el('span', { class: 'adm-mwarn', text: ' IDが重複しています' }) : null, m.mustChange ? el('span', { class: 'adm-mfirst', text: '最初のパスワードのまま' }) : null], 'adm-mname'),
-        cell('ログインID', el('span', { class: 'adm-mid', text: m.login })),
+        cell('名前', [el('b', { text: nm }), m.dup ? el('span', { class: 'adm-mwarn', text: ' IDが重複しています' }) : null,
+          m.pending ? el('span', { class: 'adm-mfirst', text: '参加の手続き待ち' }) : m.mustChange ? el('span', { class: 'adm-mfirst', text: '最初のパスワードのまま' }) : null,
+          GH && m.mark ? el('span', { class: 'adm-hint adm-mmark', text: '記録番号 ' + m.mark }) : null], 'adm-mname'),
+        cell('ログインID', el('span', { class: 'adm-mid', text: m.login || '—' })),
         cell('所属', m.org || '—'),
         cell('権限', roleWord(m.role)),
         cell('担当する企画', m.role === 'proj' ? projNames(m.projects, 3) : 'すべて'),
@@ -22632,6 +23390,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       ]);
       var rows = [tr];
       if (open && open.e === m.e && open.kind === 'reset') rows.push(resetRow(m));
+      if (open && open.e === m.e && open.kind === 'join') rows.push(joinRow(m));
       return rows;
     }
     function editRows(m, tr, cell) {
@@ -22648,7 +23407,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
         runM(btn, msg, function () { return M.update(m.e, rec); }, { done: rec.name + 'さんを保存しました。' }).then(function (res) {
           if (!res) return;
           // (the 掲示板's marks of what they read go to the place of the new 権限: DESIGN §4.1)
-          if (m.role !== rec.role && window.ADMIN_BOARD && window.ADMIN_BOARD.moveSeen && L.board && !GH) window.ADMIN_BOARD.moveSeen(String(m.e), m.role, rec.role).then(null, function () { /* the marks stay where they were */ });
+          if (m.role !== rec.role && window.ADMIN_BOARD && window.ADMIN_BOARD.moveSeen && L.board && (!GH || L.board.available())) window.ADMIN_BOARD.moveSeen(String(m.e), m.role, rec.role).then(null, function () { /* the marks stay where they were */ });
           open = null; dirty = false; drawList(); say(listMsg, rec.name + 'さんを保存しました。', 'ok');
           focusEl(tbody.querySelector('[data-key="' + m.e + '"] [data-act="edit"]'));
         });
@@ -22676,17 +23435,21 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       return [tr, extra];
     }
     function resetRow(m) {
-      var f = pwField({ label: m.name + 'さんの新しいパスワード', name: 'member-reset-pw', autocomplete: 'off', gen: true, hint: '8文字以上。再設定すると、いまのパスワードでは入れなくなります。本人は次のログインで、自分のパスワードを決め直します。' });
+      var who = whoOf(m);
+      // (a member who has not joined the GitHub copy yet: their login ID is asked, as the list does not hold it)
+      var lid = m.pending ? plainField({ label: who + 'さんのログインID（アーティファクト版と同じもの）', max: 32, id: true }) : null;
+      var f = pwField({ label: who + 'さんの新しいパスワード', name: 'member-reset-pw', autocomplete: 'off', gen: true, hint: m.pending ? '8文字以上。再設定すると、参加の手続きは要らなくなり、このパスワードで入るようになります（アーティファクト版のパスワードでは入れなくなります）。本人は次のログインで、自分のパスワードを決め直します。' : '8文字以上。再設定すると、いまのパスワードでは入れなくなります。本人は次のログインで、自分のパスワードを決め直します。' });
       f.input.setAttribute('data-lpignore', 'true');
       var msg = msgBox();
       var go = actBtn('再設定する', 'primary', function (btn) {
-        var p = f.get();
-        var bad = MC.pwProblem(p, m.login, m.name);
+        var p = f.get(), login = lid ? lid.get() : m.login;
+        if (lid && !MC.normId(login)) { say(msg, 'ログインIDは、半角の英小文字・数字・「.」「_」「-」で3〜32文字にしてください。', 'err'); focusEl(lid.input); return; }
+        var bad = MC.pwProblem(p, login, m.name);
         if (bad) { say(msg, bad, 'err'); focusEl(f.input); return; }
-        runM(btn, msg, function () { return M.reset(m.e, p); }, { busy: '再設定しています…', done: m.name + 'さんのパスワードを再設定しました。' }).then(function (res) {
+        runM(btn, msg, function () { return M.reset(m.e, p, login); }, { busy: '再設定しています…', done: who + 'さんのパスワードを再設定しました。' }).then(function (res) {
           if (!res) return;
           open = null; drawList();
-          showGiven(m.name, p, m.name + 'さんのパスワードを再設定しました。新しいパスワードを本人に伝えてください。', true);
+          showGiven(who, p, who + 'さんのパスワードを再設定しました。新しいパスワードを本人に伝えてください。', true);
           focusEl(given.querySelector('input'));
         });
       });
@@ -22694,7 +23457,51 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       var cancel = el('button', { type: 'button', class: 'btn', text: 'やめる' });
       cancel.addEventListener('click', function () { open = null; drawList(); focusEl(tbody.querySelector('[data-key="' + m.e + '"] [data-act="reset"]')); });
       window.setTimeout(function () { focusEl(f.input); }, 0);
-      var row = el('tr', { class: 'adm-mx', 'data-for': m.e }, el('td', { colspan: '6' }, [f.node, el('div', { class: 'btn-row' }, [go, cancel]), msg]));
+      var row = el('tr', { class: 'adm-mx', 'data-for': m.e }, el('td', { colspan: '6' }, [lid ? lid.node : null, f.node, el('div', { class: 'btn-row' }, [go, cancel]), msg]));
+      enterSends(row, go);
+      row.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); cancel.click(); } });
+      return row;
+    }
+    // the GitHub copy: a member taken over from the platform joins on this device (総務's). They type their own login ID
+    // and the password they use on the platform (and a new one, if they must choose one); admin-github.js checks both
+    // against the list, makes their keys and lets them in (M.join). The password is used once, in this page, never kept
+    function joinRow(m) {
+      var who = whoOf(m);
+      var lid = plainField({ label: 'ログインID（アーティファクト版と同じもの）', max: 32, id: true });
+      var pw = pwField({ label: 'パスワード（アーティファクト版と同じもの）', name: 'member-join-pw', autocomplete: 'off' });
+      pw.input.setAttribute('data-lpignore', 'true');
+      var a = m.mustChange ? pwField({ label: '新しいパスワード', name: 'member-join-new', autocomplete: 'off', hint: PW_HINT }) : null;
+      var b2 = m.mustChange ? pwField({ label: '新しいパスワード（確認）', name: 'member-join-new2', autocomplete: 'off' }) : null;
+      [a, b2].forEach(function (x) { if (x) x.input.setAttribute('data-lpignore', 'true'); });
+      var n = plainField({ label: '名前', max: 40, required: true }), o = plainField({ label: '所属（任意）', max: 40 });
+      n.set(m.name); o.set(m.org);
+      var msg = msgBox();
+      var go = actBtn('参加させる', 'primary', function (btn) {
+        var login = lid.get(), p = pw.get(), np = a ? a.get() : null, name = n.get();
+        if (!MC.normId(login)) { say(msg, 'ログインIDは、半角の英小文字・数字・「.」「_」「-」で3〜32文字にしてください。', 'err'); focusEl(lid.input); return; }
+        if (!p) { say(msg, 'パスワードを入力してください。', 'err'); focusEl(pw.input); return; }
+        if (!name) { say(msg, '名前を入力してください。', 'err'); focusEl(n.input); return; }
+        if (name.length > 40 || o.get().length > 40) { say(msg, '名前と所属は40文字までにしてください。', 'err'); focusEl(n.input); return; }
+        if (a) {
+          var bad = MC.pwProblem(np, login, name);
+          if (bad) { say(msg, bad, 'err'); focusEl(a.input); return; }
+          if (np !== b2.get()) { say(msg, '新しいパスワードが確認と一致しません。', 'err'); focusEl(b2.input); return; }
+        }
+        runM(btn, msg, function () { return M.join(m.e, { login: login, pw: p, newPw: np, name: name, org: o.get() }); }, { busy: '確かめています…', done: name + 'さんが参加しました。' }).then(function (res) {
+          pw.clear(); if (a) { a.clear(); b2.clear(); }
+          if (!res) { focusEl(pw.input); return; }
+          open = null; drawList();
+          say(listMsg, name + 'さんが参加しました。次からは、ご自身の端末で、このログインIDと' + (a ? '新しいパスワード' : 'アーティファクト版と同じパスワード') + 'でログインできます。', 'ok');
+          focusEl(doc.getElementById(cid));
+        });
+      });
+      go.setAttribute('data-act', 'dojoin');
+      var cancel = el('button', { type: 'button', class: 'btn', text: 'やめる' });
+      cancel.addEventListener('click', function () { open = null; drawList(); focusEl(tbody.querySelector('[data-key="' + m.e + '"] [data-act="join"]')); });
+      window.setTimeout(function () { focusEl(lid.input); }, 0);
+      var row = el('tr', { class: 'adm-mx adm-mjoin', 'data-for': m.e }, el('td', { colspan: '6' }, [
+        el('p', { class: 'adm-hint', text: who + 'さん本人に、この端末で入力してもらってください。パスワードはこの画面で一度だけ使い、どこにも保存しません。' }),
+        lid.node, pw.node, a ? a.node : null, b2 ? b2.node : null, n.node, o.node, el('div', { class: 'btn-row' }, [go, cancel]), msg]));
       enterSends(row, go);
       row.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); cancel.click(); } });
       return row;
@@ -22702,13 +23509,14 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     function act(kind, m, b) {
       fresh();
       if (kind === 'del') {
-        var list = M.list();
-        if (RL.soumuLike(m.role) && list.filter(function (x) { return RL.soumuLike(x.role); }).length <= 1) { say(listMsg, '総務が1人だけのため、削除できません。先に別の総務を追加してください。', 'err'); return; }
+        var list = M.list(), who = whoOf(m);
+        // (only members who have joined count as 総務 here: one still waiting to join the GitHub copy cannot let anyone in)
+        if (!m.pending && RL.soumuLike(m.role) && list.filter(function (x) { return !x.pending && RL.soumuLike(x.role); }).length <= 1) { say(listMsg, '総務が1人だけのため、削除できません。先に別の総務を追加してください。', 'err'); return; }
         var self = viewWho && m.e === viewWho.e;
-        ask({ title: '「' + m.name + '」さんを削除しますか？', text: (self ? 'ご自身を削除すると、この画面はロックされ、もう一度ログインすることはできません。' : m.name + 'さんは管理画面に入れなくなります。') + (GH ? '削除のあと、GitHub のトークンを差し替えてください。' : ''), yes: '削除する', danger: true, back: b }).then(function (yes) {
+        ask({ title: '「' + who + '」さんを削除しますか？', text: (self ? 'ご自身を削除すると、この画面はロックされ、もう一度ログインすることはできません。' : who + 'さんは管理画面に入れなくなります。') + (m.pending ? 'アーティファクト版のパスワードのハッシュは、この後もリポジトリの git の履歴に残ります。' : GH ? '削除のあと、GitHub のトークンを差し替えてください。' : ''), yes: '削除する', danger: true, back: b }).then(function (yes) {
           if (!yes) return;
           // (on GitHub, the line above the list says what to do about the token)
-          runM(b, listMsg, function () { return M.remove(m.e); }, { busy: '削除しています…', done: m.name + 'さんを削除しました。' });
+          runM(b, listMsg, function () { return M.remove(m.e); }, { busy: '削除しています…', done: who + 'さんを削除しました。' });
         });
         return;
       }
@@ -22730,6 +23538,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       var nb = M.kind === 'platform' ? M.state().bad : 0;
       badLine.hidden = !nb;
       badLine.textContent = nb ? '読み込めないメンバーの記録が' + nb + '件あります（一覧には出ていません。その人はログインできません）。ガイドの所有者に確かめてもらってください。' : '';
+      var np = M.pending ? M.pending() : 0;
+      pendLine.hidden = !np;
+      pendLine.textContent = np ? '参加の手続きを待っているメンバーが' + np + '人います。本人にこの端末で「参加の手続き」をしてもらうと、アーティファクト版と同じパスワードで使えるようになります。参加するまでの間、その人のパスワードのハッシュが公開のリポジトリに置かれています（参加した後も git の履歴に残ります）。' : '';
       if (tok) tok.draw();
       syncActs();
     }
@@ -23020,9 +23831,9 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     // 企画責任者: their projects' status, corrections, images and performances (if any); 総務 and the サブリーダー: everything,
     // and 総務 (and 技術セクションサブリーダー) the members too (before the first 総務 is registered, everyone who gets in may register one)
     sections = [st0, ed0, img].concat(stage.empty ? [] : [stage]).concat(full() ? [newsSection(), rainSection()] : []);
-    // the board: on the platform and in the trial (the GitHub copy has none)
+    // the board: on the platform, in the trial, and on the GitHub copy once it can save (kept in its repository)
     boardSec = null;
-    if (!GH && typeof window.ADMIN_BOARD === 'function' && L.board) {
+    if ((!GH || (L.board && L.board.available())) && typeof window.ADMIN_BOARD === 'function' && L.board) {
       try { boardSec = window.ADMIN_BOARD(boardKit()); } catch (e) { report(e); boardSec = null; }
       if (boardSec) sections.push(boardSec);
     }

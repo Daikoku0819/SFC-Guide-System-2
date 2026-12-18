@@ -15,14 +15,26 @@
     hashPw(pw)                 Promise<'pbkdf2-sha256$600000$<salt b64>$<hash b64>'>
     verifyPw(pw, stored)       Promise<boolean> (the hash compared in constant time)
 
-  THE COPY ON GITHUB PAGES (live/members.json, a public file: everything in it is either public by design or encrypted)
-    file format 1:
+  THE COPY ON GITHUB PAGES (data/members.json, a public file: everything in it is either public by design or encrypted)
+    file format 1 (read still; every write makes format 2):
       { format: 1, kind: 'sfcfes35-members', rev, idSalt, idIter, entries: [ { e, x, pub, priv, key } ], meta, token }
       e     the entry's id (12 random bytes, b64url); x  PBKDF2(login ID, idSalt, idIter) - finds an entry without the ID
       pub   the member's ECDH P-256 public key (raw); priv  the private key (pkcs8), AES-GCM under PBKDF2(password, 600000)
       key   the data key K wrapped for pub (a one-time ECDH key, HKDF-SHA-256, AES-GCM); K is new on every write
       meta  the list of members (names, IDs, 所属, 権限, projects) under K; token  the GitHub token under K (or null)
       Every piece is bound to where it belongs (AES-GCM additional data: the entry id, the file's rev).
+    file format 2: format 1 and the members who have not logged in yet (taken over from the platform's members, with
+      the SAME password as there: only the platform's hash is known, and a member's keys need the password itself):
+      { format: 2, kind, rev, idSalt, idIter, entries: [...as above], pending: [ { e, x, pw, role?, mustChange } ],
+        meta: { iv, ct } | null, token: { iv, ct } | null }
+      pw    the platform's hash ('pbkdf2-sha256$<iter>$<salt>$<hash>'), checked with verifyPw; gone at the member's
+            first login (it is still in git history: README)
+      role  only while there is no entry yet (no meta: who may set the list up); then it lives inside meta
+      Rules: entries + pending 1-100, no e or x twice across both; no entries <=> meta and token null and every pending
+      has a role; entries <=> meta, and no pending has a role. Names, 所属 and login IDs are never in the clear.
+    unlock2(file, login, pw)   Promise<{ kind: 'entry', e, privKey, pub } | { kind: 'pending', e, p (the pending item) }>;
+                               rejects { code: 'wrong' }; an unknown ID costs as much as a wrong password
+    pendingOf(file, e)         the pending item e, or null
     parse(text)                { ok: true, file } | { ok: false, code: 'broken' | 'newer' }
     newBase()                  { idSalt, idIter } for a new file
     newE()                     a new entry id
@@ -176,17 +188,42 @@
     return true;
   }
   function checkBox(b) { return isObj(b) && len(b.iv, 12) && lenIn(b.ct, 16, 200000); }
+  // the platform's hash of a password, as kept there (verifyPw reads it)
+  function hashOk(s) {
+    var p = typeof s === 'string' && s.length <= 200 ? s.split('$') : [];
+    return p.length === 4 && p[0] === 'pbkdf2-sha256' && /^[0-9]{6,7}$/.test(p[1]) && whole(parseInt(p[1], 10), ITER, 5000000) && len(p[2], 16) && len(p[3], 32);
+  }
+  function checkPending(x) {
+    if (!isObj(x) || typeof x.e !== 'string' || !/^[A-Za-z0-9_-]{16}$/.test(x.e) || !len(x.x, 16) || !hashOk(x.pw)) return false;
+    if (typeof x.mustChange !== 'boolean') return false;
+    if (x.role !== undefined && (typeof x.role !== 'string' || !/^[a-z-]{1,16}$/.test(x.role))) return false;
+    for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k) && !/^(?:e|x|pw|role|mustChange)$/.test(k)) return false;
+    return true;
+  }
   function parse(text) {
     var o = null;
     if (typeof text === 'string' && text.length <= MAX_TEXT) { try { o = JSON.parse(text); } catch (e) { o = null; } }
     if (!isObj(o)) return { ok: false, code: 'broken' };
-    if (typeof o.format === 'number' && o.format > 1) return { ok: false, code: 'newer' };
-    if (o.format !== 1 || o.kind !== 'sfcfes35-members' || !whole(o.rev, 1, 1e9)) return { ok: false, code: 'broken' };
+    if (typeof o.format === 'number' && o.format > 2) return { ok: false, code: 'newer' };
+    if ((o.format !== 1 && o.format !== 2) || o.kind !== 'sfcfes35-members' || !whole(o.rev, 1, 1e9)) return { ok: false, code: 'broken' };
     if (!len(o.idSalt, 16) || !whole(o.idIter, ID_ITER, 1000000)) return { ok: false, code: 'broken' };
-    if (!Array.isArray(o.entries) || !o.entries.length || o.entries.length > MAX_ENTRIES || !o.entries.every(checkEntry)) return { ok: false, code: 'broken' };
-    var es = {};
-    for (var i = 0; i < o.entries.length; i++) { if (es[o.entries[i].e]) return { ok: false, code: 'broken' }; es[o.entries[i].e] = 1; }
-    if (!checkBox(o.meta) || !(o.token === null || checkBox(o.token))) return { ok: false, code: 'broken' };
+    var pend = o.format === 2 ? o.pending : [];
+    if (!Array.isArray(o.entries) || !Array.isArray(pend) || !o.entries.every(checkEntry) || !pend.every(checkPending)) return { ok: false, code: 'broken' };
+    var n = o.entries.length + pend.length;
+    if (!n || n > MAX_ENTRIES || (o.format === 1 && !o.entries.length)) return { ok: false, code: 'broken' };
+    var es = {}, xs = {}, all = o.entries.concat(pend);
+    for (var i = 0; i < all.length; i++) {
+      if (es[all[i].e] || xs[all[i].x]) return { ok: false, code: 'broken' };
+      es[all[i].e] = 1; xs[all[i].x] = 1;
+    }
+    if (o.entries.length) {
+      if (!checkBox(o.meta) || !(o.token === null || checkBox(o.token))) return { ok: false, code: 'broken' };
+      if (pend.some(function (p) { return p.role !== undefined; })) return { ok: false, code: 'broken' };
+    } else {
+      // (not set up yet: nothing encrypted, and each pending member says its 権限: who may set the list up)
+      if (o.meta !== null || o.token !== null || !pend.every(function (p) { return typeof p.role === 'string'; })) return { ok: false, code: 'broken' };
+    }
+    if (o.format === 1) o.pending = [];
     return { ok: true, file: o };
   }
   function newBase() { return { idSalt: b64(rand(16)), idIter: ID_ITER }; }
@@ -197,6 +234,7 @@
     return pbkdf2Bits(id, unb64(file.idSalt), file.idIter, 128).then(b64);
   }
   function entryOf(file, e) { for (var i = 0; i < file.entries.length; i++) if (file.entries[i].e === e) return file.entries[i]; return null; }
+  function pendingOf(file, e) { var p = file.pending || []; for (var i = 0; i < p.length; i++) if (p[i].e === e) return p[i]; return null; }
 
   function newEntry(e, login, pw, file) {
     var cs = subtle(), pair = null, salt = rand(16), iv = rand(12), out = { e: e };
@@ -239,6 +277,28 @@
       });
     });
   }
+  // format 2: an entry (its key, as unlock) or a member who has not logged in yet (the platform's hash)
+  function unlock2(file, login, pw) {
+    var pend = file.pending || [];
+    return index(login, file).then(function (x) {
+      var en = null, pe = null, i;
+      if (x) {
+        for (i = 0; i < file.entries.length; i++) if (file.entries[i].x === x) { en = file.entries[i]; break; }
+        if (!en) for (i = 0; i < pend.length; i++) if (pend[i].x === x) { pe = pend[i]; break; }
+      }
+      // (an unknown ID costs the same time as a wrong password: one of the two checks is made either way)
+      if (pe || (!en && !file.entries.length)) {
+        return verifyPw(pw, (pe || pend[0]).pw).then(function (yes) {
+          if (!pe || !yes) throw { code: 'wrong' };
+          return { kind: 'pending', e: pe.e, p: { e: pe.e, x: pe.x, pw: pe.pw, role: pe.role, mustChange: pe.mustChange } };
+        });
+      }
+      return checkPw(en || file.entries[0], pw).then(function (key) {
+        if (!en || !key) throw { code: 'wrong' };
+        return { kind: 'entry', e: en.e, privKey: key, pub: en.pub };
+      });
+    });
+  }
   function openWith(file, e, privKey) {
     var en = entryOf(file, e);
     if (!en) return Promise.reject({ code: 'gone' });
@@ -255,9 +315,11 @@
       });
     }).then(null, function (err) { throw err && err.code ? err : broken(); });
   }
+  // base.pending: the members who have not logged in yet (their role goes: it is inside meta from now on)
   function build(base, meta, token) {
     var cs = subtle(), raw = rand(32), k = null, rev = base.rev;
-    var file = { format: 1, kind: 'sfcfes35-members', rev: rev, idSalt: base.idSalt, idIter: base.idIter, entries: [], meta: null, token: null };
+    var file = { format: 2, kind: 'sfcfes35-members', rev: rev, idSalt: base.idSalt, idIter: base.idIter, entries: [],
+      pending: (base.pending || []).map(function (p) { return { e: p.e, x: p.x, pw: p.pw, mustChange: p.mustChange === true }; }), meta: null, token: null };
     return cs.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt']).then(function (key) {
       k = key;
       return Promise.all(base.entries.map(function (en) {
@@ -282,16 +344,17 @@
     ok: function () { return !!subtle() && typeof TextEncoder === 'function'; },
     normId: normId, pwProblem: pwProblem, genPassword: genPassword,
     hashPw: hashPw, verifyPw: verifyPw,
-    parse: parse, newBase: newBase, newE: newE, index: index, newEntry: newEntry, unlock: unlock, checkPw: checkPw,
-    openWith: openWith, build: build, entryOf: entryOf,
+    parse: parse, newBase: newBase, newE: newE, index: index, newEntry: newEntry, unlock: unlock, unlock2: unlock2, checkPw: checkPw,
+    openWith: openWith, build: build, entryOf: entryOf, pendingOf: pendingOf,
     // SHA-256 of a file's text (b64): which version of the list a device has seen (not a secret)
     digest: function (t) { return subtle().digest('SHA-256', utf8(String(t))).then(b64); },
-    // the text of a file: one entry a line, so that a commit's diff shows which entries changed
+    // the text of a file: one entry a line (pending ones too), so that a commit's diff shows which entries changed
     text: function (f) {
       var head = {}, k;
-      for (k in f) if (k !== 'entries') head[k] = f[k];
+      for (k in f) if (k !== 'entries' && k !== 'pending') head[k] = f[k];
       var s = JSON.stringify(head);
-      return s.slice(0, -1) + ',"entries":[' + f.entries.map(function (en) { return '\n' + JSON.stringify(en); }).join(',') + '\n]}\n';
+      function lines(a) { return '[' + a.map(function (en) { return '\n' + JSON.stringify(en); }).join(',') + (a.length ? '\n' : '') + ']'; }
+      return s.slice(0, -1) + ',"entries":' + lines(f.entries) + (f.format === 2 ? ',"pending":' + lines(f.pending || []) : '') + '}\n';
     }
   };
 })();

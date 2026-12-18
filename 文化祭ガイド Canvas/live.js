@@ -101,6 +101,8 @@
                                    error({ outcome, code, message }, soft): soft: no answer yet after 10 s (the
                                    subscription goes on). Collections: bdmsg, bdhelp, bdqa, bdqok; documents bdseen/<member>,
                                    bdqseen/<member>. In the trial: this browser's localStorage (window.SANDBOX), never the platform
+                                   On the copy on GitHub Pages: the repository's data/board-data.js (live-github.js, ext.board;
+                                   read through the API every few seconds while the board is open), each write a commit
     get(path)                      Promise<body|null>
     set(path, body) / update(path, fields, full, { was }) / remove(path, was)   Promise; LIVE.limitTo's function is asked with the
                                    path and what the document becomes (full; null for a removal), and was: what it is now
@@ -1273,6 +1275,8 @@
     return allowed(path, after, now);
   }
   function bdSandbox() { return SANDBOX_ON && window.SANDBOX && window.SANDBOX.on === true ? window.SANDBOX : null; }
+  // the copy on GitHub Pages: the board is kept in its repository (live-github.js gives ext.board; never on the platform)
+  function bdExt() { return !hasPlatform && ext && isObj(ext.board) ? ext.board : null; }
   function bdBytes(o) { try { return unescape(encodeURIComponent(JSON.stringify(o))).length; } catch (e) { return Infinity; } }
   function bdClone(o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); }
   // the platform's update(): nested objects merge, anything else (arrays too) replaces the field
@@ -1321,6 +1325,8 @@
       window.setTimeout(tell, 0);
       return function () { dead = true; off(); };
     }
+    var gb = bdExt();
+    if (gb) return gb.watch(q, next, error);
     if (!hasPlatform) { window.setTimeout(function () { if (!dead && error) error(bdFail('offline', 'no_store', '管理機能に接続できません。')); }, 0); return function () { dead = true; }; }
     var unsub = null, timer = window.setTimeout(function () { timer = 0; if (!dead && error) error(bdFail('slow', 'timeout', '掲示板を読み込めていません。通信の状態を確かめてください。'), true); }, TIMEOUT);
     use('db').then(function (d) {
@@ -1349,6 +1355,8 @@
     if (!BD_DOC.test(String(path))) return Promise.resolve(null);
     var sb = bdSandbox();
     if (sb) { var v = sb.get('bd/' + path); return Promise.resolve(isObj(v) ? v : null); }
+    var gb = bdExt();
+    if (gb) return gb.get(path);
     if (!hasPlatform) return Promise.resolve(null);
     return use('db').then(function (d) {
       if (!d) return null;
@@ -1365,8 +1373,8 @@
     if (!allowed(path, after, was)) return Promise.reject(roleRefusal(verb));
     var delOnly = bdDelOnly(kind, path, body);
     if (after && !delOnly && bdBytes(after) > (slack ? BD_SLACK : BD_MAX)) return Promise.reject(bdFail('too_large', 'too_large', 'このスレッドは長くなったため、これ以上書き込めません。新しいスレッドを立ててください。'));
-    var sb = bdSandbox();
-    if (!sb && !hasPlatform) return Promise.reject(failure('offline', 'no_store', verb));
+    var sb = bdSandbox(), gb = sb ? null : bdExt();
+    if (!sb && !gb && !hasPlatform) return Promise.reject(failure('offline', 'no_store', verb));
     if (!sb && readOnly) return Promise.reject(failure('denied', 'read_only', verb));
     var q = bdQueues[path] || (bdQueues[path] = Promise.resolve());
     var p = q.then(function () {
@@ -1380,6 +1388,14 @@
         r = sb.set(key, kind === 'set' ? bdClone(body) : bdMerge(cur, body), delOnly ? 4096 : 0);
         if (!r.ok) throw r.outcome === 'too_large' ? bdFail('too_large', 'too_large', 'このスレッドは長くなったため、これ以上書き込めません。新しいスレッドを立ててください。') : bdFail(r.outcome === 'quota' ? 'quota' : 'failed', r.outcome, r.message);
         return { ok: true };
+      }
+      if (gb) {
+        // (the repository's copy as it is at the commit the write goes on: asked again there, as on the platform)
+        return gb.write({ kind: kind, path: path, body: bdClone(body), verb: verb, merge: bdMerge, check: function (now) {
+          now = isObj(now) ? now : null;
+          if (kind === 'update' && (!now || (BD_THREAD.test(path) && isObj(now.del)))) throw bdFail('gone', 'gone', BD_GONE);
+          if (!recheck(kind, path, body, now)) throw roleRefusal(verb);
+        } }).then(function () { return { ok: true }; });
       }
       return use('db').then(function (d) {
         if (!d) throw failure('offline', 'no_store', verb);
@@ -1413,7 +1429,7 @@
   }
   var board = {
     sandbox: function () { return !!bdSandbox(); },
-    available: function () { return !!bdSandbox() || hasPlatform; },
+    available: function () { return !!bdSandbox() || hasPlatform || !!(bdExt() && ext.writable()); },
     watch: bdWatch,
     get: bdGet,
     set: function (path, body) { return bdWrite('set', path, body); },

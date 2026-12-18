@@ -2641,7 +2641,7 @@
 
   /* ================================================================ メンバー（ログインIDとパスワード、権限） */
   // Who may use the view, and what each may change: S/work/members/DESIGN.md. The members' list lives on GitHub in
-  // live/members.json (admin-github.js) and on the platform in members/<id> (LIVE.roster, platformMembers below); both
+  // data/members.json (admin-github.js) and on the platform in members/<id> (LIVE.roster, platformMembers below); both
   // give the same interface, window.ADMIN_MEMBERS (M). Before the first 総務 is registered ('legacy'), the view opens as
   // before (the platform: an editor; GitHub: the shared password and this device's token) and offers to register one.
   // The limits of 権限 are kept by this view (and by LIVE.limitTo, asked before every write): not by the store.
@@ -2650,7 +2650,7 @@
   function roleWord(r) { return RL.word(r); }
   var PICK_HINT = '企画責任者は、ここで選んだ企画の状況・掲載内容の修正・企画の画像（とステージ）だけを編集できます。';
   var SAME_PW = 'いまのパスワードと同じです。別のパスワードを決めてください。';
-  var PW_HINT = '8文字以上。名前やログインIDを含めず、ほかで使っているパスワード（もう一方のガイドを含む）とは別のものにしてください。';
+  var PW_HINT = GH ? '8文字以上。名前やログインIDを含めず、ほかで使っているパスワードとは別のものにしてください。' : '8文字以上。名前やログインIDを含めず、ほかで使っているパスワード（もう一方のガイドを含む）とは別のものにしてください。';
   var TEST = window.__LIVE_TEST || {};
   var IDLE_MS = TEST.idleMs > 0 ? TEST.idleMs : 30 * 60000;
   // while the board shows, the view waits 2 hours before it locks (the staff keep it open to wait for requests)
@@ -3176,6 +3176,8 @@
     if (again || reason) focusEl(h);
   }
   function afterLogin(node) {
+    // (the GitHub copy: a 総務 taken over from the platform, before the list there is set up: admin-github.js's step)
+    if (GH && GH.setupUI && M.setupNeeded && M.setupNeeded()) { L.limitTo(denyAll); GH.setupUI(node, function () { afterLogin(node); }); return; }
     if (M.mustChange()) { newPasswordUI(node); return; }
     lockReason = '';
     setAccess('admin');
@@ -3359,7 +3361,7 @@
       tf.node,
       GH && GH.howTo ? GH.howTo() : null,
       el('div', { class: 'btn-row' }, [go]), msg,
-      el('p', { class: 'adm-hint', text: 'トークンはメンバーのパスワードで開ける形に暗号化して、リポジトリの live/members.json に保存します。トークンそのものは画面に表示しません。古いトークンがまだ使える間は、新しいトークンを登録できません。' })]);
+      el('p', { class: 'adm-hint', text: 'トークンはメンバーのパスワードで開ける形に暗号化して、リポジトリの data/members.json に保存します。トークンそのものは画面に表示しません。古いトークンがまだ使える間は、新しいトークンを登録できません。' })]);
     return { node: node, draw: draw };
   }
   function membersSection() {
@@ -3373,6 +3375,8 @@
     var warn = el('p', { class: 'adm-note adm-rotate', role: 'status', hidden: true });
     var soft = el('p', { class: 'adm-hint adm-handed', hidden: true });
     var badLine = el('p', { class: 'adm-note adm-mbad', role: 'status', hidden: true });
+    // (the GitHub copy: members taken over from the platform who have not joined there yet)
+    var pendLine = el('p', { class: 'adm-note adm-mpend', hidden: true });
     var cid = nid('cap');
     var tbody = el('tbody');
     var table = el('table', { class: 'adm-mtable', 'aria-labelledby': cid }, [
@@ -3403,7 +3407,7 @@
     addForm.addEventListener('input', function () { if (/\berr\b/.test(addMsg.className)) say(addMsg, ''); });
 
     append(s.node, [
-      part(s, 'list', 'メンバーの一覧', [el('h3', { id: cid, class: 'adm-sub', tabindex: '-1', text: 'メンバーの一覧' }), warn, soft, badLine, listMsg, el('div', { class: 'adm-mwrap' }, table), given,
+      part(s, 'list', 'メンバーの一覧', [el('h3', { id: cid, class: 'adm-sub', tabindex: '-1', text: 'メンバーの一覧' }), warn, soft, badLine, pendLine, listMsg, el('div', { class: 'adm-mwrap' }, table), given,
         el('h3', { class: 'adm-sub adm-madd-h', text: 'メンバーを追加' }), addForm, addMsg]),
       ownPart(s)
     ]);
@@ -3453,22 +3457,27 @@
         focusEl(aName.input);
       });
     }
+    // who a row is, in words (a member waiting to join the GitHub copy may have no name in the list yet)
+    function whoOf(m) { return m.name || '記録番号 ' + (m.mark || '') + ' の'; }
     function rowFor(m) {
       var me = viewWho && m.e === viewWho.e;
-      var tr = el('tr', { 'data-key': m.e, class: me ? 'adm-me' : null });
-      var nm = m.name + (me ? '（あなた）' : '');
+      var tr = el('tr', { 'data-key': m.e, class: me ? 'adm-me' : m.pending ? 'adm-mpending' : null });
+      var nm = (m.name || '（名前は参加の手続きで入ります）') + (me ? '（あなた）' : '');
       function cell(label, kids, cls) { return el('td', { 'data-l': label, class: cls || null }, kids); }
       if (open && open.e === m.e && open.kind === 'edit') return editRows(m, tr, cell);
       var acts = el('div', { class: 'adm-mops' });
-      [['edit', '編集', ''], ['reset', 'パスワード再設定', ''], ['del', '削除', 'adm-danger-t']].forEach(function (a) {
-        var b = el('button', { type: 'button', class: 'btn adm-small ' + a[2], 'data-act': a[0], 'aria-label': a[0] === 'edit' ? m.name + 'さんを編集' : a[0] === 'reset' ? m.name + 'さんのパスワード再設定' : m.name + 'さんを削除' }, a[1]);
+      var who = whoOf(m);
+      (m.pending ? [['join', '参加の手続き', 'primary']] : []).concat([['edit', '編集', ''], ['reset', 'パスワード再設定', ''], ['del', '削除', 'adm-danger-t']]).forEach(function (a) {
+        var b = el('button', { type: 'button', class: 'btn adm-small ' + a[2], 'data-act': a[0], 'aria-label': a[0] === 'edit' ? who + 'さんを編集' : a[0] === 'reset' ? who + 'さんのパスワード再設定' : a[0] === 'join' ? who + 'さんの参加の手続き' : who + 'さんを削除' }, a[1]);
         if (a[0] === 'reset' && me) b.hidden = true;
         b.addEventListener('click', function () { act(a[0], m, b); });
         acts.appendChild(b);
       });
       append(tr, [
-        cell('名前', [el('b', { text: nm }), m.dup ? el('span', { class: 'adm-mwarn', text: ' IDが重複しています' }) : null, m.mustChange ? el('span', { class: 'adm-mfirst', text: '最初のパスワードのまま' }) : null], 'adm-mname'),
-        cell('ログインID', el('span', { class: 'adm-mid', text: m.login })),
+        cell('名前', [el('b', { text: nm }), m.dup ? el('span', { class: 'adm-mwarn', text: ' IDが重複しています' }) : null,
+          m.pending ? el('span', { class: 'adm-mfirst', text: '参加の手続き待ち' }) : m.mustChange ? el('span', { class: 'adm-mfirst', text: '最初のパスワードのまま' }) : null,
+          GH && m.mark ? el('span', { class: 'adm-hint adm-mmark', text: '記録番号 ' + m.mark }) : null], 'adm-mname'),
+        cell('ログインID', el('span', { class: 'adm-mid', text: m.login || '—' })),
         cell('所属', m.org || '—'),
         cell('権限', roleWord(m.role)),
         cell('担当する企画', m.role === 'proj' ? projNames(m.projects, 3) : 'すべて'),
@@ -3476,6 +3485,7 @@
       ]);
       var rows = [tr];
       if (open && open.e === m.e && open.kind === 'reset') rows.push(resetRow(m));
+      if (open && open.e === m.e && open.kind === 'join') rows.push(joinRow(m));
       return rows;
     }
     function editRows(m, tr, cell) {
@@ -3492,7 +3502,7 @@
         runM(btn, msg, function () { return M.update(m.e, rec); }, { done: rec.name + 'さんを保存しました。' }).then(function (res) {
           if (!res) return;
           // (the 掲示板's marks of what they read go to the place of the new 権限: DESIGN §4.1)
-          if (m.role !== rec.role && window.ADMIN_BOARD && window.ADMIN_BOARD.moveSeen && L.board && !GH) window.ADMIN_BOARD.moveSeen(String(m.e), m.role, rec.role).then(null, function () { /* the marks stay where they were */ });
+          if (m.role !== rec.role && window.ADMIN_BOARD && window.ADMIN_BOARD.moveSeen && L.board && (!GH || L.board.available())) window.ADMIN_BOARD.moveSeen(String(m.e), m.role, rec.role).then(null, function () { /* the marks stay where they were */ });
           open = null; dirty = false; drawList(); say(listMsg, rec.name + 'さんを保存しました。', 'ok');
           focusEl(tbody.querySelector('[data-key="' + m.e + '"] [data-act="edit"]'));
         });
@@ -3520,17 +3530,21 @@
       return [tr, extra];
     }
     function resetRow(m) {
-      var f = pwField({ label: m.name + 'さんの新しいパスワード', name: 'member-reset-pw', autocomplete: 'off', gen: true, hint: '8文字以上。再設定すると、いまのパスワードでは入れなくなります。本人は次のログインで、自分のパスワードを決め直します。' });
+      var who = whoOf(m);
+      // (a member who has not joined the GitHub copy yet: their login ID is asked, as the list does not hold it)
+      var lid = m.pending ? plainField({ label: who + 'さんのログインID（アーティファクト版と同じもの）', max: 32, id: true }) : null;
+      var f = pwField({ label: who + 'さんの新しいパスワード', name: 'member-reset-pw', autocomplete: 'off', gen: true, hint: m.pending ? '8文字以上。再設定すると、参加の手続きは要らなくなり、このパスワードで入るようになります（アーティファクト版のパスワードでは入れなくなります）。本人は次のログインで、自分のパスワードを決め直します。' : '8文字以上。再設定すると、いまのパスワードでは入れなくなります。本人は次のログインで、自分のパスワードを決め直します。' });
       f.input.setAttribute('data-lpignore', 'true');
       var msg = msgBox();
       var go = actBtn('再設定する', 'primary', function (btn) {
-        var p = f.get();
-        var bad = MC.pwProblem(p, m.login, m.name);
+        var p = f.get(), login = lid ? lid.get() : m.login;
+        if (lid && !MC.normId(login)) { say(msg, 'ログインIDは、半角の英小文字・数字・「.」「_」「-」で3〜32文字にしてください。', 'err'); focusEl(lid.input); return; }
+        var bad = MC.pwProblem(p, login, m.name);
         if (bad) { say(msg, bad, 'err'); focusEl(f.input); return; }
-        runM(btn, msg, function () { return M.reset(m.e, p); }, { busy: '再設定しています…', done: m.name + 'さんのパスワードを再設定しました。' }).then(function (res) {
+        runM(btn, msg, function () { return M.reset(m.e, p, login); }, { busy: '再設定しています…', done: who + 'さんのパスワードを再設定しました。' }).then(function (res) {
           if (!res) return;
           open = null; drawList();
-          showGiven(m.name, p, m.name + 'さんのパスワードを再設定しました。新しいパスワードを本人に伝えてください。', true);
+          showGiven(who, p, who + 'さんのパスワードを再設定しました。新しいパスワードを本人に伝えてください。', true);
           focusEl(given.querySelector('input'));
         });
       });
@@ -3538,7 +3552,51 @@
       var cancel = el('button', { type: 'button', class: 'btn', text: 'やめる' });
       cancel.addEventListener('click', function () { open = null; drawList(); focusEl(tbody.querySelector('[data-key="' + m.e + '"] [data-act="reset"]')); });
       window.setTimeout(function () { focusEl(f.input); }, 0);
-      var row = el('tr', { class: 'adm-mx', 'data-for': m.e }, el('td', { colspan: '6' }, [f.node, el('div', { class: 'btn-row' }, [go, cancel]), msg]));
+      var row = el('tr', { class: 'adm-mx', 'data-for': m.e }, el('td', { colspan: '6' }, [lid ? lid.node : null, f.node, el('div', { class: 'btn-row' }, [go, cancel]), msg]));
+      enterSends(row, go);
+      row.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); cancel.click(); } });
+      return row;
+    }
+    // the GitHub copy: a member taken over from the platform joins on this device (総務's). They type their own login ID
+    // and the password they use on the platform (and a new one, if they must choose one); admin-github.js checks both
+    // against the list, makes their keys and lets them in (M.join). The password is used once, in this page, never kept
+    function joinRow(m) {
+      var who = whoOf(m);
+      var lid = plainField({ label: 'ログインID（アーティファクト版と同じもの）', max: 32, id: true });
+      var pw = pwField({ label: 'パスワード（アーティファクト版と同じもの）', name: 'member-join-pw', autocomplete: 'off' });
+      pw.input.setAttribute('data-lpignore', 'true');
+      var a = m.mustChange ? pwField({ label: '新しいパスワード', name: 'member-join-new', autocomplete: 'off', hint: PW_HINT }) : null;
+      var b2 = m.mustChange ? pwField({ label: '新しいパスワード（確認）', name: 'member-join-new2', autocomplete: 'off' }) : null;
+      [a, b2].forEach(function (x) { if (x) x.input.setAttribute('data-lpignore', 'true'); });
+      var n = plainField({ label: '名前', max: 40, required: true }), o = plainField({ label: '所属（任意）', max: 40 });
+      n.set(m.name); o.set(m.org);
+      var msg = msgBox();
+      var go = actBtn('参加させる', 'primary', function (btn) {
+        var login = lid.get(), p = pw.get(), np = a ? a.get() : null, name = n.get();
+        if (!MC.normId(login)) { say(msg, 'ログインIDは、半角の英小文字・数字・「.」「_」「-」で3〜32文字にしてください。', 'err'); focusEl(lid.input); return; }
+        if (!p) { say(msg, 'パスワードを入力してください。', 'err'); focusEl(pw.input); return; }
+        if (!name) { say(msg, '名前を入力してください。', 'err'); focusEl(n.input); return; }
+        if (name.length > 40 || o.get().length > 40) { say(msg, '名前と所属は40文字までにしてください。', 'err'); focusEl(n.input); return; }
+        if (a) {
+          var bad = MC.pwProblem(np, login, name);
+          if (bad) { say(msg, bad, 'err'); focusEl(a.input); return; }
+          if (np !== b2.get()) { say(msg, '新しいパスワードが確認と一致しません。', 'err'); focusEl(b2.input); return; }
+        }
+        runM(btn, msg, function () { return M.join(m.e, { login: login, pw: p, newPw: np, name: name, org: o.get() }); }, { busy: '確かめています…', done: name + 'さんが参加しました。' }).then(function (res) {
+          pw.clear(); if (a) { a.clear(); b2.clear(); }
+          if (!res) { focusEl(pw.input); return; }
+          open = null; drawList();
+          say(listMsg, name + 'さんが参加しました。次からは、ご自身の端末で、このログインIDと' + (a ? '新しいパスワード' : 'アーティファクト版と同じパスワード') + 'でログインできます。', 'ok');
+          focusEl(doc.getElementById(cid));
+        });
+      });
+      go.setAttribute('data-act', 'dojoin');
+      var cancel = el('button', { type: 'button', class: 'btn', text: 'やめる' });
+      cancel.addEventListener('click', function () { open = null; drawList(); focusEl(tbody.querySelector('[data-key="' + m.e + '"] [data-act="join"]')); });
+      window.setTimeout(function () { focusEl(lid.input); }, 0);
+      var row = el('tr', { class: 'adm-mx adm-mjoin', 'data-for': m.e }, el('td', { colspan: '6' }, [
+        el('p', { class: 'adm-hint', text: who + 'さん本人に、この端末で入力してもらってください。パスワードはこの画面で一度だけ使い、どこにも保存しません。' }),
+        lid.node, pw.node, a ? a.node : null, b2 ? b2.node : null, n.node, o.node, el('div', { class: 'btn-row' }, [go, cancel]), msg]));
       enterSends(row, go);
       row.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); cancel.click(); } });
       return row;
@@ -3546,13 +3604,14 @@
     function act(kind, m, b) {
       fresh();
       if (kind === 'del') {
-        var list = M.list();
-        if (RL.soumuLike(m.role) && list.filter(function (x) { return RL.soumuLike(x.role); }).length <= 1) { say(listMsg, '総務が1人だけのため、削除できません。先に別の総務を追加してください。', 'err'); return; }
+        var list = M.list(), who = whoOf(m);
+        // (only members who have joined count as 総務 here: one still waiting to join the GitHub copy cannot let anyone in)
+        if (!m.pending && RL.soumuLike(m.role) && list.filter(function (x) { return !x.pending && RL.soumuLike(x.role); }).length <= 1) { say(listMsg, '総務が1人だけのため、削除できません。先に別の総務を追加してください。', 'err'); return; }
         var self = viewWho && m.e === viewWho.e;
-        ask({ title: '「' + m.name + '」さんを削除しますか？', text: (self ? 'ご自身を削除すると、この画面はロックされ、もう一度ログインすることはできません。' : m.name + 'さんは管理画面に入れなくなります。') + (GH ? '削除のあと、GitHub のトークンを差し替えてください。' : ''), yes: '削除する', danger: true, back: b }).then(function (yes) {
+        ask({ title: '「' + who + '」さんを削除しますか？', text: (self ? 'ご自身を削除すると、この画面はロックされ、もう一度ログインすることはできません。' : who + 'さんは管理画面に入れなくなります。') + (m.pending ? 'アーティファクト版のパスワードのハッシュは、この後もリポジトリの git の履歴に残ります。' : GH ? '削除のあと、GitHub のトークンを差し替えてください。' : ''), yes: '削除する', danger: true, back: b }).then(function (yes) {
           if (!yes) return;
           // (on GitHub, the line above the list says what to do about the token)
-          runM(b, listMsg, function () { return M.remove(m.e); }, { busy: '削除しています…', done: m.name + 'さんを削除しました。' });
+          runM(b, listMsg, function () { return M.remove(m.e); }, { busy: '削除しています…', done: who + 'さんを削除しました。' });
         });
         return;
       }
@@ -3574,6 +3633,9 @@
       var nb = M.kind === 'platform' ? M.state().bad : 0;
       badLine.hidden = !nb;
       badLine.textContent = nb ? '読み込めないメンバーの記録が' + nb + '件あります（一覧には出ていません。その人はログインできません）。ガイドの所有者に確かめてもらってください。' : '';
+      var np = M.pending ? M.pending() : 0;
+      pendLine.hidden = !np;
+      pendLine.textContent = np ? '参加の手続きを待っているメンバーが' + np + '人います。本人にこの端末で「参加の手続き」をしてもらうと、アーティファクト版と同じパスワードで使えるようになります。参加するまでの間、その人のパスワードのハッシュが公開のリポジトリに置かれています（参加した後も git の履歴に残ります）。' : '';
       if (tok) tok.draw();
       syncActs();
     }
@@ -3864,9 +3926,9 @@
     // 企画責任者: their projects' status, corrections, images and performances (if any); 総務 and the サブリーダー: everything,
     // and 総務 (and 技術セクションサブリーダー) the members too (before the first 総務 is registered, everyone who gets in may register one)
     sections = [st0, ed0, img].concat(stage.empty ? [] : [stage]).concat(full() ? [newsSection(), rainSection()] : []);
-    // the board: on the platform and in the trial (the GitHub copy has none)
+    // the board: on the platform, in the trial, and on the GitHub copy once it can save (kept in its repository)
     boardSec = null;
-    if (!GH && typeof window.ADMIN_BOARD === 'function' && L.board) {
+    if ((!GH || (L.board && L.board.available())) && typeof window.ADMIN_BOARD === 'function' && L.board) {
       try { boardSec = window.ADMIN_BOARD(boardKit()); } catch (e) { report(e); boardSec = null; }
       if (boardSec) sections.push(boardSec);
     }

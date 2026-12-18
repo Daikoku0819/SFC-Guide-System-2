@@ -72,6 +72,13 @@
   // The main version's folder is named once, in starry.js (window.STARRY_MAIN, loaded before this file).
   var OWN_LIVE = 'live/', MAIN_LIVE = typeof window.STARRY_MAIN === 'string' && window.STARRY_MAIN ? window.STARRY_MAIN + 'live/' : OWN_LIVE;
   var liveDir = MAIN_LIVE;   // the folder whose data.json answered last (the projects' pictures are read from it)
+  // The main version now keeps its staff's changes as code, data/live-data.js (its live-github.js; it never writes live/
+  // again): that file is asked first, read as text (never run). When it is there with rev 1 or more, its documents are
+  // shown, and the pictures come from the main version's img/uploads/ (or live/img/ for the older ones it lists in
+  // oldImg). Missing (404) or rev 0: the older live/ folders as before.
+  var MAIN_CODE = typeof window.STARRY_MAIN === 'string' && window.STARRY_MAIN ? window.STARRY_MAIN + 'data/live-data.js' : null;
+  var MAIN_UPLOADS = MAIN_CODE ? window.STARRY_MAIN + 'img/uploads/' : null, CODE_START = '\nwindow.LIVE_DATA = ';
+  var codeImg = null;        // { oldImg } while the main version's data/live-data.js answered last
   var DATA = 'live/data.json', IMG_DIR = 'live/img/';
   var TOKEN_KEY = 'sfcfes35.ghToken';
   var TOKEN = /^(?:github_pat_[A-Za-z0-9_]{20,255}|gh[pousr]_[A-Za-z0-9]{20,255})$/;
@@ -169,6 +176,20 @@
     return new TextDecoder('utf-8').decode(bytes);
   }
 
+  // the main version's data/live-data.js, as text: { rev, docs, oldImg } (nothing usable: rev 0)
+  function parseCode(t) {
+    var o = null, f = { rev: 0, docs: Object.create(null), oldImg: [] };
+    if (typeof t !== 'string' || t.length > MAX_FILE) return f;
+    var i = t.indexOf(CODE_START), j = t.lastIndexOf(';');
+    if (i < 0 || j < i) return f;
+    try { o = JSON.parse(t.slice(i + CODE_START.length, j)); } catch (e) { o = null; }
+    if (!isObj(o) || o.format !== 2) return f;
+    var g = parseFile(JSON.stringify({ rev: o.rev, docs: o.docs }));
+    f.rev = g.rev; f.docs = g.docs;
+    f.oldImg = Array.isArray(o.oldImg) ? o.oldImg.filter(function (n) { return typeof n === 'string'; }).slice(0, 500) : [];
+    return f;
+  }
+
   /* ---------------------------------------------------------------- reading from GitHub Pages */
   function within(url, opts) {
     var ctl = typeof AbortController === 'function' ? new AbortController() : null, t = 0;
@@ -190,11 +211,20 @@
         return r.text().then(function (t) { return { dir: dir, f: parseFile(t) }; });
       });
     }
-    reading = one(MAIN_LIVE).then(function (a) {
-      if (a || MAIN_LIVE === OWN_LIVE) return a || { dir: OWN_LIVE, f: { rev: 0, docs: Object.create(null) } };
-      return one(OWN_LIVE).then(function (b) { return b || { dir: MAIN_LIVE, f: { rev: 0, docs: Object.create(null) } }; });
+    var code = !MAIN_CODE ? Promise.resolve(null) : within(encodeURI(MAIN_CODE) + qs, { credentials: 'same-origin', cache: 'no-cache' }).then(function (r) {
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error('status ' + r.status);
+      return r.text().then(function (t) { var f = parseCode(t); return f.rev >= 1 ? f : null; });
+    });
+    reading = code.then(function (cf) {
+      if (cf) return { dir: MAIN_LIVE, f: { rev: cf.rev, docs: cf.docs }, oldImg: cf.oldImg };
+      return one(MAIN_LIVE).then(function (a) {
+        if (a || MAIN_LIVE === OWN_LIVE) return a || { dir: OWN_LIVE, f: { rev: 0, docs: Object.create(null) } };
+        return one(OWN_LIVE).then(function (b) { return b || { dir: MAIN_LIVE, f: { rev: 0, docs: Object.create(null) } }; });
+      });
     }).then(function (a) {
       liveDir = a.dir;
+      codeImg = a.oldImg ? { oldImg: a.oldImg } : null;
       got(a.f, false);
     }, function () {
       missed();
@@ -518,7 +548,9 @@
   function imageUrl(name) {
     var s = String(name);
     if (!hooks || !hooks.IMG_FILE.test(s)) return '';
-    return localImg[s] || encodeURI(liveDir) + 'img/' + s;
+    if (localImg[s]) return localImg[s];
+    if (codeImg && codeImg.oldImg.indexOf(s) < 0) return encodeURI(MAIN_UPLOADS) + s;
+    return encodeURI(liveDir) + 'img/' + s;
   }
 
   /* ---------------------------------------------------------------- attach */

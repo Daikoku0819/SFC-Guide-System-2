@@ -1,0 +1,116 @@
+/* 文化祭ガイド Canvas 運営システム: 地図の見た目（ops-map.js が、地図を初めて出す時に読み込む）。 */
+/*
+  The colours of the map (--m-…) are the guide's own values (../app.css and ../theme-canvas.css), copied here under
+  .ops-map so that they do not touch the rest of the page (ops.css gives --m-bg another meaning for the board).
+  A test compares them with the guide's page, by day and by night. A place is never shown by its colour alone: an
+  outline, a pattern and a mark (ここ, or the sign of its state) go with it, and the words are beside the picture.
+*/
+.ops-map {
+  --m-bg: #d9dce1; --m-ground: #e6e8ec; --m-floor: #ffffff; --m-room: #e5e7ed; --m-wall: #262b3b; --m-wall-2: #8b91a1;
+  --m-closed: #9a9ea5; --m-closed-line: #767a82; --m-closed-ink: #1b2030; --m-water-ink: #1b2030;
+  --m-lawn: #d6e9b4; --m-lawn-line: #9cc070; --m-water: #c4e2f4; --m-water-line: #7fb6dc; --m-walk: #ffffff;
+  --m-facility: #d5d9e2; --m-label: #1b2030; --m-label-2: #50576a; --m-ghost: #c9ccd4; --m-sel: #111522;
+  --m-stairs: #0f7458; --m-tread: #bfe3d2;
+  --ops-map-on: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ops-map {
+    --m-bg: #111326; --m-ground: #171a21; --m-floor: #434e68; --m-room: #262a35; --m-wall: #d5d9e3; --m-wall-2: #7d8494;
+    --m-closed: #9a9ea6; --m-closed-line: #82868e; --m-closed-ink: #10131c; --m-water-ink: #a7aebd;
+    --m-lawn: #1f3a26; --m-lawn-line: #3d6b47; --m-water: #1b3447; --m-water-line: #3a6686; --m-walk: #434e68;
+    --m-facility: #252a37; --m-label: #f1f3f7; --m-label-2: #a7aebd; --m-ghost: #3a3f4c; --m-sel: #ffffff;
+    --m-stairs: #0f7458; --m-tread: #bfe3d2;
+    --ops-map-on: #13152a;
+  }
+}
+:root[data-theme="dark"] .ops-map {
+  --m-bg: #111326; --m-ground: #171a21; --m-floor: #434e68; --m-room: #262a35; --m-wall: #d5d9e3; --m-wall-2: #7d8494;
+  --m-closed: #9a9ea6; --m-closed-line: #82868e; --m-closed-ink: #10131c; --m-water-ink: #a7aebd;
+  --m-lawn: #1f3a26; --m-lawn-line: #3d6b47; --m-water: #1b3447; --m-water-line: #3a6686; --m-walk: #434e68;
+  --m-facility: #252a37; --m-label: #f1f3f7; --m-label-2: #a7aebd; --m-ghost: #3a3f4c; --m-sel: #ffffff;
+  --m-stairs: #0f7458; --m-tread: #bfe3d2;
+  --ops-map-on: #13152a;
+}
+
+.ops-map { gap: 10px; }
+.ops-map-words { min-width: 0; }
+.ops-map-l li { display: flex; flex-direction: column; gap: 0 10px; }
+.ops-map-l li .ops-st { white-space: normal; }
+.ops-map-g { display: inline-flex; align-items: center; min-height: 44px; font-size: 14.5px; align-self: flex-start; }
+.ops-map-d > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--adm-key); }
+.ops-map-fig { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ops-map-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.ops-map-floors, .ops-map-zooms { display: flex; flex-wrap: wrap; gap: 6px; }
+.ops .btn.ops-map-b { min-width: 56px; gap: 4px; }
+.ops .btn.ops-map-b[aria-pressed="true"] { background: var(--adm-key); border-color: var(--adm-key); color: var(--adm-on); }
+.ops-map-dot { font-size: 11px; line-height: 1; }
+.ops-map-box { width: 100%; max-width: 560px; aspect-ratio: 0.84; border: 1px solid var(--line-2); background: var(--m-bg); overflow: hidden; }
+@supports not (aspect-ratio: 1) { .ops-map-box { height: 420px; } }
+.ops-map-svg { display: block; width: 100%; height: 100%; font-family: var(--font-body); }
+.ops-map-cap { font-size: 15px; line-height: 1.7; font-weight: 700; }
+.ops-map-leg { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+
+/* the building (the guide's shapes and colours) */
+.ops-map-svg .f { vector-effect: non-scaling-stroke; }
+.ops-map-svg .k-ground, .ops-map-svg .k-yard { fill: var(--m-walk); stroke: none; }
+.ops-map-svg .k-walkway { fill: var(--m-walk); stroke: var(--m-wall-2); stroke-width: .8; }
+.ops-map-svg .k-lawn { fill: var(--m-lawn); stroke: var(--m-lawn-line); stroke-width: 1; }
+.ops-map-svg .k-water { fill: var(--m-water); stroke: var(--m-water-line); stroke-width: 1; }
+.ops-map-svg .k-floor { fill: var(--m-floor); stroke: var(--m-wall-2); stroke-width: .9; stroke-linejoin: miter; }
+.ops-map-svg .k-bldg { fill: none; stroke: var(--m-wall); stroke-width: 2.1; stroke-linejoin: miter; }
+.ops-map-svg .k-steps { fill: var(--m-walk); stroke: var(--m-wall-2); stroke-width: .9; }
+.ops-map-svg .k-room, .ops-map-svg .k-venue { fill: var(--m-room); stroke: var(--m-wall); stroke-width: 1.1; stroke-linejoin: miter; }
+.ops-map-svg .k-facility { fill: var(--m-facility); stroke: var(--m-wall); stroke-width: 1.1; stroke-linejoin: miter; }
+.ops-map-svg .k-closed { stroke: var(--m-wall-2); stroke-width: 1; }
+.ops-map-svg .k-wc, .ops-map-svg .k-wc_acc, .ops-map-svg .k-ev { fill: var(--m-facility); stroke: var(--m-wall); stroke-width: 1; }
+.ops-map-svg .k-stairs { fill: var(--m-stairs); stroke: var(--m-wall-2); stroke-width: 1; }
+.ops-map-svg .k-stairs.grey { fill: var(--m-closed); }
+.ops-map-svg .tread { fill: none; stroke: var(--m-tread); stroke-width: .8; vector-effect: non-scaling-stroke; }
+.ops-map-svg .tread.grey { stroke: var(--m-wall-2); }
+.ops-map-svg .k-wall { fill: none; stroke: var(--m-wall); stroke-width: 1.6; stroke-linecap: square; }
+.ops-map-svg .k-opening { fill: none; stroke: var(--m-floor); stroke-width: 3.4; stroke-linecap: butt; }
+.ops-map-svg .k-zone, .ops-map-svg .k-stall { fill: none; stroke: var(--m-wall-2); stroke-width: .8; }
+.ops-map-svg .ln { fill: none; }
+.ops-map-svg .ghost { fill: none; stroke: var(--m-ghost); stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.ops-map-svg .hc-bg { fill: var(--m-closed); }
+.ops-map-svg .hc-ln { stroke: var(--m-closed-line); }
+.ops-map-svg .nm { fill: var(--m-label); font-weight: 700; }
+.ops-map-svg .nm.k-closed { fill: var(--m-closed-ink); }
+.ops-map-svg .ar { fill: var(--m-label-2); font-weight: 700; }
+
+/* a place that is shown: outline + pattern + mark */
+.ops-map-svg .ops-map-t { fill: none; stroke: var(--m-sel); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.ops-map-svg .ops-map-t.s-here { fill: var(--ops-go-w); stroke: var(--m-sel); stroke-width: 3.5; }
+.ops-map-svg .ops-map-t.zone.s-here { stroke-dasharray: 7 4; }
+.ops-map-svg .ht-ln { stroke: var(--ops-go); }
+.ops-map-svg .ops-map-th { stroke: none; pointer-events: none; }
+.ops-map-svg .ops-map-t.s-on { fill: var(--ops-go-w); stroke: var(--ops-go); stroke-width: 3; }
+.ops-map-svg .ops-map-t.s-go { fill: var(--ops-go-w); stroke: var(--ops-go); stroke-width: 3; stroke-dasharray: 6 3; }
+.ops-map-svg .ops-map-t.s-warn { fill: var(--ops-warn-w); stroke: var(--ops-warn); stroke-width: 3.5; }
+.ops-map-svg .ops-map-t.s-ok { fill: var(--ops-ok-w); stroke: var(--ops-ok); stroke-width: 2.5; }
+.ops-map-svg .ops-map-t.s-none { stroke: var(--m-wall); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.ops-map-svg .ops-map-pin { fill: var(--ops-go); stroke: var(--m-sel); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.ops-map-svg .ops-map-pin.s-warn { fill: var(--ops-warn); } .ops-map-svg .ops-map-pin.s-ok { fill: var(--ops-ok); }
+.ops-map-svg .ops-map-here rect { fill: var(--m-sel); }
+.ops-map-svg .ops-map-here text { fill: var(--ops-map-on); font-weight: 700; }
+.ops-map-svg .ops-map-mk text { fill: var(--ops-map-on); font-weight: 700; }
+.ops-map-svg .ops-map-mk.s-on circle, .ops-map-svg .ops-map-mk.s-go circle { fill: var(--ops-go); }
+.ops-map-svg .ops-map-mk.s-warn circle { fill: var(--ops-warn); }
+.ops-map-svg .ops-map-mk.s-ok circle { fill: var(--ops-ok); }
+.ops-map-svg .ops-map-here, .ops-map-svg .ops-map-mk, .ops-map-svg .ops-map-names { pointer-events: none; }
+.ops-map-svg .pick { cursor: pointer; }
+.ops-map-svg .pick:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ops-map-svg .pick:focus-visible .ops-map-t { stroke: var(--focus); stroke-width: 4.5; }
+
+@media (min-width: 900px) and (min-height: 540px) {
+  .ops-map.wide { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 16px 24px; align-items: start; }
+  .ops-map.wide .ops-map-fig { grid-column: 1; grid-row: 1; }
+  .ops-map.wide .ops-map-words { grid-column: 2; grid-row: 1; }
+}
+@media (forced-colors: active) {
+  .ops-map-svg .ops-map-t { stroke: Highlight; }
+  .ops-map-svg .ops-map-here rect { fill: CanvasText; }
+  .ops-map-svg .ops-map-here text { fill: Canvas; }
+  .ops .btn.ops-map-b[aria-pressed="true"] { border-width: 3px; }
+}
+@media print { .ops-map-bar { display: none !important; } }

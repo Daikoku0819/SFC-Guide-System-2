@@ -1,0 +1,79 @@
+/* 文化祭ガイド Canvas 運営システム: 部品「作業」の見た目（作業の報告、団体の一覧、鍵閉め、割り当て）。ops.css の言葉づかいのまま。 */
+/*
+  Loaded by ops-mod-work.js with ops-work-ui.js. Everything is named ops-work-… and uses the tokens of ops.css (light
+  and dark follow them). No boxes with shadows; a state is never said by colour alone (the words carry a mark).
+  Every control is at least 44 px high; nothing is wider than a 320 px screen (a table scrolls inside its own box).
+*/
+.ops-work { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ops-work-wait { color: var(--ink-2); font-size: 15px; }
+.ops-work-day { font-size: 16px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.ops-work-vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* the words of a state may wrap on a narrow screen (ops.css keeps them on one line) */
+.ops-work .ops-st { white-space: normal; overflow-wrap: anywhere; }
+.ops-work .ops-row-t, .ops-work .ops-row-x, .ops-work .ops-note, .ops-work .ops-dl dd { overflow-wrap: anywhere; }
+.ops-work-notes, .ops-work-place, .ops-work-lockline, .ops-work-tools, .ops-work-list, .ops-work-dbody { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ops-work-notes:empty, .ops-work-place:empty, .ops-work-lockline:empty, .ops-work-map:empty, .ops-work-spotf:empty, .ops-work-qr:empty { display: none; }
+
+/* ------------------------------------------------------------------ 企画団体: 今日の作業 */
+.ops-work-state { padding: 6px 12px; border-left: 4px solid var(--adm-rule); font-size: 17px; }
+.ops-work-state:focus { outline: none; }
+.ops-work-state:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ops-work-state .ops-st { font-size: 17px; }
+.ops .btn.ops-work-big { min-height: 56px; padding: 0 22px; font-size: 17px; flex: 1 1 220px; max-width: 460px; }
+.ops-work-acts .btn[hidden] { display: none; }
+.ops .ops-work-h4 { margin-top: 4px; }
+.ops-work-time { font-size: 16px; font-weight: 700; }
+.ops-work-locks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ops-work-locks li { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
+.ops-work-lk { font-weight: 700; }
+.ops-work-qr { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.ops-work-qr svg { display: block; width: 220px; max-width: 100%; height: auto; background: #ffffff; padding: 10px; box-sizing: content-box; max-width: calc(100% - 20px); }
+.ops-work-code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 15px; color: var(--ink-2); overflow-wrap: anywhere; }
+
+/* ------------------------------------------------------------------ 委員・総務: 団体の一覧 */
+.ops-work-sum { padding: 8px 12px; border: 1px solid var(--line-2); gap: 4px 18px; }
+.ops-work-dayrow > .adm-field { flex: 0 1 300px; }
+.ops-work-filters > .adm-field { flex: 1 1 140px; max-width: 260px; }
+.ops-work-filters > .adm-check { flex: none; }
+.ops-work-spotp { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-weight: 700; }
+.ops-work .ops-row.late, .ops-work-table tr.late th, .ops-work-table tr.late td { background: var(--ops-warn-w); }
+.ops-work .ops-row.late { padding-left: 8px; border-left: 4px solid var(--ops-warn); }
+.ops-work-table th[scope="row"] { font-weight: 700; white-space: normal; min-width: 9em; }
+.ops-work-table td .btn { min-height: 44px; }
+.ops-work-detail { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 12px; border: 2px solid var(--adm-rule); }
+.ops-work-detail[hidden] { display: none; }
+.ops-work-detail .adm-sub { margin-top: 0; }
+.ops-work-detail .adm-sub:focus { outline: none; }
+.ops-work-detail .adm-sub:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ops-work-fix { max-width: 520px; }
+.ops-work-map:focus { outline: none; }
+.ops-work-map:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ops-work-map[hidden] { display: none; }
+
+/* ------------------------------------------------------------------ 鍵閉め */
+.ops-work-room { align-items: flex-start; }
+.ops-work-room:focus { outline: none; }
+.ops-work-room:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.ops-work-room .ops-row-main { gap: 2px; }
+.ops-work-room .ops-row-t { font-size: 16px; }
+.ops-work-room.s-wait { padding-left: 8px; border-left: 4px solid var(--ops-warn); background: var(--ops-warn-w); }
+.ops-work-room.s-going { padding-left: 8px; border-left: 4px solid var(--ops-go); }
+.ops-work-room.s-locked { padding-left: 8px; border-left: 4px solid var(--ops-ok); }
+.ops-work-room.s-on, .ops-work-room.s-before { padding-left: 8px; border-left: 4px solid var(--line-2); }
+.ops-work-steps { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; }
+.ops-work-arrow { color: var(--ink-2); }
+.ops-work-l .ops-panel:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ------------------------------------------------------------------ a PC */
+@media (min-width: 900px) and (min-height: 540px) {
+  .ops-work-g { max-width: 860px; }
+  .ops .btn.ops-work-big { flex: 0 1 300px; }
+  .ops-work-room .ops-row-btns { flex: none; justify-content: flex-end; max-width: 46%; }
+}
+@media (forced-colors: active) {
+  .ops-work-state, .ops-work-detail, .ops-work-room, .ops-work .ops-row.late { border-color: CanvasText; }
+}
+@media print {
+  .ops-work-acts, .ops-work-filters, .ops-work-dayrow { display: none !important; }
+}

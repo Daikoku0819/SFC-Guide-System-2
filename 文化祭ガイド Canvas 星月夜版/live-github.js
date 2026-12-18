@@ -182,7 +182,8 @@
     if (typeof t !== 'string' || t.length > MAX_FILE) return f;
     var i = t.indexOf(CODE_START), j = t.lastIndexOf(';');
     if (i < 0 || j < i) return f;
-    try { o = JSON.parse(t.slice(i + CODE_START.length, j)); } catch (e) { o = null; }
+    // (a "," left by hand before a closing } or ] on a later line: the main version reads it the same way)
+    try { o = JSON.parse(t.slice(i + CODE_START.length, j).replace(/,([ \t\r]*\n[ \t\r\n]*[}\]])/g, '$1')); } catch (e) { o = null; }
     if (!isObj(o) || o.format !== 2) return f;
     var g = parseFile(JSON.stringify({ rev: o.rev, docs: o.docs }));
     f.rev = g.rev; f.docs = g.docs;

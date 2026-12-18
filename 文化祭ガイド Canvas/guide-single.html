@@ -14913,12 +14913,18 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (isObj(o.from) && o.from.file === LEGACY && typeof o.from.rev === 'number') f.from = { file: LEGACY, rev: o.from.rev };
     return f;
   }
-  // data/live-data.js, as text: never run (the JSON between "window.LIVE_DATA = " and the last ";")
+  // a "," left before a closing } or ] on a later line (a line deleted by hand: the script still runs, JSON.parse would
+  // not). A raw line break is never inside a JSON string, so only such commas are taken out.
+  function lenient(s) { return s.replace(/,([ \t\r]*\n[ \t\r\n]*[}\]])/g, '$1'); }
+  function badFile(f) { f.bad = true; return f; }
+  // data/live-data.js, as text: never run (the JSON between "window.LIVE_DATA = " and the last ";"). A file that is there
+  // but cannot be read (a mistake made by hand) is marked bad: never taken as "no documents", never written over
   function parseCode(t) {
-    if (typeof t !== 'string' || t.length > MAX_FILE) return none();
+    if (typeof t !== 'string' || t.length > MAX_FILE) return badFile(none());
     var i = t.indexOf(CODE_START), j = t.lastIndexOf(';'), o = null;
-    if (i < 0 || j < i) return none();
-    try { o = JSON.parse(t.slice(i + CODE_START.length, j)); } catch (e) { o = null; }
+    if (i < 0 || j < i) return badFile(none());
+    try { o = JSON.parse(lenient(t.slice(i + CODE_START.length, j))); } catch (e) { o = null; }
+    if (!isObj(o) || o.format !== 2) return badFile(none());
     return fromObj(o, 2);
   }
   // the older live/data.json: its pictures are in live/img/
@@ -15023,7 +15029,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (reading) return reading;
     lastRead = Date.now();
     reading = pagesFile(DATA, q, parseCode).then(function (f) {
-      if (f && f.rev >= 1) return f;
+      if (f && (f.rev >= 1 || f.bad)) return f;
       // the older place, until the first save here (not for a copy elsewhere: it keeps what it was given)
       if (copy) return f || none();
       return pagesFile(LEGACY, q, parseLegacy).then(function (g) { return g && g.rev >= 1 ? g : f || none(); });
@@ -15045,6 +15051,8 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   function readNow() { return tokenOk ? readApi() : readPages(); }
   function got(f, own) {
     if (dead) return;
+    // a file broken by hand: what is shown stays as it is (the script tag's copy, or the last good read)
+    if (f && f.bad) { if (window.console) console.warn('文化祭ガイド: ' + DATA + ' を読み込めません（書き方の誤り）。'); missed(); return; }
     answered = true; failing = false; shownCopy = false;
     window.clearTimeout(slowTimer);
     if (own || f.rev >= floorRev) {
@@ -15286,6 +15294,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   function readData(ref) {
     return readAt(DATA, ref).then(function (c) {
       var f = c ? parseCode(c.text) : none();
+      if (f.bad) throw { status: -3, code: 'broken', file: DATA };
       if (f.rev >= 1) return f;
       return readAt(LEGACY, ref).then(function (g) {
         var h = g ? parseLegacy(g.text) : null;
@@ -15303,10 +15312,11 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     '',
     '## 元に戻す方法',
     '',
-    '1. その変更だけを取り消す: `git revert <この変更のコミット>`（GitHub Desktop では、履歴のそのコミットを右クリックして「Revert Changes in Commit」）。そのあと、開いたままの画面にも反映されるよう、`data/live-data.js`（掲示板は `data/board-data.js`）の2行目の `"rev":` を、いまの記録のいちばん新しい番号（r や b の後の数）より大きくしてコミットします。',
-    '2. 値を入れ直す: 管理画面で「前の値」の内容をもう一度保存します。または `data/live-data.js` のそのキーの1行（`"キー":{…}`）を「前の値」に書き換え（前の値が `null` なら行を消す）、2行目の `"rev":` の数を1つ上げてコミットします。掲示板は `data/board-data.js` で同じようにします。',
-    '3. ある時点の状態にまとめて戻す: 「変更の前の状態」のコミットの `data/live-data.js` を取り出して、`"rev":` をいまより大きくしてコミットします。',
+    '1. 値を入れ直す（おすすめ）: 管理画面で「前の値」の内容をもう一度保存します。手で直すときは、`data/live-data.js` のそのキーの1行（`"キー":{…}`）を「前の値」に書き換えます（前の値が `null` なら行を消し、いちばん下の行だったときは1つ上の行の末尾の `,` も消します）。そして2行目の `"rev":` の数を1つ上げてコミットします。掲示板は `data/board-data.js` で同じようにします。',
+    '2. 企画の画像: 前の画像のファイルは削除されています。その記録の「画像のファイル」の `git checkout` でファイルも戻してください。',
+    '3. ある時点の状態にまとめて戻す: 「変更の前の状態」のコミットの `data/live-data.js`（と `img/uploads/`）を取り出して、`"rev":` をいまより大きくしてコミットします。',
     '4. メンバーの一覧（`data/members.json`）は暗号化されているため、手で古い版に戻さないでください（古い版に戻すと、ログインできなくなります）。管理画面で操作をやり直してください。',
+    '5. `git revert` は使わないでください（GitHub Desktop の「Revert Changes in Commit」も同じです）。保存のたびに rev の行とこのメモが書き換わるため、いちばん新しいコミット以外では競合します。',
     '',
     '<!-- entries -->',
     ''
@@ -15322,16 +15332,20 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     var t = typeof text === 'string' ? text : '', i = t.indexOf('<!-- entries -->');
     if (i < 0) return [];
     t = t.slice(i + '<!-- entries -->'.length);
-    var o = t.indexOf('<!-- older -->');
-    if (o >= 0) t = t.slice(0, o);
+    // the mark of the cut, only on a line of its own (values and titles never hold "<": memoValue, oneLine)
+    var o = t.lastIndexOf('\n<!-- older -->\n');
+    if (o >= 0) t = t.slice(0, o + 1);
     return t.split(/\n(?=<!-- entry [a-z0-9-]{1,20} -->\n)/).map(function (s) { return s.replace(/^\s+|\s+$/g, ''); }).filter(function (s) { return /^<!-- entry /.test(s); });
   }
-  // a value of the memo, one line of JSON (backquotes escaped, so that the block cannot end early)
+  // a value of the memo, one line of JSON (backquotes, < and > escaped, so that the block cannot end early and no
+  // value can look like a mark of the memo; still JSON that reads back the same)
   function memoValue(v, file) {
     var s = v === undefined ? 'null' : JSON.stringify(v);
     if (s.length > LOG_VALUE) return '"（長いため省略。変更の前のコミットの ' + (file || DATA) + ' を見てください）"';
-    return s.replace(/`/g, '\\u0060').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    return s.replace(/`/g, '\\u0060').replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   }
+  // a title or key on the heading line: one line, no marks (a thread's title is anyone's text)
+  function oneLine(t) { return String(t).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/</g, '＜').replace(/>/g, '＞').replace(/`/g, '｀'); }
   function who() {
     var a = actorNow;
     if (a && typeof a.role === 'string' && typeof a.mark === 'string') return (L.roles && L.roles.word ? L.roles.word(a.role) : a.role) + '（記録番号 ' + a.mark + '）';
@@ -15339,10 +15353,10 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   }
   function entryText(e, parent) {
     return ['<!-- entry ' + e.id + ' -->',
-      '## ' + e.id + ' · ' + jst(new Date()) + '（日本時間） · ' + e.title + (e.key ? ' · ' + e.key : ''),
+      '## ' + e.id + ' · ' + jst(new Date()) + '（日本時間） · ' + oneLine(e.title) + (e.key ? ' · ' + oneLine(e.key) : ''),
       '- だれが: ' + who(),
       '- 変更の前の状態: コミット ' + parent + '（このコミットに戻せば、この変更の前の状態になります）',
-      '- この変更のコミット: ' + NO_SHA + '（`git log --grep "[' + e.id + ']"` でも探せます）',
+      '- この変更のコミット: ' + NO_SHA + '（`git log -F --grep "[' + e.id + ']"` でも探せます）',
       '- 前の値:',
       '````json',
       memoValue(e.prev, e.file),
@@ -15350,26 +15364,47 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
       '- 新しい値:',
       '````json',
       memoValue(e.next, e.file),
-      '````'].join('\n');
+      '````'].concat(imgNote(e, parent)).join('\n');
   }
-  // the newest entries whose own commit is not written yet: the commits from the head back (at most 4) say which
+  // a picture replaced or removed: its file was deleted from img/uploads/ too (the value alone would point at nothing)
+  function imgNote(e, parent) {
+    var p = e.prev, n = e.next;
+    if (!/^images\//.test(String(e.key)) || !isObj(p) || typeof p.file !== 'string' || !/^[0-9a-z.-]+$/.test(p.file) || (isObj(n) && n.file === p.file)) return [];
+    if (oldImg.indexOf(p.file) >= 0) return [];
+    return ['- 画像のファイル: 前の値の画像（' + p.file + '）のファイルは、この変更で削除されます。前の値に戻すときは、ファイルも戻してください: `git checkout ' + parent + ' -- "' + fullPath(IMG_DIR + p.file) + '"`'];
+  }
+  // the entries whose own commit is not written yet: every commit that writes an entry changes data/restore-log.md, so
+  // the list of the commits that changed it (one request) names them, however many other commits (the board's replies
+  // and read marks) came in between; that list failing, the commits from the head back (at most 8)
+  var OPEN = '- この変更のコミット: ' + NO_SHA;
+  function idOf(s) { var m = /^<!-- entry ([a-z0-9-]+) -->/.exec(s); return m ? m[1] : ''; }
+  function fillWith(list, cs) {
+    return list.map(function (s) {
+      var id = idOf(s);
+      if (!id || s.indexOf(OPEN) < 0) return s;
+      for (var i = 0; i < cs.length; i++) if (cs[i].message.indexOf('[' + id + ']') >= 0) return s.replace(OPEN, '- この変更のコミット: ' + cs[i].sha);
+      return s;
+    });
+  }
+  function anyOpen(list) { return list.slice(0, 60).some(function (s) { return s.indexOf(OPEN) >= 0; }); }
   function fillShas(list, head) {
-    var open = list.slice(0, 6).filter(function (s) { return s.indexOf('- この変更のコミット: ' + NO_SHA) >= 0; });
-    if (!open.length) return Promise.resolve(list);
-    var steps = 0;
-    function idOf(s) { var m = /^<!-- entry ([a-z0-9-]+) -->/.exec(s); return m ? m[1] : ''; }
-    function look(c) {
-      steps += 1;
-      list = list.map(function (s) {
-        var id = idOf(s);
-        if (!id || s.indexOf(NO_SHA) < 0 || c.message.indexOf('[' + id + ']') < 0) return s;
-        return s.replace('- この変更のコミット: ' + NO_SHA, '- この変更のコミット: ' + c.sha);
-      });
-      var still = list.slice(0, 6).some(function (s) { return s.indexOf('- この変更のコミット: ' + NO_SHA) >= 0; });
-      if (!still || steps >= 4 || !c.parent) return list;
-      return commitInfo(c.parent).then(look, function () { return list; });
-    }
-    return Promise.resolve(look(head));
+    if (!anyOpen(list)) return Promise.resolve(list);
+    return api('GET', repoPath() + '/commits?sha=' + enc(head.sha) + '&path=' + enc(fullPath(LOG)) + '&per_page=60').then(function (res) {
+      if (res.status !== 200 || !Array.isArray(res.body)) throw res;
+      var cs = res.body.filter(function (c) { return isObj(c) && typeof c.sha === 'string' && SHA.test(c.sha) && isObj(c.commit) && typeof c.commit.message === 'string'; })
+        .map(function (c) { return { sha: c.sha, message: c.commit.message }; });
+      // the head itself may change the log too: it is in the list already
+      return fillWith(list, cs);
+    }).then(null, function () {
+      var steps = 0;
+      function look(c) {
+        steps += 1;
+        list = fillWith(list, [c]);
+        if (!anyOpen(list) || steps >= 8 || !c.parent) return list;
+        return commitInfo(c.parent).then(look, function () { return list; });
+      }
+      return look(head);
+    });
   }
   function logText(prevText, add, head) {
     return fillShas(logEntries(prevText), head).then(function (list) {
@@ -15449,6 +15484,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (e && (e.status === 403 || e.status === 404)) return { outcome: 'denied', code: 'no_write', message: 'このトークンには書き込みの権限がないため' + v + 'できませんでした。Contents を Read and write にしたトークンを入力し直してください。' };
     if (conflict(e)) return { outcome: 'failed', code: 'conflict', message: 'ほかの端末の保存と重なったため' + v + 'できませんでした。もう一度お試しください。' };
     if (e && e.status === 413) return { outcome: what === 'image' ? 'too_large' : 'failed', code: 'too_large', message: what === 'image' ? '画像が大きすぎます。別の画像でお試しください。' : v + 'できませんでした。' };
+    if (e && e.status === -3) return { outcome: 'failed', code: 'broken', message: v + 'できませんでした。' + (e.file || DATA) + ' の書き方に誤りがあり、読み込めません（手で直したときの「,」や「}」の過不足など）。ほかのデータを消さないよう、保存を止めています。ファイルを直すか、直前のコミットに戻してから、もう一度お試しください。' };
     if (e && e.status === -2) return { outcome: 'failed', code: 'path', message: v + 'できませんでした（保存先のフォルダが正しくありません）。' };
     return { outcome: 'failed', code: 'github_' + (e && e.status ? e.status : 'error'), message: v + 'できませんでした。少し待ってから、もう一度お試しください。' };
   }
@@ -15621,11 +15657,11 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
   var bd = { rev: 0, docs: Object.create(null), loaded: false, ws: [], timer: 0, reading: null, failed: false };
   function parseBoard(t) {
     var f = { rev: 0, docs: Object.create(null) }, o = null;
-    if (typeof t !== 'string' || t.length > MAX_BOARD) return f;
+    if (typeof t !== 'string' || t.length > MAX_BOARD) return badFile(f);
     var i = t.indexOf(BOARD_START), j = t.lastIndexOf(';');
-    if (i < 0 || j < i) return f;
-    try { o = JSON.parse(t.slice(i + BOARD_START.length, j)); } catch (e) { o = null; }
-    if (!isObj(o) || o.format !== 1) return f;
+    if (i < 0 || j < i) return badFile(f);
+    try { o = JSON.parse(lenient(t.slice(i + BOARD_START.length, j))); } catch (e) { o = null; }
+    if (!isObj(o) || o.format !== 1) return badFile(f);
     if (typeof o.rev === 'number' && Math.floor(o.rev) === o.rev && o.rev >= 0) f.rev = o.rev;
     if (isObj(o.docs)) Object.keys(o.docs).forEach(function (k) { if (BD_KEY.test(k) && isObj(o.docs[k])) f.docs[k] = o.docs[k]; });
     return f;
@@ -15658,9 +15694,11 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     if (bd.reading) return bd.reading;
     if (!tokenOk || !guard()) return Promise.reject(words({ status: 401 }, '読み込み'));
     bd.reading = serial(function () { return readAt(BOARD, branch); }).then(function (c) {
+      var f = c ? parseBoard(c.text) : { rev: 0, docs: Object.create(null) };
+      if (f.bad) throw { status: -3, code: 'broken', file: BOARD };
       bd.reading = null;
-      bdTake(c ? parseBoard(c.text) : { rev: 0, docs: Object.create(null) });
-    }, function (e) {
+      bdTake(f);
+    }).then(null, function (e) {
       bd.reading = null;
       var w = words(e, '読み込み');
       if (!bd.failed) {
@@ -15704,6 +15742,7 @@ window.MAPDATA = {"version":1,"building":{"bbox":[82,141.5,1914,2359],"floors":[
     return transact(function (h) {
       return readAt(BOARD, h.sha).then(function (c) {
         var f = c ? parseBoard(c.text) : { rev: 0, docs: Object.create(null) };
+        if (f.bad) throw { status: -3, code: 'broken', file: BOARD };
         var now = isObj(f.docs[o.path]) ? f.docs[o.path] : null;
         o.check(now);
         var after = o.kind === 'remove' ? null : o.kind === 'set' ? o.body : o.merge(now, o.body);
